@@ -38,7 +38,7 @@ COPY . .
 # لكن إن كان الملف موجوداً بمحتوى كامل (apiKey/appId/messagingSenderId/vapidKey…)
 # فيجب ألا نطمسه — فطمسه يكسر تهيئة Firebase وإشعارات FCM. لذا نُولّد النسخة
 # الدنيا فقط حين يكون الملف فارغاً/مفقوداً؛ وإلا نُبقي التهيئة الكاملة كما هي.
-RUN test -s firebase-applet-config.json || printf '{"projectId":"meras-320eb","firestoreDatabaseId":"miras-production-v2"}' > firebase-applet-config.json
+RUN test -s firebase-applet-config.json || printf '{"projectId":"meras-320eb","firestoreDatabaseId":"miras-live"}' > firebase-applet-config.json
 RUN npm run build
 
 # وضع الإنتاج: يخدم dist/ الثابتة ولا يشغّل Vite dev middleware (يُضبط بعد البناء

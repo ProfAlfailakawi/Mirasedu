@@ -7,6 +7,10 @@
     {
       "database": "miras-production-v2",
       "rules": "firestore.rules"
+    },
+    {
+      "database": "miras-live",
+      "rules": "firestore.rules"
     }
   ],
   "hosting": {
