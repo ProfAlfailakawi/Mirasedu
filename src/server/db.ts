@@ -1,5 +1,5 @@
 import { isReviewDemoEntryNumber } from "../shared/review-demo-entry";
-import { planAtomicCloudWrite, commitAtomicCloudWrite, attemptOptimisticCloudCommit, canReuseCloudBaseline, changedEntityChunks, type EntityChunks, type EntityChunkMemo } from "../shared/atomic-cloud-write";
+import { planAtomicCloudWrite, commitAtomicCloudWrite, attemptOptimisticCloudCommit, canReuseCloudBaseline, changedEntityChunks, newEntityRevision, sameEntityRevision, type EntityChunks, type EntityChunkMemo } from "../shared/atomic-cloud-write";
 import { waitForCloudMutation } from "../shared/cloud-mutation-barrier";
 import { preserveGeneralCodeOnReset } from "./generalJoinCodes";
 import { shouldRemoveFinishedPasswordReset } from "../shared/password-reset-retention";
@@ -1075,6 +1075,8 @@ export class LocalDatabase {
   private pendingFSSync: boolean = false;
   private persistTimeout: NodeJS.Timeout | null = null;
   private lastSyncedState: DatabaseState | null = null;
+  /** Last value read per cloud key, keyed by its manifest entry (with rev). */
+  private cloudKeyCache = new Map<string, { entry: any; value: any }>();
   private mutationVersion: number = 0;
   private committedMutationVersion: number = 0;
   private urgentCloudWaiters: number = 0;
@@ -1571,6 +1573,19 @@ export class LocalDatabase {
     const entries = await Promise.all(
       keys.map(async (key) => {
         const info = manifest[key];
+        // ⚡ نفس المراجعة = نفس القيمة المخزنة: لا نعيد قراءتها من السحابة.
+        const cached = this.cloudKeyCache.get(key);
+        if (cached && sameEntityRevision(cached.entry, info)) {
+          return [key, cloneDbValue(cached.value)] as const;
+        }
+        const remember = (value: any) => {
+          if (info && typeof (info as any).rev === "string") {
+            this.cloudKeyCache.set(key, { entry: JSON.parse(JSON.stringify(info)), value: cloneDbValue(value) });
+          } else {
+            this.cloudKeyCache.delete(key);
+          }
+          return value;
+        };
         // مفتاح perDoc: اقرأ مجموعته (وثيقة لكل كيان) بدل الأجزاء المجمّدة.
         // الترتيب: الأحدث أولاً حسب حقل الكيان الزمني (unshift الأصلي) — سجلات
         // النشاط تحمل timestamp خاصاً بها.
@@ -1584,7 +1599,7 @@ export class LocalDatabase {
             const tb = Date.parse(String(b?.timestamp || b?.createdAt || b?.updatedAt || 0)) || 0;
             return tb - ta;
           });
-          return [key, items] as const;
+          return [key, remember(items)] as const;
         }
         const chunkCount = Math.max(1, Number(info?.chunkCount || 1));
         if (!Number.isFinite(chunkCount) || chunkCount > 250) {
@@ -1633,11 +1648,16 @@ export class LocalDatabase {
           });
         const payload = parts.join("");
         try {
-          return [key, payload ? JSON.parse(payload) : null] as const;
+          const parsed = payload ? JSON.parse(payload) : null;
+          // A layout mismatch means the chunks disagree with the manifest; never cache that.
+          if (effectiveCount !== chunkCount) this.cloudKeyCache.delete(key);
+          else remember(parsed);
+          return [key, parsed] as const;
         } catch (err: any) {
           const recovered = recoverEntityPayload(parts);
           if (recovered) {
             this.cloudLayoutMismatchKeys.add(key);
+            this.cloudKeyCache.delete(key);
             console.error(
               `🛠️ Entity ${key}: recovered from the first ${recovered.chunkCount} of ${parts.length} chunk(s); the rest were left by an interrupted write.`,
             );
@@ -1801,6 +1821,7 @@ export class LocalDatabase {
           chunkCount: Number((mergedManifest as any)[key]?.chunkCount || 1),
           perDoc: true,
           count: value.length,
+          rev: newEntityRevision(generation),
         };
         continue;
       }
@@ -1827,7 +1848,7 @@ export class LocalDatabase {
           }),
         );
       }
-      mergedManifest[key] = chunks.manifestEntry;
+      mergedManifest[key] = { ...chunks.manifestEntry, rev: newEntityRevision(generation) } as any;
     }
 
     await Promise.all(writes);

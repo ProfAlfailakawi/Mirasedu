@@ -80,3 +80,21 @@ test('a rejected version or a listener advancing during the write forces a full 
  assert.equal(canReuseCloudBaseline(0,0,0,0,false),false);
  assert.equal(canReuseCloudBaseline(100,100,99,99,false),false);
 });
+import { sameEntityRevision } from '../src/shared/atomic-cloud-write';
+test('changed keys get a fresh revision, unchanged keys keep theirs',()=>{
+ const options=base();
+ options.current.unchangedKey=[{id:'x'}];options.previous!.unchangedKey=[{id:'x'}];
+ options.manifest.unchangedKey={chunkCount:1,rev:'old-rev'};options.keys=[...options.keys,'unchangedKey'];
+ const plan=planAtomicCloudWrite(options)!;
+ assert.equal(plan.manifest.unchangedKey.rev,'old-rev');
+ for(const k of ['students','activityLogs','joinCodes']){
+  assert.equal(typeof plan.manifest[k].rev,'string');
+  assert.ok(!sameEntityRevision(options.manifest[k],plan.manifest[k]));
+ }
+});
+test('entries without a revision are never treated as unchanged',()=>{
+ assert.equal(sameEntityRevision({chunkCount:1},{chunkCount:1}),false);
+ assert.equal(sameEntityRevision({chunkCount:1,rev:'a'},{chunkCount:1,rev:'a'}),true);
+ assert.equal(sameEntityRevision({chunkCount:1,rev:'a'},{chunkCount:2,rev:'a'}),false);
+ assert.equal(sameEntityRevision(undefined,{chunkCount:1,rev:'a'}),false);
+});

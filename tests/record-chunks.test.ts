@@ -72,7 +72,9 @@ test('atomic plan with a baseline sends only the changed chunk and keeps the lay
     chunkSize: 620_000, recordTargetBytes: 16 * 1024, generation: 1, updatedAt: 'now', metaFields: {},
   })!;
   assert.deepEqual(plan.operations.map(op => `${op.collection}/${op.id}`), ['entities/joinCodes', 'meta/database']);
-  assert.deepEqual(plan.manifest.joinCodes, manifest.joinCodes);
+  const { rev, ...layoutEntry } = plan.manifest.joinCodes;
+  assert.equal(typeof rev, 'string');
+  assert.deepEqual(layoutEntry, manifest.joinCodes);
   const full = planAtomicCloudWrite({
     current, previous, manifest, keys: ['joinCodes', 'students'], perDocKeys: new Set(),
     chunkSize: 620_000, recordTargetBytes: 16 * 1024, generation: 1, updatedAt: 'now', metaFields: {},

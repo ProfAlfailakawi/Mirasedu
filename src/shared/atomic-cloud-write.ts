@@ -123,6 +123,16 @@ export function changedEntityChunks(
   return { payloads: next.payloads, indexes, manifestEntry };
 }
 
+/** Unique per write of one key; readers reuse a cached value while it is unchanged. */
+export const newEntityRevision = (generation: number) =>
+  `${generation}-${Math.random().toString(36).slice(2, 10)}`;
+
+/** Two manifest entries describe the same stored value only when both carry the same revision. */
+export function sameEntityRevision(a: any, b: any) {
+  return !!a && !!b && typeof a.rev === 'string' && a.rev.length > 0 &&
+    JSON.stringify(a) === JSON.stringify(b);
+}
+
 /** Small device transfers can commit their changed documents and manifest together. */
 export function planAtomicCloudWrite(options: {
   current: Record<string, any>;
@@ -177,7 +187,8 @@ export function planAtomicCloudWrite(options: {
         if (id.includes('/')) return null;
         if (!currentItems.has(id) && !add({ kind: 'delete', collection: `perdoc_${key}`, id })) return null;
       }
-      manifest[key] = { chunkCount: Number(manifest[key].chunkCount || 1), perDoc: true, count: current.length };
+      manifest[key] = { chunkCount: Number(manifest[key].chunkCount || 1), perDoc: true, count: current.length,
+        rev: newEntityRevision(options.generation) };
     } else {
       const baseline = options.baseline ? { value: options.baseline[key] ?? null } : null;
       const chunks = changedEntityChunks(current, manifest[key], baseline, options.chunkSize, options.recordTargetBytes, options.chunkMemo);
@@ -187,7 +198,7 @@ export function planAtomicCloudWrite(options: {
           data: { generation: options.generation, index, chunkCount,
             payload: chunks.payloads[index], updatedAt: options.updatedAt } })) return null;
       }
-      manifest[key] = chunks.manifestEntry;
+      manifest[key] = { ...chunks.manifestEntry, rev: newEntityRevision(options.generation) };
     }
   }
   if (!add({ kind: 'set', collection: 'meta', id: 'database', data: { ...options.metaFields, entityManifest: manifest } })) return null;
