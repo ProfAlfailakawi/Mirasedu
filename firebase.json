@@ -9,7 +9,7 @@
       "rules": "firestore.rules"
     },
     {
-      "database": "miras-standard-test",
+      "database": "miras-live",
       "rules": "firestore.rules"
     }
   ],
