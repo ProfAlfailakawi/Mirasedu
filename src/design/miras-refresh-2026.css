@@ -1,0 +1,55 @@
+/* تحديث بصري 2026 لشاشة الدخول (عرض فقط): زجاج، أرقام جدولية، حلقة بتدريجات، لون إبراز واحد.
+   كل الزخرفة داخل .miras-r26-showcase ذات overflow:hidden، فلا تمرير أفقي في RTL. */
+.miras-r26-auth { --r26-accent: #5b5bd6; --r26-accent-2: #3d3ab8; --r26-ink: #1a1d3a; font-feature-settings: "tnum"; }
+.miras-r26-showcase { display: none; }
+
+html body #root .miras-r26-auth .meras-auth-card h2:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) { font-family: "Amiri", "Tajawal", serif; font-weight: 700; font-size: 2.6rem !important; line-height: 1.3 !important; letter-spacing: 0 !important; font-family: "Amiri", "Tajawal", serif !important; }
+.miras-r26-auth #miras-login-identity,
+.miras-r26-auth #miras-login-password { min-height: 3.5rem; border-radius: 1.1rem; font-size: 1rem; background: #fff; border: 1.5px solid #dfe2f0; box-shadow: 0 10px 30px -20px rgba(42, 37, 128, .5); font-variant-numeric: tabular-nums; }
+.miras-r26-auth #miras-login-identity:focus,
+.miras-r26-auth #miras-login-password:focus { border-color: var(--r26-accent); box-shadow: 0 0 0 4px rgba(91, 91, 214, .14); }
+.miras-r26-auth .miras-login-primary { background: linear-gradient(90deg, var(--r26-accent), var(--r26-accent-2)) !important; box-shadow: 0 18px 30px -14px var(--r26-accent-2); }
+.miras-r26-auth .meras-main-action:not(:disabled) { background: linear-gradient(90deg, var(--r26-accent), var(--r26-accent-2)); box-shadow: 0 18px 30px -14px var(--r26-accent-2); }
+
+@media (min-width: 1024px) {
+  html[data-theme] body #root .meras-auth-shell.miras-calm-auth.miras-r26-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { padding-left: calc(44% + 2rem) !important; padding-right: 2rem !important; padding-inline-start: 2rem !important; background: #eef0f8 radial-gradient(600px 420px at 80% 10%, rgba(91, 91, 214, .10), transparent 70%) !important; }
+  html[data-theme="dark"] body #root .meras-auth-shell.miras-calm-auth.miras-r26-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { background: #0f1024 !important; }
+  html[data-theme] body #root .meras-auth-shell.miras-calm-auth.miras-r26-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________)::before, html[data-theme] body #root .meras-auth-shell.miras-calm-auth.miras-r26-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________)::after { display: none !important; content: none !important; }
+  html:not([data-theme="dark"]) body #root .miras-r26-auth .meras-auth-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    background: rgba(255, 255, 255, .62) !important; backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, .75) !important; border-radius: 32px !important;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .9) inset, 0 24px 60px -28px rgba(20, 30, 50, .35) !important;
+  }
+  .miras-r26-auth .meras-auth-card::before { display: none; }
+  .miras-r26-showcase {
+    display: block; position: absolute; inset-block: 0; left: 0; width: 44%; overflow: hidden; color: #fff;
+    background: linear-gradient(160deg, #2a2580, #14124a); font-family: "Tajawal", sans-serif; z-index: 0;
+  }
+  .miras-r26-showcase::before { content: ""; position: absolute; inset: 0; background: radial-gradient(500px 400px at 30% 20%, rgba(140, 140, 255, .35), transparent), radial-gradient(400px 400px at 90% 100%, rgba(90, 200, 220, .2), transparent); }
+  .miras-r26-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 40px 40px; }
+  .miras-r26-glass { position: absolute; background: rgba(255,255,255,.06); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 70px -30px rgba(0,0,0,.6); border-radius: 28px; }
+
+  .miras-r26-orb { position: absolute; top: 9%; left: 10%; width: 200px; height: 200px; color: #a9a8ff; }
+  .miras-r26-orb-ring { position: absolute; inset: 0; width: 100%; height: 100%; color: #fff; }
+  .miras-r26-orb-mark { position: absolute; inset: 58px; width: 84px; height: 84px; color: #a9a8ff; }
+
+  .miras-r26-cal { top: 9%; right: 8%; width: min(320px, 46%); padding: 20px; }
+  .miras-r26-cal-head { display: flex; justify-content: space-between; font-size: 15px; opacity: .9; }
+  .miras-r26-cal-head span { font-size: 12px; opacity: .6; }
+  .miras-r26-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .miras-r26-cal-grid span { opacity: .55; font-size: 11px; }
+  .miras-r26-cal-grid i { font-style: normal; padding: 8px 0; border-radius: 12px; }
+  .miras-r26-cal-grid i.out { opacity: .4; }
+  .miras-r26-cal-grid i.on { background: #fff; color: #2a2580; font-weight: 700; }
+
+  .miras-r26-list { top: 46%; left: 10%; right: 18%; padding: 18px 22px; }
+  .miras-r26-list small { display: block; font-size: 13px; opacity: .7; margin-bottom: 6px; }
+  .miras-r26-list div { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.1); font-size: 15px; }
+  .miras-r26-list div:first-of-type { border-top: 0; }
+  .miras-r26-list i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .miras-r26-list em { margin-inline-start: auto; font-style: normal; opacity: .6; }
+
+  .miras-r26-tag { position: absolute; bottom: 8%; right: 8%; left: 10%; font-family: "Amiri", serif; font-size: 30px; line-height: 1.5; color: rgba(255,255,255,.88); }
+  .miras-r26-tag::before { content: ""; display: block; width: 56px; height: 3px; border-radius: 3px; background: #7ee0d0; margin-bottom: 14px; }
+}
+@media (min-width: 1024px) and (max-height: 760px) { .miras-r26-tag { display: none; } }
