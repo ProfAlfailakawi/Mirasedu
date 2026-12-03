@@ -53,3 +53,10 @@ html body #root .miras-r26-auth .meras-auth-card h2:not(#_):not(#__):not(#___):n
   .miras-r26-tag::before { content: ""; display: block; width: 56px; height: 3px; border-radius: 3px; background: #7ee0d0; margin-bottom: 14px; }
 }
 @media (min-width: 1024px) and (max-height: 760px) { .miras-r26-tag { display: none; } }
+/* 1024–1279px: اللوحة أضيق من أن تحمل الحلقة والتقويم في صفٍّ واحد — الحلقة تنزل أسفل اللوحة. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .miras-r26-orb { top: auto; bottom: 6%; left: 8%; width: 140px; height: 140px; }
+  .miras-r26-orb-mark { inset: 40px; width: 60px; height: 60px; }
+  .miras-r26-cal { left: 8%; right: 8%; width: auto; }
+  .miras-r26-tag { left: calc(8% + 160px); bottom: 7%; font-size: 24px; }
+}
