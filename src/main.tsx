@@ -71,6 +71,8 @@ import './design/miras-refine.css';
 import './design/miras-duo-pattern.css';
 // حركة شريط التنقّل (بصرية فقط): مؤشّرٌ منزلق وضغطة فورية وتحوّل متّصل — آخر الطبقات.
 import './design/miras-dock-motion.css';
+// تحديث بصري 2026 لشاشة الدخول — عرض فقط.
+import './design/miras-refresh-2026.css';
 import { installDockMotion } from './design/dockMotion';
 
 /* علامات الدوو (عرض فقط): «duo» لشاشةٍ شبه مربّعة (الخارجية 466×678 والداخلية 669×951)،

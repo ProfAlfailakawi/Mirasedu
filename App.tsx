@@ -2506,6 +2506,54 @@ function MirasMark({ className = "", title }: { className?: string; title?: stri
 }
 
 // نسخة متحرّكة: قناع يكشف العلامة بترتيب الكتابة — الحلقة ثم الذيل.
+/* لوحة الدخول الزخرفية (عرض فقط، 2026): لا بيانات مستخدم — تقويم الشهر الحالي وميزات المنصة. */
+function MirasAuthShowcase() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const today = now.getDate();
+  const monthName = now.toLocaleDateString("ar", { month: "long", year: "numeric", numberingSystem: "latn" } as any);
+  const firstDow = new Date(y, m, 1).getDay();
+  const startOfWeek = today - ((firstDow + today - 1) % 7);
+  const cells = Array.from({ length: 14 }, (_, i) => new Date(y, m, startOfWeek + i));
+  const ticks = Array.from({ length: 48 }, (_, i) => {
+    const a = (i / 48) * Math.PI * 2;
+    const r1 = 92, r2 = i % 4 === 0 ? 84 : 88;
+    return { x1: 100 + r1 * Math.sin(a), y1: 100 - r1 * Math.cos(a), x2: 100 + r2 * Math.sin(a), y2: 100 - r2 * Math.cos(a), major: i % 4 === 0 };
+  });
+  return (
+    <aside className="miras-r26-showcase" aria-hidden="true">
+      <div className="miras-r26-grid" />
+      <div className="miras-r26-orb">
+        <svg viewBox="0 0 200 200" className="miras-r26-orb-ring">
+          {ticks.map((t, i) => (
+            <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} stroke="currentColor" strokeOpacity={t.major ? 0.55 : 0.25} strokeWidth={t.major ? 1.6 : 1} />
+          ))}
+          <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="3" />
+          <circle cx="100" cy="100" r="74" fill="none" stroke="#7ee0d0" strokeWidth="3" strokeLinecap="round" strokeDasharray="300 465" transform="rotate(-90 100 100)" />
+        </svg>
+        <MirasMark className="miras-r26-orb-mark" />
+      </div>
+      <div className="miras-r26-glass miras-r26-cal">
+        <div className="miras-r26-cal-head"><b>{monthName}</b><span>اليوم</span></div>
+        <div className="miras-r26-cal-grid">
+          {["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"].map((d) => <span key={d}>{d}</span>)}
+          {cells.map((d, i) => (
+            <i key={i} className={d.getMonth() === m && d.getDate() === today ? "on" : d.getMonth() !== m ? "out" : ""}>{d.getDate()}</i>
+          ))}
+        </div>
+      </div>
+      <div className="miras-r26-glass miras-r26-list">
+        <small>في مِراس</small>
+        <div><i style={{ background: "#7ee0d0" }} />اختبارات بتوقيت ذكي<em>◷</em></div>
+        <div><i style={{ background: "#a9a8ff" }} />تغذية راجعة فورية<em>◎</em></div>
+        <div><i style={{ background: "#ffc47a" }} />تقدّم تراه أسبوعياً<em>↗</em></div>
+      </div>
+      <p className="miras-r26-tag">اختباراتك وتقدّمك في مكان واحد</p>
+    </aside>
+  );
+}
+
 function MirasMarkDrawn({ className = "" }: { className?: string }) {
   const uid = "mirasDraw";
   return (
@@ -35768,8 +35816,9 @@ ${rows
           <div
             dir="rtl"
             role="main"
-            className="meras-auth-shell miras-calm-auth min-h-[100dvh] flex flex-col items-center justify-center px-4 py-4 relative overflow-hidden bg-[#f4f5f8]"
+            className="meras-auth-shell miras-calm-auth miras-r26-auth min-h-[100dvh] flex flex-col items-center justify-center px-4 py-4 relative overflow-hidden bg-[#f4f5f8]"
           >
+            <MirasAuthShowcase />
             <div className={`meras-auth-card w-full max-w-xl h-auto max-h-[calc(100dvh-2rem)] overflow-y-auto flex flex-col justify-center miras-auth-card-safe glass-panel rounded-[var(--miras-r-xl)] shadow-premium-lg p-8 sm:p-10 border border-white/60 relative z-10 transition-all duration-300 ${passwordResetToken ? "miras-password-reset-card" : ""}`}>
               <div className="absolute top-6 left-6 z-20 flex items-center gap-2">
                 <button
