@@ -1,0 +1,10 @@
+/* صقل الصفحات 2026 (الهاتف): شارة «عرض تجريبي» السفلية كانت تجلس فوق تسميات شريط التنقّل
+   وفوق شريط «حمّل تطبيق مِراس». ترتفع فوقهما فقط (نفس نهج قسم الدوو ١١)، دون تغيير محتواها. */
+@media screen and (max-width: 767px) {
+  html:not([data-device="duo"]) body #root:has(.miras-teacher-nav-shell) .miras-demo-notice:not(#_):not(#__):not(#___) {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html:not([data-device="duo"]) body:has(.miras-pwa-row) #root .miras-demo-notice:not(#_):not(#__):not(#___):not(#____) {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
