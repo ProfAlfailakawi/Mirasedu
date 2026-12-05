@@ -181,25 +181,35 @@ html[data-theme="dark"] .miras-acct-item--danger .miras-acct-item-icon { backgro
 @keyframes miras-acct-rise { from { transform: translate3d(0, 24px, 0); opacity: .4; } to { transform: none; opacity: 1; } }
 @keyframes miras-acct-pop { from { transform: translate3d(0, -6px, 0) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ── 3) إشعار البيئة التجريبية: يظهر لحظة الدخول ثم يتنحّى ─────────────────
- * كان شريطاً ثابتاً فوق شريط التنقل يغطي أزرار كل شاشة. الترويسة تقول
- * «بيئة تجريبية» دائماً، فيكفي أن يُقرأ الإشعار عند الدخول ثم يختفي. */
-.miras-demo-notice {
-  animation: miras-demo-notice-out 600ms ease 6s forwards;
+/* ── 3) إشعار البيئة التجريبية: دائمٌ لكن نحيل ──────────────────────────────
+ * يبقى ظاهراً طوال الجلسة التجريبية (اختبار review-demo-entry يحرسه: مراجع
+ * آبل وأي جهة تُعرض عليها يجب أن تعرف أن البيانات مصطنعة). كان كبسولة من سطرين
+ * فوق شريط التنقل؛ الآن سطرٌ واحد نحيل، واللمس يمرّ من خلاله إلى ما تحته. */
+html body .miras-demo-notice > p {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 3px 12px !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+  font-weight: 700 !important;
+  opacity: .92;
+  box-shadow: none !important;
 }
-@keyframes miras-demo-notice-out {
-  to { opacity: 0; transform: translate3d(0, 12px, 0); visibility: hidden; }
+@media (max-width: 371px) {
+  html body .miras-demo-notice > p { white-space: normal !important; text-overflow: clip !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .miras-acct-layer, .miras-acct-sheet { animation: none; }
-  .miras-demo-notice { animation-duration: 1ms; }
 }
 
 /* ── 4) ترويسة المعلّم على الهاتف: سطرٌ واحد ─────────────────────────────────
  * كانت ثلاثة أسطر (العنوان، ثم شريط أزرار في كبسولة، ثم اسم الحساب) تأكل
  * ~150px قبل أي محتوى. الآن: العنوان واسم الحساب يميناً، والأزرار الثلاثة
  * يساراً، في سطرٍ واحد. سلسلة :not(#sg…) تتجاوز طبقات سابقة تستعمل الحيلة نفسها. */
+@media (max-width: 920px) {
 html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) {
   display: flex !important;
   flex-direction: row !important;
@@ -278,6 +288,7 @@ html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):no
   border: 0 !important;
   box-shadow: none !important;
 }
+}
 
 /* ── 5) أدوات البيئة التجريبية انتقلت إلى قائمة الحساب ──────────────────────
  * زرّ القارورة كان يطفو تحت الترويسة فوق محدّد المقرر. بنوده الثلاثة (تبديل
@@ -331,11 +342,6 @@ html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not
   font-weight: 700 !important;
   color: var(--miras-ink-3) !important;
 }
-html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-metric-icon-wrap, html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-metric-icon-wrap > div {
-  width: 36px !important;
-  height: 36px !important;
-}
-html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-metric-icon-wrap svg.lucide { width: 18px !important; height: 18px !important; }
 
 /* ── 7) ترويسة الطالب: سطرٌ واحد أيضاً ───────────────────────────────────────
  * الاسم و«حساب الطالب» يميناً، والرئيسية والتنبيهات والحساب يساراً. */
