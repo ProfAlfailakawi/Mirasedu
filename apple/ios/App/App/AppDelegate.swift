@@ -47,6 +47,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
     }
 
+    // Menu bar on the Mac and the ⌘ shortcut list on iPad: see ShellMenu.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        ShellMenu.build(builder)
+    }
+
+    @objc func shellOpen(_ sender: UICommand) {
+        guard let id = sender.propertyList as? String else { return }
+        ShellModel.shared.open(id)
+    }
+
     func application(_ application: UIApplication,
                      configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
