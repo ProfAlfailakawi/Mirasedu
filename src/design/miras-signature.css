@@ -1,0 +1,394 @@
+/*
+ * مِراس — طبقة «التوقيع» (2026-12-05). تُحمَّل أخيراً.
+ *
+ * ما فيها لا يقاتل الطبقات السابقة: قائمة الحساب ترسم في body بأسماء صنفٍ جديدة
+ * (miras-acct-*) لا تعرفها أي طبقة قديمة، فلا تحتاج سلاسل :not(#…). وما يمسّ
+ * عناصر قائمة (إشعار البيئة التجريبية) يستعمل محدّداً ضيّقاً واحداً.
+ * الألوان كلها من رموز --miras-* في index.css، فالفاتح والداكن يتبعانها تلقائياً.
+ */
+
+/* ── 1) زرّ الحساب في الترويسة ───────────────────────────────────────────── */
+.miras-acct-button {
+  position: relative;
+  display: inline-grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+.miras-acct-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--miras-brand) 0%, var(--miras-brand-strong) 100%);
+  color: var(--miras-brand-on);
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+  box-shadow: 0 0 0 2px var(--miras-surface), 0 0 0 3.5px var(--miras-brand-line);
+  transition: transform 180ms cubic-bezier(.2,.7,.2,1);
+}
+.miras-acct-button:hover .miras-acct-avatar { transform: scale(1.05); }
+.miras-acct-button:focus-visible { outline: 3px solid var(--miras-brand); outline-offset: 3px; }
+.miras-acct-avatar--lg { width: 52px; height: 52px; font-size: 22px; }
+
+/* ── 2) الورقة: من الأسفل على الهاتف، ونافذة صغيرة تحت الزر على الشاشات العريضة ── */
+.miras-acct-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(11, 16, 32, .32);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: miras-acct-fade 160ms ease-out both;
+}
+.miras-acct-sheet {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-height: min(86dvh, 640px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--miras-surface);
+  color: var(--miras-ink);
+  border-radius: 28px 28px 0 0;
+  padding: 10px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--miras-e4);
+  font-family: inherit;
+  text-align: right;
+  animation: miras-acct-rise 260ms cubic-bezier(.2,.7,.2,1) both;
+}
+.miras-acct-grabber {
+  display: block;
+  width: 40px;
+  height: 5px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: var(--miras-line);
+}
+@media (min-width: 720px) {
+  .miras-acct-layer { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .miras-acct-sheet {
+    inset: auto;
+    top: var(--acct-top, 72px);
+    left: var(--acct-left, 16px);
+    width: 320px;
+    border-radius: 22px;
+    border: 1px solid var(--miras-line);
+    padding: 14px;
+    animation: miras-acct-pop 180ms cubic-bezier(.2,.7,.2,1) both;
+  }
+  .miras-acct-grabber { display: none; }
+}
+
+.miras-acct-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px 14px;
+  border-bottom: 1px solid var(--miras-line-soft);
+}
+.miras-acct-who { display: grid; gap: 2px; min-width: 0; }
+.miras-acct-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--miras-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.miras-acct-role { font-size: 13px; font-weight: 600; color: var(--miras-ink-3); }
+
+.miras-acct-section { padding: 14px 4px 6px; display: grid; gap: 8px; }
+.miras-acct-section-title { font-size: 13px; font-weight: 700; color: var(--miras-ink-3); }
+
+/* اختيار السمة: ثلاثة أزرار متساوية في شريط واحد. */
+.miras-acct-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--miras-surface-2);
+  border: 1px solid var(--miras-line-soft);
+}
+.miras-acct-seg-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 12px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--miras-ink-2) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  transition: background 160ms ease, color 160ms ease;
+}
+.miras-acct-seg-btn svg { width: 18px; height: 18px; }
+.miras-acct-seg-btn[aria-checked="true"] {
+  background: var(--miras-surface) !important;
+  color: var(--miras-brand-ink) !important;
+  box-shadow: var(--miras-e1) !important;
+}
+.miras-acct-seg-btn:focus-visible { outline: 2px solid var(--miras-brand); outline-offset: 1px; }
+
+.miras-acct-list { display: grid; gap: 2px; padding: 8px 0 0; }
+.miras-acct-list--end { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--miras-line-soft); }
+.miras-acct-item {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 8px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  color: var(--miras-ink) !important;
+  text-align: right;
+  box-shadow: none !important;
+  transition: background 140ms ease;
+}
+.miras-acct-item:hover:not(:disabled) { background: var(--miras-surface-2) !important; }
+.miras-acct-item:focus-visible { outline: 2px solid var(--miras-brand); outline-offset: -2px; }
+.miras-acct-item:disabled { opacity: .55; }
+.miras-acct-item-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--miras-surface-2);
+  color: var(--miras-ink-2);
+}
+.miras-acct-item-icon svg { width: 19px; height: 19px; }
+.miras-acct-item--brand .miras-acct-item-icon { background: var(--miras-brand-tint); color: var(--miras-brand-ink); }
+.miras-acct-item--danger { color: #B42318 !important; }
+.miras-acct-item--danger .miras-acct-item-icon { background: #FEF3F2; color: #B42318; }
+html[data-theme="dark"] .miras-acct-item--danger { color: #FDA29B !important; }
+html[data-theme="dark"] .miras-acct-item--danger .miras-acct-item-icon { background: #3A1512; color: #FDA29B; }
+.miras-acct-item-text { display: grid; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.miras-acct-item-label { font-size: 15px; font-weight: 700; }
+.miras-acct-item-hint { font-size: 12.5px; font-weight: 500; color: var(--miras-ink-3); }
+.miras-acct-item-chev { width: 18px; height: 18px; color: var(--miras-ink-3); flex: 0 0 auto; }
+
+@keyframes miras-acct-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes miras-acct-rise { from { transform: translate3d(0, 24px, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes miras-acct-pop { from { transform: translate3d(0, -6px, 0) scale(.98); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ── 3) إشعار البيئة التجريبية: دائمٌ لكن نحيل ──────────────────────────────
+ * يبقى ظاهراً طوال الجلسة التجريبية (اختبار review-demo-entry يحرسه: مراجع
+ * آبل وأي جهة تُعرض عليها يجب أن تعرف أن البيانات مصطنعة). كان كبسولة من سطرين
+ * فوق شريط التنقل؛ الآن سطرٌ واحد نحيل، واللمس يمرّ من خلاله إلى ما تحته. */
+html body .miras-demo-notice > p {
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: calc(100vw - 24px) !important;
+  padding: 3px 12px !important;
+  font-size: 12px !important;
+  line-height: 18px !important;
+  font-weight: 700 !important;
+  opacity: .92;
+  box-shadow: none !important;
+}
+@media (max-width: 371px) {
+  html body .miras-demo-notice > p { white-space: normal !important; text-overflow: clip !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miras-acct-layer, .miras-acct-sheet { animation: none; }
+}
+
+/* ── 4) ترويسة المعلّم على الهاتف: سطرٌ واحد ─────────────────────────────────
+ * كانت ثلاثة أسطر (العنوان، ثم شريط أزرار في كبسولة، ثم اسم الحساب) تأكل
+ * ~150px قبل أي محتوى. الآن: العنوان واسم الحساب يميناً، والأزرار الثلاثة
+ * يساراً، في سطرٍ واحد. سلسلة :not(#sg…) تتجاوز طبقات سابقة تستعمل الحيلة نفسها. */
+@media (max-width: 920px) {
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 10px 14px !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-title-block {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-title-block h1 {
+  position: static !important;
+  margin: 0 !important;
+  font-size: 22px !important;
+  line-height: 1.15 !important;
+  font-weight: 800 !important;
+  color: var(--miras-ink) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-name-pill {
+  position: static !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--miras-ink-3) !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-actions-row {
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-actions-row > button {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  border-radius: 14px !important;
+}
+html[data-theme] body #root header.miras-mobile-teacher-zero-header:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-zero-actions-row > .miras-acct-button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+}
+
+/* ── 5) أدوات البيئة التجريبية انتقلت إلى قائمة الحساب ──────────────────────
+ * زرّ القارورة كان يطفو تحت الترويسة فوق محدّد المقرر. بنوده الثلاثة (تبديل
+ * الدور، إعادة التعيين، الخروج) صارت في قائمة الحساب، والترويسة تقول «بيئة تجريبية». */
+html body .miras-demo-bar { display: none !important; }
+
+/* ── 6) بطاقات الأرقام في رئيسية المعلّم ─────────────────────────────────────
+ * كان العنوان محشوراً بجوار الأيقونة فيلتفّ على ثلاثة أسطر («الطلبة المفعّلون
+ * من الإجمالي»)، وتحت كل بطاقة مسطرة زخرفية وزاوية مطوية. الآن: الأيقونة في
+ * الأعلى، ثم الرقم كبيراً، ثم العنوان بعرض البطاقة كله. بلا زخرفة. */
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12)::before, html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12)::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) {
+  clip-path: none !important;
+  background-image: none !important;
+  background-color: var(--miras-surface) !important;
+  border-radius: 20px !important;
+  padding: 14px 14px 16px !important;
+  border-color: var(--miras-line) !important;
+  box-shadow: var(--miras-e1) !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) > div:first-child {
+  flex-direction: column-reverse !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  height: 100% !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) > div:first-child > .min-w-0 {
+  display: flex !important;
+  flex-direction: column-reverse !important;
+  gap: 2px !important;
+  width: 100% !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) > div:first-child > .min-w-0 > span:first-child {
+  font-size: 13px !important;
+  line-height: 1.35 !important;
+  color: var(--miras-ink-2) !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-metric-value {
+  margin: 0 !important;
+  font-size: 30px !important;
+  line-height: 1.05 !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--miras-ink) !important;
+}
+html[data-theme] body #root .miras-metric-card:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-metric-of {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: var(--miras-ink-3) !important;
+}
+
+/* ── 7) ترويسة الطالب: سطرٌ واحد أيضاً ───────────────────────────────────────
+ * الاسم و«حساب الطالب» يميناً، والرئيسية والتنبيهات والحساب يساراً. */
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-header-stack {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-identity {
+  flex-direction: column-reverse !important;
+  align-items: flex-start !important;
+  gap: 2px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+}
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-identity .miras-student-name {
+  font-size: 22px !important;
+  font-weight: 800 !important;
+  line-height: 1.15 !important;
+  width: 100% !important;
+}
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-identity .miras-student-account-pill {
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: var(--miras-ink-3) !important;
+}
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-actions-row {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+html[data-theme] body #root header.meras-topbar:not(#sg1):not(#sg2):not(#sg3):not(#sg4):not(#sg5):not(#sg6):not(#sg7):not(#sg8):not(#sg9):not(#sg10):not(#sg11):not(#sg12) .miras-student-actions-row .miras-acct-button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
