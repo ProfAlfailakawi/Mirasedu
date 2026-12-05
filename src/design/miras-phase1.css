@@ -1,0 +1,90 @@
+/*
+ * مِراس — طبقة المرحلة الأولى البصرية (2026-12-05). تُحمَّل أخيراً.
+ * لا تحذف ميزة ولا تغيّر سلوكاً: تزيل التلوث البصري فقط
+ * (خلفيات مسطّرة/شبكية، أزرار صغيرة، نص أصغر من 12px، أشرطة عائمة تغطي المحتوى).
+ * سلسلة :not(#p1…) ترفع الأولوية فوق طبقات سابقة تستعمل نفس الحيلة.
+ */
+
+/* 1) الدخول: لا شبكة ولا خطوط ولا دوائر خلف البطاقة. الشعار (::before) يبقى. */
+html[data-theme] body #root .meras-auth-shell.miras-calm-auth:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  background-image: none !important;
+}
+html[data-theme] body #root .meras-auth-shell.miras-calm-auth:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j)::after {
+  background-image: none !important;
+  content: none !important;
+  display: none !important;
+}
+
+/* 2) الدخول: زر «متابعة» عريض بنصه، والبصمة مربع بجانبه. */
+html[data-theme] body #root .miras-p1-login-actions:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+}
+html[data-theme] body #root .miras-p1-login-main:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+html[data-theme] body #root .miras-p1-login-main .miras-login-primary:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  width: 100% !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  border-radius: 16px !important;
+  gap: 0.5rem !important;
+  font-size: 17px !important;
+  font-weight: 800 !important;
+}
+html[data-theme] body #root .miras-p1-login-main .miras-login-primary svg:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  width: 22px !important;
+  height: 22px !important;
+}
+html[data-theme] body #root .miras-p1-login-main .miras-login-action-label:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  display: none !important;
+}
+html[data-theme] body #root .miras-p1-login-actions > .miras-login-action:not(.miras-p1-login-main) > button:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  width: 56px !important;
+  height: 56px !important;
+  border-radius: 16px !important;
+}
+
+/* 3) بطاقة «تدرّب» للطالب: لا مسطرة ولا دوائر مخططة خلفها. */
+html[data-theme] body #root .meras-student-shell .miras-practice-quizzes:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j)::after {
+  background-image: none !important;
+}
+
+/* 4) شارة «عرض تجريبي» تبقى ظاهرة على الشاشات، لكن تحت النوافذ والجولات:
+      كانت (z=200590) تغطي زر «التالي» في جولة المعلم وأزرار النوافذ. */
+html body #root .miras-demo-notice:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  z-index: 115 !important;
+}
+html body #root .miras-demo-notice > p:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  font-size: 12px !important;
+  line-height: 18px !important;
+  padding: 3px 12px !important;
+  max-width: 100% !important;
+  text-wrap: balance;
+}
+
+/* 5) جولة التعريف: لا شبكة خلف بطاقة العرض. */
+html body #root .miras-tour-grid:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  display: none !important;
+}
+
+/* 6) زر البيئة التجريبية (القارورة) على الهاتف: كان يجلس فوق أزرار الرأس.
+      ينزل إلى صف اسم المعلّم (يساره فارغ)، ويبقى تحت النوافذ. */
+html body #root .miras-demo-bar:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+  z-index: 116 !important;
+}
+@media (max-width: 599px) {
+  html body:has(.meras-teacher-shell) #root .miras-demo-bar:not(.is-open):not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) > div {
+    margin-top: 104px !important;
+  }
+}
+
+/* 7) آيباد/ماك: شارة العرض التجريبي كانت تجلس فوق شريط التنقل السفلي. */
+@media screen and (min-width: 768px) {
+  html:not([data-device="duo"]) body #root:has(.miras-teacher-nav-shell) .miras-demo-notice:not(#p1a):not(#p1b):not(#p1c):not(#p1d):not(#p1e):not(#p1f):not(#p1g):not(#p1h):not(#p1i):not(#p1j) {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

@@ -232,7 +232,7 @@ html body .teacher-orbit-dock-track button span.absolute.z-10:not(#_) {
   height: 1.1rem !important;
   min-width: 1.1rem !important;
   padding: 0 0.22rem !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   box-shadow: none !important;
   --tw-ring-shadow: 0 0 #0000 !important;
   outline: 2px solid var(--miras-surface);
@@ -457,7 +457,7 @@ html body .miras-student-alert-popover .miras-notice-timeline-card .miras-studen
 html body .miras-student-alert-popover .miras-notice-timeline-card .miras-teacher-alert-body:not(#_),
 html body .miras-student-alert-popover .miras-notice-timeline-card .miras-student-notice-body:not(#_) {
   color: var(--miras-ink-2) !important;
-  font-size: 0.74rem !important;
+  font-size: .75rem !important;
   line-height: 1.65 !important;
   margin-top: 0.15rem !important;
 }
@@ -478,7 +478,7 @@ html body .miras-student-alert-popover .miras-notice-timeline-card .miras-studen
   --tw-ring-shadow: 0 0 #0000 !important;
   padding: 0 !important;
   color: var(--miras-ink-3) !important;
-  font-size: 0.66rem !important;
+  font-size: .75rem !important;
   font-weight: 600 !important;
 }
 html body .miras-student-alert-popover .miras-notice-timeline-card .miras-student-return-chip:not(#_) {
@@ -534,13 +534,13 @@ html body .miras-health-clusters:not(#_) > div {
 }
 .miras-funnel-label {
   text-align: right;
-  font-size: 0.72rem;
+  font-size: .75rem;
   font-weight: 700;
   color: var(--miras-ink-2);
 }
 .miras-funnel-pct {
   text-align: left;
-  font-size: 0.68rem;
+  font-size: .75rem;
   font-weight: 700;
   color: var(--miras-ink-3);
   font-variant-numeric: tabular-nums;
@@ -631,20 +631,20 @@ html body .miras-segbar:not(#_) {
   font-variant-numeric: tabular-nums;
 }
 .miras-code-legend-n small {
-  font-size: 0.68rem;
+  font-size: .75rem;
   font-weight: 700;
   color: var(--miras-ink-3);
 }
 .miras-code-legend-label {
   grid-area: label;
-  font-size: 0.68rem;
+  font-size: .75rem;
   font-weight: 700;
   color: var(--miras-ink-2);
   margin-top: 0.15rem;
 }
 .miras-code-legend-note {
   grid-area: note;
-  font-size: 0.62rem;
+  font-size: .75rem;
   font-weight: 600;
   color: var(--miras-ink-3);
 }
@@ -691,7 +691,7 @@ html body .miras-segbar-legend span span.font-sans {
 .miras-ratio-ring > span {
   position: relative;
   z-index: 1;
-  font-size: 0.6875rem;
+  font-size: .75rem;
   font-weight: 800;
   color: var(--miras-ink-2);
   font-variant-numeric: tabular-nums;
@@ -802,7 +802,7 @@ html body .miras-student-alert-popover .miras-notice-timeline-card > div.mt-3:no
     top: auto;
   }
   html body .teacher-nav-desktop .teacher-orbit-dock-track .miras-dock-label:not(#_) {
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -1028,7 +1028,7 @@ html[data-theme="dark"] .miras-app-teacher-root button[aria-label="تطهير ك
   background: transparent !important;
   border-radius: 0 !important;
   padding: 0.18rem 0.7rem !important;
-  font-size: 0.72rem !important;
+  font-size: .75rem !important;
 }
 .miras-q-meta > span + span { border-inline-start: 1px solid var(--miras-line, rgba(148, 163, 184, 0.35)); }
 
@@ -1056,7 +1056,7 @@ html[data-theme="dark"] .miras-app-teacher-root button[aria-label="تطهير ك
   border-radius: 999px;
   display: grid;
   place-items: center;
-  font-size: 0.72rem;
+  font-size: .75rem;
   font-weight: 800;
   color: #fff;
   background: var(--miras-brand, #4f46e5);
@@ -1076,7 +1076,7 @@ html[data-theme="dark"] .miras-app-teacher-root button[aria-label="تطهير ك
   border-radius: 999px;
   display: grid;
   place-items: center;
-  font-size: 0.72rem;
+  font-size: .75rem;
   font-weight: 800;
   color: #fff;
   background: var(--miras-brand, #4f46e5);
@@ -1149,12 +1149,12 @@ html[data-theme="dark"] #root input.miras-flat-input:not(#_):not(#_):focus {
    لا يُمسّ شريط التجربة (.miras-demo-bar). متغيّرات sm: فعّالة من 640px فتدخل ضمن هذا الحد (≥768px)؛ متغيّرات lg: لا تُضاف لأن الحد قد يصغّر نصًّا أكبر بين 768 و1023. */
 @media (min-width: 768px) {
   :where(:is(.text-\[8\.5px\], .text-\[8\.8px\], .text-\[9px\], .text-\[9\.5px\], .text-\[10px\], .text-\[10\.5px\], .text-\[0\.55rem\], .text-\[0\.66rem\], .sm\:text-\[9\.5px\], .sm\:text-\[10px\]):not(.miras-demo-bar *)) {
-    font-size: 11px;
+    font-size: 12px;
   }
   /* تسميات بلاطات الخطر وسطر لوحة أمان الكود كانت تُصغَّر بقاعدة !important أقدم */
   .miras-integrity-body[data-integrity-focus="health"] .miras-risk-tile > span:not(#_):not(#_),
   .miras-integrity-pane p.text-\[11px\]:not(#_):not(#_) {
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
 }
 

@@ -68,7 +68,7 @@
 
 /* mobile: tighter nodes and labels so 4-5 stations never overflow */
 @media (max-width: 640px) {
-  .dna-steps[data-journey] .dna-lbl { font-size: 11px; }
+  .dna-steps[data-journey] .dna-lbl { font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -85,7 +85,7 @@
   margin: 6px auto 2px;
 }
 .dna-steps.journey-strip .dna-stepi { gap: 3px; }
-.dna-steps.journey-strip .dna-lbl { font-size: 11px; line-height: 1.2; }
+.dna-steps.journey-strip .dna-lbl { font-size: 12px; line-height: 1.2; }
 
 /* ---------- progress rail (user-paced tours, on a dark stage) ---------- */
 .journey-rail {

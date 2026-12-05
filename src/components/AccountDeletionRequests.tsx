@@ -54,7 +54,7 @@ export default function AccountDeletionRequestsAdmin({
       <h3 className="text-sm font-bold text-slate-900">
         طلبات حذف الحساب المعلّقة ({pending.length})
       </h3>
-      <p className="text-[11px] font-bold leading-5 text-slate-500">
+      <p className="text-[12px] font-bold leading-5 text-slate-500">
         تُعالَج خلال 30 يومًا من تاريخ الطلب.
       </p>
       {items === null ? null : pending.length === 0 ? (

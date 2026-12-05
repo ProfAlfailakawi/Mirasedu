@@ -74,6 +74,7 @@ import './design/miras-dock-motion.css';
 // تحديث بصري 2026 لشاشة الدخول — عرض فقط.
 import './design/miras-refresh-2026.css';
 import './design/miras-pages-polish.css';
+import './design/miras-phase1.css';
 import { installDockMotion } from './design/dockMotion';
 
 /* علامات الدوو (عرض فقط): «duo» لشاشةٍ شبه مربّعة (الخارجية 466×678 والداخلية 669×951)،

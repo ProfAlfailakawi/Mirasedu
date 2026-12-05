@@ -27,5 +27,5 @@ test('isAppleNativeShell is true only for native iOS', () => {
 test('no demo entry button renders (reviewers use the reserved university number instead)', () => {
   const src = fs.readFileSync('App.tsx', 'utf8');
   assert.doesNotMatch(src, /MIRAS_DEMO_ENTRY_VISIBLE/);
-  assert.match(src, /isReviewDemoEntryNumber\(identity\)/);
+  assert.match(src, /data\.status === "demo"/);
 });

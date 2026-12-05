@@ -225,5 +225,5 @@ html[data-theme] #root .miras-study-path .miras-dna-progress {
   text-overflow: clip;
 }
 @media (max-width: 560px) {
-  .miras-pulse-hub .dna-hubl { font-size: 11px; }
+  .miras-pulse-hub .dna-hubl { font-size: 12px; }
 }
