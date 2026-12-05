@@ -55,13 +55,14 @@
     <meta name="twitter:image" content="https://mirasedu.web.app/og-cover-v9.jpg" />
 
     <!-- تثبيت السِمة قبل أول رسم: بلا هذا السطر يومض الأبيض ثم يقع الليل.
-         النهاري هو الافتراضي دائماً (لا نتبع وضع النظام)، ولا يُفعَّل الليلي
-         إلا إذا اختاره المستخدم بنفسه فحُفظ في miras_theme. -->
+         النهاري هو الافتراضي دائماً، ولا يتغيّر إلا باختيار المستخدم نفسه
+         (miras_theme: light أو dark أو auto، و«تلقائي» يتبع إعداد الجهاز). -->
     <script>
       (function () {
         var dark = false;
         try {
-          dark = localStorage.getItem("miras_theme") === "dark";
+          var pref = localStorage.getItem("miras_theme");
+          dark = pref === "dark" || (pref === "auto" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         } catch (e) {}
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         var meta = document.querySelector('meta[name="theme-color"]');

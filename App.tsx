@@ -89,6 +89,7 @@ import { DnaEmpty, DnaHubMap, DnaIconTile, DnaStepper, DnaTimeline, DnaHeat, Dna
 import { submissionJourneyProps } from "./src/design/journeyReveal";
 import { JourneyRail } from "./src/design/JourneyRail";
 import { DnaChangeMark, DnaCountText, DnaMotionGroup, useMotionPhase } from "./src/design/motion";
+import AccountMenu, { readMirasThemePref, type MirasThemePref, type AccountMenuItem } from "./src/components/AccountMenu";
 import { publicDeviceLoginSteps, publicLoginApprovalSteps } from "./src/design/publicLoginJourney";
 import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
@@ -8265,14 +8266,31 @@ export default function App() {
   const [uploadText, setUploadText] = useState("");
   const [uploadFileName, setUploadFileName] = useState("");
   const [isProjectGenerating, setIsProjectGenerating] = useState(false);
-  // السِمة: النهاري هو الافتراضي للمعلم والطالب، ولا يتحول لليلي إلا باختيار
-  // المستخدم نفسه (يُحفظ محلياً). لا نتبع وضع النظام.
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof document === "undefined") return "light";
-    return document.documentElement.getAttribute("data-theme") === "dark"
-      ? "dark"
-      : "light";
+  // السِمة: النهاري هو الافتراضي للمعلم والطالب، ولا يتغيّر إلا باختيار
+  // المستخدم نفسه (يُحفظ محلياً): فاتح، أو داكن، أو «تلقائي» يتبع إعداد الجهاز.
+  const [themePref, setThemePref] = useState<MirasThemePref>(() => readMirasThemePref());
+  const [systemDark, setSystemDark] = useState<boolean>(() => {
+    try {
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    } catch {
+      return false;
+    }
   });
+  useEffect(() => {
+    if (themePref !== "auto") return;
+    let media: MediaQueryList;
+    try {
+      media = window.matchMedia("(prefers-color-scheme: dark)");
+    } catch {
+      return;
+    }
+    const sync = () => setSystemDark(media.matches);
+    sync();
+    media.addEventListener?.("change", sync);
+    return () => media.removeEventListener?.("change", sync);
+  }, [themePref]);
+  const theme: "light" | "dark" =
+    themePref === "auto" ? (systemDark ? "dark" : "light") : themePref;
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -8284,14 +8302,90 @@ export default function App() {
       ?.setAttribute("content", theme === "dark" ? "dark" : "light");
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      try {
-        localStorage.setItem("miras_theme", next);
-      } catch {}
-      return next;
-    });
+  const chooseThemePref = useCallback((next: MirasThemePref) => {
+    setThemePref(next);
+    try {
+      localStorage.setItem("miras_theme", next);
+    } catch {}
+  }, []);
+
+  const toggleTheme = () => chooseThemePref(theme === "dark" ? "light" : "dark");
+
+  /*
+   * بنود قائمة الحساب (src/components/AccountMenu.tsx). كل بند ينادي الدالة نفسها
+   * التي كان يناديها زرّه في الترويسة، وبالشرط نفسه: نُقلت الأزرار ولم تتغيّر.
+   */
+  const buildAccountMenuItems = (role: "teacher" | "student"): AccountMenuItem[] => {
+    const items: AccountMenuItem[] = [];
+    if (demoActive) {
+      // أدوات البيئة التجريبية (كانت زرّ قارورة عائماً فوق المحتوى): الدوال نفسها.
+      const other = demoRole === "student" ? "teacher" : "student";
+      items.push({
+        key: "demo-switch",
+        label: other === "student" ? "عرض شاشة الطالب" : "عرض شاشة المعلّم",
+        hint: "بيئة تجريبية — بيانات مصطنعة معزولة",
+        icon: other === "student" ? <GraduationCap /> : <Presentation />,
+        tone: "brand",
+        busy: demoBusy,
+        onSelect: () => void switchDemoRole(other),
+      });
+      items.push({
+        key: "demo-reset",
+        label: "إعادة تعيين البيانات التجريبية",
+        icon: <MirasRefreshCw />,
+        busy: demoBusy,
+        onSelect: () => void resetDemo(),
+      });
+      items.push({
+        key: "demo-exit",
+        label: "الخروج من البيئة التجريبية",
+        icon: <X />,
+        busy: demoBusy,
+        onSelect: () => void exitDemo(),
+      });
+    }
+    if (role === "teacher" && demoEnabled && !demoActive) {
+      items.push({
+        key: "demo-student",
+        label: "معاينة حساب الطالب",
+        hint: "بيئة تجريبية معزولة",
+        icon: <Eye />,
+        busy: demoBusy,
+        onSelect: () => void enterDemo("student"),
+      });
+    }
+    if (!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
+      items.push({
+        key: "passkey",
+        label: "تفعيل الدخول بالبصمة",
+        hint: "لهذا الجهاز",
+        icon: <Fingerprint />,
+        tone: "brand",
+        busy: passkeyBusy,
+        onSelect: () => void registerPasskeyForCurrentSession(),
+      });
+    }
+    if (!isAppStandalone) {
+      items.push({
+        key: "install",
+        label: installStoreUrl() ? "حمّل تطبيق مِراس" : "تثبيت مِراس على هذا الجهاز",
+        icon: <Smartphone />,
+        onSelect: () => void triggerPwaInstallation(),
+      });
+    }
+    if (role === "student" && !isSafeExamBrowserSession()) {
+      items.push({
+        key: "delete-account",
+        label: "طلب حذف الحساب",
+        hint: "يُراجَع قبل التنفيذ",
+        icon: <UserX />,
+        onSelect: () => {
+          closeStudentPanels();
+          void requestAccountDeletion();
+        },
+      });
+    }
+    return items;
   };
 
   // شاشة الإقلاع لأول تحميل في الجلسة فقط.
@@ -37370,41 +37464,6 @@ ${rows
                             <Home className="h-5 w-5" />
                           </button>
                         )}
-                        <button
-                          type="button"
-                          title={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                          aria-label={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                          onClick={toggleTheme}
-                          className="miras-student-tool inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-indigo-50 hover:text-indigo-700"
-                        >
-                          {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                        </button>
-                        {!isAppStandalone && (
-                          <button
-                            title={installStoreUrl() ? "حمّل تطبيق مِراس" : "تثبيت منصة مِراس على الشاشة الرئيسية"}
-                            aria-label={installStoreUrl() ? "حمّل تطبيق مِراس" : "تثبيت مِراس على جهازك"}
-                            onClick={triggerPwaInstallation}
-                            className="miras-student-tool inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50/50 text-indigo-700 shadow-sm hover:bg-indigo-100 relative pwa-glowing-btn"
-                          >
-                            <Smartphone className="h-4.5 w-4.5 text-indigo-600" />
-                          </button>
-                        )}
-                        {!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession &&
-                          !isSafeExamBrowserSession() && (
-                            <button
-                              title="تفعيل الدخول بالبصمة لهذا الجهاز"
-                              aria-label="تفعيل الدخول بالبصمة لهذا الجهاز"
-                              onClick={registerPasskeyForCurrentSession}
-                              disabled={passkeyBusy}
-                              className="miras-student-tool miras-student-tool--passkey inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm hover:bg-emerald-100 disabled:opacity-60"
-                            >
-                              {passkeyBusy ? (
-                                <MirasLoader size={20} role="current" label="جارٍ التنفيذ…" />
-                              ) : (
-                                <Fingerprint className="h-5 w-5" />
-                              )}
-                            </button>
-                          )}
                         {shouldShowStudentNotificationsButton && (
                           <button
                             title={
@@ -37726,31 +37785,23 @@ ${rows
                           </div>
                         )}
                       </div>
-                      {!isSafeExamBrowserSession() && (
-                        <button
-                          type="button"
-                          title="طلب حذف الحساب"
-                          aria-label="طلب حذف الحساب"
-                          onClick={() => {
+                      <AccountMenu
+                        name={studentSession?.name || "طالب"}
+                        roleLabel="حساب الطالب"
+                        themePref={themePref}
+                        onThemePref={chooseThemePref}
+                        items={buildAccountMenuItems("student")}
+                        logout={{
+                          key: "logout",
+                          label: "تسجيل الخروج",
+                          icon: <LogOut />,
+                          onSelect: () => {
                             closeStudentPanels();
-                            void requestAccountDeletion();
-                          }}
-                          className="miras-student-tool inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-rose-50 hover:text-rose-700"
-                        >
-                          <UserX className="h-4 w-4" />
-                        </button>
-                      )}
-                      <button
-                        title="خروج"
-                        onClick={() => {
-                          closeStudentPanels();
-                          secureLogout();
+                            secureLogout();
+                          },
                         }}
-                        aria-label="خروج"
-                        className="miras-student-tool miras-student-tool--logout inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-100 bg-rose-50 text-rose-700 hover:bg-rose-100"
-                      >
-                        <LogOut className="h-4 w-4" />
-                      </button>
+                        buttonClassName="miras-student-tool"
+                      />
                     </div>
                   </div>
                 </header>
@@ -39724,49 +39775,6 @@ ${rows
                 >
                   <Home className="h-5 w-5" />
                 </button>
-                {demoEnabled && !demoActive && (
-                  <button
-                    type="button"
-                    title="معاينة حساب الطالب التجريبي"
-                    aria-label="معاينة حساب الطالب التجريبي"
-                    onClick={() => void enterDemo("student")}
-                    disabled={demoBusy}
-                    className="miras-zero-action-btn text-indigo-700 disabled:opacity-60"
-                  >
-                    {demoBusy ? <MirasLoader size={18} role="current" label="" /> : <Eye className="h-5 w-5" />}
-                  </button>
-                )}
-                {(
-                  <button
-                    type="button"
-                    title={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                    aria-label={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                    onClick={toggleTheme}
-                    className="miras-zero-action-btn"
-                  >
-                    {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                  </button>
-                )}
-                {/* زر تفعيل البصمة سقط من الرأس المختصر عند إعادة تصميم واجهة
-                    الجوال (v5)، فبقي ظاهراً على الشاشات العريضة ومختفياً على
-                    الهاتف لنفس الحساب. نعيده هنا بنفس شرط الرأس الكلاسيكي. */}
-                {!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession &&
-                  !isSafeExamBrowserSession() && (
-                    <button
-                      type="button"
-                      title="تفعيل الدخول بالبصمة لهذا الجهاز"
-                      aria-label="تفعيل الدخول بالبصمة لهذا الجهاز"
-                      onClick={registerPasskeyForCurrentSession}
-                      disabled={passkeyBusy}
-                      className="miras-zero-action-btn"
-                    >
-                      {passkeyBusy ? (
-                        <MirasLoader size={20} role="current" label="جارٍ التنفيذ…" />
-                      ) : (
-                        <Fingerprint className="h-5 w-5" />
-                      )}
-                    </button>
-                  )}
                 {shouldShowTeacherImportantNotificationsButton && (
                   <button
                     type="button"
@@ -39811,15 +39819,15 @@ ${rows
                     )}
                   </button>
                 )}
-                <button
-                  type="button"
-                  title="خروج"
-                  aria-label="خروج"
-                  onClick={secureLogout}
-                  className="miras-zero-action-btn miras-zero-action-logout"
-                >
-                  <LogOut className="h-5 w-5" />
-                </button>
+                <AccountMenu
+                  name={teacherSession?.name || "حساب المعلم"}
+                  roleLabel={demoActive ? "بيئة تجريبية" : "حساب المعلم"}
+                  themePref={themePref}
+                  onThemePref={chooseThemePref}
+                  items={buildAccountMenuItems("teacher")}
+                  logout={{ key: "logout", label: "تسجيل الخروج", icon: <LogOut />, onSelect: secureLogout }}
+                  buttonClassName="miras-zero-action-btn"
+                />
               </div>
             </header>
 
@@ -40082,55 +40090,6 @@ ${rows
                         >
                           <Home className="h-5 w-5" />
                         </button>
-                        {demoEnabled && !demoActive && (
-                          <button
-                            type="button"
-                            title="معاينة حساب الطالب التجريبي"
-                            aria-label="معاينة حساب الطالب التجريبي"
-                            onClick={() => void enterDemo("student")}
-                            disabled={demoBusy}
-                            className="student-icon-btn text-indigo-700 relative bg-gradient-to-br from-white to-indigo-50 border-indigo-100 transition-all duration-200 disabled:opacity-60"
-                          >
-                            {demoBusy ? <MirasLoader size={18} role="current" label="" /> : <Eye className="h-5 w-5" />}
-                          </button>
-                        )}
-                        {(
-                          <button
-                            type="button"
-                            title={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                            aria-label={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                            onClick={toggleTheme}
-                            className="student-icon-btn text-slate-700 relative bg-gradient-to-br from-white to-slate-50 border-slate-200 transition-all duration-200"
-                          >
-                            {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-                          </button>
-                        )}
-                        {!isAppStandalone && (
-                          <button
-                            title={installStoreUrl() ? "حمّل تطبيق مِراس" : "تثبيت منصة مِراس على هذا الجهاز"}
-                            aria-label={installStoreUrl() ? "حمّل تطبيق مِراس" : "تثبيت مِراس على جهازك"}
-                            onClick={triggerPwaInstallation}
-                            className="student-icon-btn text-indigo-600 bg-gradient-to-br from-white to-indigo-50/50 border-indigo-100 hover:text-indigo-800 relative shadow-sm pwa-glowing-btn"
-                          >
-                            <Smartphone className="h-5 w-5 text-indigo-600" />
-                          </button>
-                        )}
-                        {!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession &&
-                          !isSafeExamBrowserSession() && (
-                            <button
-                              title="تفعيل الدخول بالبصمة لهذا الجهاز"
-                              aria-label="تفعيل الدخول بالبصمة لهذا الجهاز"
-                              onClick={registerPasskeyForCurrentSession}
-                              disabled={passkeyBusy}
-                              className="student-icon-btn text-emerald-700 relative bg-gradient-to-br from-white to-emerald-50 border-emerald-100 transition-all duration-200 disabled:opacity-60"
-                            >
-                              {passkeyBusy ? (
-                                <MirasLoader size={20} role="current" label="جارٍ التنفيذ…" />
-                              ) : (
-                                <Fingerprint className="h-5 w-5" />
-                              )}
-                            </button>
-                          )}
                         {shouldShowTeacherImportantNotificationsButton && (
                           <div
                             className="relative flex items-center shrink-0"
@@ -40162,13 +40121,15 @@ ${rows
                             </button>
                           </div>
                         )}
-                        <button
-                          title="خروج"
-                          onClick={secureLogout}
-                          className="student-icon-btn text-rose-600 relative bg-gradient-to-br from-white to-rose-50 border-slate-200 hover:text-rose-800 transition-all duration-200"
-                        >
-                          <LogOut className="h-5 w-5" />
-                        </button>
+                        <AccountMenu
+                          name={teacherSession?.name || "حساب المعلم"}
+                          roleLabel={demoActive ? "بيئة تجريبية" : "حساب المعلم"}
+                          themePref={themePref}
+                          onThemePref={chooseThemePref}
+                          items={buildAccountMenuItems("teacher")}
+                          logout={{ key: "logout", label: "تسجيل الخروج", icon: <LogOut />, onSelect: secureLogout }}
+                          buttonClassName="student-icon-btn"
+                        />
                       </div>
                     </div>
                   </div>
