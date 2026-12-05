@@ -5727,6 +5727,21 @@ export default function App() {
     setDockQuickMenu(null);
     openTeacherTab(tab);
   };
+  // جسر تطبيق Apple الأصلي (apple/ios/App/App/NativeShell.swift): شريط التبويبات
+  // الأصلي يقرأ التبويب المفتوح من html[data-miras-teacher-tab] ويفتح «الرئيسية»
+  // بالدالة نفسها التي يستدعيها زرّها في الترويسة. لا أثر له في المتصفح.
+  const openTeacherDockTabRef = useRef(openTeacherDockTab);
+  openTeacherDockTabRef.current = openTeacherDockTab;
+  useEffect(() => {
+    const w = window as any;
+    w.__mirasNative = { openTab: (tab: typeof teacherTab) => openTeacherDockTabRef.current(tab) };
+    return () => {
+      if (w.__mirasNative?.openTab) delete w.__mirasNative;
+    };
+  }, []);
+  useEffect(() => {
+    document.documentElement.setAttribute("data-miras-teacher-tab", teacherTab);
+  }, [teacherTab]);
   const openTeacherSmartSearchBox = () => {
     setDockQuickMenu(null);
     expandTeacherDockNow();
@@ -29117,6 +29132,7 @@ ${rows
           aria-current={active ? "page" : undefined}
           onClick={opts.onClick}
           className={`miras-dock-item${active ? " is-active" : ""}${opts.extraClass ? " " + opts.extraClass : ""}`}
+          data-dock-id={opts.tab}
           {...(opts.reveal ? { "data-reveal-target": opts.reveal } : {})}
           {...(opts.handlers ?? {})}
         >
