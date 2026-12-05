@@ -11,7 +11,6 @@ import {
   requestNativePushPermission,
 } from "./src/native-push";
 import { detectInstallPlatform, installStoreUrl, shouldShowManualInstallBanner } from "./src/shared/install-banner";
-import { isReviewDemoEntryNumber } from "./src/shared/review-demo-entry";
 import { groupSecurityNotifications } from "./src/shared/security-notification-groups";
 import { isPlatformUpdating, showUpdatingNotice, updatingJsonResponse } from "./src/shared/updating-notice";
 import { studentSubmissionDisplayText } from "./src/shared/submission-display-text";
@@ -1795,7 +1794,7 @@ const MirasTeacherMetricCard = ({ label, value, icon: Icon, alert = false, ratio
     >
       <div className="relative z-10 flex flex-row-reverse items-center justify-between gap-3">
         <div className="min-w-0 text-right">
-          <span className="block text-[11px] font-bold leading-[1.45] text-slate-500">
+          <span className="block text-[12px] font-bold leading-[1.45] text-slate-500">
             {label}
           </span>
           <span data-miras-literal="true" className="miras-metric-value mt-0.5 block text-[1.65rem] font-black leading-tight tracking-tight text-slate-950">
@@ -2638,8 +2637,8 @@ function TourRow({
       className="flex items-center gap-2.5 rounded-[var(--miras-r-md)] bg-white/8 px-2.5 py-2"
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} />
-      <span className="min-w-0 flex-1 truncate text-[11px] font-bold text-white/90">{label}</span>
-      <span className="shrink-0 text-[10px] font-bold tabular-nums text-white/70">{meta}</span>
+      <span className="min-w-0 flex-1 truncate text-[12px] font-bold text-white/90">{label}</span>
+      <span className="shrink-0 text-[12px] font-bold tabular-nums text-white/70">{meta}</span>
     </motion.div>
   );
 }
@@ -2655,11 +2654,11 @@ function TourChip({ code, state, delay = 0 }: { code: string; state: "on" | "off
           : "border-white/15 bg-white/8"
       }`}
     >
-      <span className="font-mono text-[11px] font-bold tracking-wider text-white/90">{code}</span>
+      <span className="font-mono text-[12px] font-bold tracking-wider text-white/90">{code}</span>
       {state === "on" ? (
         <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
       ) : (
-        <span className="text-[10px] font-bold text-white/70">جاهز</span>
+        <span className="text-[12px] font-bold text-white/70">جاهز</span>
       )}
     </motion.div>
   );
@@ -2669,8 +2668,8 @@ const tourVisuals = {
   roster: (
     <TourCard>
       <div className="mb-2.5 flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-bold text-white/60">كشف الطلبة</span>
-        <span className="rounded-full bg-white/12 px-2 py-0.5 text-[9px] font-bold text-white/70">28</span>
+        <span className="text-[12px] font-bold text-white/60">كشف الطلبة</span>
+        <span className="rounded-full bg-white/12 px-2 py-0.5 text-[12px] font-bold text-white/70">28</span>
       </div>
       <div className="space-y-1.5">
         <TourRow label="طالب تجريبي" meta="2021" tone="done" delay={0.05} />
@@ -2682,8 +2681,8 @@ const tourVisuals = {
   codes: (
     <TourCard>
       <div className="mb-2.5 flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-bold text-white/60">مفاتيح الدخول</span>
-        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-300">
+        <span className="text-[12px] font-bold text-white/60">مفاتيح الدخول</span>
+        <span className="inline-flex items-center gap-1 text-[12px] font-bold text-emerald-300">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> 3 مُفعّلة
         </span>
       </div>
@@ -2698,8 +2697,8 @@ const tourVisuals = {
   live: (
     <TourCard>
       <div className="mb-2.5 flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-bold text-white/60">حركة الاختبار</span>
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/30 px-1.5 py-0.5 text-[10px] font-bold text-amber-200">
+        <span className="text-[12px] font-bold text-white/60">حركة الاختبار</span>
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/30 px-1.5 py-0.5 text-[12px] font-bold text-amber-200">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-300" /> مباشر
         </span>
       </div>
@@ -2730,9 +2729,9 @@ const tourVisuals = {
           <Check className="h-5 w-5 text-emerald-300" />
         </motion.div>
         <p className="mt-2.5 font-mono text-[13px] font-bold tracking-[0.15em] text-white">MR-7K2A</p>
-        <p className="mt-1 text-[9px] font-bold text-emerald-200/80">تم التفعيل على هذا الجهاز</p>
+        <p className="mt-1 text-[12px] font-bold text-emerald-200/80">تم التفعيل على هذا الجهاز</p>
       </div>
-      <div className="mt-2 flex items-center justify-center gap-1.5 text-[9px] font-bold text-white/50">
+      <div className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-bold text-white/50">
         <Lock className="h-3 w-3" /> مرتبط باسمك ومقررك
       </div>
     </TourCard>
@@ -2740,8 +2739,8 @@ const tourVisuals = {
   tasks: (
     <TourCard>
       <div className="mb-2.5 flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-bold text-white/60">مهامّي</span>
-        <span className="rounded-full bg-white/12 px-2 py-0.5 text-[9px] font-bold text-white/70">3</span>
+        <span className="text-[12px] font-bold text-white/60">مهامّي</span>
+        <span className="rounded-full bg-white/12 px-2 py-0.5 text-[12px] font-bold text-white/70">3</span>
       </div>
       <div className="space-y-1.5">
         <TourRow label="اختبار الوحدة الثانية" meta="غداً" tone="live" delay={0.05} />
@@ -2753,8 +2752,8 @@ const tourVisuals = {
   progress: (
     <TourCard>
       <div className="mb-3 flex items-center justify-between px-0.5">
-        <span className="text-[10px] font-bold text-white/60">تقدّمي</span>
-        <span className="text-[9px] font-bold text-emerald-300">7 من 10</span>
+        <span className="text-[12px] font-bold text-white/60">تقدّمي</span>
+        <span className="text-[12px] font-bold text-emerald-300">7 من 10</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-white/12">
         <motion.div
@@ -2859,7 +2858,7 @@ function RoleOnboardingOverlay({
             <div className="miras-tour-grid absolute inset-0" aria-hidden="true" />
 
             <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white/90 backdrop-blur">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[12px] font-bold text-white/90 backdrop-blur">
                 <MirasMark className="h-3.5 w-3.5" />
                 جولة {label}
               </span>
@@ -2891,7 +2890,7 @@ function RoleOnboardingOverlay({
             </div>
 
             <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="font-mono text-[11px] font-bold text-white/55">
+              <span className="font-mono text-[12px] font-bold text-white/55">
                 <bdi dir="ltr">
                   {index + 1} / {steps.length}
                 </bdi>
@@ -2903,7 +2902,7 @@ function RoleOnboardingOverlay({
           {/* النص */}
           <div className="relative flex flex-1 flex-col justify-between bg-white p-6 [@media(max-height:700px)]:p-4 text-slate-950 sm:p-9">
             <div className="flex flex-1 flex-col justify-center">
-              <div className="mb-4 inline-flex max-w-fit items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-bold text-slate-600">
+              <div className="mb-4 inline-flex max-w-fit items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-[12px] font-bold text-slate-600">
                 {name || "مِراس"}
               </div>
 
@@ -2915,7 +2914,7 @@ function RoleOnboardingOverlay({
                   exit={{ opacity: 0, x: -22 }}
                   transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                 >
-                  <span className="text-[11px] font-bold text-indigo-700">
+                  <span className="text-[12px] font-bold text-indigo-700">
                     {active.kicker}
                   </span>
                   <h2 className="mt-2 text-[1.75rem] [@media(max-height:700px)]:text-[1.5rem] font-black leading-[1.32] text-slate-950 sm:text-[2.1rem]">
@@ -5369,7 +5368,7 @@ export default function App() {
                     <span className="text-[13px] font-bold text-slate-500">
                       لا نتائج لـ «{cmdkQuery}»
                     </span>
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-[12px] font-medium text-slate-500">
                       جرّب اسم الطالب بالعربي أو الإنجليزي — البحث يفهم الاثنين
                     </span>
                   </div>
@@ -5379,7 +5378,7 @@ export default function App() {
                     <span className="text-[13px] font-bold text-slate-600">
                       ابحث عن أي شيء في مِراس
                     </span>
-                    <span className="text-[11px] font-medium leading-6 text-slate-500">
+                    <span className="text-[12px] font-medium leading-6 text-slate-500">
                       طالب · مقرر · كود · تسليم — أو اكتب أمراً مثل «تفعيل» أو «توليد»
                     </span>
                   </div>
@@ -5716,7 +5715,7 @@ export default function App() {
       <span
         title={`${count.toLocaleString("en-US")} إجمالي`}
         aria-hidden="true"
-        className={`miras-dock-badge pointer-events-none absolute -right-1 -top-1 z-10 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full px-1 text-[8px] font-black text-white shadow-md ring-2 ring-white ${tone}`}
+        className={`miras-dock-badge pointer-events-none absolute -right-1 -top-1 z-10 flex h-[1.1rem] min-w-[1.1rem] items-center justify-center rounded-full px-1 text-[12px] font-black text-white shadow-md ring-2 ring-white ${tone}`}
       >
         <span className="relative tabular-nums" dir="ltr">{count > 99 ? "99+" : count.toLocaleString("en-US")}</span>
       </span>
@@ -12151,7 +12150,7 @@ export default function App() {
         }`}
         aria-live="polite"
       >
-        <div className="flex items-center justify-between gap-3 text-[10px] font-bold">
+        <div className="flex items-center justify-between gap-3 text-[12px] font-bold">
           <span className="min-w-0 truncate">{uploadStatusFileName || "ملف"}</span>
           <span className="shrink-0 text-[15px] font-black tabular-nums text-amber-500">
             {uploadProgress > 0 ? `${uploadProgress}%` : phaseLabel}
@@ -12334,11 +12333,11 @@ export default function App() {
                     >
                       {fileName}
                     </p>
-                    <p className="mt-0.5 text-[10px] font-medium text-slate-400">
+                    <p className="mt-0.5 text-[12px] font-medium text-slate-400">
                       {typeLabel} • {formattedSize}
                     </p>
                     {!canPreviewAttachment && (
-                      <p className="mt-1 text-[10px] font-bold leading-4 text-rose-600">
+                      <p className="mt-1 text-[12px] font-bold leading-4 text-rose-600">
                         تعذر تحميل المرفق من الخادم.
                       </p>
                     )}
@@ -18568,14 +18567,8 @@ ${rows
       setErrorMsg("اكتب رقمك الجامعي أولاً.");
       return;
     }
-    // رمز مراجع آبل المحجوز (نص عشوائي طويل): يفتح الصندوق التجريبي المعزول مباشرةً بلا حساب ولا
-    // استعلام عن كشف حقيقي (الخادم يرفض تسجيل هذا الرقم لأي طالب أصلاً).
-    if (isReviewDemoEntryNumber(identity)) {
-      if (!demoBusy) void enterDemo();
-      return;
-    }
     // بريد الأستاذ لا يمر بكشف ولا تسجيل: كلمة المرور مباشرة.
-    if (/[A-Za-z@.]/.test(identity)) {
+    if (/[@.]/.test(identity)) {
       setLoginGreetingName("");
       setLoginStep("password");
       return;
@@ -18587,6 +18580,18 @@ ${rows
         { cache: "no-store" },
       );
       const data = await resp.json().catch(() => ({}));
+      // رمز مراجع آبل السري يعرفه الخادم وحده (MIRAS_REVIEW_DEMO_CODE)؛ إن طابقه
+      // يفتح الصندوق التجريبي المعزول بلا حساب ولا كشف حقيقي.
+      if (resp.ok && data.status === "demo") {
+        if (!demoBusy) void enterDemo();
+        return;
+      }
+      // نص بحروف ليس رقماً جامعياً ولا الرمز: يُعامَل كاسم دخول بكلمة مرور كما كان.
+      if (/[A-Za-z]/.test(identity)) {
+        setLoginGreetingName("");
+        setLoginStep("password");
+        return;
+      }
       if (resp.ok && data.status === "account") {
         setLoginGreetingName(String(data.firstName || ""));
         setLoginStep("password");
@@ -23053,11 +23058,11 @@ ${rows
                 <span className="truncate text-[13px] font-bold text-slate-900">
                   {studentName}
                 </span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${passwordResetStatusClass(status)}`}>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[12px] font-bold ${passwordResetStatusClass(status)}`}>
                   {passwordResetStatusLabel(status)}
                 </span>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-bold text-slate-400">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] font-bold text-slate-400">
                 <span className="font-mono text-slate-600">{req.studentId || "-"}</span>
                 <span className="miras-m-wrap2 truncate" title={courseLabelForResetRequest(req)}>{courseLabelForResetRequest(req)}</span>
                 <span className="font-mono">{formatKwDateTime(req.requestedAt || req.timestamp)}</span>
@@ -23068,9 +23073,9 @@ ${rows
         </button>
         {isOpen && (
           <div className="border-t border-amber-50 px-3.5 pb-3 pt-2">
-            <div className="mb-2 flex justify-start"><button type="button" onClick={() => setOpenAuditGroups((prev) => ({ ...prev, [groupKey]: false }))} className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-slate-500 hover:bg-slate-50" aria-label="إغلاق تفاصيل الطلب"><X className="h-3.5 w-3.5" /> إغلاق</button></div>
-            <p className="mb-2 text-[10px] font-medium text-slate-500">رابط مؤقت لمرة واحدة، يعمل من أي جهاز ولا يغيّر الجهاز الموثوق.</p>
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-500 sm:grid-cols-4">
+            <div className="mb-2 flex justify-start"><button type="button" onClick={() => setOpenAuditGroups((prev) => ({ ...prev, [groupKey]: false }))} className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold text-slate-500 hover:bg-slate-50" aria-label="إغلاق تفاصيل الطلب"><X className="h-3.5 w-3.5" /> إغلاق</button></div>
+            <p className="mb-2 text-[12px] font-medium text-slate-500">رابط مؤقت لمرة واحدة، يعمل من أي جهاز ولا يغيّر الجهاز الموثوق.</p>
+            <div className="grid grid-cols-2 gap-2 text-[12px] font-bold text-slate-500 sm:grid-cols-4">
               <div className="rounded-2xl bg-slate-50 px-3 py-2"><span className="block text-slate-400">الرقم</span><span className="mt-1 block font-mono text-slate-900">{req.studentId || "-"}</span></div>
               <div className="order-first col-span-2 rounded-2xl bg-slate-50 px-3 py-2 sm:order-none sm:col-span-1"><span className="block text-slate-400">المقرر</span><span className="mt-1 block break-words text-slate-700 sm:truncate" title={courseLabelForResetRequest(req)}>{courseLabelForResetRequest(req)}</span></div>
               <div className="rounded-2xl bg-slate-50 px-3 py-2"><span className="block text-slate-400">الطلب</span><span className="mt-1 block font-mono text-slate-700">{formatKwDateTime(req.requestedAt || req.timestamp)}</span></div>
@@ -31542,7 +31547,7 @@ ${rows
           </h3>
         </div>
         <div className="flex items-center gap-2">
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">
+          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700">
             {filteredCourseStudentDirectory.length} /{" "}
             {courseStudentDirectory.length} طالب
           </span>
@@ -31665,7 +31670,7 @@ ${rows
                       {(manualStudentResolvedName ||
                         manualStudentLookupBusy) && (
                         <p
-                          className={`text-[10px] font-bold ${manualStudentResolvedName ? "text-emerald-700" : "text-indigo-500"}`}
+                          className={`text-[12px] font-bold ${manualStudentResolvedName ? "text-emerald-700" : "text-indigo-500"}`}
                         >
                           {manualStudentResolvedName
                             ? "تم جلب الاسم تلقائياً من سجلات النظام."
@@ -31675,7 +31680,7 @@ ${rows
                       {manualStudentWasRemoved && (
                         <span
                           title="إضافة جديدة نظيفة"
-                          className="inline-flex items-center gap-1 rounded-full border border-violet-100 bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-700"
+                          className="inline-flex items-center gap-1 rounded-full border border-violet-100 bg-violet-50 px-2 py-1 text-[12px] font-bold text-violet-700"
                         >
                           <Sparkles className="h-3 w-3" />
                           نظيفة
@@ -31864,12 +31869,12 @@ ${rows
                   </select>
                 </label>
               </div>
-              <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-700">
+              <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[12px] font-bold text-amber-700">
                 سيتم تجاهل الصف الأول من ملف Excel باعتباره صف عناوين، كما سيتم
                 تجاوز أي صف لاحق غير مكتمل دون إيقاف الاستيراد.
               </div>
               <div
-                className={`rounded-2xl border px-4 py-3 text-[11px] font-bold ${allowedExcelImportPreview.error ? "border-rose-100 bg-rose-50 text-rose-700" : "border-emerald-100 bg-emerald-50 text-emerald-700"}`}
+                className={`rounded-2xl border px-4 py-3 text-[12px] font-bold ${allowedExcelImportPreview.error ? "border-rose-100 bg-rose-50 text-rose-700" : "border-emerald-100 bg-emerald-50 text-emerald-700"}`}
               >
                 عدد الطلبة الجاهزين للاستيراد:{" "}
                 {allowedExcelImportPreview.parsed.length} طالب
@@ -31908,14 +31913,14 @@ ${rows
 
           <div className="rounded-3xl border border-slate-100 bg-slate-50 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="text-[11px] font-bold text-slate-700">
+              <span className="text-[12px] font-bold text-slate-700">
                 أسماء الطلبة
               </span>
               <select
                 aria-label="تصفية الأسماء حسب التسجيل"
                 value={studentDirectoryStatus}
                 onChange={(e) => setStudentDirectoryStatus(e.target.value)}
-                className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold"
+                className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold"
               >
                 <option value="all">الكل</option>
                 <option value="roster">لم يسجّل بعد</option>
@@ -31927,7 +31932,7 @@ ${rows
                   value={studentDirectorySearch}
                   onChange={(e) => setStudentDirectorySearch(e.target.value)}
                   placeholder="بحث بالاسم أو الرقم"
-                  className="w-full rounded-2xl border border-slate-200 bg-white py-2 pl-3 pr-9 text-[11px] font-bold outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-2xl border border-slate-200 bg-white py-2 pl-3 pr-9 text-[12px] font-bold outline-none focus:ring-2 focus:ring-indigo-100"
                 />
               </div>
             </div>
@@ -31960,7 +31965,7 @@ ${rows
                           {String(row.name || "").trim().charAt(0) || "•"}
                         </span>
                         <div className="miras-roster-id">
-                          <label className="miras-roster-label text-[10px] font-bold text-indigo-500 block mb-1">
+                          <label className="miras-roster-label text-[12px] font-bold text-indigo-500 block mb-1">
                             الرقم الجامعي
                           </label>
                           <div className="font-mono text-base font-black text-indigo-700">
@@ -31985,7 +31990,7 @@ ${rows
                         </div>
 
                         <div className="miras-roster-name">
-                          <label className="miras-roster-label text-[10px] font-bold text-slate-400 block mb-1">
+                          <label className="miras-roster-label text-[12px] font-bold text-slate-400 block mb-1">
                             اسم الطالب
                           </label>
                           <div className="text-[15px] font-black text-slate-800 break-words [overflow-wrap:anywhere]">
@@ -32007,7 +32012,7 @@ ${rows
                           <div>
                             {!isEditing && (
                               <span
-                                className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold ${row.isSuspended ? "bg-amber-50 text-amber-700" : row.registered ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
+                                className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${row.isSuspended ? "bg-amber-50 text-amber-700" : row.registered ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
                               >
                                 {row.isSuspended
                                   ? "موقوف بالمقرر"
@@ -33136,7 +33141,7 @@ ${rows
                           <article data-miras-literal="true" className="mt-3 overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-br from-white via-white to-indigo-50/60 shadow-sm" dir="rtl">
                             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-50 px-4 py-3">
                               <div className="flex items-center gap-2"><span className="grid h-9 w-9 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Key className="h-4 w-4" /></span><code dir="ltr" className="font-mono text-xs font-black tracking-wide text-indigo-700">{teacherCodeLookupResult.code}</code></div>
-                              <span className={`rounded-full px-3 py-1.5 text-[10px] font-black ${String(teacherCodeLookupResult.state).includes("صالح") || String(teacherCodeLookupResult.state).includes("مُفعّل") ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{teacherCodeLookupResult.state}</span>
+                              <span className={`rounded-full px-3 py-1.5 text-[12px] font-black ${String(teacherCodeLookupResult.state).includes("صالح") || String(teacherCodeLookupResult.state).includes("مُفعّل") ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{teacherCodeLookupResult.state}</span>
                             </div>
                             {(() => {
                               // كتابة بحرف يشبه رقماً (Z↔2 مثلاً) تُصحَّح في الخادم؛ هنا
@@ -33151,8 +33156,8 @@ ${rows
                               let bodyIndex = 0;
                               return (
                                 <div className="flex flex-wrap items-center gap-2 border-b border-indigo-50 bg-sky-50/70 px-4 py-2" dir="rtl">
-                                  <span className="text-[10px] font-bold text-sky-700">ما أدخلته:</span>
-                                  <code dir="ltr" className="font-mono text-[11px] font-black tracking-wide text-sky-800">
+                                  <span className="text-[12px] font-bold text-sky-700">ما أدخلته:</span>
+                                  <code dir="ltr" className="font-mono text-[12px] font-black tracking-wide text-sky-800">
                                     {[...formatJoinCode(typed)].map((ch, i) => {
                                       if (!/[A-Z0-9]/.test(ch)) return <span key={i}>{ch}</span>;
                                       const mismatch = real[bodyIndex] !== ch;
@@ -33162,15 +33167,15 @@ ${rows
                                         : <span key={i}>{ch}</span>;
                                     })}
                                   </code>
-                                  <span className="text-[10px] font-semibold text-sky-600">صُحّح تلقائياً — الحرف المظلّل مكتوب بشكل مشابه (Z↔2، S↔5، B↔8، G↔6)</span>
+                                  <span className="text-[12px] font-semibold text-sky-600">صُحّح تلقائياً — الحرف المظلّل مكتوب بشكل مشابه (Z↔2، S↔5، B↔8، G↔6)</span>
                                 </div>
                               );
                             })()}
                             <div className="grid gap-2 p-3 sm:grid-cols-2">
-                              <div className="rounded-2xl bg-white/90 px-3 py-2.5 sm:col-span-2"><span className="block text-[9px] font-bold text-slate-400">الطالب</span><p className="mt-1 text-xs font-black text-slate-900">{teacherCodeLookupResult.studentName || "غير مرتبط بطالب"}</p><div className="mt-1 flex flex-wrap gap-2 text-[10px] font-semibold text-slate-500">{teacherCodeLookupResult.studentId && <span>جامعي: <bdi className="font-mono">{teacherCodeLookupResult.studentId}</bdi></span>}{teacherCodeLookupResult.civilId && <span>مدني: <bdi className="font-mono">{teacherCodeLookupResult.civilId}</bdi></span>}</div></div>
-                              {teacherCodeLookupResult.activated !== false && <div className="rounded-2xl bg-white/90 px-3 py-2.5"><span className="block text-[9px] font-bold text-slate-400">المقرر / الشعبة</span><p className="mt-1 text-[11px] font-bold text-slate-800">{teacherCodeLookupResult.courseName}{teacherCodeLookupResult.sectionCode && stripOwnerEmailFromCourseCode(teacherCodeLookupResult.sectionCode) !== teacherCodeLookupResult.courseName ? ` • ${stripOwnerEmailFromCourseCode(teacherCodeLookupResult.sectionCode)}` : ""}</p></div>}
-                              {teacherCodeLookupResult.activated !== false && teacherCodeLookupResult.semester && <div className="rounded-2xl bg-white/90 px-3 py-2.5"><span className="block text-[9px] font-bold text-slate-400">الفصل</span><p className="mt-1 text-[11px] font-bold text-slate-800">{teacherCodeLookupResult.semester}</p></div>}
-                              {teacherCodeLookupResult.activated !== false && teacherCodeLookupResult.teacherName && !!otherTeacherLabel(courseOwnerEmail(teacherCodeLookupResult.sectionCode || "")) && <div className="rounded-2xl bg-white/90 px-3 py-2.5 sm:col-span-2"><span className="block text-[9px] font-bold text-slate-400">الأستاذ</span><p className="mt-1 text-[11px] font-bold text-slate-800">{teacherCodeLookupResult.teacherName}</p></div>}
+                              <div className="rounded-2xl bg-white/90 px-3 py-2.5 sm:col-span-2"><span className="block text-[12px] font-bold text-slate-400">الطالب</span><p className="mt-1 text-xs font-black text-slate-900">{teacherCodeLookupResult.studentName || "غير مرتبط بطالب"}</p><div className="mt-1 flex flex-wrap gap-2 text-[12px] font-semibold text-slate-500">{teacherCodeLookupResult.studentId && <span>جامعي: <bdi className="font-mono">{teacherCodeLookupResult.studentId}</bdi></span>}{teacherCodeLookupResult.civilId && <span>مدني: <bdi className="font-mono">{teacherCodeLookupResult.civilId}</bdi></span>}</div></div>
+                              {teacherCodeLookupResult.activated !== false && <div className="rounded-2xl bg-white/90 px-3 py-2.5"><span className="block text-[12px] font-bold text-slate-400">المقرر / الشعبة</span><p className="mt-1 text-[12px] font-bold text-slate-800">{teacherCodeLookupResult.courseName}{teacherCodeLookupResult.sectionCode && stripOwnerEmailFromCourseCode(teacherCodeLookupResult.sectionCode) !== teacherCodeLookupResult.courseName ? ` • ${stripOwnerEmailFromCourseCode(teacherCodeLookupResult.sectionCode)}` : ""}</p></div>}
+                              {teacherCodeLookupResult.activated !== false && teacherCodeLookupResult.semester && <div className="rounded-2xl bg-white/90 px-3 py-2.5"><span className="block text-[12px] font-bold text-slate-400">الفصل</span><p className="mt-1 text-[12px] font-bold text-slate-800">{teacherCodeLookupResult.semester}</p></div>}
+                              {teacherCodeLookupResult.activated !== false && teacherCodeLookupResult.teacherName && !!otherTeacherLabel(courseOwnerEmail(teacherCodeLookupResult.sectionCode || "")) && <div className="rounded-2xl bg-white/90 px-3 py-2.5 sm:col-span-2"><span className="block text-[12px] font-bold text-slate-400">الأستاذ</span><p className="mt-1 text-[12px] font-bold text-slate-800">{teacherCodeLookupResult.teacherName}</p></div>}
                             </div>
                           </article>
                         )}
@@ -33188,7 +33193,7 @@ ${rows
           يخصّ طالباً حقيقياً — ومعها زرّا إعادة التعيين والخروج. */}
       {demoActive && (
         <div className={`miras-demo-bar${demoBarOpen ? " is-open" : ""} fixed inset-x-0 top-0 z-[200600] flex justify-center pointer-events-none`}>
-          <div className="pointer-events-auto mt-2 flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1.5 text-[11px] font-black text-amber-900 shadow-lg backdrop-blur">
+          <div className="pointer-events-auto mt-2 flex items-center gap-2 rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1.5 text-[12px] font-black text-amber-900 shadow-lg backdrop-blur">
             {/* أيقونات بلا كلام: الشريط وسمٌ هادئ فوق شاشةٍ تُعرض على جهة، والنصّ
                 فيه يسرق النظر من المنتج نفسه. والمعنى يصل من الأيقونة، ويبقى
                 كاملاً لقارئ الشاشة في `aria-label` و`title`. */}
@@ -33263,7 +33268,7 @@ ${rows
           style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
           role="status"
         >
-          <p className="rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1 text-center text-[11px] font-black leading-5 text-amber-900 shadow">
+          <p className="rounded-full border border-amber-300 bg-amber-100/95 px-3 py-1 text-center text-[12px] font-black leading-5 text-amber-900 shadow">
             عرض تجريبي ببيانات وهمية — لا يُحفظ شيء ولا يصل لأي معلّم
           </p>
         </div>
@@ -33297,7 +33302,7 @@ ${rows
             {(publicLoginApproval.phase === "ready" ||
               publicLoginApproval.phase === "verifying") && (
               <div className="mt-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[12px] font-bold text-emerald-700">
                   <Lock className="h-3.5 w-3.5" />
                   موافقة آمنة من هاتفك
                 </span>
@@ -33323,7 +33328,7 @@ ${rows
                       <Laptop className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] font-bold text-slate-400">
+                      <p className="text-[12px] font-bold text-slate-400">
                         الجهاز الذي يطلب الدخول
                       </p>
                       <p className="mt-1 truncate text-[13px] font-bold text-slate-900">
@@ -33332,7 +33337,7 @@ ${rows
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between rounded-2xl border border-indigo-100 bg-white px-4 py-3">
-                    <span className="text-[11px] font-bold text-slate-500">
+                    <span className="text-[12px] font-bold text-slate-500">
                       طابق هذا الرمز مع الكمبيوتر
                     </span>
                     <strong
@@ -33347,7 +33352,7 @@ ${rows
                 {publicLoginApproval.error && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[11px] font-bold leading-5 text-amber-800"
+                    className="mt-4 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[12px] font-bold leading-5 text-amber-800"
                   >
                     {publicLoginApproval.error}
                   </p>
@@ -33368,7 +33373,7 @@ ${rows
                     ? "جارٍ التحقق…"
                     : "موافقة بالبصمة أو Face ID"}
                 </button>
-                <p className="mt-3 text-[10px] font-bold leading-5 text-slate-400">
+                <p className="mt-3 text-[12px] font-bold leading-5 text-slate-400">
                   إذا لم تكن أنت من بدأ الطلب، أغلق هذه الصفحة ولا توافق.
                 </p>
               </div>
@@ -33478,7 +33483,7 @@ ${rows
             {(publicDeviceLogin.phase === "waiting" ||
               publicDeviceLogin.phase === "connecting") && (
               <>
-                <p className="mt-2 text-[11px] font-bold leading-5 text-slate-500">
+                <p className="mt-2 text-[12px] font-bold leading-5 text-slate-500">
                   افتح كاميرا هاتفك الشخصي وامسح الرمز، ثم وافق بالبصمة.
                 </p>
                 <div className="mx-auto mt-5 w-fit rounded-[var(--miras-r-xl)] border border-slate-100 bg-white p-3 miras-shadow-2">
@@ -33489,7 +33494,7 @@ ${rows
                   />
                 </div>
                 <div className="mx-auto mt-4 flex max-w-[15rem] items-center justify-between rounded-2xl border border-indigo-100 bg-indigo-50/70 px-4 py-3">
-                  <span className="text-right text-[10px] font-bold leading-4 text-indigo-800">
+                  <span className="text-right text-[12px] font-bold leading-4 text-indigo-800">
                     رمز المطابقة
                   </span>
                   <strong
@@ -33499,7 +33504,7 @@ ${rows
                     {publicDeviceLogin.pairingCode}
                   </strong>
                 </div>
-                <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-bold text-slate-400">
+                <div className="mt-4 flex items-center justify-center gap-2 text-[12px] font-bold text-slate-400">
                   {publicDeviceLogin.phase === "connecting" ? (
                     <>
                       <MirasLoader
@@ -33800,7 +33805,7 @@ ${rows
             .miras-app-teacher-root.miras-teacher-viewport-v5 .teacher-command-header .miras-teacher-heading-block > div:first-child {
               margin-bottom: .3rem !important;
               padding: .17rem .54rem !important;
-              font-size: .61rem !important;
+              font-size: .75rem !important;
               line-height: 1.1 !important;
               max-width: min(72vw, 17rem) !important;
             }
@@ -33906,7 +33911,7 @@ ${rows
             border: 1px solid rgba(16,185,129,.22);
             background: rgba(236,253,245,.92);
             color: #047857;
-            font-size: .7rem;
+            font-size: .75rem;
             font-weight: 900;
             line-height: 1.1;
             white-space: nowrap;
@@ -33986,7 +33991,7 @@ ${rows
             border-radius: .92rem;
           }
           .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-zero-name-pill {
-            font-size: .64rem;
+            font-size: .75rem;
             max-width: 62vw;
           }
         }
@@ -34451,7 +34456,7 @@ ${rows
           داخل شريحة الحساب (نقطة بلا كلام، والضغط يُظهر الحالة بأناقة). */}
       {connectionPopoverOpen && studentSession && !teacherSession && (
         <div
-          className="miras-connection-status-popover fixed left-1/2 z-[125] inline-flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200/80 bg-white/96 px-3.5 py-2 text-[10px] font-bold text-slate-700 miras-shadow-2 backdrop-blur-xl"
+          className="miras-connection-status-popover fixed left-1/2 z-[125] inline-flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200/80 bg-white/96 px-3.5 py-2 text-[12px] font-bold text-slate-700 miras-shadow-2 backdrop-blur-xl"
           style={{ top: "max(0.8rem, calc(env(safe-area-inset-top, 0px) + 0.45rem))" }}
           role="status"
           aria-live="polite"
@@ -34488,7 +34493,7 @@ ${rows
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3 text-right">
-              <div className="inline-flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-bold text-indigo-700">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[12px] font-bold text-indigo-700">
                 <QrCode className="h-4 w-4" />
                 {passwordResetQrLink ? "تغيير كلمة المرور" : "كود تفعيل مباشر"}
               </div>
@@ -34506,7 +34511,7 @@ ${rows
             </p>
             <div className="mx-auto mt-4 flex aspect-square w-full max-w-[15rem] items-center justify-center rounded-[var(--miras-r-lg)] border border-slate-100 bg-white p-3 shadow-inner">
               {joinQrBusy ? (
-                <span className="text-[11px] font-bold text-slate-400">
+                <span className="text-[12px] font-bold text-slate-400">
                   جارٍ توليد الكود…
                 </span>
               ) : joinQrSvg ? (
@@ -34515,7 +34520,7 @@ ${rows
                   dangerouslySetInnerHTML={{ __html: joinQrSvg }}
                 />
               ) : (
-                <span className="px-3 text-[11px] font-bold leading-5 text-red-500">
+                <span className="px-3 text-[12px] font-bold leading-5 text-red-500">
                   تعذّر توليد الكود. تحقّق من الاتصال ثم أعد المحاولة.
                 </span>
               )}
@@ -34555,7 +34560,7 @@ ${rows
             <div className="pointer-events-none absolute -left-16 -top-16 h-40 w-40 rounded-full bg-indigo-100/70 blur-3xl" />
             <div className="relative flex items-start justify-between gap-3">
               <div>
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[11px] font-bold text-indigo-700">
+                <div className="inline-flex items-center gap-2 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-1.5 text-[12px] font-bold text-indigo-700">
                   <Camera className="h-4 w-4" />
                   {activationQrScannerTarget === "code-lookup" ? "تحقق من كود" : "مسح كود التفعيل"}
                 </div>
@@ -34582,7 +34587,7 @@ ${rows
               <div className="pointer-events-none absolute inset-8 rounded-[var(--miras-r-lg)] border-2 border-white/80 miras-shadow-4" />
             </div>
             {activationQrScannerStatus && (
-              <div className="mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-center text-[11px] font-bold leading-5 text-indigo-700">
+              <div className="mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-3 py-2 text-center text-[12px] font-bold leading-5 text-indigo-700">
                 {activationQrScannerStatus}
               </div>
             )}
@@ -34599,7 +34604,7 @@ ${rows
             <button
               type="button"
               onClick={() => activationQrFileInputRef.current?.click()}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-4 py-3 text-[11px] font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.99]"
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-4 py-3 text-[12px] font-bold text-slate-700 shadow-sm transition hover:bg-slate-50 active:scale-[0.99]"
             >
               <Camera className="h-4 w-4" />
               اختيار صورة QR
@@ -34640,10 +34645,10 @@ ${rows
                     aria-label="فتح قائمة الطلبة"
                     className="min-w-0 max-w-[150px] sm:max-w-[210px] rounded-xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50/70 px-3 py-1.5 text-right text-slate-900 shadow-sm shrink-0 transition active:scale-[.98]"
                   >
-                    <div className="truncate text-[11.5px] font-black leading-tight">
+                    <div className="truncate text-[12px] font-black leading-tight">
                       {selectedSubmissionDetail.studentName || "طالب"}
                     </div>
-                    <div className="mt-0.5 text-[11px] font-bold text-indigo-400">
+                    <div className="mt-0.5 text-[12px] font-bold text-indigo-400">
                       {selectedSubmissionDetailIndex + 1}/{detailActivitySubmissions.length || 1}
                     </div>
                   </button>
@@ -34657,7 +34662,7 @@ ${rows
                     onChange={(e) => setSubmissionDetailStudentSearch(e.target.value)}
                     placeholder="ابحث عن طالب…"
                     inputMode="search"
-                    className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pr-8 pl-8 text-right text-[11.5px] font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-100"
+                    className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pr-8 pl-8 text-right text-[12px] font-semibold text-slate-800 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-indigo-300 focus:bg-white focus:ring-2 focus:ring-indigo-100"
                   />
                   {submissionDetailStudentSearch && (
                     <button
@@ -34710,7 +34715,7 @@ ${rows
                 <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-slate-400">
                   {submissionDetailStudentSearch || "ابحث عن طالب بالاسم أو الرقم…"}
                 </span>
-                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-bold text-indigo-700 shadow-sm">
+                <span className="shrink-0 rounded-full bg-white px-2.5 py-1 font-mono text-[12px] font-bold text-indigo-700 shadow-sm">
                   {detailStudentRows.length}
                 </span>
               </button>
@@ -34807,7 +34812,7 @@ ${rows
                                 }`}
                               >
                                 {label}
-                                <span className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${studentNavigatorFilter === key ? "bg-white/25" : "bg-slate-100"}`}>
+                                <span className={`rounded-full px-2 py-0.5 font-mono text-[12px] ${studentNavigatorFilter === key ? "bg-white/25" : "bg-slate-100"}`}>
                                   {count}
                                 </span>
                               </button>
@@ -34861,28 +34866,28 @@ ${rows
                                       <span className="block truncate text-[14px] font-bold text-slate-900">
                                         {row.studentName || "طالب"}
                                       </span>
-                                      <span className="block font-mono text-[11px] font-bold text-slate-500" dir="ltr">
+                                      <span className="block font-mono text-[12px] font-bold text-slate-500" dir="ltr">
                                         {row.studentId}
                                       </span>
                                     </span>
                                     <span className="flex shrink-0 flex-col items-end gap-1">
                                       {sub && navigatorState(sub) !== "done" ? (
-                                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
+                                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[12px] font-bold text-amber-700">
                                           {navigatorState(sub) === "returned" ? "أُعيد للطالب"
                                             : navigatorState(sub) === "disconnected" ? "انقطع"
                                             : "يحل الآن"}
                                         </span>
                                       ) : sub ? (
                                         <>
-                                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                                          <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[12px] font-bold text-emerald-700">
                                             سلّم{shouldDisplaySubmittedLate(sub) ? " · متأخر" : ""}
                                           </span>
                                           {!!grade && (
-                                            <span className="font-mono text-[11px] font-bold text-slate-500">{grade}</span>
+                                            <span className="font-mono text-[12px] font-bold text-slate-500">{grade}</span>
                                           )}
                                         </>
                                       ) : (
-                                        <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
+                                        <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[12px] font-bold text-rose-700">
                                           لم يسلّم
                                         </span>
                                       )}
@@ -34942,12 +34947,12 @@ ${rows
                       }`}
                       title={row.submission ? "فتح" : "لا يوجد تسليم"}
                     >
-                      <span className="block truncate text-[10px] leading-tight">{row.studentName || "طالب"}</span>
+                      <span className="block truncate text-[12px] leading-tight">{row.studentName || "طالب"}</span>
                     </button>
                   );
                 })}
                 {detailStudentRows.length === 0 && (
-                  <span className="rounded-xl bg-white px-2.5 py-1 text-[10px] font-bold text-slate-400">لا نتيجة</span>
+                  <span className="rounded-xl bg-white px-2.5 py-1 text-[12px] font-bold text-slate-400">لا نتيجة</span>
                 )}
               </div>
               <DnaStepper
@@ -34963,7 +34968,7 @@ ${rows
             <div className="miras-quick-grading-grid miras-grading-desk min-h-0 flex-1 p-4 gap-4 overflow-hidden lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
               {/* Desktop Sidebar Rail */}
               <aside className="hidden min-h-0 overflow-hidden rounded-[var(--miras-r-lg)] border border-slate-100 bg-slate-50/70 p-2 lg:flex lg:flex-col">
-                <div className="mb-2 flex items-center justify-between px-2 text-[10px] font-bold text-slate-500">
+                <div className="mb-2 flex items-center justify-between px-2 text-[12px] font-bold text-slate-500">
                   <span>الطلبة</span>
                   <span className="rounded-full bg-white px-2 py-0.5 text-indigo-700">{detailActivitySubmissions.length}</span>
                 </div>
@@ -34989,7 +34994,7 @@ ${rows
                         }`}
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[11px] font-bold">{row.studentName || "طالب"}</span>
+                          <span className="block truncate text-[12px] font-bold">{row.studentName || "طالب"}</span>
                         </span>
                         <span className={`h-2 w-2 shrink-0 rounded-full ${row.submission ? isActive ? "bg-white" : "bg-emerald-400" : "bg-slate-200"}`} />
                       </button>
@@ -35008,14 +35013,14 @@ ${rows
                 <div className="miras-submission-detail-scroll flex-1 overflow-y-auto overscroll-contain p-5 space-y-4">
                   {/* Rich view for submission metadata */}
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
-                    <div className="w-full rounded-2xl border border-slate-100 bg-white/80 px-3 py-2 text-right text-[11px] font-bold leading-5 text-slate-700 sm:w-auto">
+                    <div className="w-full rounded-2xl border border-slate-100 bg-white/80 px-3 py-2 text-right text-[12px] font-bold leading-5 text-slate-700 sm:w-auto">
                       <span className="font-black text-slate-900">تاريخ التسليم: </span>
                       <span className="font-mono text-slate-600" dir="ltr">
                         {selectedSubmissionDetail.submittedAt ? formatKwDateTime(selectedSubmissionDetail.submittedAt) : "غير متوفر"}
                       </span>
                     </div>
                     {false && (
-                      <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                      <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 px-2.5 py-1 text-[12px] font-bold text-emerald-700">
                         بصمة عدالة: أصلية {selectedSubmissionDetail.originalGrade || "—"} / بعد مراجعة {selectedSubmissionDetail.reviewedGrade || teacherGradeInputValue(selectedSubmissionDetail) || "—"}
                       </div>
                     )}
@@ -35055,11 +35060,11 @@ ${rows
                     <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
                       <div className="mb-2 flex items-center gap-2 text-rose-700">
                         <AlertTriangle className="h-4.5 w-4.5 shrink-0" />
-                        <span className="text-[11px] font-bold">رصد محاولات غش أو خروج ({selectedSubmissionDetail.cheatingAlerts.length})</span>
+                        <span className="text-[12px] font-bold">رصد محاولات غش أو خروج ({selectedSubmissionDetail.cheatingAlerts.length})</span>
                       </div>
                       <div className="space-y-1.5">
                         {selectedSubmissionDetail.cheatingAlerts.map((c: any, idx: number) => (
-                          <div key={idx} className="rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-rose-600 border border-rose-50 shadow-sm flex items-center justify-between">
+                          <div key={idx} className="rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-rose-600 border border-rose-50 shadow-sm flex items-center justify-between">
                             <span>
                               {c.type === "tab_switch"
                                 ? "محاولة الخروج من الاختبار"
@@ -35069,7 +35074,7 @@ ${rows
                                     ? "محاولة تصغير الشاشة الكاملة"
                                     : c.description || "سلوك مريب"}
                             </span>
-                            <span className="font-mono text-[11px] text-slate-400">{formatKwDateTime(c.timestamp)}</span>
+                            <span className="font-mono text-[12px] text-slate-400">{formatKwDateTime(c.timestamp)}</span>
                           </div>
                         ))}
                       </div>
@@ -35078,7 +35083,7 @@ ${rows
  
                   {/* Student Text Answer */}
                   <div className="rounded-2xl border border-slate-100 bg-slate-50/30 p-4">
-                    <span className="text-[11px] font-bold text-slate-400">إجابة الطالب النصية</span>
+                    <span className="text-[12px] font-bold text-slate-400">إجابة الطالب النصية</span>
                     <p className="mt-1.5 text-[12px] font-bold leading-relaxed text-slate-800 whitespace-pre-line">
                       {submissionStudentTextForDisplay(selectedSubmissionDetail) ||
                         (Array.isArray(selectedSubmissionDetail.attachments) && selectedSubmissionDetail.attachments.length > 0
@@ -35090,7 +35095,7 @@ ${rows
                   {/* File Attachments Grid */}
                   {selectedSubmissionDetail.attachments && selectedSubmissionDetail.attachments.length > 0 && (
                     <div className="space-y-2 pt-2">
-                      <span className="text-[11px] font-bold text-slate-400">
+                      <span className="text-[12px] font-bold text-slate-400">
                         مرفقات الطالب ({selectedSubmissionDetail.attachments.length}):
                       </span>
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -35111,10 +35116,10 @@ ${rows
                               className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-3 text-right transition hover:border-indigo-200 hover:bg-indigo-50/30 shadow-sm"
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="truncate text-[11px] font-bold text-slate-800">
+                                <div className="truncate text-[12px] font-bold text-slate-800">
                                   {mirasCleanAttachmentName(name, "مرفق")}
                                 </div>
-                                <div className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                                <div className="mt-0.5 flex items-center gap-1.5 text-[12px] font-bold text-slate-400">
                                   <span>
                                     {isPdf ? "PDF" : isDoc ? "Word" : isPpt ? "PowerPoint" : isXls ? "Excel" : isImage ? "صورة" : "ملف"}
                                   </span>
@@ -35147,11 +35152,11 @@ ${rows
                   {/* Audit Logs */}
                   {false && (
                     <div className="rounded-2xl border border-slate-100 bg-slate-50/60 p-4 space-y-1.5">
-                      <span className="mb-2 block text-[10px] font-bold text-slate-400">سجل رصد ومراجعة الدرجات:</span>
+                      <span className="mb-2 block text-[12px] font-bold text-slate-400">سجل رصد ومراجعة الدرجات:</span>
                       {gradeAuditTrailForSubmission(selectedSubmissionDetail).map((audit: any, idx: number) => (
-                        <div key={idx} className="flex items-center justify-between rounded-xl bg-white px-3 py-1.5 text-[10px] font-bold text-slate-600 border border-slate-50">
+                        <div key={idx} className="flex items-center justify-between rounded-xl bg-white px-3 py-1.5 text-[12px] font-bold text-slate-600 border border-slate-50">
                           <span>الدرجة: {audit.grade} ({audit.changedBy === "teacher" ? "المعلم" : "النظام"})</span>
-                          <span className="font-mono text-[11px] text-slate-400">{formatKwDateTime(audit.timestamp)}</span>
+                          <span className="font-mono text-[12px] text-slate-400">{formatKwDateTime(audit.timestamp)}</span>
                         </div>
                       ))}
                     </div>
@@ -35183,7 +35188,7 @@ ${rows
                       placeholder=""
                       className="h-10 w-[5.75rem] shrink-0 rounded-2xl border border-slate-200 bg-white px-2 text-center font-mono text-sm font-bold text-indigo-700 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-50"
                     />
-                    <span className="whitespace-nowrap text-[11px] font-bold text-slate-400">
+                    <span className="whitespace-nowrap text-[12px] font-bold text-slate-400">
                       {teacherGradeMaxText(selectedSubmissionDetail)}
                     </span>
                   </div>
@@ -35321,7 +35326,7 @@ ${rows
                       placeholder=""
                       className="h-8 w-16 rounded-lg bg-white border border-slate-200 text-center font-mono text-xs font-bold text-indigo-700 focus:outline-none focus:border-indigo-400"
                     />
-                    <span className="text-[10px] font-bold text-slate-400 leading-none">
+                    <span className="text-[12px] font-bold text-slate-400 leading-none">
                       {teacherGradeMaxText(selectedSubmissionDetail)}
                     </span>
                   </div>
@@ -35538,7 +35543,7 @@ ${rows
                               key={`${sheet.name}-${idx}`}
                               type="button"
                               onClick={() => setActiveSheetIndex(idx)}
-                              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-[11px] font-bold ${
+                              className={`shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-[12px] font-bold ${
                                 idx === activeSheetIndex
                                   ? "bg-indigo-600 text-white"
                                   : "border border-slate-200 bg-white text-slate-600"
@@ -35553,7 +35558,7 @@ ${rows
                         dir="ltr"
                         className="min-h-0 flex-1 overflow-auto rounded-2xl border border-slate-200 bg-white"
                       >
-                        <table className="min-w-full border-collapse text-left text-[11.5px]">
+                        <table className="min-w-full border-collapse text-left text-[12px]">
                           <tbody>
                             {activeSheet.rows.map((row, rIdx) => (
                               <tr
@@ -35849,7 +35854,7 @@ ${rows
               </div>
 
               <div className="text-center mb-6 max-sm:pt-[5.25rem]">
-                <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[11px] font-bold text-slate-600">
+                <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12px] font-bold text-slate-600">
                   <MirasMark className="h-3.5 w-3.5" />
                   مِراس
                 </span>
@@ -35881,13 +35886,13 @@ ${rows
                     <h3 className="text-sm font-bold text-slate-900">
                       تعيين كلمة مرور جديدة
                     </h3>
-                    <p className="mt-2 text-[11px] font-bold leading-6 text-slate-600">
+                    <p className="mt-2 text-[12px] font-bold leading-6 text-slate-600">
                       اكتب كلمة مرور جديدة واحفظها. الرابط لمرة واحدة، وبعد
                       الحفظ سجّل الدخول من التطبيق أو المتصفح الذي فعّلت منه حسابك.
                     </p>
                   </div>
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-slate-700">
+                    <label className="block text-[12px] font-bold text-slate-700">
                       كلمة المرور الجديدة
                     </label>
                     <input
@@ -35899,7 +35904,7 @@ ${rows
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-slate-700">
+                    <label className="block text-[12px] font-bold text-slate-700">
                       تأكيد كلمة المرور
                     </label>
                     <input
@@ -35926,7 +35931,7 @@ ${rows
                 <div className="space-y-5 animate-fade-in">
                   <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-[11px] font-bold text-slate-700">
+                      <label className="block text-[12px] font-bold text-slate-700">
                         الرقم الجامعي
                       </label>
                       <input
@@ -35959,7 +35964,7 @@ ${rows
                       )}
                       {signupLookupStatus === "found" && (
                         <div className="mt-3 rounded-3xl border border-emerald-100 bg-white p-4 shadow-sm">
-                          <p className="mb-3 text-[11px] font-bold text-slate-500 text-right">
+                          <p className="mb-3 text-[12px] font-bold text-slate-500 text-right">
                             بيانات الحساب الجديد
                           </p>
                           <div className="grid grid-cols-1 gap-2 text-xs font-bold text-slate-700">
@@ -35990,7 +35995,7 @@ ${rows
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-[11px] font-bold text-slate-700">
+                    <label className="block text-[12px] font-bold text-slate-700">
                       كلمة المرور
                     </label>
                     <input
@@ -36085,7 +36090,7 @@ ${rows
                         <div className="space-y-1.5">
                           <label
                             htmlFor="miras-login-identity"
-                            className="block text-[11px] font-bold text-slate-700"
+                            className="block text-[12px] font-bold text-slate-700"
                           >
                             الرقم الجامعي
                           </label>
@@ -36118,7 +36123,7 @@ ${rows
                             }}
                             className="w-full bg-white/60 border border-slate-200/80 rounded-2xl px-4 py-3.5 text-sm font-sans focus:bg-white text-slate-900 shadow-sm"
                           />
-                          <p className="pt-1 text-[11px] font-bold leading-5 text-slate-500">
+                          <p className="pt-1 text-[12px] font-bold leading-5 text-slate-500">
                             اكتب رقمك فقط، ونوجّهك للدخول أو لإنشاء حسابك.
                           </p>
                         </div>
@@ -36143,7 +36148,7 @@ ${rows
                                 setErrorMsg("");
                                 setLoginStep("identify");
                               }}
-                              className="shrink-0 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-700 transition hover:bg-indigo-50"
+                              className="shrink-0 rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-[12px] font-bold text-indigo-700 transition hover:bg-indigo-50"
                             >
                               تغيير
                             </button>
@@ -36152,7 +36157,7 @@ ${rows
                           <div className="space-y-1.5">
                             <label
                               htmlFor="miras-login-password"
-                              className="block text-[11px] font-bold text-slate-700"
+                              className="block text-[12px] font-bold text-slate-700"
                             >
                               كلمة المرور
                             </label>
@@ -36182,7 +36187,7 @@ ${rows
                           <button
                             type="button"
                             onClick={handleForgotPassword}
-                            className="text-[11px] font-bold text-indigo-700 hover:underline"
+                            className="text-[12px] font-bold text-indigo-700 hover:underline"
                           >
                             نسيت كلمة المرور؟
                           </button>
@@ -36213,8 +36218,8 @@ ${rows
                         </button>
                       )}
 
-                      <div className="miras-login-actions flex items-start justify-center gap-5">
-                        <div className="miras-login-action flex flex-col items-center gap-1.5">
+                      <div className="miras-login-actions miras-p1-login-actions flex items-start justify-center gap-5">
+                        <div className="miras-login-action miras-p1-login-main flex flex-col items-center gap-1.5">
                         {loginStep === "identify" ? (
                           <button
                             type="button"
@@ -36227,7 +36232,10 @@ ${rows
                             {loginIdentifyBusy ? (
                               <MirasLoader size={26} role="current" delay={0} label="جارٍ التحقق من الرقم…" />
                             ) : (
-                              <ChevronLeft className="h-8 w-8" />
+                              <>
+                                <span className="miras-p1-login-text">متابعة</span>
+                                <ChevronLeft className="h-8 w-8" />
+                              </>
                             )}
                           </button>
                         ) : (
@@ -36239,10 +36247,11 @@ ${rows
                             disabled={loginCloudGateActive}
                             className="miras-login-primary flex h-16 w-16 items-center justify-center rounded-3xl text-white transition-colors duration-200 btn-spring-active"
                           >
+                            <span className="miras-p1-login-text">تسجيل الدخول</span>
                             <Lock className="h-7 w-7" />
                           </button>
                         )}
-                          <span className="miras-login-action-label text-[11px] font-bold text-slate-500" aria-hidden="true">{loginStep === "identify" ? "متابعة" : "تسجيل الدخول"}</span>
+                          <span className="miras-login-action-label text-[12px] font-bold text-slate-500" aria-hidden="true">{loginStep === "identify" ? "متابعة" : "تسجيل الدخول"}</span>
                         </div>
                         {canShowLoginPasskey && <div className="miras-login-action flex flex-col items-center gap-1.5">
                         <button
@@ -36264,11 +36273,11 @@ ${rows
                             <Fingerprint className="h-7 w-7" />
                           )}
                         </button>
-                          <span className="miras-login-action-label text-[11px] font-bold text-slate-500" aria-hidden="true">الدخول بالبصمة</span>
+                          <span className="miras-login-action-label text-[12px] font-bold text-slate-500" aria-hidden="true">الدخول بالبصمة</span>
                         </div>}
                       </div>
                       {passkeyStatus && (
-                        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-center text-[11px] font-bold text-emerald-700">
+                        <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-center text-[12px] font-bold text-emerald-700">
                           {passkeyStatus}
                         </div>
                       )}
@@ -36311,7 +36320,7 @@ ${rows
               </h2>
 
               <div className="mt-8 mb-6">
-                <label className="block text-[10px] font-bold text-indigo-700 mb-2 uppercase tracking-widest text-center">
+                <label className="block text-[12px] font-bold text-indigo-700 mb-2 uppercase tracking-widest text-center">
                   كود المقرر المعتمد
                 </label>
                 <div className="relative">
@@ -36368,7 +36377,7 @@ ${rows
               </button>
 
               <div className="mt-6 pt-6 border-t border-slate-100">
-                <p className="text-[10px] text-slate-400 font-bold">
+                <p className="text-[12px] text-slate-400 font-bold">
                   * بعد التفعيل، سيعمل حسابك على هذا الجهاز باستخدام رقمك
                   الجامعي.
                 </p>
@@ -36395,7 +36404,7 @@ ${rows
               </p>
 
               <div className="bg-amber-50/50 border border-amber-100 p-4 rounded-2xl my-5 text-right">
-                <span className="text-[11px] font-bold text-amber-800 flex items-center gap-1.5 mb-1">
+                <span className="text-[12px] font-bold text-amber-800 flex items-center gap-1.5 mb-1">
                   <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
                   أكواد الشعب النشطة حالياً بالاختبار:
                 </span>
@@ -36448,7 +36457,7 @@ ${rows
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     1. ما مستوى مهاراتك الفنية الحالية داخل المعامل؟
                   </label>
                   <select
@@ -36474,7 +36483,7 @@ ${rows
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     2. أسلوب المشاريع الأحب لتصميماتك المعملية؟
                   </label>
                   <select
@@ -36497,7 +36506,7 @@ ${rows
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     3. ما المجال الفني والمقرر الأقرب لاهتمامك؟
                   </label>
                   <select
@@ -36523,7 +36532,7 @@ ${rows
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     4. ما الفئة العمرية التي تود توجيه حقائبك إليها؟
                   </label>
                   <select
@@ -36547,7 +36556,7 @@ ${rows
                 </div>
 
                 <div className="md:col-span-2 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     5. ما الجانب الذي تخاف منه أو تود تجنبه أثناء دراستك؟
                   </label>
                   <input
@@ -36565,7 +36574,7 @@ ${rows
                 </div>
 
                 <div className="md:col-span-2 space-y-1.5">
-                  <label className="block text-[11px] font-bold text-slate-700">
+                  <label className="block text-[12px] font-bold text-slate-700">
                     6. ما هدفك الأكبر من النجاح في هذا المسار التفريدي؟
                   </label>
                   <input
@@ -36604,7 +36613,7 @@ ${rows
                 <div className="mx-auto w-14 h-14 bg-indigo-50 border border-indigo-100 rounded-2xl flex items-center justify-center mb-4">
                   <Key className="w-6 h-6 text-indigo-700" />
                 </div>
-                <span className="text-indigo-600 font-extrabold text-[11px] tracking-widest uppercase block mb-1">
+                <span className="text-indigo-600 font-extrabold text-[12px] tracking-widest uppercase block mb-1">
                   تسجيل الكود / الانضمام المعملي
                 </span>
                 <h2 className="text-3xl font-bold tracking-tight text-slate-950 font-sans">
@@ -36622,17 +36631,17 @@ ${rows
                   <User className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <div className="flex-grow text-right space-y-1">
-                  <span className="text-[10px] text-slate-400 font-bold block">
+                  <span className="text-[12px] text-slate-400 font-bold block">
                     الطالب الموثق حالياً بالكشوف:
                   </span>
                   <p className="text-sm font-bold text-slate-900">
                     {studentSession?.name}
                   </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] font-mono font-semibold text-slate-600">
+                  <div className="grid grid-cols-2 gap-2 pt-1 text-[12px] font-mono font-semibold text-slate-600">
                     <span>الرقم: {studentSession?.id}</span>
                     <span>كود المنهج: {studentSession?.pathwayCode}</span>
                   </div>
-                  <div className="text-[11px] text-slate-500 pt-0.5">
+                  <div className="text-[12px] text-slate-500 pt-0.5">
                     المقرر الافتراضي:{" "}
                     <strong className="text-indigo-950">
                       {cleanStudentCourseName(
@@ -36649,7 +36658,7 @@ ${rows
                 !passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession &&
                 !isSafeExamBrowserSession() && (
                   <div className="mb-5 rounded-[var(--miras-r-lg)] border border-emerald-100 bg-emerald-50/80 p-4 text-center shadow-sm">
-                    <p className="mb-3 text-[11px] font-bold text-emerald-800">
+                    <p className="mb-3 text-[12px] font-bold text-emerald-800">
                       فعّل الدخول بالبصمة لهذا الجهاز قبل إكمال الانضمام.
                     </p>
                     <button
@@ -36697,14 +36706,14 @@ ${rows
                     <p className="mt-3 text-sm font-bold text-slate-500">
                       أدخل كود المقرر للانضمام إلى المسار الدراسي.
                     </p>
-                    <div className="mt-5 rounded-2xl border border-amber-100 bg-white/80 px-4 py-3 text-[11px] font-bold leading-6 text-amber-800">
+                    <div className="mt-5 rounded-2xl border border-amber-100 bg-white/80 px-4 py-3 text-[12px] font-bold leading-6 text-amber-800">
                       المقرر ظاهر لك الآن، وللدخول إلى الاختبارات والمشاريع فعّل
                       الكود المخصص لك.
                     </div>
                   </div>
                 )}
                 <div className="space-y-2">
-                  <label className="block text-[11px] font-bold text-slate-700 text-right">
+                  <label className="block text-[12px] font-bold text-slate-700 text-right">
                     أدخل كود الاشتراك الموجود داخل نسختك من المكتبة:
                   </label>
                   <div className="relative">
@@ -36745,7 +36754,7 @@ ${rows
                       <Camera className="h-4.5 w-4.5" />
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-500 leading-6 mt-2 text-right select-none">
+                  <p className="text-[12px] text-slate-500 leading-6 mt-2 text-right select-none">
                     الكود يعمل مرة واحدة فقط.
                   </p>
                 </div>
@@ -36760,7 +36769,7 @@ ${rows
                   </button>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-right text-[11px] font-bold leading-6 text-slate-500">
+                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white/80 px-4 py-3 text-right text-[12px] font-bold leading-6 text-slate-500">
                   <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>فقدان الكود أو تبديل الجهاز: عبر الأستاذ فقط.</span>
                 </div>
@@ -36881,7 +36890,7 @@ ${rows
                           {normalExamViewportLock.reason ||
                             "يرجى فتح الاختبار بكامل الشاشة وبالوضع الطولي."}
                         </p>
-                        <p className="mt-2 text-center text-[11px] font-bold leading-6 text-slate-500">
+                        <p className="mt-2 text-center text-[12px] font-bold leading-6 text-slate-500">
                           الأسئلة تعود تلقائيًا بعد ثبات الشاشة.
                         </p>
                         {normalExamViewportLock.stableRemainingMs > 0 && (
@@ -36899,7 +36908,7 @@ ${rows
 
                   {localVisionStatus.enabled && !quizScoreResult && (
                     <div
-                      className={`mb-4 rounded-2xl border px-4 py-3 text-[11px] font-bold leading-6 ${localVisionStatus.state === "blocked" ? "border-rose-200 bg-rose-50 text-rose-700" : localVisionStatus.state === "degraded" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-100 bg-emerald-50 text-emerald-700"}`}
+                      className={`mb-4 rounded-2xl border px-4 py-3 text-[12px] font-bold leading-6 ${localVisionStatus.state === "blocked" ? "border-rose-200 bg-rose-50 text-rose-700" : localVisionStatus.state === "degraded" ? "border-amber-200 bg-amber-50 text-amber-700" : "border-emerald-100 bg-emerald-50 text-emerald-700"}`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span>الكاميرا مفعّلة</span>
@@ -36915,7 +36924,7 @@ ${rows
                               title="معاينة كاميرتك (تُحلَّل محليًا بلا رفع)"
                             />
                           )}
-                          <span className="rounded-full bg-white/70 px-2 py-1 text-[10px] text-slate-500">
+                          <span className="rounded-full bg-white/70 px-2 py-1 text-[12px] text-slate-500">
                             محلي
                           </span>
                         </div>
@@ -36946,7 +36955,7 @@ ${rows
                         </p>
                         {localVisionLock.pulseType !==
                           "camera_permission_needed" && (
-                          <p className="mt-1.5 text-center text-[11px] font-bold leading-6 text-slate-500">
+                          <p className="mt-1.5 text-center text-[12px] font-bold leading-6 text-slate-500">
                             {
                               localVisionGuidance(localVisionLock.pulseType)
                                 .detail
@@ -36954,7 +36963,7 @@ ${rows
                           </p>
                         )}
                         <div className="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-center">
-                          <div className="text-[11px] font-bold text-emerald-800">
+                          <div className="text-[12px] font-bold text-emerald-800">
                             {localVisionLock.pulseType ===
                             "camera_permission_needed"
                               ? "لن يبدأ الاختبار قبل السماح بالكاميرا"
@@ -36983,12 +36992,12 @@ ${rows
                             >
                               إعادة طلب الكاميرا
                             </button>
-                            <p className="text-center text-[10px] font-bold leading-5 text-slate-400">
+                            <p className="text-center text-[12px] font-bold leading-5 text-slate-400">
                               {cameraBlockedHint(isAppleNativeShell())}
                             </p>
                           </div>
                         ) : (
-                          <p className="mt-3 text-center text-[10px] font-bold leading-5 text-slate-400">
+                          <p className="mt-3 text-center text-[12px] font-bold leading-5 text-slate-400">
                             الوقت مستمر.
                           </p>
                         )}
@@ -37006,7 +37015,7 @@ ${rows
                         <div className="text-sm font-bold text-slate-900">
                           تجهيز الكاميرا
                         </div>
-                        <div className="mt-1 text-[11px] font-bold text-slate-500">
+                        <div className="mt-1 text-[12px] font-bold text-slate-500">
                           اسمح بالكاميرا للبدء.
                         </div>
                       </div>
@@ -37035,17 +37044,17 @@ ${rows
                           >
                             <div className="flex justify-between items-center gap-3 border-b border-slate-200/40 pb-2">
                               <div className="flex items-center gap-2">
-                                <span className="bg-indigo-100 text-indigo-900 font-mono text-[10px] px-2.5 py-1 rounded-md font-bold">
+                                <span className="bg-indigo-100 text-indigo-900 font-mono text-[12px] px-2.5 py-1 rounded-md font-bold">
                                   السؤال {idx + 1}
                                 </span>
                                 {!isAnswered && (
-                                  <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 font-bold font-sans">
+                                  <span className="inline-flex items-center gap-1 text-[12px] text-slate-500 font-bold font-sans">
                                     <CircleDashed className="h-3.5 w-3.5" aria-hidden="true" />
                                     لم تتم الإجابة
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-slate-400 font-light">
+                              <span className="text-[12px] text-slate-400 font-light">
                                 الدرجة: {q.points}
                               </span>
                             </div>
@@ -37268,7 +37277,7 @@ ${rows
               onClick={closeStudentPanels}
             >
               {studentWorkspaceLoadError && (
-                <div className="mx-auto mt-3 flex w-full max-w-3xl items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-right text-[11px] font-bold text-amber-800 shadow-sm">
+                <div className="mx-auto mt-3 flex w-full max-w-3xl items-center justify-between gap-3 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-right text-[12px] font-bold text-amber-800 shadow-sm">
                   <span>{studentWorkspaceLoadError}</span>
                   <button
                     type="button"
@@ -37276,7 +37285,7 @@ ${rows
                       event.stopPropagation();
                       void loadActivatedStudentWorkspaceData(studentSession);
                     }}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[10px] font-bold text-amber-800 shadow-sm ring-1 ring-amber-100 hover:bg-amber-100"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-[12px] font-bold text-amber-800 shadow-sm ring-1 ring-amber-100 hover:bg-amber-100"
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
                     <span>إعادة المحاولة</span>
@@ -37284,7 +37293,7 @@ ${rows
                 </div>
               )}
               {liveConnectionTrouble && !studentWorkspaceLoadError && (
-                <div className="mx-auto mt-3 flex w-full max-w-3xl items-center justify-center gap-2 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-center text-[11px] font-bold text-amber-800 shadow-sm">
+                <div className="mx-auto mt-3 flex w-full max-w-3xl items-center justify-center gap-2 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-2.5 text-center text-[12px] font-bold text-amber-800 shadow-sm">
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                   <span>
                     تعذّر تحديث البيانات — تحقّق من اتصالك بالإنترنت. سنواصل
@@ -37300,7 +37309,7 @@ ${rows
                   >
                     <div className="miras-student-identity min-w-0 flex flex-col items-start gap-1 pt-0.5 text-right">
                       <div
-                        className="miras-student-account-pill relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700 select-none"
+                        className="miras-student-account-pill relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[12px] font-bold text-indigo-700 select-none"
                         role="button"
                         tabIndex={0}
                         aria-label="عرض حالة الاتصال"
@@ -37337,7 +37346,7 @@ ${rows
 
                     {sebSessionInfo && (
                       <div className="flex flex-wrap items-center justify-start gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/50 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50/50 px-2.5 py-0.5 text-[12px] font-bold text-indigo-700">
                           <Lock className="h-3 w-3" /> جلسة SEB آمنة لهذا
                           الاختبار فقط
                         </span>
@@ -37448,7 +37457,7 @@ ${rows
                             dir="rtl"
                           >
                             <div className="mb-2 flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-2 w-full">
-                              <span className="text-[11.5px] font-black text-slate-500 whitespace-nowrap shrink-0">
+                              <span className="text-[12px] font-black text-slate-500 whitespace-nowrap shrink-0">
                                 {studentNotificationTotal > 0 ? (
                                   <bdi dir="ltr">
                                     {`${studentNotificationBadgeCount} / ${studentNotificationTotal}`}
@@ -37600,7 +37609,7 @@ ${rows
                                         {scheduleDate && (
                                           <div className="mt-3 flex justify-end">
                                             <span
-                                              className="miras-student-notice-date-badge inline-block rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-500 shadow-sm ring-1 ring-slate-900/5"
+                                              className="miras-student-notice-date-badge inline-block rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[12px] font-bold text-slate-500 shadow-sm ring-1 ring-slate-900/5"
                                               dir="ltr"
                                             >
                                               {scheduleDate}
@@ -37702,7 +37711,7 @@ ${rows
                                         {conciseDate && (
                                           <div className="mt-3 flex justify-end">
                                             <span
-                                              className="miras-student-notice-date-badge inline-block rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[10px] font-bold text-slate-500 shadow-sm ring-1 ring-slate-900/5"
+                                              className="miras-student-notice-date-badge inline-block rounded-lg bg-white/70 px-2.5 py-1 font-mono text-[12px] font-bold text-slate-500 shadow-sm ring-1 ring-slate-900/5"
                                               dir="ltr"
                                             >
                                               {conciseDate}
@@ -37774,7 +37783,7 @@ ${rows
 
                           <div className="relative z-10 flex min-h-0 flex-col justify-start gap-2">
                             {shouldShowActivationBanner(studentSession) && (
-                              <div className="miras-student-activation-pill inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-[11px] font-bold text-emerald-800">
+                              <div className="miras-student-activation-pill inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-[12px] font-bold text-emerald-800">
                                 <CheckCircle className="h-4 w-4" />
                                 <span>
                                   حسابك مفعّل. أي مقرر جديد سيظهر هنا كبطاقة
@@ -37810,7 +37819,7 @@ ${rows
                                           course.courseCode,
                                         )}
                                       </h3>
-                                      <p className="mt-1 text-[11px] font-bold text-slate-600">
+                                      <p className="mt-1 text-[12px] font-bold text-slate-600">
                                         يرجى مراجعة أستاذ المقرر.
                                       </p>
                                     </div>
@@ -37860,7 +37869,7 @@ ${rows
                                             course.courseCode,
                                           )}
                                         </h3>
-                                        <p className="mt-1 text-[10px] font-bold leading-5 text-slate-500">
+                                        <p className="mt-1 text-[12px] font-bold leading-5 text-slate-500">
                                           أدخل كود المقرر الجديد الصادر من أستاذ
                                           المقرر.
                                         </p>
@@ -37916,7 +37925,7 @@ ${rows
                                         }}
                                         autoComplete="one-time-code"
                                         spellCheck={false}
-                                        className="miras-locked-course-input h-12 w-full min-w-0 rounded-2xl border border-amber-100 bg-white px-2 py-2 text-center font-mono text-[8.8px] font-black tracking-[0.005em] text-slate-950 placeholder:text-slate-400 focus:ring-4 focus:ring-amber-100 sm:text-[10px] md:text-[11px] lg:text-[12px]"
+                                        className="miras-locked-course-input h-12 w-full min-w-0 rounded-2xl border border-amber-100 bg-white px-2 py-2 text-center font-mono text-[8.8px] font-black tracking-[0.005em] text-slate-950 placeholder:text-slate-400 focus:ring-4 focus:ring-amber-100 sm:text-[12px] md:text-[12px] lg:text-[12px]"
                                         style={{
                                           unicodeBidi: "plaintext",
                                           direction: "ltr",
@@ -37983,11 +37992,11 @@ ${rows
                                     item.title,
                                   )}
                                 </p>
-                                <p className="text-[10px] text-slate-500 mt-0.5">
+                                <p className="text-[12px] text-slate-500 mt-0.5">
                                   {item.open} إلى {item.close}
                                 </p>
                               </div>
-                              <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                              <span className="text-[12px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
                                 {sanitizeCourseIdentifiersForDisplay(
                                   item.status,
                                 )}
@@ -38039,7 +38048,7 @@ ${rows
                               {Math.min(studentSession.devices?.length || 1, 1)}/1
                             </span>
                           </div>
-                          <div className="text-[10px] bg-indigo-50/30 border border-indigo-100/40 px-3 py-2 rounded-xl text-indigo-800 font-mono text-center">
+                          <div className="text-[12px] bg-indigo-50/30 border border-indigo-100/40 px-3 py-2 rounded-xl text-indigo-800 font-mono text-center">
                             حالة الترخيص: مرخص ومؤمن فصلياً لقاعات المعامل
                           </div>
                         </div>
@@ -38048,7 +38057,7 @@ ${rows
                       {/* Student Mirror advisor fast advice */}
                       <div className="col-span-12 md:col-span-6 bg-white rounded-[var(--miras-r-xl)] border border-slate-200/80 p-6 flex flex-col justify-between shadow-premium-md">
                         <div>
-                          <span className="text-indigo-600 text-[10px] font-extrabold uppercase tracking-wider block mb-1">
+                          <span className="text-indigo-600 text-[12px] font-extrabold uppercase tracking-wider block mb-1">
                             توصيات المقرر
                           </span>
                           <h3 className="font-bold text-base text-slate-900 font-sans mb-3">
@@ -38130,7 +38139,7 @@ ${rows
                                           <span className="block text-[15px] font-black text-slate-950">
                                             الاختبارات
                                           </span>
-                                          <span className="mt-1 block text-[10px] font-bold text-indigo-600">
+                                          <span className="mt-1 block text-[12px] font-bold text-indigo-600">
                                             جاهزة للاطلاع
                                           </span>
                                         </span>
@@ -38161,7 +38170,7 @@ ${rows
                                           <span className="block text-[15px] font-black text-slate-950">
                                             المشاريع
                                           </span>
-                                          <span className="mt-1 block text-[10px] font-bold text-indigo-600">
+                                          <span className="mt-1 block text-[12px] font-bold text-indigo-600">
                                             جاهزة للتسليم
                                           </span>
                                         </span>
@@ -38200,11 +38209,11 @@ ${rows
                                           <ChevronDown className="h-3.5 w-3.5" />
                                         </span>
                                         <span className="pointer-events-none absolute inset-y-0 right-12 left-11 z-10 flex min-w-0 flex-col items-end justify-center text-right">
-                                          <span className="mb-0.5 block text-[0.55rem] font-bold leading-none tracking-[-0.02em] text-slate-400">
+                                          <span className="mb-0.5 block text-[.75rem] font-bold leading-none tracking-[-0.02em] text-slate-400">
                                             المقرر
                                           </span>
                                           <span
-                                            className="block max-w-full truncate font-sans text-[0.66rem] font-light leading-tight tracking-[-0.045em] text-slate-500 sm:text-[0.7rem]"
+                                            className="block max-w-full truncate font-sans text-[.75rem] font-light leading-tight tracking-[-0.045em] text-slate-500 sm:text-[.75rem]"
                                             title={selectedStudentCourseName}
                                           >
                                             {selectedStudentCourseName}
@@ -38244,7 +38253,7 @@ ${rows
                                     >
                                       <div className="flex w-full items-center justify-end gap-2 rounded-[var(--miras-r-md)] border border-indigo-100/70 bg-indigo-50/40 px-3 py-2 text-right">
                                         <span className="flex min-w-0 flex-col items-end">
-                                          <span className="mb-0.5 block text-[0.55rem] font-bold leading-none tracking-[-0.02em] text-slate-400">
+                                          <span className="mb-0.5 block text-[.75rem] font-bold leading-none tracking-[-0.02em] text-slate-400">
                                             المقرر المفعّل
                                           </span>
                                           <span
@@ -38278,7 +38287,7 @@ ${rows
                                   className="mt-2.5 rounded-[var(--miras-r-lg)] border border-white/85 bg-white/62 p-2.5 shadow-inner backdrop-blur"
                                 >
                                   <div className="mb-2 flex items-center justify-between gap-4">
-                                    <span className="text-[11px] font-bold text-slate-500">
+                                    <span className="text-[12px] font-bold text-slate-500">
                                       المكتمل
                                     </span>
                                     <DnaRing
@@ -38307,7 +38316,7 @@ ${rows
                                     );
                                   })()}
                                   <div
-                                    className="miras-segbar-legend mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-1 py-0.5 text-center text-[10px] font-semibold text-slate-500"
+                                    className="miras-segbar-legend mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 px-1 py-0.5 text-center text-[12px] font-semibold text-slate-500"
                                     dir="rtl"
                                   >
                                     <span className="inline-flex items-baseline justify-center gap-1.5 whitespace-nowrap" data-k="needs">
@@ -38388,7 +38397,7 @@ ${rows
                                           </button>
 
                                           <div className="relative z-10 space-y-2.5 pl-12">
-                                            <p className="miras-dna-overline text-[11px] font-bold text-slate-500">
+                                            <p className="miras-dna-overline text-[12px] font-bold text-slate-500">
                                               آخر تسليم · {studentSubmissionKindText(sub)} · {formatKwDateTime(sub.submittedAt)}
                                             </p>
                                             <p className="truncate text-[15px] font-black leading-6 text-slate-950">
@@ -38398,7 +38407,7 @@ ${rows
                                             </p>
                                             {shouldShowStudentCourseBadges && (
                                               <div
-                                                className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[11px] font-bold text-slate-500"
+                                                className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[12px] font-bold text-slate-500"
                                                 title={courseMeta.courseName}
                                               >
                                                 <span
@@ -38611,7 +38620,7 @@ ${rows
                             >
                               <div className="relative z-10 flex items-start justify-between gap-4">
                                 <div className="min-w-0 flex-1 space-y-2.5 text-right">
-                                  <div className="miras-dna-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-slate-500">
+                                  <div className="miras-dna-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-bold text-slate-500">
                                     <span className="inline-flex items-center gap-1.5 text-slate-700">
                                       <span
                                         aria-hidden="true"
@@ -38629,7 +38638,7 @@ ${rows
                                   </h3>
                                   {shouldShowStudentCourseBadges && (
                                     <div
-                                      className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[11px] font-bold text-slate-500"
+                                      className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[12px] font-bold text-slate-500"
                                       title={courseMeta.courseName}
                                     >
                                       <span
@@ -38838,7 +38847,7 @@ ${rows
                                 >
                                   <div className="relative z-10 flex items-start justify-between gap-4">
                                     <div className="min-w-0 flex-1 space-y-2.5 text-right">
-                                      <div className="miras-dna-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-bold text-slate-500">
+                                      <div className="miras-dna-meta flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-bold text-slate-500">
                                         <span className="inline-flex items-center gap-1.5 text-slate-700">
                                           <span
                                             aria-hidden="true"
@@ -38856,7 +38865,7 @@ ${rows
                                       </h3>
                                       {shouldShowStudentCourseBadges && (
                                         <div
-                                          className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[11px] font-bold text-slate-500"
+                                          className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[12px] font-bold text-slate-500"
                                           title={courseMeta.courseName}
                                         >
                                           <span
@@ -38955,7 +38964,7 @@ ${rows
                                   <div className="flex-1 space-y-3">
                                     <div className="flex flex-wrap items-center gap-2">
                                       <span
-                                        className={`text-[10px] font-bold px-3 py-1.5 rounded-full border ${hasSubmitted ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-amber-50 text-amber-700 border-amber-100"}`}
+                                        className={`text-[12px] font-bold px-3 py-1.5 rounded-full border ${hasSubmitted ? "bg-emerald-50 text-emerald-700 border-emerald-100" : "bg-amber-50 text-amber-700 border-amber-100"}`}
                                       >
                                         {exerciseReturned
                                           ? "معاد لك"
@@ -38963,7 +38972,7 @@ ${rows
                                             ? "تم الإرسال وتوثيق التسليم"
                                             : "مفتوح ومستحق الآن"}
                                       </span>
-                                      <span className="miras-student-time-detail miras-dna-date inline-flex items-center gap-1 text-[11px] text-slate-500 font-mono">
+                                      <span className="miras-student-time-detail miras-dna-date inline-flex items-center gap-1 text-[12px] text-slate-500 font-mono">
                                         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                                         تاريخ الاستحقاق الأكاديمي:{" "}
                                         <span className="whitespace-nowrap">{ex.dueDate}</span>
@@ -38979,7 +38988,7 @@ ${rows
                                     {/* Previous Submissions View */}
                                     {existingExerciseSubmission && (
                                       <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 font-sans text-right">
-                                        <p className="text-[10px] font-extrabold text-indigo-700 mb-1">
+                                        <p className="text-[12px] font-extrabold text-indigo-700 mb-1">
                                           تسليمك السابق والملفات المرفقة:
                                         </p>
                                         <p className="text-xs text-slate-700 leading-relaxed font-normal whitespace-pre-wrap">
@@ -39021,7 +39030,7 @@ ${rows
                                                 ? "جاري رفع المرفقات..."
                                                 : "إرفاق ملفات ومستندات (اضغط هنا أو اسحب الملف)"}
                                             </p>
-                                            <p className="text-[10px] text-slate-400 leading-normal">
+                                            <p className="text-[12px] text-slate-400 leading-normal">
                                               مستندات PDF، صور، Word، Excel، عرض
                                               تقديمي، ملف نصي حتى 25MB لكل ملف
                                               (حد أقصى 10 ملفات)
@@ -39096,7 +39105,7 @@ ${rows
                     <div className="max-w-4xl mx-auto space-y-6">
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2">
                         <div>
-                          <span className="text-indigo-600 text-[10px] font-extrabold uppercase tracking-widest mb-1 block">
+                          <span className="text-indigo-600 text-[12px] font-extrabold uppercase tracking-widest mb-1 block">
                             مشروع المقرر
                           </span>
                           <h2 className="text-2xl font-bold text-slate-950 font-sans">
@@ -39147,7 +39156,7 @@ ${rows
                                     className={`flex shrink-0 max-w-[14rem] flex-col items-start gap-1 rounded-2xl border px-4 py-2.5 text-right transition ${selected ? "border-indigo-400 bg-white shadow-md ring-2 ring-indigo-100" : "border-slate-200 bg-white/70 hover:bg-white"}`}
                                   >
                                     <span className="w-full truncate text-xs font-black text-slate-900">{project.title}</span>
-                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${tone}`}>
+                                    <span className={`rounded-full px-2 py-0.5 text-[12px] font-extrabold ${tone}`}>
                                       {extensionMs ? `تمديد · ${days === 0 ? "اليوم" : `${days} يوم`}` : days === null ? "بلا موعد" : days < 0 ? "متأخر" : days === 0 ? "اليوم" : `بعد ${days} يوم`}
                                     </span>
                                   </button>
@@ -39201,19 +39210,19 @@ ${rows
                                         const idx = studentOpenProjects.findIndex((p: any) => String(p.id) === String(project.id));
                                         const next = studentOpenProjects[idx + 1];
                                         return next ? (
-                                          <p className="mt-1 text-[11px] font-bold text-slate-400">
+                                          <p className="mt-1 text-[12px] font-bold text-slate-400">
                                             المشروع التالي: {next.title}
                                           </p>
                                         ) : null;
                                       })()}
                                     </div>
                                     {visibleProjectGrade && (
-                                      <span className="text-[10px] font-extrabold px-4 py-2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 shadow-premium-sm shrink-0">
+                                      <span className="text-[12px] font-extrabold px-4 py-2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-100 shadow-premium-sm shrink-0">
                                         {visibleProjectGrade}
                                       </span>
                                     )}
                                     {returnedExceptionOpen && (
-                                      <span className="text-[10px] font-extrabold px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-100 shadow-premium-sm shrink-0">
+                                      <span className="text-[12px] font-extrabold px-4 py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-100 shadow-premium-sm shrink-0">
                                         استثناء حتى{" "}
                                         {formatKwDateTime(
                                           priorSubmission?.returnExceptionUntil,
@@ -39287,7 +39296,7 @@ ${rows
                                     {isLocked &&
                                       priorSubmission?.attachments && (
                                         <div className="mt-4 pt-4 border-t border-indigo-100">
-                                          <p className="text-[10px] font-extrabold text-indigo-700 mb-2">
+                                          <p className="text-[12px] font-extrabold text-indigo-700 mb-2">
                                             الملفات التي قمت بتسليمها سابقاً:
                                           </p>
                                           {renderAttachmentsList(
@@ -39330,7 +39339,7 @@ ${rows
                                     )}
 
                                     {isReturned && !isUploading && (
-                                      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[11px] font-bold text-amber-800">
+                                      <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[12px] font-bold text-amber-800">
                                         <span>معاد لك — عدّل تسليمك وأرسله من جديد</span>
                                         <RefreshCw className="h-3.5 w-3.5 shrink-0 opacity-70" />
                                       </div>
@@ -39512,7 +39521,7 @@ ${rows
                             وعكستها خوارزميات مِراس.
                           </p>
                         </div>
-                        <span className="text-[10px] bg-indigo-700/60 border border-indigo-600 px-3 py-1.5 rounded-xl font-mono">
+                        <span className="text-[12px] bg-indigo-700/60 border border-indigo-600 px-3 py-1.5 rounded-xl font-mono">
                           طالب مفعّل
                         </span>
                       </div>
@@ -39531,7 +39540,7 @@ ${rows
                               (s: string, idx: number) => (
                                 <span
                                   key={idx}
-                                  className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-bold px-2.5 py-1 rounded-full"
+                                  className="bg-emerald-50 text-emerald-700 border border-emerald-100 text-[12px] font-bold px-2.5 py-1 rounded-full"
                                 >
                                   <Star className="me-1 inline h-3 w-3 align-[-2px]" strokeWidth={1.75} aria-hidden="true" />
                                   {s}
@@ -39548,7 +39557,7 @@ ${rows
                               (w: string, idx: number) => (
                                 <span
                                   key={idx}
-                                  className="bg-amber-50 text-amber-700 border border-amber-100 text-[10px] font-bold px-2.5 py-1 rounded-full"
+                                  className="bg-amber-50 text-amber-700 border border-amber-100 text-[12px] font-bold px-2.5 py-1 rounded-full"
                                 >
                                   <AlertTriangle className="me-1 inline h-3 w-3 align-[-2px]" strokeWidth={1.75} aria-hidden="true" />
                                   {w}
@@ -39573,12 +39582,12 @@ ${rows
                                   <p className="font-semibold text-slate-700">
                                     {sub.exerciseTitle}
                                   </p>
-                                  <span className="miras-student-time-detail text-[10px] text-slate-400 font-mono">
+                                  <span className="miras-student-time-detail text-[12px] text-slate-400 font-mono">
                                     تاريخ التسليم:{" "}
                                     {formatKwDateTime(sub.submittedAt)}
                                   </span>
                                 </div>
-                                <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded">
+                                <span className="text-[12px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded">
                                   تم التسليم
                                 </span>
                               </div>
@@ -39627,16 +39636,16 @@ ${rows
                 dir="rtl"
                 onPointerDown={(e) => e.stopPropagation()}
               >
-                <button type="button" onClick={() => openCodesQuickShortcut("generate")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[11px] font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
+                <button type="button" onClick={() => openCodesQuickShortcut("generate")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[12px] font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700">
                   <span>توليد كود</span><UserPlus className="h-4 w-4" />
                 </button>
-                <button type="button" onClick={() => openCodesQuickShortcut("manual")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[11px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">
+                <button type="button" onClick={() => openCodesQuickShortcut("manual")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[12px] font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-700">
                   <span>تفعيل طالب</span><CheckCircle className="h-4 w-4" />
                 </button>
-                {isAdminTeacher && (<button type="button" onClick={() => openCodesQuickShortcut("attempts")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[11px] font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700">
+                {isAdminTeacher && (<button type="button" onClick={() => openCodesQuickShortcut("attempts")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[12px] font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700">
                   <span>سجل المحاولات</span><ShieldAlert className="h-4 w-4" />
                 </button>)}
-                <button type="button" onClick={() => openCodesQuickShortcut("reset")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[11px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700">
+                <button type="button" onClick={() => openCodesQuickShortcut("reset")} className="flex w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[12px] font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700">
                   <span>طلبات استعادة كلمة المرور</span><Key className="h-4 w-4" />
                 </button>
               </div>
@@ -39839,7 +39848,7 @@ ${rows
                       if (e.key === "Escape") setTeacherSmartSearchOpen(false);
                     }}
                     placeholder="بحث"
-                    className="miras-smart-search-input h-8 w-full bg-transparent text-right text-[10px] font-light text-slate-500 outline-none placeholder:text-slate-300"
+                    className="miras-smart-search-input h-8 w-full bg-transparent text-right text-[12px] font-light text-slate-500 outline-none placeholder:text-slate-300"
                     inputMode="search"
                   />
                 </form>
@@ -39854,10 +39863,10 @@ ${rows
                   {teacherSmartVisibleResults.slice(0, 8).map((item: any) => (
                     <button key={`m-${item.key}`} type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); (e.nativeEvent as any)?.stopImmediatePropagation?.(); try { item.action?.(); } catch {} setTeacherSmartSearchOpen(false); }} className="flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2 text-right hover:bg-slate-50">
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[11px] font-bold text-slate-900">{item.title}</span>
-                        <span className="block truncate text-[11px] font-medium text-slate-400">{item.type} • {item.meta}</span>
+                        <span className="block truncate text-[12px] font-bold text-slate-900">{item.title}</span>
+                        <span className="block truncate text-[12px] font-medium text-slate-400">{item.type} • {item.meta}</span>
                       </span>
-                      <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[11px] font-bold text-white">{item.actionLabel}</span>
+                      <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[12px] font-bold text-white">{item.actionLabel}</span>
                     </button>
                   ))}
                 </div>
@@ -39928,7 +39937,7 @@ ${rows
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="miras-teacher-heading-block flex min-w-0 flex-1 flex-col items-end text-right">
                       <div
-                        className="miras-teacher-account-pill relative mb-3 inline-flex max-w-full cursor-pointer items-center gap-2 self-end rounded-full bg-slate-100 px-3.5 py-1.5 text-[11px] font-bold text-slate-600 shadow-sm select-none"
+                        className="miras-teacher-account-pill relative mb-3 inline-flex max-w-full cursor-pointer items-center gap-2 self-end rounded-full bg-slate-100 px-3.5 py-1.5 text-[12px] font-bold text-slate-600 shadow-sm select-none"
                         role="button"
                         tabIndex={0}
                         aria-label="عرض حالة الاتصال"
@@ -39960,7 +39969,7 @@ ${rows
                         )}
                         {teacherSession?.name || "حساب المعلم"}
                         {connectionPopoverOpen && (
-                          <span className="absolute right-0 bottom-full z-[60] mb-2 whitespace-nowrap rounded-xl border border-emerald-100 bg-white/95 px-3 py-1.5 text-[10px] font-bold text-emerald-700 shadow-lg backdrop-blur-md">
+                          <span className="absolute right-0 bottom-full z-[60] mb-2 whitespace-nowrap rounded-xl border border-emerald-100 bg-white/95 px-3 py-1.5 text-[12px] font-bold text-emerald-700 shadow-lg backdrop-blur-md">
                             {isAppOffline
                               ? "غير متصل — سنكمل عند عودة الشبكة"
                               : liveConnectionTrouble
@@ -39977,7 +39986,7 @@ ${rows
                         )}
                       </div>
                       {teacherSession?.publicDeviceSession && (
-                        <span className="-mt-2 mb-3 inline-flex items-center gap-1.5 self-end whitespace-nowrap rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-black text-indigo-600 shadow-sm">
+                        <span className="-mt-2 mb-3 inline-flex items-center gap-1.5 self-end whitespace-nowrap rounded-full border border-indigo-100 bg-indigo-50/70 px-2.5 py-1 text-[12px] font-black text-indigo-600 shadow-sm">
                           <Laptop className="h-3 w-3 shrink-0" />
                           جهاز عام · جلسة مؤقتة
                         </span>
@@ -40019,7 +40028,7 @@ ${rows
                               if (e.key === "Escape") setTeacherSmartSearchOpen(false);
                             }}
                             placeholder="بحث"
-                            className="miras-smart-search-input h-9 w-full bg-transparent text-right text-[10px] font-light text-slate-500 outline-none placeholder:text-slate-300"
+                            className="miras-smart-search-input h-9 w-full bg-transparent text-right text-[12px] font-light text-slate-500 outline-none placeholder:text-slate-300"
                             inputMode="search"
                           />
                         </form>
@@ -40048,13 +40057,13 @@ ${rows
                                 className="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-2.5 text-right transition hover:bg-slate-50"
                               >
                                 <div className="min-w-0 flex-1">
-                                  <div className="flex items-center gap-2"><span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">{item.type}</span><span className="truncate text-[11px] font-bold text-slate-900">{item.title}</span></div>
-                                  <p className="mt-1 truncate text-[11px] font-medium text-slate-500">{item.meta}</p>
+                                  <div className="flex items-center gap-2"><span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[12px] font-bold text-indigo-700">{item.type}</span><span className="truncate text-[12px] font-bold text-slate-900">{item.title}</span></div>
+                                  <p className="mt-1 truncate text-[12px] font-medium text-slate-500">{item.meta}</p>
                                   {item.extra && (
-                                    <p className="mt-0.5 truncate text-[11px] font-medium text-slate-400">{item.extra}</p>
+                                    <p className="mt-0.5 truncate text-[12px] font-medium text-slate-400">{item.extra}</p>
                                   )}
                                 </div>
-                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold text-white ${item.actionTone === "emerald" ? "bg-emerald-600" : item.actionTone === "blue" ? "bg-blue-600" : item.actionTone === "amber" ? "bg-amber-500" : item.actionTone === "indigo" ? "bg-indigo-600" : "bg-slate-900"}`}>{item.actionLabel}</span>
+                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-[12px] font-bold text-white ${item.actionTone === "emerald" ? "bg-emerald-600" : item.actionTone === "blue" ? "bg-blue-600" : item.actionTone === "amber" ? "bg-amber-500" : item.actionTone === "indigo" ? "bg-indigo-600" : "bg-slate-900"}`}>{item.actionLabel}</span>
                               </button>
                             ))}
                           </div>
@@ -40278,11 +40287,11 @@ ${rows
                             <Key className="h-4 w-4" />
                             طلبات استعادة كلمة المرور
                           </h3>
-                          <p className="mt-1 text-[11px] font-bold text-amber-700">
+                          <p className="mt-1 text-[12px] font-bold text-amber-700">
                             طلبات جديدة فقط
                           </p>
                         </div>
-                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-amber-700 shadow-sm">
+                        <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-amber-700 shadow-sm">
                           {homePasswordResetRequests.length} طلب
                         </span>
                       </div>
@@ -40316,7 +40325,7 @@ ${rows
                               <Activity className="h-4 w-4 text-indigo-600" aria-hidden="true" />
                               نبض الاختبار
                             </h3>
-                            <p className="mt-0.5 text-[11px] font-bold text-slate-500">
+                            <p className="mt-0.5 text-[12px] font-bold text-slate-500">
                               متابعة مباشرة لحالة الطلبة أثناء الاختبار
                             </p>
                           </div>
@@ -40463,7 +40472,7 @@ ${rows
                                   placeholder="ابحث عن طالب في النبض…"
                                   dir="rtl"
                                   spellCheck={false}
-                                  className="miras-flat-input w-full border-0 bg-transparent p-0 text-[11px] font-bold text-slate-700 outline-none placeholder:text-slate-400"
+                                  className="miras-flat-input w-full border-0 bg-transparent p-0 text-[12px] font-bold text-slate-700 outline-none placeholder:text-slate-400"
                                 />
                                 {pulseStudentSearch && (
                                   <button
@@ -40478,7 +40487,7 @@ ${rows
                               </div>
                               {/* مفتاح الحالات: ثابت فوق الشبكة ومحاذى لليمين
                                   حتى يبقى مرجعاً ظاهراً مهما كثر عدد الطلبة. */}
-                              <div className="mb-2 flex flex-wrap justify-start gap-1.5 rounded-xl border border-slate-100 bg-slate-50/70 px-2 py-1.5 text-[11px] font-bold text-slate-600">
+                              <div className="mb-2 flex flex-wrap justify-start gap-1.5 rounded-xl border border-slate-100 bg-slate-50/70 px-2 py-1.5 text-[12px] font-bold text-slate-600">
                                 <span className="inline-flex items-center gap-1">
                                   <i className="h-2 w-2 rounded-full !p-0 bg-emerald-500" />{" "}
                                   يحل
@@ -40637,7 +40646,7 @@ ${rows
                                                   event.stopPropagation();
                                                   void toggleCameraExceptionForLivePulseStudent(row);
                                                 }}
-                                                className={`inline-flex h-6 w-6 shrink-0 pointer-events-auto items-center justify-center rounded-xl border text-[9px] transition ${
+                                                className={`inline-flex h-6 w-6 shrink-0 pointer-events-auto items-center justify-center rounded-xl border text-[12px] transition ${
                                                   isExempt
                                                     ? "border-amber-300 bg-amber-50 text-amber-700 miras-shadow-1"
                                                     : "border-slate-200 bg-white/90 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
@@ -40671,7 +40680,7 @@ ${rows
                   <div className="rounded-[var(--miras-r-xl)] border border-white/80 bg-white/84 p-4 miras-shadow-2 backdrop-blur-xl space-y-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="sr-only sm:not-sr-only sm:min-w-0 sm:text-right">
-                        <p className="text-[10px] font-bold text-indigo-500">وضع التصحيح السريع</p>
+                        <p className="text-[12px] font-bold text-indigo-500">وضع التصحيح السريع</p>
                         <h3 className="mt-0.5 text-lg font-black text-slate-950">التسليمات</h3>
                       </div>
                       <div className="flex w-full items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-100 sm:w-80">
@@ -40795,7 +40804,7 @@ ${rows
                                   <span
                                     title="مسجَّلون لم يسلّموا بعد انتهاء الوقت"
                                     aria-label={`${card.waiting} طالب لم يسلّم بعد انتهاء الوقت`}
-                                    className="absolute -top-2 -start-2.5 min-w-[1.05rem] rounded-full bg-amber-500 px-1 text-center font-mono text-[9px] font-bold leading-[1.05rem] text-white shadow-sm"
+                                    className="absolute -top-2 -start-2.5 min-w-[1.05rem] rounded-full bg-amber-500 px-1 text-center font-mono text-[12px] font-bold leading-[1.05rem] text-white shadow-sm"
                                   >
                                     {card.waiting}
                                   </span>
@@ -40828,28 +40837,28 @@ ${rows
                           )}
                           <div className="miras-sub-chips mt-3 flex flex-wrap gap-1.5">
                             {card.pending > 0 && (
-                              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600">
+                              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-600">
                                 {card.pending} بانتظار
                               </span>
                             )}
 
                             {card.returned > 0 && (
-                              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-700">
+                              <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-700">
                                 {card.returned} معاد
                               </span>
                             )}
                             {card.inProgress > 0 && (
-                              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-700">
+                              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[12px] font-bold text-amber-700">
                                 {card.inProgress} يحل الآن
                               </span>
                             )}
                             {card.exited > 0 && (
-                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-700">
+                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[12px] font-bold text-rose-700">
                                 {card.exited} انسحاب
                               </span>
                             )}
                             {card.cheatingAttempts > 0 && (
-                              <span className="rounded-full bg-red-100 px-2.5 py-1 text-[10px] font-bold text-red-800">
+                              <span className="rounded-full bg-red-100 px-2.5 py-1 text-[12px] font-bold text-red-800">
                                 {card.cheatingAttempts} محاولة غش
                               </span>
                             )}
@@ -40880,7 +40889,7 @@ ${rows
                               (c) => c.id === selectedSubmissionActivityId,
                             )?.title || "النشاط"}
                           </h3>
-                          <p className="text-[10px] font-medium text-slate-500">
+                          <p className="text-[12px] font-medium text-slate-500">
                             {filteredDrilledSubmissions.length} تسليم
                           </p>
                         </div>
@@ -40901,7 +40910,7 @@ ${rows
                               >
                                 <UserX className="h-4 w-4" aria-hidden="true" />
                                 {notSubmittedStudents.length > 0 && (
-                                  <span className="absolute -top-1.5 -start-1.5 min-w-[1.1rem] rounded-full bg-rose-600 px-1 text-center font-mono text-[9px] font-bold leading-[1.1rem] text-white">
+                                  <span className="absolute -top-1.5 -start-1.5 min-w-[1.1rem] rounded-full bg-rose-600 px-1 text-center font-mono text-[12px] font-bold leading-[1.1rem] text-white">
                                     {notSubmittedStudents.length}
                                   </span>
                                 )}
@@ -40934,11 +40943,11 @@ ${rows
                               <h3 className="text-[13px] font-bold leading-5 text-slate-900 sm:text-sm">
                                 رادار قاعة الاختبار الحي
                               </h3>
-                              <span className="rounded-full border border-slate-100 bg-slate-50 px-2.5 py-1 text-[11px] font-bold text-slate-400">
+                              <span className="rounded-full border border-slate-100 bg-slate-50 px-2.5 py-1 text-[12px] font-bold text-slate-400">
                                 {filteredDrilledSubmissions.length} طالب
                               </span>
                             </div>
-                            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 text-[11px] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+                            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 text-[12px] font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                               <button
                                 type="button"
                                 onClick={() => {
@@ -40998,11 +41007,11 @@ ${rows
                                     )}
                                   </span>
                                   <span className="min-w-0 flex-1 text-right flex flex-col justify-center">
-                                    <span className="block text-[11px] font-bold text-slate-800 sm:text-[10px] truncate">
+                                    <span className="block text-[12px] font-bold text-slate-800 sm:text-[12px] truncate">
                                       {sub.studentName || "طالب"}
                                     </span>
                                     <span
-                                      className={`block text-[11px] font-bold ${radar.text} mt-0.5`}
+                                      className={`block text-[12px] font-bold ${radar.text} mt-0.5`}
                                     >
                                       {radar.label}
                                     </span>
@@ -41037,12 +41046,12 @@ ${rows
                                         ),
                                       )
                                     }
-                                    className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-800 transition hover:bg-amber-100"
+                                    className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[12px] font-bold text-amber-800 transition hover:bg-amber-100"
                                   >
                                     فتح الباب للجميع
                                   </button>
                                 )}
-                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700">
+                              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-[12px] font-bold text-rose-700">
                                 {notSubmittedStudents.length} طالب
                               </span>
                             </span>
@@ -41084,23 +41093,23 @@ ${rows
                                       <span className="block truncate text-[12px] font-bold text-slate-900">
                                         {student.name || "طالب"}
                                       </span>
-                                      <span className="block font-mono text-[11px] font-bold text-indigo-700" dir="ltr">
+                                      <span className="block font-mono text-[12px] font-bold text-indigo-700" dir="ltr">
                                         {student.id}
                                       </span>
                                       {!student.registered && (
-                                        <span className="mt-0.5 block text-[10px] font-bold text-slate-400">
+                                        <span className="mt-0.5 block text-[12px] font-bold text-slate-400">
                                           لم يسجّل حسابه في مِراس بعد
                                         </span>
                                       )}
                                       {!extUntil && (Array.isArray(notSubmittedProject?.lateAttempts) ? notSubmittedProject.lateAttempts : []).some(
                                         (item: any) => attemptStudentId(item?.studentId) === attemptStudentId(student.id),
                                       ) && (
-                                        <span className="mt-0.5 block text-[10px] font-bold text-amber-700">
+                                        <span className="mt-0.5 block text-[12px] font-bold text-amber-700">
                                           حاول التسليم بعد الإغلاق
                                         </span>
                                       )}
                                       {!!extUntil && (
-                                        <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold text-amber-800">
+                                        <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-bold text-amber-800">
                                           <Clock className="h-3 w-3" aria-hidden="true" />
                                           تمديد حتى {formatKwDateTime(new Date(extUntil).toISOString())}
                                         </span>
@@ -41110,7 +41119,7 @@ ${rows
                                       <button
                                         type="button"
                                         onClick={() => void revokeProjectExtension(String(student.id))}
-                                        className="shrink-0 rounded-full border border-amber-200 bg-white px-2.5 py-1 text-[10px] font-bold text-amber-800 hover:bg-amber-100"
+                                        className="shrink-0 rounded-full border border-amber-200 bg-white px-2.5 py-1 text-[12px] font-bold text-amber-800 hover:bg-amber-100"
                                         title="سحب التمديد"
                                         aria-label={`سحب تمديد ${student.name || "الطالب"}`}
                                       >
@@ -41135,7 +41144,7 @@ ${rows
                               <button
                                 type="button"
                                 onClick={selectOnlyUngradedAttemptedSubmissions}
-                                className="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50"
+                                className="rounded-full border border-indigo-200 bg-white px-3 py-1.5 text-[12px] font-bold text-indigo-700 hover:bg-indigo-50"
                                 title="لمن أكملوا بلا درجة"
                               >
                                 تحديد بلا درجة
@@ -41187,7 +41196,7 @@ ${rows
                               <CheckCircle2 className="h-5 w-5" />
                               <span>رصد الدرجة للمحدَّدين</span>
                               {selectedVisibleSubmissionIds.length > 0 && (
-                                <span className="rounded-full bg-white/20 px-2 py-0.5 font-mono text-[10px]">
+                                <span className="rounded-full bg-white/20 px-2 py-0.5 font-mono text-[12px]">
                                   {selectedVisibleSubmissionIds.length}
                                 </span>
                               )}
@@ -41203,7 +41212,7 @@ ${rows
                               className="rounded-2xl border border-slate-100/80 bg-white/90 px-3 py-3 shadow-sm"
                             >
                               <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2 md:hidden">
-                                <span className="shrink-0 text-[11px] font-bold text-slate-500">الدرجة</span>
+                                <span className="shrink-0 text-[12px] font-bold text-slate-500">الدرجة</span>
                                 <input
                                   data-miras-grade-control="true"
                                   value={teacherGradeInputValue(sub)}
@@ -41227,7 +41236,7 @@ ${rows
                                   aria-label="درجة الطالب"
                                   className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-2 text-center font-mono text-sm font-bold text-indigo-700 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-50"
                                 />
-                                <span className="shrink-0 text-[10px] font-bold text-slate-400">{teacherGradeMaxText(sub)}</span>
+                                <span className="shrink-0 text-[12px] font-bold text-slate-400">{teacherGradeMaxText(sub)}</span>
                               </div>
                               <div className="flex items-center gap-2 max-[379px]:flex-wrap max-[379px]:gap-y-1.5">
                                 <input
@@ -41252,11 +41261,11 @@ ${rows
                                   }
                                   className="min-w-0 flex-1 text-right block h-auto py-1 cursor-pointer max-[379px]:min-w-[7rem]"
                                 >
-                                  <div className="text-[11px] font-semibold text-slate-800 leading-tight text-right w-full min-w-0">
+                                  <div className="text-[12px] font-semibold text-slate-800 leading-tight text-right w-full min-w-0">
                                     <span className="block break-words leading-snug">
                                       {sub.studentName}
                                     </span>
-                                    <span className="block font-mono text-[11px] font-medium text-slate-400 mt-0.5 truncate">
+                                    <span className="block font-mono text-[12px] font-medium text-slate-400 mt-0.5 truncate">
                                       {sub.studentId}
                                     </span>
                                   </div>
@@ -41265,17 +41274,17 @@ ${rows
                                 <div className="flex shrink-0 items-center gap-1.5">
                                   <div className="flex w-[5.25rem] shrink-0 flex-col items-stretch gap-1 text-center leading-tight">
                                   <span
-                                    className={`rounded-2xl px-2 py-1 text-[11px] font-bold ${isTeacherReturnedSubmission(sub) ? "bg-indigo-50 text-indigo-700" : isExamInProgressSubmission(sub) ? "bg-amber-50 text-amber-700" : sub?.teacherGradeOverride ? "bg-emerald-50 text-emerald-700" : isCheatingAttemptSubmission(sub) ? "bg-red-100 text-red-800" : isWithdrawnSubmission(sub) ? "bg-rose-50 text-rose-700" : teacherVisibleGradeText(sub) || isSubmissionGradeOfficiallyRecorded(sub) || isTimeExpiredRecordedSubmission(sub) ? "bg-emerald-50 text-emerald-700" : "bg-slate-50 text-slate-600"}`}
+                                    className={`rounded-2xl px-2 py-1 text-[12px] font-bold ${isTeacherReturnedSubmission(sub) ? "bg-indigo-50 text-indigo-700" : isExamInProgressSubmission(sub) ? "bg-amber-50 text-amber-700" : sub?.teacherGradeOverride ? "bg-emerald-50 text-emerald-700" : isCheatingAttemptSubmission(sub) ? "bg-red-100 text-red-800" : isWithdrawnSubmission(sub) ? "bg-rose-50 text-rose-700" : teacherVisibleGradeText(sub) || isSubmissionGradeOfficiallyRecorded(sub) || isTimeExpiredRecordedSubmission(sub) ? "bg-emerald-50 text-emerald-700" : "bg-slate-50 text-slate-600"}`}
                                   >
                                     {teacherSubmissionBadgeText(sub)}
                                   </span>
                                   {shouldDisplaySubmittedLate(sub) && (
-                                    <span className="rounded-2xl bg-amber-50 px-2 py-1 text-[11px] font-bold text-amber-700 border border-amber-100">
+                                    <span className="rounded-2xl bg-amber-50 px-2 py-1 text-[12px] font-bold text-amber-700 border border-amber-100">
                                       {sub?.lateByExtension ? "تمديد" : "متأخر"}
                                     </span>
                                   )}
                                   {sub?.resubmittedAfterReturn && (
-                                    <span className="rounded-2xl bg-indigo-50 px-2 py-1 text-[11px] font-bold text-indigo-700 border border-indigo-100">
+                                    <span className="rounded-2xl bg-indigo-50 px-2 py-1 text-[12px] font-bold text-indigo-700 border border-indigo-100">
                                       أُعيد تسليمه
                                     </span>
                                   )}
@@ -41308,13 +41317,13 @@ ${rows
                                 </div>
                               </div>
                               {sub?.exitWasOffline && (
-                                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-bold text-amber-600">
+                                <p className="mt-1.5 flex items-center gap-1 text-[12px] font-bold text-amber-600">
                                   <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
                                   كان الجهاز غير متصل بالإنترنت لحظة الخروج
                                 </p>
                               )}
                               {false && (
-                                <div className="mt-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-700">
+                                <div className="mt-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[12px] font-black text-emerald-700">
                                   بصمة عدالة: {sub.originalGrade || "—"} /{" "}
                                   {sub.reviewedGrade ||
                                     teacherGradeInputValue(sub) ||
@@ -41374,12 +41383,12 @@ ${rows
                                       <span className="block font-semibold text-[12px] text-slate-800 leading-snug break-words">
                                         {sub.studentName}
                                       </span>
-                                      <span className="block font-mono text-[10px] font-medium text-slate-400 mt-1 truncate">
+                                      <span className="block font-mono text-[12px] font-medium text-slate-400 mt-1 truncate">
                                         {sub.studentId}
                                       </span>
                                     </div>
                                   </td>
-                                  <td className="p-3 max-w-[260px] text-[11px] leading-5 text-slate-600">
+                                  <td className="p-3 max-w-[260px] text-[12px] leading-5 text-slate-600">
                                     <button
                                       onClick={() =>
                                         setSelectedSubmissionDetail(sub)
@@ -41414,29 +41423,29 @@ ${rows
                                         placeholder=""
                                         className="w-[5.75rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-center font-mono text-xs font-bold text-indigo-700"
                                       />
-                                      <span className="whitespace-nowrap text-[10px] font-bold text-slate-400">
+                                      <span className="whitespace-nowrap text-[12px] font-bold text-slate-400">
                                         {teacherGradeMaxText(sub)}
                                       </span>
                                     </div>
                                   </td>
                                   <td className="p-3">
                                     <span
-                                      className={`rounded-full px-3 py-1 text-[10px] font-bold ${isTeacherReturnedSubmission(sub) ? "bg-indigo-50 text-indigo-700" : isExamInProgressSubmission(sub) ? "bg-amber-50 text-amber-700" : sub?.teacherGradeOverride ? "bg-emerald-50 text-emerald-700" : isCheatingAttemptSubmission(sub) ? "bg-red-100 text-red-800" : isWithdrawnSubmission(sub) ? "bg-rose-50 text-rose-700" : teacherVisibleGradeText(sub) || isSubmissionGradeOfficiallyRecorded(sub) || isTimeExpiredRecordedSubmission(sub) ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}
+                                      className={`rounded-full px-3 py-1 text-[12px] font-bold ${isTeacherReturnedSubmission(sub) ? "bg-indigo-50 text-indigo-700" : isExamInProgressSubmission(sub) ? "bg-amber-50 text-amber-700" : sub?.teacherGradeOverride ? "bg-emerald-50 text-emerald-700" : isCheatingAttemptSubmission(sub) ? "bg-red-100 text-red-800" : isWithdrawnSubmission(sub) ? "bg-rose-50 text-rose-700" : teacherVisibleGradeText(sub) || isSubmissionGradeOfficiallyRecorded(sub) || isTimeExpiredRecordedSubmission(sub) ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}
                                     >
                                       {teacherSubmissionStatusText(sub)}
                                     </span>
                                     {shouldDisplaySubmittedLate(sub) && (
-                                      <span className="ms-1 inline-flex rounded-full border border-amber-100 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-700">
+                                      <span className="ms-1 inline-flex rounded-full border border-amber-100 bg-amber-50 px-2 py-1 text-[12px] font-bold text-amber-700">
                                         {sub?.lateByExtension ? "تمديد" : "متأخر"}
                                       </span>
                                     )}
                                     {sub?.resubmittedAfterReturn && (
-                                      <span className="ms-1 inline-flex rounded-full border border-indigo-100 bg-indigo-50 px-2 py-1 text-[10px] font-bold text-indigo-700">
+                                      <span className="ms-1 inline-flex rounded-full border border-indigo-100 bg-indigo-50 px-2 py-1 text-[12px] font-bold text-indigo-700">
                                         أُعيد تسليمه
                                       </span>
                                     )}
                                     {sub?.exitWasOffline && (
-                                      <span className="mt-1 flex items-center gap-1 text-[11px] font-bold text-amber-600">
+                                      <span className="mt-1 flex items-center gap-1 text-[12px] font-bold text-amber-600">
                                         <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
                                         كان الجهاز غير متصل بالإنترنت لحظة
                                         الخروج
@@ -41446,7 +41455,7 @@ ${rows
                                       sub?.reviewedGrade ||
                                       gradeAuditTrailForSubmission(sub).length >
                                         0) && (
-                                      <span className="mt-1 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-700">
+                                      <span className="mt-1 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[12px] font-black text-emerald-700">
                                         أصلية {sub.originalGrade || "—"} /
                                         مراجعة{" "}
                                         {sub.reviewedGrade ||
@@ -41455,7 +41464,7 @@ ${rows
                                       </span>
                                     )}
                                   </td>
-                                  <td className="p-3 font-mono text-[10px] text-slate-500">
+                                  <td className="p-3 font-mono text-[12px] text-slate-500">
                                     {formatKwDateTime(sub.submittedAt)}
                                   </td>
                                   <td className="p-3">
@@ -41468,7 +41477,7 @@ ${rows
                                       disabled={String(sub.id).startsWith(
                                         "demo-",
                                       )}
-                                      className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border text-[10px] font-bold ${String(sub.id).startsWith("demo-") ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"}`}
+                                      className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl border text-[12px] font-bold ${String(sub.id).startsWith("demo-") ? "bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed" : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"}`}
                                     >
                                       <RefreshCw className="h-4 w-4" />
                                     </button>
@@ -41522,7 +41531,7 @@ ${rows
                                     <div className="truncate text-xs font-bold">
                                       {selectedSubmissionDetail.studentName || "طالب"}
                                     </div>
-                                    <div className="mt-0.5 text-[10px] font-bold text-indigo-400">
+                                    <div className="mt-0.5 text-[12px] font-bold text-indigo-400">
                                       {selectedSubmissionDetailIndex + 1}/{detailActivitySubmissions.length || 1}
                                     </div>
                                   </div>
@@ -41594,19 +41603,19 @@ ${rows
                                       }`}
                                       title={row.submission ? "فتح" : "لا يوجد تسليم"}
                                     >
-                                      <span className="block truncate text-[10.5px] leading-tight">{row.studentName || "طالب"}</span>
+                                      <span className="block truncate text-[12px] leading-tight">{row.studentName || "طالب"}</span>
                                     </button>
                                   );
                                 })}
                                 {detailStudentRows.length === 0 && (
-                                  <span className="rounded-2xl bg-white px-3 py-2 text-[10px] font-bold text-slate-400">لا نتيجة</span>
+                                  <span className="rounded-2xl bg-white px-3 py-2 text-[12px] font-bold text-slate-400">لا نتيجة</span>
                                 )}
                               </div>
                             </div>
 
                             <div className="miras-quick-grading-grid min-h-0 flex-1 p-4 gap-4 overflow-hidden lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
                               <aside className="hidden min-h-0 overflow-hidden rounded-[var(--miras-r-lg)] border border-slate-100 bg-slate-50/70 p-2 lg:flex lg:flex-col">
-                                <div className="mb-2 flex items-center justify-between px-2 text-[10px] font-bold text-slate-500">
+                                <div className="mb-2 flex items-center justify-between px-2 text-[12px] font-bold text-slate-500">
                                   <span>الطلبة</span>
                                   <span className="rounded-full bg-white px-2 py-0.5 text-indigo-700">{detailActivitySubmissions.length}</span>
                                 </div>
@@ -41635,7 +41644,7 @@ ${rows
                                         }`}
                                       >
                                         <span className="min-w-0">
-                                          <span className="block truncate text-[11px] font-bold">{row.studentName || "طالب"}</span>
+                                          <span className="block truncate text-[12px] font-bold">{row.studentName || "طالب"}</span>
                                         </span>
                                         <span className={`h-2 w-2 shrink-0 rounded-full ${row.submission ? isActive ? "bg-white" : "bg-emerald-400" : "bg-slate-200"}`} />
                                       </button>
@@ -41649,7 +41658,7 @@ ${rows
                               {/* Rich view for submission metadata and file attachments */}
                               <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 space-y-3 mb-3">
                                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                                  <div className="w-full rounded-2xl border border-slate-100 bg-white/80 px-3 py-2 text-right text-[11px] font-bold leading-5 text-slate-700 sm:w-auto">
+                                  <div className="w-full rounded-2xl border border-slate-100 bg-white/80 px-3 py-2 text-right text-[12px] font-bold leading-5 text-slate-700 sm:w-auto">
                                     <span className="font-black text-slate-900">
                                       تاريخ التسليم:{" "}
                                     </span>
@@ -41662,7 +41671,7 @@ ${rows
                                     </span>
                                   </div>
                                   {false && (
-                                    <div className="rounded-2xl border border-emerald-100 bg-white px-3 py-2 text-[10px] font-bold text-emerald-700 shadow-sm">
+                                    <div className="rounded-2xl border border-emerald-100 bg-white px-3 py-2 text-[12px] font-bold text-emerald-700 shadow-sm">
                                       بصمة عدالة: أصلية{" "}
                                       {selectedSubmissionDetail.originalGrade ||
                                         "—"}{" "}
@@ -41678,9 +41687,9 @@ ${rows
 
                                 {selectedSubmissionDetail.kind === "exam" && (
                                   <details className="group rounded-[var(--miras-r-lg)] border border-white bg-white/80 shadow-sm">
-                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[10.5px] font-medium text-slate-600 marker:hidden">
+                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[12px] font-medium text-slate-600 marker:hidden">
                                       <span>سجل المحاولة والنزاهة</span>
-                                      <span className="font-mono text-[11px] font-normal text-slate-400">
+                                      <span className="font-mono text-[12px] font-normal text-slate-400">
                                         {submissionReviewEvents(selectedSubmissionDetail).length}
                                       </span>
                                     </summary>
@@ -41695,10 +41704,10 @@ ${rows
                                           <span
                                             className={`mt-1.5 h-1.5 w-1.5 rounded-full ${event.tone || "bg-slate-300"}`}
                                           />
-                                          <span className="min-w-0 text-right text-[11px] font-normal leading-5 text-slate-600">
+                                          <span className="min-w-0 text-right text-[12px] font-normal leading-5 text-slate-600">
                                             {event.label}
                                           </span>
-                                          <span className="whitespace-nowrap font-mono text-[11px] font-normal text-slate-400">
+                                          <span className="whitespace-nowrap font-mono text-[12px] font-normal text-slate-400">
                                             {formatKwDateTime(event.at)}
                                           </span>
                                         </div>
@@ -41706,7 +41715,7 @@ ${rows
                                       {submissionReviewEvents(
                                         selectedSubmissionDetail,
                                       ).length === 0 && (
-                                        <p className="py-2 text-center text-[11px] font-normal text-slate-400">
+                                        <p className="py-2 text-center text-[12px] font-normal text-slate-400">
                                           لا توجد أحداث مسجلة.
                                         </p>
                                       )}
@@ -41716,7 +41725,7 @@ ${rows
 
                                 {false && (
                                   <div className="rounded-[var(--miras-r-lg)] border border-emerald-100 bg-emerald-50/35 p-3">
-                                    <div className="mb-2 text-[11px] font-bold text-emerald-800">
+                                    <div className="mb-2 text-[12px] font-bold text-emerald-800">
                                       بصمة عدالة الدرجة
                                     </div>
                                     <div className="space-y-1.5">
@@ -41728,7 +41737,7 @@ ${rows
                                         .map((audit: any, idx: number) => (
                                           <div
                                             key={`grade-audit-${idx}-${audit.changedAt}`}
-                                            className="rounded-2xl bg-white/85 px-3 py-2 text-[10px] font-bold text-slate-600"
+                                            className="rounded-2xl bg-white/85 px-3 py-2 text-[12px] font-bold text-slate-600"
                                           >
                                             <span className="font-black text-slate-900">
                                               {audit.from || "—"}
@@ -41751,7 +41760,7 @@ ${rows
                                             <span>
                                               {audit.changedBy || "الأستاذ"}
                                             </span>
-                                            <span className="block font-mono text-[11px] text-slate-400">
+                                            <span className="block font-mono text-[12px] text-slate-400">
                                               {formatKwDateTime(
                                                 audit.changedAt,
                                               )}
@@ -41769,7 +41778,7 @@ ${rows
                                     selectedSubmissionDetail.answerText || "",
                                   ).trim() && (
                                     <div className="rounded-[var(--miras-r-lg)] border border-indigo-100 bg-white p-3.5 shadow-sm">
-                                      <span className="mb-1.5 block text-[10px] font-extrabold text-indigo-600">
+                                      <span className="mb-1.5 block text-[12px] font-extrabold text-indigo-600">
                                         نص حل الطالب
                                       </span>
                                       <div className="whitespace-pre-wrap break-words text-[12px] font-medium leading-7 text-slate-700">
@@ -41783,7 +41792,7 @@ ${rows
                                   selectedSubmissionDetail.attachments.length >
                                     0 && (
                                     <div className="pt-2.5 border-t border-slate-100">
-                                      <span className="block text-[10px] text-emerald-600 font-extrabold mb-2">
+                                      <span className="block text-[12px] text-emerald-600 font-extrabold mb-2">
                                         الملفات والمرفقات المقدمة من الطالب (
                                         {
                                           selectedSubmissionDetail.attachments
@@ -41805,7 +41814,7 @@ ${rows
                                     <span className="text-xs font-bold text-slate-700">
                                       تفاصيل أسئلة الاختبار كاملة
                                     </span>
-                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-500">
+                                    <span className="rounded-full bg-slate-100 px-3 py-1 text-[12px] font-bold text-slate-500">
                                       {extractSubmissionAnswerBlocks(
                                         selectedSubmissionDetail,
                                       ).length || 1}{" "}
@@ -41826,7 +41835,7 @@ ${rows
                                           className="rounded-2xl border border-slate-100 bg-slate-50/50 p-3.5 text-right"
                                         >
                                           <div className="mb-2 flex items-start gap-2">
-                                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">
+                                            <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[12px] font-bold text-indigo-700">
                                               {index + 1}
                                             </span>
                                             <div className="min-w-0 flex-1">
@@ -41834,7 +41843,7 @@ ${rows
                                                 {cleanTitle}
                                               </div>
                                               {block.score && (
-                                                <div className="mt-1 text-[10px] font-light text-slate-400">
+                                                <div className="mt-1 text-[12px] font-light text-slate-400">
                                                   درجة السؤال: {block.score}
                                                 </div>
                                               )}
@@ -41842,7 +41851,7 @@ ${rows
                                           </div>
                                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                             <div className="whitespace-pre-wrap rounded-xl border border-slate-100 bg-white px-3.5 py-2.5 text-[12px] font-light leading-7 text-slate-600">
-                                              <span className="mb-1 block text-[10px] font-light text-slate-400">
+                                              <span className="mb-1 block text-[12px] font-light text-slate-400">
                                                 إجابة الطالب
                                               </span>
                                               {block.answer}
@@ -41851,7 +41860,7 @@ ${rows
                                               undefined &&
                                               block.correctAnswer !== "—" && (
                                                 <div className="whitespace-pre-wrap rounded-xl border border-emerald-50 bg-emerald-50/35 px-3.5 py-2.5 text-[12px] font-light leading-7 text-slate-600">
-                                                  <span className="mb-1 block text-[10px] font-light text-emerald-600">
+                                                  <span className="mb-1 block text-[12px] font-light text-emerald-600">
                                                     الإجابة الصحيحة
                                                   </span>
                                                   {block.correctAnswer}
@@ -41900,7 +41909,7 @@ ${rows
                                     placeholder=""
                                     className="h-10 w-[5.75rem] shrink-0 rounded-2xl border border-slate-200 bg-white px-2 text-center font-mono text-sm font-bold text-indigo-700"
                                   />
-                                  <span className="whitespace-nowrap text-[11px] font-bold text-slate-400">
+                                  <span className="whitespace-nowrap text-[12px] font-bold text-slate-400">
                                     {teacherGradeMaxText(
                                       selectedSubmissionDetail,
                                     )}
@@ -41949,7 +41958,7 @@ ${rows
                                     <h3 className="text-[1.32rem] font-black leading-tight text-slate-950 sm:text-[1.55rem]">
                                       فتح باب التسليم
                                     </h3>
-                                    <p className="mt-1 truncate text-[11px] font-bold text-slate-500">
+                                    <p className="mt-1 truncate text-[12px] font-bold text-slate-500">
                                       {extensionTargets.length === 1
                                         ? `${extensionTargets[0].name || "الطالب"} لم يسلّم بعد`
                                         : `${extensionTargets.length} طلبة لم يسلّموا بعد`}
@@ -42000,13 +42009,13 @@ ${rows
                                 placeholder="ملاحظة اختيارية للتوثيق"
                                 className="relative mt-3 w-full rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-2.5 text-xs font-bold text-slate-800 outline-none focus:border-amber-200 focus:bg-white focus:ring-4 focus:ring-amber-50"
                               />
-                              <div className="relative mt-3 rounded-[var(--miras-r-md)] border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-center text-[10.5px] font-black leading-5 text-emerald-800 shadow-sm">
+                              <div className="relative mt-3 rounded-[var(--miras-r-md)] border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-center text-[12px] font-black leading-5 text-emerald-800 shadow-sm">
                                 للطالب فرصة حتى:{" "}
                                 {(() => {
                                   const ms = projectExtensionUntilMs();
                                   return Number.isFinite(ms) ? formatKwDateTime(new Date(ms).toISOString()) : "—";
                                 })()}
-                                <span className="mt-0.5 block text-[10px] font-bold text-emerald-700">
+                                <span className="mt-0.5 block text-[12px] font-bold text-emerald-700">
                                   سيُسجَّل تسليمه «تمديد»
                                 </span>
                               </div>
@@ -42077,7 +42086,7 @@ ${rows
                               return (
                                 <div className="relative mb-3 flex items-start gap-3 rounded-[var(--miras-r-md)] border border-emerald-100 bg-emerald-50/70 px-3.5 py-3 shadow-sm">
                                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
-                                  <div className="min-w-0 text-[11.5px] font-bold leading-6 text-emerald-900">
+                                  <div className="min-w-0 text-[12px] font-bold leading-6 text-emerald-900">
                                     <span className="block">
                                       هذا الطالب سلّم{submittedAt ? ` في ${formatKwDateTime(submittedAt)}` : ""}
                                       {shouldDisplaySubmittedLate(pendingReturnSubmission) ? " (متأخر)" : ""}.
@@ -42086,7 +42095,7 @@ ${rows
                                       {graded ? `درجته: ${graded}` : "لم تُرصد درجته بعد."}
                                     </span>
                                     {!!graded && (
-                                      <span className="mt-1 block text-[10.5px] font-black text-amber-800">
+                                      <span className="mt-1 block text-[12px] font-black text-amber-800">
                                         فتح المحاولة من جديد يمسح الدرجة الحالية (تبقى محفوظة كدرجة سابقة) ويعيده إلى «معاد». هل تريد ذلك فعلاً؟
                                       </span>
                                     )}
@@ -42127,10 +42136,10 @@ ${rows
                                   key={label}
                                   className="flex min-h-[3.45rem] flex-col justify-center rounded-[var(--miras-r-md)] border border-slate-100 bg-slate-50/80 px-2.5 py-2 shadow-sm sm:min-h-[3.75rem] sm:rounded-[var(--miras-r-md)]"
                                 >
-                                  <span className="block text-[11px] font-black text-slate-400 sm:text-[11px]">
+                                  <span className="block text-[12px] font-black text-slate-400 sm:text-[12px]">
                                     {label}
                                   </span>
-                                  <span className="mt-0.5 block break-words text-[10.5px] font-black leading-5 text-slate-800 sm:text-[11px]">
+                                  <span className="mt-0.5 block break-words text-[12px] font-black leading-5 text-slate-800 sm:text-[12px]">
                                     {value}
                                   </span>
                                 </div>
@@ -42139,7 +42148,7 @@ ${rows
                             {returnDecisionRecommendation(
                               pendingReturnSubmission,
                             ) && (
-                              <div className="relative mt-3 rounded-[var(--miras-r-md)] border border-indigo-100 bg-indigo-50/65 px-4 py-3 text-[11px] font-bold leading-6 text-indigo-800 sm:rounded-2xl sm:px-4 sm:py-3">
+                              <div className="relative mt-3 rounded-[var(--miras-r-md)] border border-indigo-100 bg-indigo-50/65 px-4 py-3 text-[12px] font-bold leading-6 text-indigo-800 sm:rounded-2xl sm:px-4 sm:py-3">
                                 {returnDecisionRecommendation(
                                   pendingReturnSubmission,
                                 )}
@@ -42147,7 +42156,7 @@ ${rows
                             )}
                             {returnedActivityNeedsException(pendingReturnSubmission) && (
                               <div className="relative mt-3 flex items-center justify-center gap-2 rounded-[var(--miras-r-md)] border border-amber-100 bg-amber-50/55 px-3 py-2 shadow-sm">
-                                <span className="text-[10px] font-bold text-amber-800">
+                                <span className="text-[12px] font-bold text-amber-800">
                                   مدة الفرصة
                                 </span>
                                 <input
@@ -42167,11 +42176,11 @@ ${rows
                                   aria-label="مدة الفرصة بالساعات"
                                   placeholder="24"
                                 />
-                                <span className="text-[10px] font-bold text-amber-700">ساعة</span>
+                                <span className="text-[12px] font-bold text-amber-700">ساعة</span>
                               </div>
                             )}
                             {returnedActivityNeedsException(pendingReturnSubmission) && (
-                              <div className="relative mt-2 rounded-[var(--miras-r-md)] border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-center text-[10.5px] font-black leading-5 text-emerald-800 shadow-sm">
+                              <div className="relative mt-2 rounded-[var(--miras-r-md)] border border-emerald-100 bg-emerald-50/70 px-3 py-2 text-center text-[12px] font-black leading-5 text-emerald-800 shadow-sm">
                                 للطالب فرصة حتى: {returnExceptionUntilPreviewText()}
                               </div>
                             )}
@@ -42226,7 +42235,7 @@ ${rows
                   <div className="bg-slate-900 text-white rounded-3xl p-6">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                       <div>
-                        <span className="inline-flex items-center gap-1.5 text-[10px] bg-indigo-800 text-indigo-200 px-3 py-1 rounded-full font-mono">
+                        <span className="inline-flex items-center gap-1.5 text-[12px] bg-indigo-800 text-indigo-200 px-3 py-1 rounded-full font-mono">
                           <Lock className="h-3 w-3" aria-hidden="true" /> محتوى الأستاذ
                         </span>
                         <h2 className="text-xl font-black mt-2">
@@ -42281,7 +42290,7 @@ ${rows
                         <button
                           onClick={triggerGeminiBookAnalysis}
                           disabled={isAnalyzingBook}
-                          className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 text-[11px] font-bold px-4 py-2 rounded"
+                          className="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 text-[12px] font-bold px-4 py-2 rounded"
                         >
                           {isAnalyzingBook
                             ? "جاري بناء الخريطة..."
@@ -42343,7 +42352,7 @@ ${rows
                             .map((c) => (
                               <div key={c.id} className="space-y-3">
                                 <div>
-                                  <label className="block text-[11px] font-bold text-slate-400">
+                                  <label className="block text-[12px] font-bold text-slate-400">
                                     العنوان الكامل للفصل:
                                   </label>
                                   <input
@@ -42366,7 +42375,7 @@ ${rows
                                 </div>
 
                                 <div className="space-y-2">
-                                  <label className="block text-[11px] font-bold text-slate-400">
+                                  <label className="block text-[12px] font-bold text-slate-400">
                                     العناوين والموضوعات الفرعية (مستخرجة):
                                   </label>
                                   {c.topics?.map((top: any, idx: number) => (
@@ -42375,7 +42384,7 @@ ${rows
                                       className="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs text-slate-700 flex justify-between items-center font-semibold"
                                     >
                                       <span>{top.title}</span>
-                                      <span className="text-[10px] text-slate-400">
+                                      <span className="text-[12px] text-slate-400">
                                         الصفحات الموثقة: {top.pages}
                                       </span>
                                     </div>
@@ -42407,7 +42416,7 @@ ${rows
 
                           {geminiGeneratedQuestions.length > 0 && (
                             <div className="space-y-3">
-                              <span className="text-[10px] text-indigo-600 font-bold block">
+                              <span className="text-[12px] text-indigo-600 font-bold block">
                                 مراجعة الأسئلة لتأكيد النشر بالبنك:
                               </span>
                               {geminiGeneratedQuestions.map((q, idx) => (
@@ -42419,7 +42428,7 @@ ${rows
                                     ({idx + 1}) {q.questionText}
                                   </p>
                                   {q.options && (
-                                    <div className="grid grid-cols-2 gap-2 text-[10px] text-slate-500">
+                                    <div className="grid grid-cols-2 gap-2 text-[12px] text-slate-500">
                                       {q.options.map(
                                         (o: string, oIdx: number) => (
                                           <div
@@ -42436,7 +42445,7 @@ ${rows
                                       )}
                                     </div>
                                   )}
-                                  <p className="text-[11px] text-indigo-500 font-bold">
+                                  <p className="text-[12px] text-indigo-500 font-bold">
                                     الجواب المقرون: {q.correctAnswer}
                                   </p>
                                 </div>
@@ -42479,13 +42488,13 @@ ${rows
                               <h4 className="font-bold text-xs text-slate-800">
                                 {ex.title}
                               </h4>
-                              <p className="text-[11px] text-slate-400 leading-relaxed leading-5">
+                              <p className="text-[12px] text-slate-400 leading-relaxed leading-5">
                                 {ex.promptText}
                               </p>
 
                               <button
                                 onClick={() => approveExercise(ex)}
-                                className="px-4 py-1.5 bg-indigo-600 text-white font-bold text-[10px] rounded hover:bg-slate-900"
+                                className="px-4 py-1.5 bg-indigo-600 text-white font-bold text-[12px] rounded hover:bg-slate-900"
                               >
                                 اعتماد وتنشيط للطلب للحل الفوري
                               </button>
@@ -42749,7 +42758,7 @@ ${rows
                           </button>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-                          <label className="text-[10px] font-bold text-slate-500">
+                          <label className="text-[12px] font-bold text-slate-500">
                             اسم المشروع
                             <input
                               value={projectDraft.title}
@@ -42763,7 +42772,7 @@ ${rows
                               className="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold"
                             />
                           </label>
-                          <label className="text-[10px] font-bold text-slate-500">
+                          <label className="text-[12px] font-bold text-slate-500">
                             الدرجة
                             <input
                               value={projectDraft.points}
@@ -42780,9 +42789,9 @@ ${rows
                               className="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold"
                             />
                           </label>
-                          <label className="text-[10px] font-bold text-slate-500">
+                          <label className="text-[12px] font-bold text-slate-500">
                             موعد التسليم
-                            <span className="mt-1 block text-[9px] font-medium leading-4 text-slate-400">بعده يُسجّل التسليم متأخرًا</span>
+                            <span className="mt-1 block text-[12px] font-medium leading-4 text-slate-400">بعده يُسجّل التسليم متأخرًا</span>
                             <input
                               type="date"
                               value={projectDraft.dueDate}
@@ -42795,9 +42804,9 @@ ${rows
                               className="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold"
                             />
                           </label>
-                          <label className="text-[10px] font-bold text-slate-500">
+                          <label className="text-[12px] font-bold text-slate-500">
                             آخر موعد لقبول التسليم
-                            <span className="mt-1 block text-[9px] font-medium leading-4 text-slate-400">يُقبل حتى نهاية هذا اليوم</span>
+                            <span className="mt-1 block text-[12px] font-medium leading-4 text-slate-400">يُقبل حتى نهاية هذا اليوم</span>
                             <input
                               type="date"
                               value={projectDraft.closeDate}
@@ -42860,7 +42869,7 @@ ${rows
                             className="rounded-3xl border border-emerald-100 bg-emerald-50/50 p-4 shadow-sm"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-emerald-700">
+                              <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-emerald-700">
                                 مشروع منشأ
                               </span>
                               <Send className="h-5 w-5 text-emerald-600" />
@@ -42975,11 +42984,11 @@ ${rows
                                 <span className="text-xs font-bold text-slate-900">
                                   يوم الاختبار
                                 </span>
-                                <span className="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">
+                                <span className="rounded-full bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700">
                                   {examDayExams.length} نشط
                                 </span>
                               </div>
-                              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px] font-bold">
+                              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[12px] font-bold">
                                 <div className="rounded-2xl bg-amber-50 px-2 py-3 text-amber-700">
                                   {
                                     activeCourseExamSubmissions.filter(
@@ -43025,7 +43034,7 @@ ${rows
                                   الطلاب العالقون
                                 </span>
                                 <span className="flex items-center gap-2">
-                                  <span className="rounded-full bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
+                                  <span className="rounded-full bg-slate-50 px-2.5 py-0.5 text-[12px] font-bold text-slate-500">
                                     {stuckStudentGroups.length} طالب /{" "}
                                     {stuckStudentRows.length} سجل
                                   </span>
@@ -43039,7 +43048,7 @@ ${rows
                                   {stuckStudentGroups.map((group: any) => (
                                     <div
                                       key={group.key}
-                                      className={`rounded-2xl border px-3 py-2 text-[11px] font-bold ${group.tone === "rose" ? "border-rose-100 bg-rose-50 text-rose-700" : group.tone === "amber" ? "border-amber-100 bg-amber-50 text-amber-700" : group.tone === "indigo" ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50 text-slate-600"}`}
+                                      className={`rounded-2xl border px-3 py-2 text-[12px] font-bold ${group.tone === "rose" ? "border-rose-100 bg-rose-50 text-rose-700" : group.tone === "amber" ? "border-amber-100 bg-amber-50 text-amber-700" : group.tone === "indigo" ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50 text-slate-600"}`}
                                     >
                                       <div className="flex items-start justify-between gap-2">
                                         <div>
@@ -43047,12 +43056,12 @@ ${rows
                                             {group.title}
                                           </b>
                                           {group.sid && (
-                                            <span className="font-mono text-[10px] opacity-70">
+                                            <span className="font-mono text-[12px] opacity-70">
                                               {group.sid}
                                             </span>
                                           )}
                                         </div>
-                                        <span className="rounded-full bg-white/80 px-2 py-1 text-[10px] shadow-sm">
+                                        <span className="rounded-full bg-white/80 px-2 py-1 text-[12px] shadow-sm">
                                           {group.items.length} سجل
                                         </span>
                                       </div>
@@ -43066,7 +43075,7 @@ ${rows
                                               {row.note}
                                               {row.meta ? ` • ${row.meta}` : ""}
                                             </span>
-                                            <span className="font-mono text-[10px] opacity-70">
+                                            <span className="font-mono text-[12px] opacity-70">
                                               {row.at
                                                 ? formatKwDateTime(row.at)
                                                 : "وقت غير مسجل"}
@@ -43077,7 +43086,7 @@ ${rows
                                     </div>
                                   ))}
                                   {!stuckStudentGroups.length && (
-                                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-[11px] font-bold text-emerald-700">
+                                    <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">
                                       لا توجد حالات عالقة.
                                     </div>
                                   )}
@@ -43093,7 +43102,7 @@ ${rows
                                   {fairnessRows.map((sub: any) => (
                                     <div
                                       key={`fair-${sub.id}`}
-                                      className="rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-600"
+                                      className="rounded-2xl border border-slate-100 bg-slate-50 px-3 py-2 text-[12px] font-bold text-slate-600"
                                     >
                                       <b className="text-slate-900">
                                         {sub.studentName || sub.studentId}
@@ -43119,7 +43128,7 @@ ${rows
                         {examBuilderOpen && (
                           <div className="rounded-3xl border border-indigo-100 bg-white p-4 shadow-sm">
                             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 اسم الاختبار
                                 <input
                                   value={examDraft.title}
@@ -43132,7 +43141,7 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 الدرجة الكلية
                                 <input
                                   value={examDraft.points}
@@ -43149,7 +43158,7 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 عدد الأسئلة
                                 <input
                                   value={examDraft.questionsCount}
@@ -43168,7 +43177,7 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 المؤقت بالدقائق
                                 <input
                                   value={examDraft.timerMinutes}
@@ -43183,9 +43192,9 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 بداية الاختبار
-                                <span className="mt-1 block text-[9px] font-medium leading-4 text-slate-400">يبدأ ظهوره للطلبة في هذا اليوم</span>
+                                <span className="mt-1 block text-[12px] font-medium leading-4 text-slate-400">يبدأ ظهوره للطلبة في هذا اليوم</span>
                                 <input
                                   type="date"
                                   value={examDraft.open}
@@ -43198,9 +43207,9 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="text-[11px] font-bold text-slate-600">
+                              <label className="text-[12px] font-bold text-slate-600">
                                 آخر موعد للاختبار
-                                <span className="mt-1 block text-[9px] font-medium leading-4 text-slate-400">يُغلق الاختبار بنهاية هذا اليوم</span>
+                                <span className="mt-1 block text-[12px] font-medium leading-4 text-slate-400">يُغلق الاختبار بنهاية هذا اليوم</span>
                                 <input
                                   type="date"
                                   value={examDraft.close}
@@ -43213,14 +43222,14 @@ ${rows
                                   className="mt-1 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-bold"
                                 />
                               </label>
-                              <label className="md:col-span-4 text-[11px] font-bold text-slate-600">
+                              <label className="md:col-span-4 text-[12px] font-bold text-slate-600">
                                 تصنيفات بنك الأسئلة لتوليد الاختبار
                                 <div className="mt-1 flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-3">
                                   {availableChapters.length ? (
                                     availableChapters.map((cat: any) => (
                                       <label
                                         key={cat.id}
-                                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-bold ${((examDraft as any).selectedCategories || []).includes(String(cat.id)) ? "border-indigo-200 bg-indigo-50 text-indigo-700" : "border-slate-200 bg-white text-slate-600"}`}
+                                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[12px] font-bold ${((examDraft as any).selectedCategories || []).includes(String(cat.id)) ? "border-indigo-200 bg-indigo-50 text-indigo-700" : "border-slate-200 bg-white text-slate-600"}`}
                                       >
                                         <input
                                           type="checkbox"
@@ -43263,7 +43272,7 @@ ${rows
                                     </span>
                                   )}
                                 </div>
-                                <span className="mt-1 block text-[10px] font-bold text-slate-400">
+                                <span className="mt-1 block text-[12px] font-bold text-slate-400">
                                   بدون اختيار: يتم السحب من كل تصنيفات بنك
                                   الأسئلة. يمكن اختيار أكثر من تصنيف.
                                 </span>
@@ -43342,7 +43351,7 @@ ${rows
                               </div>
                             </div>
                             <div className="mt-3 flex items-center justify-between gap-3">
-                              <p className="text-[11px] font-bold text-slate-500">
+                              <p className="text-[12px] font-bold text-slate-500">
                                 سيتم الربط بالمقرر، وعدد الأسئلة الآن:{" "}
                                 {getAvailableExamQuestions().length}
                               </p>
@@ -43381,7 +43390,7 @@ ${rows
                                   className="rounded-3xl border border-emerald-100 bg-emerald-50/50 p-4 shadow-sm"
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="text-[10px] font-bold text-emerald-700 bg-white px-3 py-1 rounded-full">
+                                    <span className="text-[12px] font-bold text-emerald-700 bg-white px-3 py-1 rounded-full">
                                       اختبار منشأ
                                     </span>
                                     <CheckCircle className="h-5 w-5 text-emerald-600" />
@@ -43481,7 +43490,7 @@ ${rows
                                             type="button"
                                             onClick={goToSubmissions}
                                             title="عرض المحاولات المعادة في شاشة التسليمات"
-                                            className="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700"
+                                            className="rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700"
                                           >
                                             {returnedCount} معاد
                                           </button>
@@ -43491,7 +43500,7 @@ ${rows
                                             type="button"
                                             onClick={goToSubmissions}
                                             title="عرض في شاشة التسليمات"
-                                            className="rounded-full border border-amber-100 bg-amber-50 px-3 py-1 text-[10px] font-bold text-amber-700"
+                                            className="rounded-full border border-amber-100 bg-amber-50 px-3 py-1 text-[12px] font-bold text-amber-700"
                                           >
                                             {inProgressCount} طالب يحل الآن
                                           </button>
@@ -43501,7 +43510,7 @@ ${rows
                                             type="button"
                                             onClick={goToSubmissions}
                                             title="عرض محاولة الغش في شاشة التسليمات"
-                                            className="rounded-full border border-red-100 bg-red-50 px-3 py-1 text-[10px] font-bold text-red-700"
+                                            className="rounded-full border border-red-100 bg-red-50 px-3 py-1 text-[12px] font-bold text-red-700"
                                           >
                                             {cheatingAttemptCount} محاولة غش
                                           </button>
@@ -43511,7 +43520,7 @@ ${rows
                                             type="button"
                                             onClick={goToSubmissions}
                                             title="عرض في شاشة التسليمات للسماح بالإعادة"
-                                            className="rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-[10px] font-bold text-rose-700"
+                                            className="rounded-full border border-rose-100 bg-rose-50 px-3 py-1 text-[12px] font-bold text-rose-700"
                                           >
                                             {exitedCount} منسحب
                                           </button>
@@ -43521,7 +43530,7 @@ ${rows
                                             type="button"
                                             onClick={goToSubmissions}
                                             title="عرض في شاشة التسليمات"
-                                            className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700"
+                                            className="rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[12px] font-bold text-emerald-700"
                                           >
                                             {gradedCount} مصحح
                                           </button>
@@ -43582,7 +43591,7 @@ ${rows
                                         onClick={() =>
                                           releaseExamGradesForAll(item)
                                         }
-                                        className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-emerald-100 bg-white px-4 py-2 text-[11px] font-bold text-emerald-700 shadow-sm hover:bg-emerald-50"
+                                        className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-emerald-100 bg-white px-4 py-2 text-[12px] font-bold text-emerald-700 shadow-sm hover:bg-emerald-50"
                                       >
                                         <CheckCircle2 className="h-4 w-4" />
                                         <span>ثبت الدرجات الحالية</span>
@@ -43639,7 +43648,7 @@ ${rows
                                 className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm"
                               >
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
+                                  <span className="text-[12px] font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
                                     {item.type}
                                   </span>
                                   <CalendarDays className="h-5 w-5 text-slate-400" />
@@ -43689,7 +43698,7 @@ ${rows
                               <div className="grid grid-cols-1 xl:grid-cols-[220px_1fr_320px_120px_64px] gap-4 items-stretch min-w-0">
                                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-3 flex flex-col justify-start gap-3">
                                   <div>
-                                    <label className="mb-2 block text-[11px] font-bold text-slate-600">
+                                    <label className="mb-2 block text-[12px] font-bold text-slate-600">
                                       نوع السؤال
                                     </label>
                                     <select
@@ -43714,7 +43723,7 @@ ${rows
                                 </div>
 
                                 <div className="rounded-3xl border border-slate-100 bg-slate-50 p-3">
-                                  <label className="mb-2 block text-[11px] font-bold text-slate-600">
+                                  <label className="mb-2 block text-[12px] font-bold text-slate-600">
                                     نص السؤال
                                   </label>
                                   <textarea
@@ -43734,12 +43743,12 @@ ${rows
                                 <div
                                   className={`rounded-[var(--miras-r-lg)] border border-slate-100 bg-white/75 p-3 shadow-sm ${newQuestionType === "short-answer" ? "hidden" : ""}`}
                                 >
-                                  <label className="mb-2 block text-[11px] font-bold text-slate-600">
+                                  <label className="mb-2 block text-[12px] font-bold text-slate-600">
                                     الإجابة / الخيارات
                                   </label>
                                   {newQuestionType === "multiple-choice" ? (
                                     <div className="space-y-3 rounded-[var(--miras-r-lg)] border border-slate-200 bg-white/90 p-3 shadow-sm">
-                                      <label className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700">
+                                      <label className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-[12px] font-bold text-slate-700">
                                         <span>عدد الخيارات</span>
                                         <select
                                           value={mcOptionDrafts.length}
@@ -43770,7 +43779,7 @@ ${rows
                                         {mcOptionDrafts.map((opt, idx) => (
                                           <label
                                             key={idx}
-                                            className={`flex flex-col gap-2 rounded-2xl border px-3 py-3 text-[11px] font-bold shadow-sm transition-all sm:flex-row sm:items-center ${mcCorrectIndex === idx ? "border-indigo-200 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-100" : "border-slate-200 bg-white text-slate-600"}`}
+                                            className={`flex flex-col gap-2 rounded-2xl border px-3 py-3 text-[12px] font-bold shadow-sm transition-all sm:flex-row sm:items-center ${mcCorrectIndex === idx ? "border-indigo-200 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-100" : "border-slate-200 bg-white text-slate-600"}`}
                                           >
                                             <input
                                               className="h-5 w-5 shrink-0 accent-indigo-600"
@@ -43781,7 +43790,7 @@ ${rows
                                                 setMcCorrectIndex(idx)
                                               }
                                             />
-                                            <span className="shrink-0 self-start rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-500 sm:self-auto">
+                                            <span className="shrink-0 self-start rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-500 sm:self-auto">
                                               الخيار {idx + 1}
                                             </span>
                                             <input
@@ -43829,7 +43838,7 @@ ${rows
                                 </div>
 
                                 <div className="rounded-[var(--miras-r-lg)] border border-slate-100 bg-white/75 p-3 shadow-sm sm:max-w-[140px]">
-                                  <label className="mb-2 block text-[11px] font-bold text-slate-600">
+                                  <label className="mb-2 block text-[12px] font-bold text-slate-600">
                                     درجة السؤال
                                   </label>
                                   <input
@@ -43993,7 +44002,7 @@ ${rows
                                             <FolderTree className="inline h-4 w-4 ml-2" />{" "}
                                             {c.title}
                                             {selectedChapIdForAI === c.id && (
-                                              <span className="mr-2 rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-bold text-white">
+                                              <span className="mr-2 rounded-full bg-indigo-600 px-2 py-0.5 text-[12px] font-bold text-white">
                                                 محدد
                                               </span>
                                             )}
@@ -44258,7 +44267,7 @@ ${rows
                                                 <h4 className="text-xs font-bold text-slate-800">
                                                   الإجابة / الخيارات
                                                 </h4>
-                                                <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-500 shadow-sm">
+                                                <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-bold text-slate-500 shadow-sm">
                                                   اختر الإجابة الصحيحة ثم عدّل
                                                   النص
                                                 </span>
@@ -44294,7 +44303,7 @@ ${rows
                                                             )
                                                           }
                                                         />
-                                                        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-500">
+                                                        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[12px] font-bold text-slate-500">
                                                           الخيار {idx + 1}
                                                         </span>
                                                         <input
@@ -44358,12 +44367,12 @@ ${rows
                                         </p>
                                       )}
                                       <div className="miras-q-meta mt-2 flex flex-wrap gap-2">
-                                        <span className="text-[10px] bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-bold">
+                                        <span className="text-[12px] bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-bold">
                                           {questionTypeOptions.find((o) => o.value === q.type)?.label ||
                                             ({ "short-answer": "مقالي", "scenario-analysis": "تحليل موقف", ordering: "ترتيب" } as Record<string, string>)[String(q.type)] ||
                                             q.type}
                                         </span>
-                                        <span className="text-[10px] bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-bold">
+                                        <span className="text-[12px] bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full font-bold">
                                           {q.points || 1} درجة
                                         </span>
                                       </div>
@@ -44515,7 +44524,7 @@ ${rows
                               );
                             })()}
                             <span
-                              className={`text-[10px] font-bold px-3 py-1 rounded-full ${sec.isOpen ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}
+                              className={`text-[12px] font-bold px-3 py-1 rounded-full ${sec.isOpen ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}
                             >
                               {sec.isOpen ? "مفتوحة" : "مغلقة"}
                             </span>
@@ -44524,7 +44533,7 @@ ${rows
                             <h3 className="font-bold text-sm text-slate-800">
                               {sec.courseName}
                             </h3>
-                            <p className="text-[11px] text-slate-400 mt-1">
+                            <p className="text-[12px] text-slate-400 mt-1">
                               {sec.semester}
                             </p>
                           </div>
@@ -44717,7 +44726,7 @@ ${rows
                           <div className="rounded-[var(--miras-r-lg)] border border-indigo-100 bg-white p-3 text-slate-900 shadow-sm sm:rounded-[var(--miras-r-xl)] sm:p-5">
                             <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-center lg:justify-between">
                               <div className="max-w-2xl">
-                                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-black text-indigo-700 sm:mb-3 sm:px-3 sm:text-[11px]">
+                                <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[12px] font-black text-indigo-700 sm:mb-3 sm:px-3 sm:text-[12px]">
                                   <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.75} />
                                   لوحة قرار مختصرة
                                 </div>
@@ -44766,7 +44775,7 @@ ${rows
                             <h3 className="text-sm font-bold text-slate-900">
                               إنذار التعثر المبكر
                             </h3>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-[10px] font-bold text-amber-700">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-[12px] font-bold text-amber-700">
                               {earlyWarningStudents.length} حالة
                               <ChevronRight
                                 className={`h-3.5 w-3.5 transition-transform ${stuckStudentsOpen ? "-rotate-90" : "rotate-90"}`}
@@ -44787,13 +44796,13 @@ ${rows
                                         <p className="[overflow-wrap:anywhere] font-black text-slate-900">
                                           {student.name}
                                         </p>
-                                        <p className="mt-1 [overflow-wrap:anywhere] text-[10px] font-bold text-slate-500">
+                                        <p className="mt-1 [overflow-wrap:anywhere] text-[12px] font-bold text-slate-500">
                                           {student.riskReasons.join(" • ") ||
                                             "متابعة هادئة"}
                                         </p>
                                       </div>
                                       <span
-                                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${student.riskScore >= 70 ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}
+                                        className={`rounded-full px-3 py-1 text-[12px] font-bold ${student.riskScore >= 70 ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}
                                       >
                                         {student.riskScore}
                                       </span>
@@ -44881,22 +44890,22 @@ ${rows
                                       <CheckCircle2 className="h-5 w-5" />
                                     )}
                                   </span>
-                                  <span className="rounded-full bg-white/12 px-3 py-1 text-[10px] font-bold text-white/90 ring-1 ring-white/10">
+                                  <span className="rounded-full bg-white/12 px-3 py-1 text-[12px] font-bold text-white/90 ring-1 ring-white/10">
                                     صلاحيات الإدارة
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="block text-[10px] font-bold text-white/60">
+                                  <span className="block text-[12px] font-bold text-white/60">
                                     لوحة أمان الكود
                                   </span>
                                   <h3 className="mt-1 text-2xl font-black leading-tight">
                                     {superAdminCodeSecurityDesk.statusLabel}
                                   </h3>
-                                  <p className="mt-2 text-[11px] font-bold leading-6 text-white/72">
+                                  <p className="mt-2 text-[12px] font-bold leading-6 text-white/72">
                                     {superAdminCodeSecurityDesk.statusText}
                                   </p>
                                 </div>
-                                <div className="flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2 text-[10px] font-bold text-white/75 ring-1 ring-white/10">
+                                <div className="flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2 text-[12px] font-bold text-white/75 ring-1 ring-white/10">
                                   <span>حالات مراجعة</span>
                                   <b className="font-mono text-lg text-white">
                                     {superAdminCodeSecurityDesk.reviewCount}
@@ -44918,7 +44927,7 @@ ${rows
                                       <b className="mt-2 block font-mono text-2xl leading-none">
                                         {metric.value}
                                       </b>
-                                      <span className="mt-1 block text-[11px] font-black">
+                                      <span className="mt-1 block text-[12px] font-black">
                                         {metric.label}
                                       </span>
                                     </div>
@@ -44928,11 +44937,11 @@ ${rows
 
                               <div className="min-w-0 flex-1 rounded-[var(--miras-r-xl)] border border-slate-100 bg-slate-50/65 p-3">
                                 <div className="mb-2 flex items-center justify-between gap-3 px-1">
-                                  <span className="text-[10px] font-bold text-slate-500">
+                                  <span className="text-[12px] font-bold text-slate-500">
                                     تحتاج مراجعة الإدارة
                                   </span>
                                   <span
-                                    className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
+                                    className={`rounded-full px-2.5 py-1 text-[12px] font-black ${
                                       superAdminCodeSecurityDesk.queue.length
                                         ? "bg-amber-50 text-amber-700"
                                         : "bg-emerald-50 text-emerald-700"
@@ -44955,10 +44964,10 @@ ${rows
                                             <item.Icon className="h-3.5 w-3.5" />
                                           </span>
                                           <div className="min-w-0 text-right">
-                                            <b className="block truncate text-[11px] font-bold">
+                                            <b className="block truncate text-[12px] font-bold">
                                               {item.title}
                                             </b>
-                                            <span className="mt-0.5 block truncate text-[10px] font-bold opacity-75">
+                                            <span className="mt-0.5 block truncate text-[12px] font-bold opacity-75">
                                               {sanitizeCourseIdentifiersForDisplay(
                                                 item.detail,
                                               )}
@@ -45008,7 +45017,7 @@ ${rows
                               }
                             </h3>
                           </div>
-                          <div className="flex flex-wrap items-center justify-end gap-2 text-[10px] font-bold">
+                          <div className="flex flex-wrap items-center justify-end gap-2 text-[12px] font-bold">
                             <span className={`rounded-full px-3 py-1 ${(codeIntegrity.summary?.totalAttempts || 0) > 0 ? "bg-indigo-50 text-indigo-700" : "bg-slate-50 text-slate-400"}`}>
                               {codeIntegrity.summary?.totalAttempts || 0} محاولة
                             </span>
@@ -45163,7 +45172,7 @@ ${rows
                                             >
                                               {Number(ring.value || 0)}
                                             </span>
-                                            <span className="text-[11px] font-bold text-slate-300">
+                                            <span className="text-[12px] font-bold text-slate-300">
                                               {ring.label}
                                             </span>
                                           </div>
@@ -45176,7 +45185,7 @@ ${rows
                                             />
                                           ))}
                                       </div>
-                                      <div className="mt-4 grid grid-cols-5 gap-1.5 text-center text-[11px] font-bold text-slate-300">
+                                      <div className="mt-4 grid grid-cols-5 gap-1.5 text-center text-[12px] font-bold text-slate-300">
                                         <span
                                           title="أكواد نشطة"
                                           className="rounded-full bg-white/8 px-2 py-1"
@@ -45262,13 +45271,13 @@ ${rows
                                               <span
                                                 key={item.key}
                                                 title={item.label}
-                                                className={`rounded-full border px-2.5 py-1 text-[10px] font-bold ${softTone(item.tone)}`}
+                                                className={`rounded-full border px-2.5 py-1 text-[12px] font-bold ${softTone(item.tone)}`}
                                               >
                                                 {item.count}
                                               </span>
                                             ))}
                                           {!heal.canHeal && (
-                                            <span className="rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold text-emerald-700">
+                                            <span className="rounded-full bg-white/70 px-3 py-1 text-[12px] font-bold text-emerald-700">
                                               نظيف
                                             </span>
                                           )}
@@ -45277,7 +45286,7 @@ ${rows
                                       <div className="rounded-[var(--miras-r-lg)] border border-slate-100 bg-white/85 p-4 shadow-premium-sm">
                                         <div className="mb-3 flex items-center justify-between">
                                           <Fingerprint className="h-5 w-5 text-slate-700" />
-                                          <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-500">
+                                          <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[12px] font-bold text-slate-500">
                                             {dots.length}
                                           </span>
                                         </div>
@@ -45290,7 +45299,7 @@ ${rows
                                             />
                                           ))}
                                           {!dots.length && (
-                                            <span className="text-[10px] font-bold text-slate-400">
+                                            <span className="text-[12px] font-bold text-slate-400">
                                               لا نقاط ساخنة
                                             </span>
                                           )}
@@ -45310,7 +45319,7 @@ ${rows
                                               <span
                                                 className={`mx-auto mb-2 block h-2.5 w-2.5 rounded-full ${ev.tone === "rose" ? "bg-rose-500" : ev.tone === "emerald" ? "bg-emerald-500" : ev.tone === "violet" ? "bg-violet-500" : "bg-indigo-500"}`}
                                               />
-                                              <span className="block whitespace-normal break-words text-[11px] font-bold leading-5">
+                                              <span className="block whitespace-normal break-words text-[12px] font-bold leading-5">
                                                 {ev.compactLabel}
                                                 {ev.count > 1
                                                   ? ` ×${ev.count}`
@@ -45319,7 +45328,7 @@ ${rows
                                             </div>
                                           ))}
                                         {!compactReplay.length && (
-                                          <div className="w-full rounded-2xl bg-slate-50 p-4 text-center text-[10px] font-bold text-slate-400">
+                                          <div className="w-full rounded-2xl bg-slate-50 p-4 text-center text-[12px] font-bold text-slate-400">
                                             هادئ
                                           </div>
                                         )}
@@ -45399,7 +45408,7 @@ ${rows
                                           )}
                                         </span>
                                         <div>
-                                          <span className="block text-[10px] font-bold tracking-wide text-slate-400">
+                                          <span className="block text-[12px] font-bold tracking-wide text-slate-400">
                                             صحة البيانات
                                           </span>
                                           <span
@@ -45441,13 +45450,13 @@ ${rows
                                           <span className="text-lg font-black leading-none">
                                             {it.n}
                                           </span>
-                                          <span className="text-[11px] font-black leading-tight opacity-75">
+                                          <span className="text-[12px] font-black leading-tight opacity-75">
                                             {it.label}
                                           </span>
                                         </div>
                                       ))}
                                     </div>
-                                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[10px] font-bold text-slate-500">
+                                    <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-[12px] font-bold text-slate-500">
                                       <span
                                         title="إجمالي الطلاب"
                                         className="inline-flex items-center gap-1 rounded-full bg-slate-50 px-2.5 py-1"
@@ -45530,7 +45539,7 @@ ${rows
                                       <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
                                         <Compass className="h-5 w-5" />
                                       </span>
-                                      <span className="rounded-full bg-slate-50 px-3 py-1 text-[10px] font-bold text-slate-500">
+                                      <span className="rounded-full bg-slate-50 px-3 py-1 text-[12px] font-bold text-slate-500">
                                         {Number(radar.total || 0)}
                                       </span>
                                     </div>
@@ -45558,7 +45567,7 @@ ${rows
                                             <span className="text-xl font-black leading-none">
                                               {item.n}
                                             </span>
-                                            <span className="text-[11px] font-bold leading-tight opacity-75">
+                                            <span className="text-[12px] font-bold leading-tight opacity-75">
                                               {item.label}
                                             </span>
                                           </div>
@@ -45637,7 +45646,7 @@ ${rows
                                         <Fingerprint className="h-5 w-5" />
                                       </span>
                                       <span
-                                        className={`rounded-full px-3 py-1 text-[10px] font-bold ${rings.length ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}
+                                        className={`rounded-full px-3 py-1 text-[12px] font-bold ${rings.length ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"}`}
                                       >
                                         {rings.length}
                                       </span>
@@ -45675,7 +45684,7 @@ ${rows
                                                 >
                                                   <div className="flex items-center justify-between gap-2">
                                                     <span
-                                                      className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${score >= 80 ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}
+                                                      className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${score >= 80 ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-700"}`}
                                                     >
                                                       {score
                                                         ? `${score}%`
@@ -45685,7 +45694,7 @@ ${rows
                                                       مجموعة تشابه #{idx + 1}
                                                     </b>
                                                   </div>
-                                                  <div className="mt-2 flex flex-wrap justify-end gap-1.5 text-[10px] font-bold text-slate-500">
+                                                  <div className="mt-2 flex flex-wrap justify-end gap-1.5 text-[12px] font-bold text-slate-500">
                                                     <span className="rounded-full bg-slate-50 px-2.5 py-1">
                                                       {ringStudents} طالب
                                                     </span>
@@ -45699,7 +45708,7 @@ ${rows
                                                       علاقة
                                                     </span>
                                                   </div>
-                                                  <p className="mt-2 text-[10.5px] font-bold leading-6 text-slate-500">
+                                                  <p className="mt-2 text-[12px] font-bold leading-6 text-slate-500">
                                                     اعرض هذه المجموعة أولاً بدل
                                                     رسم آلاف الطلبة دفعة واحدة.
                                                     التفاصيل الشبكية تظهر
@@ -45710,7 +45719,7 @@ ${rows
                                             })}
                                         </div>
                                         <div className="miras-sharing-relations-list rounded-[var(--miras-r-lg)] border border-indigo-50 bg-gradient-to-br from-slate-50 to-indigo-50/60 p-3">
-                                          <div className="mb-2 flex items-center justify-between gap-2 text-[10px] font-bold text-slate-500">
+                                          <div className="mb-2 flex items-center justify-between gap-2 text-[12px] font-bold text-slate-500">
                                             <span className="rounded-full bg-white/80 px-2.5 py-1">
                                               تفاصيل المجموعة المختارة
                                             </span>
@@ -45733,7 +45742,7 @@ ${rows
                                                 return (
                                                   <div
                                                     key={`sharing-relation-${i}`}
-                                                    className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl border border-white/80 bg-white/85 px-3 py-2 text-[10px] font-bold text-slate-700 shadow-sm"
+                                                    className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-2xl border border-white/80 bg-white/85 px-3 py-2 text-[12px] font-bold text-slate-700 shadow-sm"
                                                   >
                                                     <span
                                                       className="min-w-0 whitespace-normal break-words text-right leading-5"
@@ -45786,13 +45795,13 @@ ${rows
                                                 );
                                               })}
                                             {edges.length === 0 && (
-                                              <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 p-4 text-center text-[11px] font-bold text-slate-400">
+                                              <div className="rounded-2xl border border-dashed border-slate-200 bg-white/70 p-4 text-center text-[12px] font-bold text-slate-400">
                                                 لا توجد علاقات تفصيلية لهذه
                                                 المجموعة.
                                               </div>
                                             )}
                                             {edges.length > 12 && (
-                                              <div className="rounded-2xl bg-white/70 px-3 py-2 text-center text-[10px] font-bold text-slate-500">
+                                              <div className="rounded-2xl bg-white/70 px-3 py-2 text-center text-[12px] font-bold text-slate-500">
                                                 تم عرض أهم 12 علاقة فقط لتبقى
                                                 الشاشة واضحة.
                                               </div>
@@ -45804,7 +45813,7 @@ ${rows
                                       <div className="grid h-40 place-items-center rounded-[var(--miras-r-lg)] bg-gradient-to-br from-emerald-50 to-white text-center text-emerald-600">
                                         <div>
                                           <CheckCircle2 className="mx-auto h-8 w-8" />
-                                          <p className="mt-2 text-[11px] font-bold">
+                                          <p className="mt-2 text-[12px] font-bold">
                                             لا توجد مجموعات تشابه نشطة
                                           </p>
                                         </div>
@@ -45822,7 +45831,7 @@ ${rows
                                     </h4>
                                   </div>
                                   <span
-                                    className={`rounded-full px-3 py-1 text-[10px] font-bold ${codeFollowUpActionCount > 0 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}
+                                    className={`rounded-full px-3 py-1 text-[12px] font-bold ${codeFollowUpActionCount > 0 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}
                                   >
                                     {codeFollowUpActionCount > 0
                                       ? `${codeFollowUpActionCount} حالة متابعة`
@@ -45835,14 +45844,14 @@ ${rows
                                     .map((report: any, idx: number) => (
                                       <div
                                         key={`teacher-compact-report-${idx}`}
-                                        className="rounded-2xl border border-white bg-white/80 p-3 text-[11px] font-bold text-slate-700 shadow-sm"
+                                        className="rounded-2xl border border-white bg-white/80 p-3 text-[12px] font-bold text-slate-700 shadow-sm"
                                       >
                                         <div className="flex items-center justify-between gap-2">
                                           <b className="text-slate-900">
                                             {report.title}
                                           </b>
                                           <span
-                                            className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-black leading-none ${report.priority === "عالية" ? "bg-rose-50 text-rose-700" : report.priority === "متوسطة" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
+                                            className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 py-0.5 text-[12px] font-black leading-none ${report.priority === "عالية" ? "bg-rose-50 text-rose-700" : report.priority === "متوسطة" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
                                           >
                                             {report.priority || "متابعة"}
                                           </span>
@@ -45868,7 +45877,7 @@ ${rows
                             {isAdminTeacher && (
                               <>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.natural > 0 ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     طبيعي
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45876,7 +45885,7 @@ ${rows
                                   </p>
                                 </div>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.watch > 0 ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     مراقبة
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45884,7 +45893,7 @@ ${rows
                                   </p>
                                 </div>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.suspicious > 0 ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     مشتبه
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45892,7 +45901,7 @@ ${rows
                                   </p>
                                 </div>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.danger > 0 ? "border-rose-100 bg-rose-50 text-rose-700" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     خطر
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45900,7 +45909,7 @@ ${rows
                                   </p>
                                 </div>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.blocked > 0 ? "border-indigo-200 bg-indigo-100 text-indigo-800" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     مجمّد مؤقتًا
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45908,7 +45917,7 @@ ${rows
                                   </p>
                                 </div>
                                 <div className={`miras-integrity-pane miras-integrity-health miras-risk-tile rounded-2xl border p-3 text-center ${academicIntegritySummary.honey + academicIntegritySummary.trading > 0 ? "border-indigo-100 bg-indigo-50 text-indigo-700" : "border-slate-100 bg-slate-50/60 text-slate-400"}`}>
-                                  <span className="text-[10px] font-bold">
+                                  <span className="text-[12px] font-bold">
                                     مصائد / تداول
                                   </span>
                                   <p className="mt-1 text-2xl font-black">
@@ -45926,7 +45935,7 @@ ${rows
                                           مراجعة الحالات والتنبيهات
                                         </h4>
                                       </div>
-                                      <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                                      <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
                                         <span
                                           title="تقارير"
                                           aria-label="تقارير"
@@ -46040,11 +46049,11 @@ ${rows
                                                 <div className="miras-code-report rounded-2xl border border-white/10 bg-white/10 p-3">
                                                   <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                                                     <div>
-                                                      <p className="text-[10px] font-bold text-indigo-100">
+                                                      <p className="text-[12px] font-bold text-indigo-100">
                                                         تقرير مختصر للمدرس
                                                       </p>
                                                     </div>
-                                                    <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+                                                    <div className="flex flex-wrap gap-2 text-[12px] font-bold">
                                                       <span className="rounded-full bg-emerald-400/15 px-3 py-1 text-emerald-100">
                                                         تقارير:{" "}
                                                         {
@@ -46078,7 +46087,7 @@ ${rows
                                                         ) => (
                                                           <div
                                                             key={`teacher-report-${idx}`}
-                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                           >
                                                             <div className="flex items-center justify-between gap-2">
                                                               <span className="text-white">
@@ -46108,7 +46117,7 @@ ${rows
                                                       codeIntegrity.teacherReports ||
                                                       []
                                                     ).length && (
-                                                      <p className="rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-emerald-100">
+                                                      <p className="rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-emerald-100">
                                                         لا توجد تقارير تحتاج
                                                         إجراء الآن.
                                                       </p>
@@ -46124,12 +46133,12 @@ ${rows
                                                   <div className="miras-code-report rounded-[var(--miras-r-xl)] border border-slate-200/80 bg-gradient-to-b from-white to-slate-50/95 p-4 miras-shadow-2">
                                                     <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                                                       <div className="space-y-1">
-                                                        <p className="text-[10px] font-bold text-slate-500">
+                                                        <p className="text-[12px] font-bold text-slate-500">
                                                           خريطة حرارة الأكواد
                                                           والدفعات
                                                         </p>
                                                       </div>
-                                                      <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+                                                      <div className="flex flex-wrap gap-2 text-[12px] font-bold">
                                                         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-700">
                                                           <ShieldCheck size={12} aria-hidden="true" />
                                                           آمنة:{" "}
@@ -46181,7 +46190,7 @@ ${rows
                                             {codeReportsView === "alerts" && (
                                               <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
                                                 <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                                                  <p className="mb-2 text-[10px] font-bold text-indigo-100">
+                                                  <p className="mb-2 text-[12px] font-bold text-indigo-100">
                                                     أختام الثقة والإجراءات
                                                   </p>
                                                   <div className="space-y-2">
@@ -46193,7 +46202,7 @@ ${rows
                                                       .map((code: any) => (
                                                         <div
                                                           key={`trade-${code.code || code.normalizedCode}`}
-                                                          className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                          className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                         >
                                                           <div className="flex items-center justify-between gap-2">
                                                             <span className="font-mono text-white">
@@ -46242,7 +46251,7 @@ ${rows
                                                       codeIntegrity.tradingAlerts ||
                                                       []
                                                     ).length && (
-                                                      <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[10.5px] font-black text-emerald-700">
+                                                      <p className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[12px] font-black text-emerald-700">
                                                         لا توجد إنذارات تداول
                                                         عالية الآن.
                                                       </p>
@@ -46252,7 +46261,7 @@ ${rows
 
                                                 {isAdminTeacher && (
                                                   <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                                                    <p className="mb-2 text-[10px] font-bold text-indigo-100">
+                                                    <p className="mb-2 text-[12px] font-bold text-indigo-100">
                                                       ذاكرة موسمية للأكواد
                                                     </p>
                                                     <div className="space-y-2">
@@ -46264,7 +46273,7 @@ ${rows
                                                         .map((item: any) => (
                                                           <div
                                                             key={`season-${item.term}`}
-                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                           >
                                                             <div className="flex items-center justify-between gap-2">
                                                               <span className="text-white">
@@ -46295,7 +46304,7 @@ ${rows
                                                         codeIntegrity.seasonalMemory ||
                                                         []
                                                       ).length && (
-                                                        <p className="rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-emerald-100">
+                                                        <p className="rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-emerald-100">
                                                           لا توجد ذاكرة موسمية
                                                           كافية حتى الآن.
                                                         </p>
@@ -46306,7 +46315,7 @@ ${rows
 
                                                 {isAdminTeacher && (
                                                   <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                                                    <p className="mb-2 text-[10px] font-bold text-indigo-100">
+                                                    <p className="mb-2 text-[12px] font-bold text-indigo-100">
                                                       مصدر الخلل المحتمل
                                                     </p>
                                                     <div className="space-y-2">
@@ -46322,7 +46331,7 @@ ${rows
                                                           ) => (
                                                             <div
                                                               key={`leak-source-${idx}`}
-                                                              className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                              className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                             >
                                                               <div className="flex items-center justify-between gap-2">
                                                                 <span className="text-white">
@@ -46350,7 +46359,7 @@ ${rows
                                                         codeIntegrity.leakSources ||
                                                         []
                                                       ).length && (
-                                                        <p className="rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-emerald-100">
+                                                        <p className="rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-emerald-100">
                                                           لا يوجد مصدر خلل واضح
                                                           الآن.
                                                         </p>
@@ -46361,7 +46370,7 @@ ${rows
 
                                                 {isAdminTeacher && (
                                                   <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                                                    <p className="mb-2 text-[10px] font-bold text-indigo-100">
+                                                    <p className="mb-2 text-[12px] font-bold text-indigo-100">
                                                       أكواد خارج السياق
                                                     </p>
                                                     <div className="space-y-2">
@@ -46377,7 +46386,7 @@ ${rows
                                                           ) => (
                                                             <div
                                                               key={`context-${idx}`}
-                                                              className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                              className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                             >
                                                               <div className="flex items-center justify-between gap-2">
                                                                 <span className="font-mono text-white">
@@ -46402,7 +46411,7 @@ ${rows
                                                         codeIntegrity.outOfContextAlerts ||
                                                         []
                                                       ).length && (
-                                                        <p className="rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-emerald-100">
+                                                        <p className="rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-emerald-100">
                                                           لا توجد أكواد خارج
                                                           سياقها.
                                                         </p>
@@ -46417,7 +46426,7 @@ ${rows
                                               isAdminTeacher && (
                                                 <div className="mt-3 grid grid-cols-1 gap-3">
                                                   <div className="rounded-2xl border border-white/10 bg-white/10 p-3">
-                                                    <p className="mb-2 text-[10px] font-bold text-indigo-100">
+                                                    <p className="mb-2 text-[12px] font-bold text-indigo-100">
                                                       ملفات المراجعة والنقل
                                                       الجماعي
                                                     </p>
@@ -46433,7 +46442,7 @@ ${rows
                                                               file.id ||
                                                               file.code
                                                             }
-                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                           >
                                                             <div className="flex items-center justify-between gap-2">
                                                               <span className="font-mono text-white">
@@ -46470,7 +46479,7 @@ ${rows
                                                         .map((alert: any) => (
                                                           <div
                                                             key={`collective-${alert.sectionCode}`}
-                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-slate-100"
+                                                            className="miras-code-item rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-slate-100"
                                                           >
                                                             <span className="text-white">
                                                               مقرر:{" "}
@@ -46500,7 +46509,7 @@ ${rows
                                                           codeIntegrity.collectiveTransferAlerts ||
                                                           []
                                                         ).length && (
-                                                          <p className="rounded-2xl bg-white/10 p-3 text-[10px] font-bold text-emerald-100">
+                                                          <p className="rounded-2xl bg-white/10 p-3 text-[12px] font-bold text-emerald-100">
                                                             لا توجد ملفات مراجعة
                                                             مفتوحة.
                                                           </p>
@@ -46522,7 +46531,7 @@ ${rows
                                   <h4 className="text-xs font-bold text-slate-900">
                                     فحص صدق شراء الأكواد
                                   </h4>
-                                  <p className="mt-1 text-[10px] font-bold leading-5 text-slate-500">
+                                  <p className="mt-1 text-[12px] font-bold leading-5 text-slate-500">
                                     اكتب رقم الطالب، اسمه، أو الكود كما أعطاك
                                     إياه الطالب.
                                   </p>
@@ -46536,7 +46545,7 @@ ${rows
                                     }
                                     dir="rtl"
                                     placeholder="مثال: LAB-7K3Q-92MD-X5P8 أو الرقم الجامعي"
-                                    className="w-full min-w-0 bg-transparent text-right text-[11px] font-bold outline-none placeholder:text-slate-400 sm:text-xs"
+                                    className="w-full min-w-0 bg-transparent text-right text-[12px] font-bold outline-none placeholder:text-slate-400 sm:text-xs"
                                   />
                                   {codeTruthQuery && (
                                     <button
@@ -46567,12 +46576,12 @@ ${rows
                                       <p className="text-xs font-bold">
                                         {codeTruthVerdict.title}
                                       </p>
-                                      <p className="mt-1 text-[11px] font-bold leading-5">
+                                      <p className="mt-1 text-[12px] font-bold leading-5">
                                         {codeTruthVerdict.body}
                                       </p>
                                     </div>
                                     {codeTruthPrimary && (
-                                      <span className="rounded-full bg-white/80 px-3 py-1 text-[10px] font-bold shadow-sm">
+                                      <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-bold shadow-sm">
                                         {codeTruthPrimary.code} •{" "}
                                         {codeTruthPrimary.studentName ||
                                           codeTruthPrimary.assignedStudentName ||
@@ -46587,7 +46596,7 @@ ${rows
                                       {codeTruthMatches.map((code: any) => (
                                         <div
                                           key={`truth-code-${code.code}`}
-                                          className="rounded-xl border border-white/80 bg-white/70 p-3 text-[10px] font-bold text-slate-700"
+                                          className="rounded-xl border border-white/80 bg-white/70 p-3 text-[12px] font-bold text-slate-700"
                                         >
                                           <b className="block font-mono text-slate-950">
                                             {code.code}
@@ -46616,7 +46625,7 @@ ${rows
                                       {codeTruthAttempts.map((attempt: any) => (
                                         <div
                                           key={`truth-attempt-${attempt.id}`}
-                                          className="rounded-xl border border-white/80 bg-white/70 p-3 text-[10px] font-bold text-slate-700"
+                                          className="rounded-xl border border-white/80 bg-white/70 p-3 text-[12px] font-bold text-slate-700"
                                         >
                                           <b className="block text-rose-700">
                                             {attempt.reason}
@@ -46650,7 +46659,7 @@ ${rows
                                   .map((attempt: any) => (
                                     <div
                                       key={attempt.id}
-                                      className="grid gap-2 rounded-2xl border border-rose-100 bg-rose-50/50 p-3 text-[11px] font-bold text-slate-700 md:grid-cols-[1fr_auto]"
+                                      className="grid gap-2 rounded-2xl border border-rose-100 bg-rose-50/50 p-3 text-[12px] font-bold text-slate-700 md:grid-cols-[1fr_auto]"
                                     >
                                       <span>
                                         <b className="text-rose-700">
@@ -46674,7 +46683,7 @@ ${rows
                                       </span>
                                       <span className="flex flex-wrap items-center justify-end gap-2 font-mono text-slate-400">
                                         <span
-                                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${Number(attempt.confidenceScore || 0) >= 75 ? "bg-rose-100 text-rose-700" : Number(attempt.confidenceScore || 0) >= 50 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}
+                                          className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${Number(attempt.confidenceScore || 0) >= 75 ? "bg-rose-100 text-rose-700" : Number(attempt.confidenceScore || 0) >= 50 ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"}`}
                                         >
                                           {attempt.codeReputationLabel ||
                                             attempt.integrityLabel ||
@@ -46710,7 +46719,7 @@ ${rows
                             <KeyRound className="h-4 w-4 text-violet-600" />
                             إعادة تعيين كلمة مرور أستاذ
                           </h3>
-                          <p className="text-[11px] font-bold leading-5 text-slate-500">
+                          <p className="text-[12px] font-bold leading-5 text-slate-500">
                             اختر الحساب واكتب كلمة مرور جديدة. تُحفظ مشفّرة في
                             قاعدة البيانات مباشرة، ويستطيع الأستاذ تغييرها بنفسه
                             بعد أول دخول. لا يمكن استرجاع كلمة المرور القديمة
@@ -46720,7 +46729,7 @@ ${rows
 
                         <div className="grid gap-3 md:grid-cols-2">
                           <label className="space-y-1">
-                            <span className="block text-[11px] font-bold text-slate-600">
+                            <span className="block text-[12px] font-bold text-slate-600">
                               حساب الأستاذ
                             </span>
                             <select
@@ -46741,7 +46750,7 @@ ${rows
                           </label>
 
                           <label className="space-y-1">
-                            <span className="block text-[11px] font-bold text-slate-600">
+                            <span className="block text-[12px] font-bold text-slate-600">
                               كلمة المرور الجديدة (6 خانات فأكثر)
                             </span>
                             <input
@@ -46824,10 +46833,10 @@ ${rows
                               <div className="mx-auto flex max-w-md flex-col items-center gap-3">
                                 {isAdminTeacher && (
                                   <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">
+                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700">
                                       الخيار الأول
                                     </span>
-                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700">
+                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-bold text-emerald-700">
                                       موصى به
                                     </span>
                                   </div>
@@ -46854,7 +46863,7 @@ ${rows
                                   </button>
                                 ) : (
                                   <div className="space-y-2 bg-amber-50 rounded-xl p-3 border border-amber-100">
-                                    <p className="text-[10px] font-bold text-amber-900 leading-4">
+                                    <p className="text-[12px] font-bold text-amber-900 leading-4">
                                       <AlertTriangle className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />هل أنت متأكد؟ سيتم حذف بيانات الطلاب
                                       والعمليات المرتبطة بمقرراتك فقط، دون لمس
                                       أكواد الدخول نهائياً.
@@ -46865,7 +46874,7 @@ ${rows
                                           handleDatabaseReset("custom")
                                         }
                                         disabled={dbResetLoading}
-                                        className="flex-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white py-1 px-2 text-[10px] font-bold"
+                                        className="flex-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white py-1 px-2 text-[12px] font-bold"
                                       >
                                         {dbResetLoading
                                           ? "جاري التطهير..."
@@ -46876,7 +46885,7 @@ ${rows
                                           setShowCustomResetConfirm(false)
                                         }
                                         disabled={dbResetLoading}
-                                        className="rounded-lg bg-white border border-slate-200 text-slate-700 py-1 px-2 text-[10px] font-bold"
+                                        className="rounded-lg bg-white border border-slate-200 text-slate-700 py-1 px-2 text-[12px] font-bold"
                                       >
                                         إلغاء
                                       </button>
@@ -46891,10 +46900,10 @@ ${rows
                               <div className="relative overflow-hidden rounded-[var(--miras-r-xl)] border border-red-100 bg-red-50/10 p-4 text-center shadow-sm">
                                 <div className="mx-auto flex max-w-md flex-col items-center gap-3">
                                   <div className="flex flex-wrap items-center justify-center gap-2 text-center">
-                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-red-50 px-3 py-1 text-[10px] font-bold text-red-700">
+                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-red-50 px-3 py-1 text-[12px] font-bold text-red-700">
                                       الخيار الثاني
                                     </span>
-                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-slate-100 px-3 py-1 text-[10px] font-bold text-slate-600">
+                                    <span className="inline-flex min-w-24 justify-center rounded-full bg-slate-100 px-3 py-1 text-[12px] font-bold text-slate-600">
                                       تصفير كامل
                                     </span>
                                   </div>
@@ -46921,7 +46930,7 @@ ${rows
                                     </button>
                                   ) : (
                                     <div className="space-y-2 bg-red-50 rounded-xl p-3 border border-red-100">
-                                      <p className="text-[10px] font-bold text-red-900 leading-4">
+                                      <p className="text-[12px] font-bold text-red-900 leading-4">
                                         <ShieldAlert className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />تأكيد نهائي: سيتم تصفير المناهج
                                         والأسئلة والكشوفات والطلاب بالكامل ولا
                                         يمكن التراجع!
@@ -46932,7 +46941,7 @@ ${rows
                                             handleDatabaseReset("full")
                                           }
                                           disabled={dbResetLoading}
-                                          className="flex-1 rounded-lg bg-red-700 hover:bg-red-800 text-white py-1 px-2 text-[10px] font-bold"
+                                          className="flex-1 rounded-lg bg-red-700 hover:bg-red-800 text-white py-1 px-2 text-[12px] font-bold"
                                         >
                                           {dbResetLoading
                                             ? "جاري المسح الكامل..."
@@ -46943,7 +46952,7 @@ ${rows
                                             setShowFullResetConfirm(false)
                                           }
                                           disabled={dbResetLoading}
-                                          className="rounded-lg bg-white border border-slate-200 text-slate-700 py-1 px-2 text-[10px] font-bold"
+                                          className="rounded-lg bg-white border border-slate-200 text-slate-700 py-1 px-2 text-[12px] font-bold"
                                         >
                                           إلغاء
                                         </button>
@@ -46966,7 +46975,7 @@ ${rows
                           <KeyRound className="h-4 w-4 text-indigo-600" strokeWidth={1.75} />
                           تغيير كلمة مروري
                         </h3>
-                        <p className="text-[11px] font-bold leading-5 text-slate-500">
+                        <p className="text-[12px] font-bold leading-5 text-slate-500">
                           اكتب كلمة المرور الحالية ثم الجديدة. تُحفظ مشفّرة ولا
                           يراها أحد، بما في ذلك السوبر أدمن.
                         </p>
@@ -46974,7 +46983,7 @@ ${rows
 
                       <div className="grid gap-3 md:grid-cols-2">
                         <label className="space-y-1">
-                          <span className="block text-[11px] font-bold text-slate-600">
+                          <span className="block text-[12px] font-bold text-slate-600">
                             كلمة المرور الحالية
                           </span>
                           <input
@@ -46989,7 +46998,7 @@ ${rows
                           />
                         </label>
                         <label className="space-y-1">
-                          <span className="block text-[11px] font-bold text-slate-600">
+                          <span className="block text-[12px] font-bold text-slate-600">
                             كلمة المرور الجديدة (6 خانات فأكثر)
                           </span>
                           <input
@@ -47030,7 +47039,7 @@ ${rows
                         <UserX className="h-4 w-4 text-rose-600" strokeWidth={1.75} />
                         حذف الحساب
                       </h3>
-                      <p className="text-[11px] font-bold leading-5 text-slate-500">
+                      <p className="text-[12px] font-bold leading-5 text-slate-500">
                         سنحذف حسابك خلال 30 يومًا، وتُحفَظ السجلات الأكاديمية التي
                         تلتزم المؤسسة بحفظها بصيغة مجهولة الهوية.
                       </p>
@@ -47117,12 +47126,12 @@ ${rows
                             <h2 className="text-lg font-black text-slate-900">
                               الحسابات والأجهزة
                             </h2>
-                            <p className="text-[11px] font-bold leading-5 text-slate-500">
+                            <p className="text-[12px] font-bold leading-5 text-slate-500">
                               طلبات استعادة كلمة المرور والأجهزة الموثوقة داخل مساحة واحدة
                               مغلقة وهادئة.
                             </p>
                           </div>
-                          <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                          <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
                             <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-700">
                               {passwordResetRequests.length} طلب
                             </span>
@@ -47153,11 +47162,11 @@ ${rows
                                   <Key className="h-4 w-4" />
                                   طلبات استعادة كلمة المرور
                                 </h3>
-                                <p className="mt-1 text-[11px] font-bold text-amber-700">
+                                <p className="mt-1 text-[12px] font-bold text-amber-700">
                                   {passwordResetRequests.length} طلب • مغلقة بهدوء
                                 </p>
                               </div>
-                              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-amber-700 shadow-sm">
+                              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12px] font-bold text-amber-700 shadow-sm">
                                 {passwordResetRequests.length} طلب
                                 <ChevronRight
                                   className={`h-3.5 w-3.5 transition ${passwordResetRequestsOpen ? "rotate-90" : ""}`}
@@ -47166,7 +47175,7 @@ ${rows
                             </button>
                             {passwordResetRequestsOpen && (
                               <div className="mt-3 space-y-2">
-                                <div className="flex justify-start"><button type="button" onClick={() => setPasswordResetRequestsOpen(false)} className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-slate-500 hover:bg-white/70" aria-label="إغلاق قائمة الاسترجاع"><X className="h-3.5 w-3.5" /> إغلاق</button></div>
+                                <div className="flex justify-start"><button type="button" onClick={() => setPasswordResetRequestsOpen(false)} className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[12px] font-bold text-slate-500 hover:bg-white/70" aria-label="إغلاق قائمة الاسترجاع"><X className="h-3.5 w-3.5" /> إغلاق</button></div>
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                 {passwordResetRequests.map((req: any) =>
                                   renderPasswordResetRequest(req),
@@ -47194,11 +47203,11 @@ ${rows
                                 <Fingerprint className="h-4 w-4" />
                                 الأجهزة الموثوقة بالبصمة
                               </h3>
-                              <p className="mt-1 text-[11px] font-bold text-emerald-700">
+                              <p className="mt-1 text-[12px] font-bold text-emerald-700">
                                 افتحها لعرض الأجهزة أو حذف الثقة من جهاز.
                               </p>
                             </div>
-                            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-emerald-700 shadow-sm">
+                            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12px] font-bold text-emerald-700 shadow-sm">
                               {passkeyTrustedDevices.length} جهاز
                               <ChevronRight
                                 className={`h-3.5 w-3.5 transition ${passkeyDevicesOpen ? "rotate-90" : ""}`}
@@ -47231,7 +47240,7 @@ ${rows
                                             : device.userId) ||
                                           "حساب"}
                                       </p>
-                                      <p className="mt-1 text-[10px] font-bold text-slate-500">
+                                      <p className="mt-1 text-[12px] font-bold text-slate-500">
                                         {device.role === "teacher" ||
                                         device.role === "admin"
                                           ? "معلم"
@@ -47256,7 +47265,7 @@ ${rows
                                       <Trash2 className="h-4 w-4" />
                                     </button>
                                   </div>
-                                  <p className="mt-2 truncate font-mono text-[11px] text-slate-400">
+                                  <p className="mt-2 truncate font-mono text-[12px] text-slate-400">
                                     {device.deviceLabel ||
                                       device.deviceType ||
                                       "Passkey"}
@@ -47280,7 +47289,7 @@ ${rows
                           className="flex w-full items-center justify-between rounded-[var(--miras-r-lg)] border border-slate-100 bg-slate-50/80 px-4 py-3 text-right text-xs font-bold text-slate-700 hover:bg-white"
                         >
                           <span>سجل التفاصيل عند الحاجة</span>
-                          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] text-slate-500 shadow-sm">
+                          <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12px] text-slate-500 shadow-sm">
                             {scopedSystemLogs.length} حدث
                           </span>
                         </button>
@@ -47301,11 +47310,11 @@ ${rows
                                 <h3 className="text-sm font-bold text-slate-900">
                                   سجلات المقررات
                                 </h3>
-                                <p className="mt-1 text-[11px] font-bold text-slate-500">
+                                <p className="mt-1 text-[12px] font-bold text-slate-500">
                                   {scopedSystemLogs.length} حدث محفوظ داخل السجل
                                 </p>
                               </div>
-                              <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-600">
+                              <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-[12px] font-bold text-slate-600">
                                 عرض
                                 <ChevronRight
                                   className={`h-3.5 w-3.5 transition ${openAuditGroups["audit-log-root"] ? "rotate-90" : ""}`}
@@ -47600,7 +47609,7 @@ ${rows
                                                 <h3 className="text-sm font-bold text-slate-800">
                                                   {courseTitle}
                                                 </h3>
-                                                <p className="text-[10px] text-slate-400">
+                                                <p className="text-[12px] text-slate-400">
                                                   {
                                                     (courseStudents as any[])
                                                       .length
@@ -47612,7 +47621,7 @@ ${rows
                                               </div>
                                             </div>
                                             <span
-                                              className={`inline-flex min-w-[3.75rem] items-center justify-center whitespace-nowrap text-[10px] font-bold px-3 py-1 rounded-full ${courseWarnings ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
+                                              className={`inline-flex min-w-[3.75rem] items-center justify-center whitespace-nowrap text-[12px] font-bold px-3 py-1 rounded-full ${courseWarnings ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
                                             >
                                               {courseWarnings
                                                 ? `${courseWarnings} تنبيه`
@@ -47654,14 +47663,14 @@ ${rows
                                                             <h3 className="text-sm font-bold text-slate-800">
                                                               {studentName}
                                                             </h3>
-                                                            <p className="text-[10px] text-slate-400">
+                                                            <p className="text-[12px] text-slate-400">
                                                               {logs.length} حدث
                                                               مسجل
                                                             </p>
                                                           </div>
                                                         </div>
                                                         <span
-                                                          className={`inline-flex min-w-[3.75rem] items-center justify-center whitespace-nowrap text-[10px] font-bold px-3 py-1 rounded-full ${warnings ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
+                                                          className={`inline-flex min-w-[3.75rem] items-center justify-center whitespace-nowrap text-[12px] font-bold px-3 py-1 rounded-full ${warnings ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
                                                         >
                                                           {warnings
                                                             ? `${warnings} تنبيه`
@@ -47855,13 +47864,13 @@ ${rows
                                                                             <div className="w-full">
                                                                               <div className="flex items-center gap-2 flex-wrap mb-1 pb-1 border-b border-black/5">
                                                                                 <span
-                                                                                  className={`font-black px-1.5 py-0.5 rounded text-[11px] bg-white border border-slate-200 shadow-sm ${style.text}`}
+                                                                                  className={`font-black px-1.5 py-0.5 rounded text-[12px] bg-white border border-slate-200 shadow-sm ${style.text}`}
                                                                                 >
                                                                                   {sanitizeCourseIdentifiersForDisplay(
                                                                                     logActionLabel(log.action),
                                                                                   )}
                                                                                 </span>
-                                                                                <span className="text-[10px] text-slate-400 font-mono font-bold">
+                                                                                <span className="text-[12px] text-slate-400 font-mono font-bold">
                                                                                   {formatKwDateTime(
                                                                                     log.timestamp,
                                                                                   )}
@@ -47872,7 +47881,7 @@ ${rows
                                                                                   log.details,
                                                                                 )}
                                                                               </p>
-                                                                              <div className="text-[11px] text-slate-400 font-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                                                                              <div className="text-[12px] text-slate-400 font-mono mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                                                                                 <span>
                                                                                   IP:{" "}
                                                                                   {
@@ -48044,7 +48053,7 @@ ${rows
                               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Search className="h-5 w-5" /></span>
                               <div className="text-right">
                                 <h3 className="text-sm font-black text-slate-900">فحص الأكواد</h3>
-                                <p className="mt-1 text-[10px] font-medium text-slate-500">كل الفصول</p>
+                                <p className="mt-1 text-[12px] font-medium text-slate-500">كل الفصول</p>
                               </div>
                             </div>
                             <button type="button" onClick={runTeacherCodeScan} disabled={teacherCodeScanBusy} className="inline-flex h-10 items-center gap-2 rounded-2xl bg-indigo-600 px-4 text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60" aria-label="فحص أكواد المقررات">
@@ -48054,7 +48063,7 @@ ${rows
                           </div>
                           {teacherCodeScan && (
                             <div className="mt-4 space-y-3" dir="rtl">
-                              <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold">
+                              <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
                                 <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700">{Number(teacherCodeScan.total || 0).toLocaleString("en-US")} كود</span>
                                 {Object.entries(teacherCodeScan.summary || {}).map(([label, count]: [string, any]) => (
                                   <span key={label} className={`rounded-full px-3 py-1.5 ${label === "صالح" || label === "مُفعّل" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{label} {Number(count).toLocaleString("en-US")}</span>
@@ -48071,12 +48080,12 @@ ${rows
                                 }).map((row: any) => (
                                   <article key={`${row.code}:${row.sectionCode}`} className="grid grid-cols-1 gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:grid-cols-[1fr_auto] sm:items-center" dir="rtl">
                                     <div className="min-w-0 text-right">
-                                      <p className="truncate text-xs font-black text-slate-900">{row.studentName}{row.civilId ? <span className="mr-2 font-mono text-[10px] font-semibold text-slate-500">مدني: {row.civilId}</span> : null}{row.studentId ? <span className="mr-2 font-mono text-[10px] font-semibold text-slate-500">جامعي: {row.studentId}</span> : null}</p>
-                                      <p className="mt-1 truncate text-[10px] font-medium text-slate-500">{row.courseName}{row.sectionCode ? ` • ${row.sectionCode}` : ""}{row.semester ? ` • ${row.semester}` : ""}</p>
+                                      <p className="truncate text-xs font-black text-slate-900">{row.studentName}{row.civilId ? <span className="mr-2 font-mono text-[12px] font-semibold text-slate-500">مدني: {row.civilId}</span> : null}{row.studentId ? <span className="mr-2 font-mono text-[12px] font-semibold text-slate-500">جامعي: {row.studentId}</span> : null}</p>
+                                      <p className="mt-1 truncate text-[12px] font-medium text-slate-500">{row.courseName}{row.sectionCode ? ` • ${row.sectionCode}` : ""}{row.semester ? ` • ${row.semester}` : ""}</p>
                                     </div>
                                     <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end">
-                                      <code dir="ltr" className="rounded-lg bg-white px-2 py-1 font-mono text-[10px] font-bold text-indigo-700">{row.code}</code>
-                                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${row.state === "صالح" || row.state === "مُفعّل" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{row.state}</span>
+                                      <code dir="ltr" className="rounded-lg bg-white px-2 py-1 font-mono text-[12px] font-bold text-indigo-700">{row.code}</code>
+                                      <span className={`rounded-full px-2.5 py-1 text-[12px] font-bold ${row.state === "صالح" || row.state === "مُفعّل" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{row.state}</span>
                                     </div>
                                   </article>
                                 ))}
@@ -48130,7 +48139,7 @@ ${rows
                               <h3 className="text-sm font-bold text-slate-900">
                                 صحة الأكواد
                               </h3>
-                              <span className="text-[10px] font-bold text-slate-400">
+                              <span className="text-[12px] font-bold text-slate-400">
                                 من الإصدار إلى أول اختبار
                               </span>
                             </div>
@@ -48183,7 +48192,7 @@ ${rows
                               <div className="miras-health-clusters space-y-2 rounded-2xl border border-rose-100 bg-rose-50/60 p-3" data-miras-literal="true">
                                 <div className="flex items-center gap-2">
                                   <span className="inline-flex h-2 w-2 rounded-full bg-rose-500" />
-                                  <span className="text-[11px] font-bold text-rose-700">
+                                  <span className="text-[12px] font-bold text-rose-700">
                                     دفعات مشبوهة من شبكة واحدة (
                                     {clusters.length})
                                   </span>
@@ -48193,7 +48202,7 @@ ${rows
                                   .map((c: any, i: number) => (
                                     <div
                                       key={i}
-                                      className="rounded-xl bg-white/80 px-3 py-2 text-[11px] font-bold text-slate-600"
+                                      className="rounded-xl bg-white/80 px-3 py-2 text-[12px] font-bold text-slate-600"
                                     >
                                       <span className="font-black text-slate-900">
                                         {c.distinctStudents} طلبة
@@ -48305,7 +48314,7 @@ ${rows
                               لم يفعلوا بعد
                             </h3>
                           </div>
-                          <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-2 text-center text-[10px] font-bold md:grid-cols-4">
+                          <div className="mx-auto grid w-full max-w-xl grid-cols-2 gap-2 text-center text-[12px] font-bold md:grid-cols-4">
                             <div className="rounded-xl bg-amber-50 px-2 py-1.5 text-amber-700">
                               {assignedNotActivatedCodes.length} كود
                             </div>
@@ -48329,7 +48338,7 @@ ${rows
                               aria-expanded={!!codesAccordion.activation}
                             >
                               <span>عرض قائمة الطلبة غير المكتملين</span>
-                              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[10px] text-slate-500 shadow-sm">
+                              <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-[12px] text-slate-500 shadow-sm">
                                 {pendingActivationGroups.length} طالب /{" "}
                                 {pendingActivationRows.length} سجلات
                                 <ChevronRight
@@ -48342,24 +48351,24 @@ ${rows
                                 {pendingActivationGroups.map((group: any) => (
                                   <div
                                     key={group.key}
-                                    className={`rounded-3xl border p-3 text-[11px] font-bold shadow-sm ${group.tone === "amber" ? "border-amber-100 bg-amber-50/70 text-amber-900" : group.tone === "indigo" ? "border-indigo-100 bg-indigo-50/70 text-indigo-900" : group.tone === "rose" ? "border-rose-100 bg-rose-50/70 text-rose-900" : "border-slate-100 bg-slate-50 text-slate-700"}`}
+                                    className={`rounded-3xl border p-3 text-[12px] font-bold shadow-sm ${group.tone === "amber" ? "border-amber-100 bg-amber-50/70 text-amber-900" : group.tone === "indigo" ? "border-indigo-100 bg-indigo-50/70 text-indigo-900" : group.tone === "rose" ? "border-rose-100 bg-rose-50/70 text-rose-900" : "border-slate-100 bg-slate-50 text-slate-700"}`}
                                   >
                                     <div className="flex items-start justify-between gap-3">
                                       <div className="min-w-0">
                                         <div className="truncate text-sm font-bold">
                                           {group.name}
                                         </div>
-                                        <div className="mt-1 font-mono text-[10px] opacity-70">
+                                        <div className="mt-1 font-mono text-[12px] opacity-70">
                                           {group.sid}
                                         </div>
                                       </div>
                                       <div className="flex shrink-0 flex-col items-end gap-1">
-                                        <span className="rounded-full bg-white/85 px-2 py-0.5 text-[11px] shadow-sm">
+                                        <span className="rounded-full bg-white/85 px-2 py-0.5 text-[12px] shadow-sm">
                                           {group.items.length === 1
                                             ? "سجل واحد"
                                             : `${group.items.length} سجلات`}
                                         </span>
-                                        <span className="rounded-full bg-white/60 px-2.5 py-0.5 text-[11px] shadow-sm">
+                                        <span className="rounded-full bg-white/60 px-2.5 py-0.5 text-[12px] shadow-sm">
                                           {Array.from(group.labels).join(" + ")}
                                         </span>
                                       </div>
@@ -48370,13 +48379,13 @@ ${rows
                                           key={row.id}
                                           className="flex items-center justify-between gap-2 rounded-2xl bg-white/65 px-3 py-2 shadow-sm"
                                         >
-                                          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] shadow-sm">
+                                          <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[12px] shadow-sm">
                                             {row.label}
                                           </span>
-                                          <span className="min-w-0 truncate font-mono text-[10px] opacity-80">
+                                          <span className="min-w-0 truncate font-mono text-[12px] opacity-80">
                                             {row.meta}
                                           </span>
-                                          <span className="shrink-0 text-[11px] opacity-70">
+                                          <span className="shrink-0 text-[12px] opacity-70">
                                             {row.createdAt
                                               ? formatKwDateTime(row.createdAt)
                                               : "وقت غير مسجل"}
@@ -48408,11 +48417,11 @@ ${rows
                                 <p className="text-xs font-bold text-slate-900">
                                   مقرر إصدار الكود
                                 </p>
-                                <p className="mt-1 text-[10px] font-bold leading-5 text-slate-500">
+                                <p className="mt-1 text-[12px] font-bold leading-5 text-slate-500">
                                   الكود يرتبط بهذا المقرر مباشرة.
                                 </p>
                               </div>
-                              <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[10px] font-bold text-slate-500 shadow-sm">
+                              <span className="shrink-0 whitespace-nowrap rounded-full bg-white px-3 py-1 text-[12px] font-bold text-slate-500 shadow-sm">
                                 {joinCodeIssueCourseOptions.length || 0} مقرر
                               </span>
                             </div>
@@ -48432,7 +48441,7 @@ ${rows
                                   setSingleCodeStudentId("");
                                   setCodesPage(1);
                                 }}
-                                className="miras-course-select-soft w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[9px] font-normal text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 sm:text-[10px]"
+                                className="miras-course-select-soft w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[12px] font-normal text-slate-500 outline-none focus:ring-2 focus:ring-indigo-100 sm:text-[12px]"
                               >
                                 {joinCodeIssueCourseOptions.map((sec: any) => (
                                   <option key={sec.code} value={sec.code}>
@@ -48441,7 +48450,7 @@ ${rows
                                 ))}
                               </select>
                             ) : (
-                              <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[11px] font-bold text-amber-700">
+                              <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-[12px] font-bold text-amber-700">
                                 لا يوجد مقرر متاح لإصدار الأكواد.
                               </div>
                             )}
@@ -48489,7 +48498,7 @@ ${rows
                                     <label className="text-xs font-bold text-slate-800">
                                       عدد الأكواد
                                     </label>
-                                    <span className="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">
+                                    <span className="rounded-full bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700">
                                       حتى 2000
                                     </span>
                                   </div>
@@ -48514,7 +48523,7 @@ ${rows
                                       <button
                                         key={v}
                                         onClick={() => setNewCodesCount(v)}
-                                        className={`rounded-2xl border px-2 py-2 text-[11px] font-bold ${newCodesCount === v ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"}`}
+                                        className={`rounded-2xl border px-2 py-2 text-[12px] font-bold ${newCodesCount === v ? "bg-indigo-600 text-white border-indigo-600 shadow-sm" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-white"}`}
                                       >
                                         {v}
                                       </button>
@@ -48542,10 +48551,10 @@ ${rows
                                   {lastGeneratedJoinCodes.length > 0 && (
                                     <div className="rounded-3xl border border-indigo-100 bg-indigo-50/60 p-3 text-right shadow-sm">
                                       <div className="flex items-center justify-between gap-3">
-                                        <span className="text-[11px] font-bold text-indigo-900">
+                                        <span className="text-[12px] font-bold text-indigo-900">
                                           آخر أكواد عامة مولدة
                                         </span>
-                                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-indigo-700 shadow-sm">
+                                        <span className="rounded-full bg-white px-2 py-0.5 text-[12px] font-black text-indigo-700 shadow-sm">
                                           {lastGeneratedJoinCodes[0]
                                             ?.summaryOnly
                                             ? lastGeneratedJoinCodes[0]?.code
@@ -48558,7 +48567,7 @@ ${rows
                                           .map((item: any, idx: number) => (
                                             <div
                                               key={`${item.code || idx}-${idx}`}
-                                              className="flex items-center justify-between gap-2 rounded-2xl bg-white/80 px-3 py-2 text-[10px] font-bold text-slate-700 shadow-sm"
+                                              className="flex items-center justify-between gap-2 rounded-2xl bg-white/80 px-3 py-2 text-[12px] font-bold text-slate-700 shadow-sm"
                                             >
                                               <span
                                                 dir="ltr"
@@ -48581,7 +48590,7 @@ ${rows
                                             </div>
                                           ))}
                                         {lastGeneratedJoinCodes.length > 12 && (
-                                          <div className="rounded-2xl bg-white/70 px-3 py-2 text-center text-[10px] font-bold text-slate-500">
+                                          <div className="rounded-2xl bg-white/70 px-3 py-2 text-center text-[12px] font-bold text-slate-500">
                                             +{" "}
                                             {lastGeneratedJoinCodes.length - 12}{" "}
                                             أكواد أخرى محفوظة في القائمة
@@ -48599,16 +48608,16 @@ ${rows
                                                 "conic-gradient(#10b981 0% 100%, #cbd5e1 100% 100%)",
                                             }}
                                           />
-                                          <div className="absolute flex h-7 w-7 items-center justify-center rounded-full bg-white font-mono text-[10px] font-bold leading-none tracking-[-0.08em] text-emerald-700 whitespace-nowrap tabular-nums">
+                                          <div className="absolute flex h-7 w-7 items-center justify-center rounded-full bg-white font-mono text-[12px] font-bold leading-none tracking-[-0.08em] text-emerald-700 whitespace-nowrap tabular-nums">
                                             100%
                                           </div>
                                         </div>
                                         <div className="min-w-0">
-                                          <h4 className="text-[10px] font-bold leading-snug text-slate-800">
+                                          <h4 className="text-[12px] font-bold leading-snug text-slate-800">
                                             كاشف التكرار الذكي — Repetition
                                             Shield
                                           </h4>
-                                          <p className="mt-0.5 text-[11px] font-bold leading-relaxed text-emerald-800">
+                                          <p className="mt-0.5 text-[12px] font-bold leading-relaxed text-emerald-800">
                                             تم مسح الأكواد الجديدة بالكامل:
                                             خالية بنسبة{" "}
                                             <span className="whitespace-nowrap font-mono tabular-nums">
@@ -48693,7 +48702,7 @@ ${rows
                                       String(st.id) ===
                                       singleCodeStudentId.trim(),
                                   ) && (
-                                    <p className="text-[10px] font-bold text-red-600">
+                                    <p className="text-[12px] font-bold text-red-600">
                                       الرقم غير موجود في كشف هذا المقرر.
                                     </p>
                                   )}
@@ -48724,7 +48733,7 @@ ${rows
                               </h3>
                               <span
                                 title="أكواد عامة فعّالة لم تُصدَّر للمطبعة بعد — وهي وحدها ما يدخل ملف التصدير القادم"
-                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[11px] font-black text-emerald-700"
+                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1 text-[12px] font-black text-emerald-700"
                               >
                                 <Key className="h-3.5 w-3.5" />
                                 <span className="miras-code-stat-label">جاهز للتصدير</span>
@@ -48734,7 +48743,7 @@ ${rows
                               </span>
                               <span
                                 title="أكواد خرجت في ملف مطبعة سابق — مختومة نهائياً ولن تتكرر في أي تصدير قادم"
-                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-[11px] font-black text-indigo-700"
+                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1 text-[12px] font-black text-indigo-700"
                               >
                                 <FileText className="h-3.5 w-3.5" />
                                 <span className="miras-code-stat-label">سبق تصديره</span>
@@ -48744,7 +48753,7 @@ ${rows
                               </span>
                               <span
                                 title="أكواد فعّلها الطلبة فعلياً"
-                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-black text-slate-600"
+                                className="miras-code-stat inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[12px] font-black text-slate-600"
                               >
                                 <CheckCircle className="h-3.5 w-3.5" />
                                 <span className="miras-code-stat-label">تم استخدامه</span>
@@ -48754,7 +48763,7 @@ ${rows
                               </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                            <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -48850,7 +48859,7 @@ ${rows
                                         setCodesFilterSearch(e.target.value);
                                         setCodesPage(1);
                                       }}
-                                      className="w-full min-w-0 bg-white border border-slate-200 rounded-2xl pr-10 pl-3 py-3 text-right text-[11px] font-bold leading-5 outline-none placeholder:text-slate-400 sm:text-xs focus:ring-2 focus:ring-indigo-100"
+                                      className="w-full min-w-0 bg-white border border-slate-200 rounded-2xl pr-10 pl-3 py-3 text-right text-[12px] font-bold leading-5 outline-none placeholder:text-slate-400 sm:text-xs focus:ring-2 focus:ring-indigo-100"
                                     />
                                   </div>
                                   <div className="lg:col-span-5 grid grid-cols-4 gap-2 bg-white p-1.5 rounded-2xl border border-slate-200">
@@ -48869,7 +48878,7 @@ ${rows
                                           setCodesPage(1);
                                         }}
                                         aria-label={st === "all" ? "الكل" : st === "active" ? "فعّال" : st === "used" ? "مستخدم" : "ملغى"}
-                                        className={`px-3 py-2 text-[10px] font-bold rounded-xl transition-all ${codesFilterStatus === st ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"}`}
+                                        className={`px-3 py-2 text-[12px] font-bold rounded-xl transition-all ${codesFilterStatus === st ? "bg-indigo-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50"}`}
                                       >
                                         {st === "all" ? (
                                           <Layers className="mx-auto h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
@@ -48884,7 +48893,7 @@ ${rows
                                     ))}
                                   </div>
                                 </div>
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] font-bold text-slate-500">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px] font-bold text-slate-500">
                                   <span>
                                     {codeArchiveView.status === "idle" || codeArchiveView.status === "loading" ? (
                                       "جارٍ تحميل الأكواد من السحابة…"
@@ -48956,17 +48965,17 @@ ${rows
                                             {formatJoinCode(c.code)}
                                           </span>
                                           {!isFullJoinCode(c.code) && (
-                                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-black text-amber-700 ring-1 ring-amber-100">
+                                            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[12px] font-black text-amber-700 ring-1 ring-amber-100">
                                               صيغة تحتاج إعادة إصدار
                                             </span>
                                           )}
                                           {c.status === "used" && (
-                                            <span className="rounded-full bg-slate-500 px-2 py-0.5 text-[11px] font-black text-white">
+                                            <span className="rounded-full bg-slate-500 px-2 py-0.5 text-[12px] font-black text-white">
                                               تم استخدامه ومحفوظ في السجل
                                             </span>
                                           )}
                                         </div>
-                                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                                        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[12px] font-bold">
                                           <span className="rounded-full bg-indigo-50 text-indigo-700 px-2.5 py-1">
                                             {c.semester}
                                           </span>
@@ -48982,7 +48991,7 @@ ${rows
                                         </div>
                                       </div>
                                     </div>
-                                    <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-bold leading-6">
+                                    <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2 text-[12px] font-bold leading-6">
                                       <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
                                         {(() => {
                                           const owner = otherTeacherLabel(
@@ -48994,7 +49003,7 @@ ${rows
                                           );
                                           return (
                                             <>
-                                              <span className="block text-[10px] font-bold text-slate-400">
+                                              <span className="block text-[12px] font-bold text-slate-400">
                                                 {owner ? "المقرر / المعلم" : "المقرر"}
                                               </span>
                                               <span className="text-slate-700">
@@ -49006,7 +49015,7 @@ ${rows
                                         })()}
                                       </div>
                                       <div className="rounded-2xl bg-slate-50 border border-slate-100 p-3">
-                                        <span className="block text-[10px] font-bold text-slate-400">
+                                        <span className="block text-[12px] font-bold text-slate-400">
                                           الطالب
                                         </span>
                                         {c.status === "active" && (
@@ -49042,7 +49051,7 @@ ${rows
                                         )}
                                       </div>
                                       <div className="md:col-span-2 rounded-2xl bg-white border border-slate-100 p-3 text-slate-500">
-                                        <span className="block text-[10px] font-bold text-slate-400">
+                                        <span className="block text-[12px] font-bold text-slate-400">
                                           السجل الزمني
                                         </span>
                                         <span>
@@ -49061,7 +49070,7 @@ ${rows
                                     </div>
                                     <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-200/80 pt-3">
                                       <span
-                                        className={`inline-flex shrink-0 rounded-full px-3 py-1 text-[10px] font-bold ${c.status === "active" ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100" : c.status === "used" ? "bg-slate-50 text-slate-600 ring-1 ring-slate-200" : "bg-red-50 text-red-600 ring-1 ring-red-100"}`}
+                                        className={`inline-flex shrink-0 rounded-full px-3 py-1 text-[12px] font-bold ${c.status === "active" ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100" : c.status === "used" ? "bg-slate-50 text-slate-600 ring-1 ring-slate-200" : "bg-red-50 text-red-600 ring-1 ring-red-100"}`}
                                       >
                                         {c.status === "active"
                                           ? "فعال"
@@ -49160,7 +49169,7 @@ ${rows
                                       <button
                                         type="button"
                                         onClick={() => void fetchCodeArchivePage()}
-                                        className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-[11px] font-black text-amber-800 hover:bg-amber-50"
+                                        className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2 text-[12px] font-black text-amber-800 hover:bg-amber-50"
                                       >
                                         <RefreshCw
                                           className="h-3.5 w-3.5"
@@ -49241,7 +49250,7 @@ ${rows
                                 playKey={`activation-tile:${item.label}`}
                                 className="rounded-3xl border border-slate-100 bg-slate-50/70 p-4 text-right"
                               >
-                                <span className="block text-[10px] font-bold text-slate-400">
+                                <span className="block text-[12px] font-bold text-slate-400">
                                   {item.label}
                                 </span>
                                 <span className="mt-1 block text-2xl font-black text-slate-950">
@@ -49261,7 +49270,7 @@ ${rows
                           <div className="rounded-3xl border border-slate-100 bg-slate-50/70 p-4">
                             <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-end">
                               <label className="lg:col-span-3 text-right">
-                                <span className="mb-1 block text-[10px] font-bold text-slate-500">
+                                <span className="mb-1 block text-[12px] font-bold text-slate-500">
                                   من تاريخ
                                 </span>
                                 <input
@@ -49274,7 +49283,7 @@ ${rows
                                 />
                               </label>
                               <label className="lg:col-span-3 text-right">
-                                <span className="mb-1 block text-[10px] font-bold text-slate-500">
+                                <span className="mb-1 block text-[12px] font-bold text-slate-500">
                                   إلى تاريخ
                                 </span>
                                 <input
@@ -49287,7 +49296,7 @@ ${rows
                                 />
                               </label>
                               <label className="lg:col-span-6 text-right">
-                                <span className="mb-1 block text-[10px] font-bold text-slate-500">
+                                <span className="mb-1 block text-[12px] font-bold text-slate-500">
                                   بحث
                                 </span>
                                 <div className="relative">
@@ -49346,16 +49355,16 @@ ${rows
                                     >
                                       <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[10px] font-bold text-indigo-700">
+                                          <span className="rounded-full bg-indigo-50 px-3 py-1 text-[12px] font-bold text-indigo-700">
                                             ملف طالب
                                           </span>
                                           <span
-                                            className={`rounded-full px-3 py-1 text-[10px] font-bold ring-1 ${group.totalAttempts >= 10 ? "bg-rose-50 text-rose-700 ring-rose-100" : group.totalAttempts >= 5 ? "bg-amber-50 text-amber-700 ring-amber-100" : "bg-slate-50 text-slate-500 ring-slate-100"}`}
+                                            className={`rounded-full px-3 py-1 text-[12px] font-bold ring-1 ${group.totalAttempts >= 10 ? "bg-rose-50 text-rose-700 ring-rose-100" : group.totalAttempts >= 5 ? "bg-amber-50 text-amber-700 ring-amber-100" : "bg-slate-50 text-slate-500 ring-slate-100"}`}
                                           >
                                             {group.totalAttempts} محاولة سابقة
                                           </span>
-                                          {group.loggedInAfterAttempts && <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-100">دخل بعدها</span>}
-                                          <span className="rounded-full bg-slate-50 px-3 py-1 text-[10px] font-bold text-slate-500 ring-1 ring-slate-100">
+                                          {group.loggedInAfterAttempts && <span className="rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-bold text-emerald-700 ring-1 ring-emerald-100">دخل بعدها</span>}
+                                          <span className="rounded-full bg-slate-50 px-3 py-1 text-[12px] font-bold text-slate-500 ring-1 ring-slate-100">
                                             آخر محاولة:{" "}
                                             {latest.timestamp
                                               ? formatKwDateTime(
@@ -49373,7 +49382,7 @@ ${rows
                                             {group.studentId || "—"}
                                           </span>
                                         </h4>
-                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500">
+                                        <div className="mt-2 flex flex-wrap items-center gap-2 text-[12px] font-bold text-slate-500">
                                           <span>
                                             {group.coursesList.length} مقرر
                                           </span>
@@ -49397,11 +49406,11 @@ ${rows
                                             {shortDeviceFingerprint(latest)}
                                           </span>
                                         </div>
-                                        {group.loggedInAfterAttempts && <p className="mt-2 text-[10px] font-bold text-emerald-700">آخر دخول ناجح: {formatKwDateTime(group.lastSuccessfulLoginAt)}</p>}
+                                        {group.loggedInAfterAttempts && <p className="mt-2 text-[12px] font-bold text-emerald-700">آخر دخول ناجح: {formatKwDateTime(group.lastSuccessfulLoginAt)}</p>}
                                       </div>
                                       <div className="flex items-center justify-between gap-3 lg:justify-end">
                                         <div className={`hidden min-w-[170px] rounded-2xl border border-slate-100 bg-white px-4 py-3 text-right shadow-sm ${isOpen ? "" : "sm:block"}`}>
-                                          <span className="block text-[11px] font-bold text-slate-400">
+                                          <span className="block text-[12px] font-bold text-slate-400">
                                             أكثر كود تكرر رفضه
                                           </span>
                                           <span
@@ -49414,7 +49423,7 @@ ${rows
                                               "—"}
                                           </span>
                                           {group.codeStats[0]?.nearCode && (
-                                            <span className="mt-1.5 flex items-center justify-end gap-1.5 text-[10px] font-bold text-slate-500">
+                                            <span className="mt-1.5 flex items-center justify-end gap-1.5 text-[12px] font-bold text-slate-500">
                                               كتبه الطالب
                                               <span className="truncate font-mono text-slate-700" dir="ltr">
                                                 {typedCodeWithMismatch(
@@ -49438,7 +49447,7 @@ ${rows
                                         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
                                           <div className="rounded-3xl border border-slate-100 bg-slate-50/80 p-4 lg:col-span-7">
                                             <div className="mb-3 flex items-center justify-between gap-3">
-                                              <span className="text-[10px] font-bold text-slate-500">
+                                              <span className="text-[12px] font-bold text-slate-500">
                                                 الأكواد التي جربها الطالب وتم
                                                 رفضها
                                               </span>
@@ -49449,7 +49458,7 @@ ${rows
                                                 .map((item: any) => (
                                                   <span
                                                     key={item.code}
-                                                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 font-mono text-[11px] font-bold text-slate-900 shadow-sm"
+                                                    className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 font-mono text-[12px] font-bold text-slate-900 shadow-sm"
                                                     dir="ltr"
                                                     style={{
                                                       unicodeBidi: "plaintext",
@@ -49458,7 +49467,7 @@ ${rows
                                                     {item.nearCode || item.formatted}
                                                     {item.nearCode && (
                                                       <b
-                                                        className="rounded-full bg-slate-50 px-2 py-0.5 text-[10px] font-bold text-slate-500"
+                                                        className="rounded-full bg-slate-50 px-2 py-0.5 text-[12px] font-bold text-slate-500"
                                                         dir="rtl"
                                                       >
                                                         كتبه الطالب{" "}
@@ -49472,7 +49481,7 @@ ${rows
                                                     )}
                                                     {item.count > 1 && (
                                                       <b
-                                                        className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700"
+                                                        className="rounded-full bg-amber-50 px-2 py-0.5 text-[12px] text-amber-700"
                                                         dir="rtl"
                                                       >
                                                         ×{item.count}
@@ -49481,7 +49490,7 @@ ${rows
                                                   </span>
                                                 ))}
                                               {group.codeStats.length > 12 && (
-                                                <span className="rounded-2xl border border-dashed border-slate-200 bg-white px-3 py-2 text-[10px] font-bold text-slate-400">
+                                                <span className="rounded-2xl border border-dashed border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-400">
                                                   +{group.codeStats.length - 12}{" "}
                                                   كود آخر
                                                 </span>
@@ -49490,7 +49499,7 @@ ${rows
                                           </div>
                                           <div className="grid grid-cols-2 gap-2 lg:col-span-5">
                                             <div className="rounded-3xl bg-slate-50 p-4">
-                                              <span className="block text-[11px] font-bold text-slate-400">
+                                              <span className="block text-[12px] font-bold text-slate-400">
                                                 عدد المحاولات
                                               </span>
                                               <span className="text-2xl font-black text-slate-950">
@@ -49498,7 +49507,7 @@ ${rows
                                               </span>
                                             </div>
                                             <div className="rounded-3xl bg-slate-50 p-4">
-                                              <span className="block text-[11px] font-bold text-slate-400">
+                                              <span className="block text-[12px] font-bold text-slate-400">
                                                 الأجهزة
                                               </span>
                                               <span className="text-2xl font-black text-slate-950">
@@ -49506,7 +49515,7 @@ ${rows
                                               </span>
                                             </div>
                                             <div className="rounded-3xl bg-slate-50 p-4">
-                                              <span className="block text-[11px] font-bold text-slate-400">
+                                              <span className="block text-[12px] font-bold text-slate-400">
                                                 المقررات
                                               </span>
                                               <span className="text-xs font-bold text-slate-800">
@@ -49517,7 +49526,7 @@ ${rows
                                               </span>
                                             </div>
                                             <div className="rounded-3xl bg-slate-50 p-4">
-                                              <span className="block text-[11px] font-bold text-slate-400">
+                                              <span className="block text-[12px] font-bold text-slate-400">
                                                 IP مختصر
                                               </span>
                                               <span className="font-mono text-xs font-bold text-slate-800">
@@ -49529,10 +49538,10 @@ ${rows
 
                                         <div className="mt-4 rounded-3xl border border-slate-100 bg-white p-3">
                                           <div className="mb-3 flex items-center justify-between gap-3 px-1">
-                                            <span className="text-[10px] font-bold text-slate-500">
+                                            <span className="text-[12px] font-bold text-slate-500">
                                               تفاصيل المحاولات المرفوضة
                                             </span>
-                                            <span className="rounded-full bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-400 ring-1 ring-slate-100">
+                                            <span className="rounded-full bg-slate-50 px-3 py-1 text-[12px] font-bold text-slate-400 ring-1 ring-slate-100">
                                               {Math.min(group.rows.length, 60)}{" "}
                                               سجل
                                             </span>
@@ -49577,19 +49586,19 @@ ${rows
                                                       className="rounded-3xl border border-slate-100 bg-slate-50/70 p-4 text-right shadow-sm"
                                                     >
                                                       <div className="flex flex-wrap items-center justify-between gap-2">
-                                                        <span className="rounded-full bg-white px-3 py-1 text-[10px] font-bold text-slate-500 ring-1 ring-slate-100">
+                                                        <span className="rounded-full bg-white px-3 py-1 text-[12px] font-bold text-slate-500 ring-1 ring-slate-100">
                                                           {attempt.timestamp
                                                             ? formatKwDateTime(
                                                                 attempt.timestamp,
                                                               )
                                                             : "وقت غير محدد"}
                                                         </span>
-                                                        <span className="rounded-full bg-amber-50 px-3 py-1 text-[10px] font-bold text-amber-700 ring-1 ring-amber-100">
+                                                        <span className="rounded-full bg-amber-50 px-3 py-1 text-[12px] font-bold text-amber-700 ring-1 ring-amber-100">
                                                           محاولة سابقة
                                                         </span>
                                                       </div>
                                                       <div className="mt-3 rounded-2xl border border-white bg-white px-3 py-3 shadow-sm">
-                                                        <span className="mb-1 block text-[11px] font-bold text-slate-400">
+                                                        <span className="mb-1 block text-[12px] font-bold text-slate-400">
                                                           الكود المرفوض
                                                         </span>
                                                         <span
@@ -49605,7 +49614,7 @@ ${rows
                                                       </div>
                                                       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                                                         <div className="rounded-2xl bg-white/80 p-3">
-                                                          <span className="block text-[11px] font-bold text-slate-400">
+                                                          <span className="block text-[12px] font-bold text-slate-400">
                                                             المقرر
                                                           </span>
                                                           <span className="mt-1 block whitespace-normal break-words text-xs font-bold text-slate-800">
@@ -49613,7 +49622,7 @@ ${rows
                                                           </span>
                                                         </div>
                                                         <div className="rounded-2xl bg-white/80 p-3">
-                                                          <span className="block text-[11px] font-bold text-slate-400">
+                                                          <span className="block text-[12px] font-bold text-slate-400">
                                                             الجهاز والمتصفح
                                                           </span>
                                                           <span className="mt-1 block whitespace-normal break-words text-xs font-bold text-slate-800">
@@ -49623,7 +49632,7 @@ ${rows
                                                         </div>
                                                       </div>
                                                       <div className="mt-2 rounded-2xl bg-white/80 p-3">
-                                                        <span className="block text-[11px] font-bold text-slate-400">
+                                                        <span className="block text-[12px] font-bold text-slate-400">
                                                           سبب الرفض
                                                         </span>
                                                         <span className="mt-1 block whitespace-normal break-words text-xs font-bold leading-6 text-amber-800">
@@ -49636,7 +49645,7 @@ ${rows
                                               )}
                                           </div>
                                           {group.rows.length > 60 && (
-                                            <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-center text-[10px] font-bold text-slate-400">
+                                            <div className="mt-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 text-center text-[12px] font-bold text-slate-400">
                                               تم عرض أول 60 محاولة لهذا الطالب.
                                               استخدم التصدير للحصول على كامل
                                               التفاصيل.
@@ -49700,7 +49709,7 @@ ${rows
                                   >
                                     <span className="shrink-0 text-[13px] font-black text-emerald-700" data-miras-literal="true">
                                       {activated}
-                                      <span className="ms-1 text-[10px] font-bold text-slate-400">
+                                      <span className="ms-1 text-[12px] font-bold text-slate-400">
                                         {`فعّلوا من ${of}`}
                                       </span>
                                     </span>
@@ -49718,10 +49727,10 @@ ${rows
                                         return (
                                           <li key={row.code} aria-label={`${row.name}: ${row.activated} من ${row.total}`}>
                                             <div className="flex items-baseline justify-between gap-3">
-                                              <span className={`min-w-0 truncate text-[11px] ${isCurrent ? "font-black text-slate-900" : "font-bold text-slate-600"}`}>
+                                              <span className={`min-w-0 truncate text-[12px] ${isCurrent ? "font-black text-slate-900" : "font-bold text-slate-600"}`}>
                                                 {row.name}
                                               </span>
-                                              <span className="shrink-0 text-[11px] font-black tabular-nums text-slate-500" dir="ltr" data-miras-literal="true">
+                                              <span className="shrink-0 text-[12px] font-black tabular-nums text-slate-500" dir="ltr" data-miras-literal="true">
                                                 {row.activated}/{row.total}
                                               </span>
                                             </div>
@@ -49737,7 +49746,7 @@ ${rows
                               );
                             })()}
                             <div className="miras-activation-chips flex flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2" role="group" aria-label="تصفية الطلبة حسب الحالة">
-                              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-2xl bg-indigo-50 px-2.5 py-1.5 text-[11px] font-bold text-indigo-700 sm:px-3">
+                              <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-2xl bg-indigo-50 px-2.5 py-1.5 text-[12px] font-bold text-indigo-700 sm:px-3">
                                 {scopedTeacherStudents.length} طالب
                               </span>
                               {([
@@ -49752,7 +49761,7 @@ ${rows
                                   onClick={() =>
                                     setManualActivationFilter((cur) => (cur === key ? "all" : key))
                                   }
-                                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-2xl px-2.5 py-1.5 text-[11px] font-bold transition sm:gap-1.5 sm:px-3 ${tone} ${manualActivationFilter === key ? "ring-2" : "ring-0 opacity-80 hover:opacity-100"}`}
+                                  className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-2xl px-2.5 py-1.5 text-[12px] font-bold transition sm:gap-1.5 sm:px-3 ${tone} ${manualActivationFilter === key ? "ring-2" : "ring-0 opacity-80 hover:opacity-100"}`}
                                 >
                                   <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
                                   {count} {label}
@@ -49790,7 +49799,7 @@ ${rows
                               </div>
                               {Object.keys(deviceBatchSelection).length > 0 && (
                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-100 bg-amber-50/80 px-3 py-2.5">
-                                  <span className="text-[11px] font-bold text-amber-800">
+                                  <span className="text-[12px] font-bold text-amber-800">
                                     محدد لتبديل الجهاز: {Object.keys(deviceBatchSelection).length}
                                   </span>
                                   <div className="flex items-center gap-2">
@@ -49798,7 +49807,7 @@ ${rows
                                       type="button"
                                       onClick={() => setDeviceBatchSelection({})}
                                       disabled={deviceBatchBusy}
-                                      className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                                      className="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                                     >
                                       إلغاء التحديد
                                     </button>
@@ -49806,7 +49815,7 @@ ${rows
                                       type="button"
                                       onClick={() => void transferSelectedStudentDevices()}
                                       disabled={deviceBatchBusy}
-                                      className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-3 py-2 text-[11px] font-bold text-white shadow-sm hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-500"
+                                      className="inline-flex items-center gap-2 rounded-2xl bg-amber-500 px-3 py-2 text-[12px] font-bold text-white shadow-sm hover:bg-amber-600 disabled:bg-slate-200 disabled:text-slate-500"
                                     >
                                       {deviceBatchBusy ? (
                                         <MirasLoader size={16} role="current" label="جارٍ التنفيذ…" />
@@ -49819,7 +49828,7 @@ ${rows
                                 </div>
                               )}
                               {!manualActivationSearch.trim() && manualActivationFilter === "all" && scopedTeacherStudents.length > 0 && (
-                                <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-[11px] font-bold text-slate-500">
+                                <div className="rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-[12px] font-bold text-slate-500">
                                   ابحث بالاسم أو الرقم الجامعي، أو اضغط على حالة أعلاه لعرض الطلبة.
                                 </div>
                               )}
@@ -49864,12 +49873,12 @@ ${rows
                                               {student.name || "طالب"}
                                             </p>
                                             <p
-                                              className="mt-1 font-mono text-[11px] font-bold leading-5 text-indigo-700"
+                                              className="mt-1 font-mono text-[12px] font-bold leading-5 text-indigo-700"
                                               dir="ltr"
                                             >
                                               {student.id}
                                             </p>
-                                            <p className="mt-0.5 break-words text-[10px] font-medium leading-5 text-slate-500">
+                                            <p className="mt-0.5 break-words text-[12px] font-medium leading-5 text-slate-500">
                                               {studentCourses.length ? studentCourses.map((course) => (
                                                 <span key={course.code} className="me-2 inline-block" title={course.displayName}>
                                                   {course.displayName}
@@ -49879,7 +49888,7 @@ ${rows
                                               )}
                                             </p>
                                           </div>
-                                          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold" title={student.isAccessBlocked || accessStoppedIds[String(student.id)] ? "موقوف مؤقتاً" : student.isPaid ? "نشط" : "معلّق"}>
+                                          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold" title={student.isAccessBlocked || accessStoppedIds[String(student.id)] ? "موقوف مؤقتاً" : student.isPaid ? "نشط" : "معلّق"}>
                                             <span className={`h-2.5 w-2.5 rounded-full ${student.isAccessBlocked || accessStoppedIds[String(student.id)] ? "bg-amber-500" : student.isPaid ? "bg-emerald-500" : "bg-red-500"}`} aria-hidden="true" />
                                             <span className={student.isAccessBlocked || accessStoppedIds[String(student.id)] ? "text-amber-700" : student.isPaid ? "text-emerald-700" : "text-red-600"}>
                                               {student.isAccessBlocked || accessStoppedIds[String(student.id)] ? "موقوف" : student.isPaid ? "نشط" : "معلّق"}
@@ -50256,7 +50265,7 @@ ${rows
                                         <X className="h-5 w-5" />
                                       </button>
                                       <div className="min-w-0 flex-1">
-                                        <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
+                                        <span className="mb-2 inline-flex rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700">
                                           تم تحديده كمقروء
                                         </span>
                                         <h3 className="break-words text-[1.15rem] font-black leading-8 text-slate-950 sm:text-[1.3rem]">
@@ -50268,7 +50277,7 @@ ${rows
                                       {sanitizeCourseIdentifiersForDisplay(selectedTeacherImportantNotification.body)}
                                     </p>
                                     <div className="mt-3 flex items-center justify-between gap-2">
-                                      <time className="rounded-xl bg-white px-2.5 py-1 font-mono text-[10px] font-bold text-slate-400 ring-1 ring-slate-100" dir="ltr">
+                                      <time className="rounded-xl bg-white px-2.5 py-1 font-mono text-[12px] font-bold text-slate-400 ring-1 ring-slate-100" dir="ltr">
                                         {formatKwDateTime(selectedTeacherImportantNotification.when)}
                                       </time>
                                       <button
@@ -50341,7 +50350,7 @@ ${rows
                     key={sub.id || idx}
                     className={`miras-dna-row space-y-2.5 px-1 py-3.5 ${idx > 0 ? "miras-dna-row-sep" : ""}`}
                   >
-                    <p className="text-[11px] font-bold text-slate-500">
+                    <p className="text-[12px] font-bold text-slate-500">
                       {isLatestSubmission ? "آخر تسليم · " : ""}
                       {studentSubmissionKindText(sub)} ·{" "}
                       {formatKwDateTime(sub.submittedAt)}
@@ -50351,7 +50360,7 @@ ${rows
                     </p>
                     {shouldShowStudentCourseBadges && (
                       <div
-                        className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[11px] font-bold text-slate-500"
+                        className="miras-dna-meta flex max-w-full items-center gap-1.5 text-[12px] font-bold text-slate-500"
                         title={courseMeta.courseName}
                       >
                         <span
@@ -50453,19 +50462,19 @@ ${rows
               ) : (
                 <div className="text-center space-y-2">
                   <Laptop className="w-6 h-6 text-slate-400 mx-auto" />
-                  <span className="text-[10px] text-slate-400 block">
+                  <span className="text-[12px] text-slate-400 block">
                     انقر لالتقاط صورة حية مع رمز أمان اليوم
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="bg-amber-50 p-3 rounded-lg text-amber-700 text-[11px] font-bold">
+            <div className="bg-amber-50 p-3 rounded-lg text-amber-700 text-[12px] font-bold">
               رمز أمان اليوم الجامعي: {verificationCodeToday}
             </div>
 
             <div className="text-right space-y-2">
-              <label className="block text-[10px] font-bold text-slate-500">
+              <label className="block text-[12px] font-bold text-slate-500">
                 {securityCheckQuestion}
               </label>
               <input
@@ -50499,7 +50508,7 @@ ${rows
                   "تم إلغاء المهمة لعدم استكمال تدقيق الأمان الفوري.",
                 );
               }}
-              className="text-[10px] text-slate-400 font-bold block mx-auto underline uppercase"
+              className="text-[12px] text-slate-400 font-bold block mx-auto underline uppercase"
             >
               إلغاء
             </button>
@@ -50528,7 +50537,7 @@ ${rows
               <h4 className="miras-pwa-row-title truncate text-[13px] font-bold text-slate-950">
                 {installStoreUrl() ? "حمّل تطبيق مِراس" : "إضافة مِراس للشاشة الرئيسية"}
               </h4>
-              <p className="miras-pwa-row-sub truncate text-[11px] font-bold text-slate-500">
+              <p className="miras-pwa-row-sub truncate text-[12px] font-bold text-slate-500">
                 {installStoreUrl()
                   ? detectInstallPlatform(navigator.userAgent, navigator.maxTouchPoints || 0) === "ios"
                     ? "التطبيق الرسمي على App Store"
@@ -50582,13 +50591,13 @@ ${rows
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-3 text-center">
                 <span className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-indigo-600"><Smartphone className="h-4 w-4" aria-hidden="true" /></span>
-                <b className="block text-[11px] text-slate-900">التطبيق</b>
-                <span className="mt-1 block text-[10px] leading-4 text-slate-500">تثبيت اختياري؛ فعّل الحساب من التطبيق</span>
+                <b className="block text-[12px] text-slate-900">التطبيق</b>
+                <span className="mt-1 block text-[12px] leading-4 text-slate-500">تثبيت اختياري؛ فعّل الحساب من التطبيق</span>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center">
                 <span className="mx-auto mb-1.5 flex h-8 w-8 items-center justify-center rounded-xl bg-white text-slate-600"><QrCode className="h-4 w-4" aria-hidden="true" /></span>
-                <b className="block text-[11px] text-slate-900">المتصفح</b>
-                <span className="mt-1 block text-[10px] leading-4 text-slate-500">أكمل مباشرة من هذا الجهاز</span>
+                <b className="block text-[12px] text-slate-900">المتصفح</b>
+                <span className="mt-1 block text-[12px] leading-4 text-slate-500">أكمل مباشرة من هذا الجهاز</span>
               </div>
             </div>
             <button
@@ -50617,7 +50626,7 @@ ${rows
               >
                 أكمل من المتصفح
               </button>
-              <p className="text-center text-[11px] font-bold leading-5 text-amber-700">
+              <p className="text-center text-[12px] font-bold leading-5 text-amber-700">
                 اختر الجهاز الذي ستستخدمه؛ لا يمكن نقل الحساب إلى جهاز آخر إلا بموافقة الأستاذ.
               </p>
             </div>
@@ -50664,7 +50673,7 @@ ${rows
                     أجهزة آبل (Safari على iOS/iPadOS):
                   </h4>
                 </div>
-                <ol className="miras-guide-steps text-[11px] font-bold text-slate-600 list-decimal list-inside space-y-1.5 leading-5 pr-1">
+                <ol className="miras-guide-steps text-[12px] font-bold text-slate-600 list-decimal list-inside space-y-1.5 leading-5 pr-1">
                   <li>
                     اضغط على زر المشاركة{" "}
                     <span className="inline-flex items-center bg-white px-1 py-0.5 border rounded align-middle" aria-label="مشاركة">
@@ -50699,7 +50708,7 @@ ${rows
                     أجهزة أندرويد والحاسوب (Chrome / Edge):
                   </h4>
                 </div>
-                <p className="miras-guide-step-p text-[11px] font-bold text-slate-600 leading-5">
+                <p className="miras-guide-step-p text-[12px] font-bold text-slate-600 leading-5">
                   اضغط على رمز النقاط الثلاث{" "}
                   <span className="text-slate-900">⁝</span> في الزاوية العلوية
                   للمتصفح، ثم اختر{" "}
@@ -50742,11 +50751,11 @@ ${rows
                     <ShieldAlert className="relative h-6 w-6 text-emerald-300" />
                   </span>
                   <div className="leading-tight">
-                    <p className="text-[10px] font-bold tracking-widest text-indigo-300">
+                    <p className="text-[12px] font-bold tracking-widest text-indigo-300">
                       MIRAS RADAR
                     </p>
                     <h3 className="text-[17px] font-black">رادار مِراس</h3>
-                    <p className="mt-0.5 text-[10.5px] font-bold text-slate-300">
+                    <p className="mt-0.5 text-[12px] font-bold text-slate-300">
                       مراقبة الأخطاء الحيّة — تظهر لك وحدك
                     </p>
                   </div>
@@ -50804,7 +50813,7 @@ ${rows
                     key={tab.key}
                     type="button"
                     onClick={() => setMirasRadarTab(tab.key)}
-                    className={`rounded-xl px-4 py-1.5 text-[11.5px] font-black transition ${
+                    className={`rounded-xl px-4 py-1.5 text-[12px] font-black transition ${
                       mirasRadarTab === tab.key
                         ? "bg-slate-900 text-white shadow"
                         : "bg-white text-slate-500 ring-1 ring-slate-200 hover:text-slate-800"
@@ -50835,7 +50844,7 @@ ${rows
                     <p className="text-[14px] font-bold text-slate-800">
                       لا توجد أحداث إرسال مسجلة بعد
                     </p>
-                    <p className="mt-1 text-[10.5px] font-medium text-slate-400">
+                    <p className="mt-1 text-[12px] font-medium text-slate-400">
                       أول إشعار جديد سيظهر هنا بمعرّف واحد ونتيجة توصيله.
                     </p>
                   </div>
@@ -50852,19 +50861,19 @@ ${rows
                         <summary className="cursor-pointer list-none px-4 py-3 marker:hidden">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 text-right">
-                              <p className="truncate text-[11.5px] font-semibold text-slate-900">
+                              <p className="truncate text-[12px] font-semibold text-slate-900">
                                 {item.title || "إشعار مِراس"}
                               </p>
-                              <p className="mt-0.5 truncate text-[11px] font-normal text-slate-400">
+                              <p className="mt-0.5 truncate text-[12px] font-normal text-slate-400">
                                 {item.type || "push"}
                                 {item.courseCode ? ` • ${item.courseCode}` : ""}
                               </p>
                             </div>
-                            <span className="shrink-0 font-mono text-[11px] font-normal text-slate-400">
+                            <span className="shrink-0 font-mono text-[12px] font-normal text-slate-400">
                               {formatKwDateTime(item.updatedAt || item.lastSeenAt)}
                             </span>
                           </div>
-                          <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-medium">
+                          <div className="mt-2 flex flex-wrap gap-1.5 text-[12px] font-medium">
                             <span className="rounded-lg bg-emerald-50 px-2 py-0.5 text-emerald-700">
                               أُرسل {sent}
                             </span>
@@ -50884,17 +50893,17 @@ ${rows
                           </div>
                         </summary>
                         <div className="border-t border-slate-100 px-4 py-3 text-right">
-                          <p className="text-[10px] font-normal leading-5 text-slate-600">
+                          <p className="text-[12px] font-normal leading-5 text-slate-600">
                             {item.body || ""}
                           </p>
-                          <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] font-normal text-slate-500 sm:grid-cols-4">
+                          <div className="mt-2 grid grid-cols-2 gap-2 text-[12px] font-normal text-slate-500 sm:grid-cols-4">
                             <span>الاستدعاءات: {Number(item.calls || 0)}</span>
                             <span>الأهداف: {Number(item.targets || 0)}</span>
                             <span>المجدول: {Number(item.queued || 0)}</span>
                             <span>المعرّف: {String(item.id || "").slice(-10)}</span>
                           </div>
                           {item.lastError && (
-                            <p className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-700">
+                            <p className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-700">
                               {item.lastError}
                             </p>
                           )}
@@ -50913,7 +50922,7 @@ ${rows
                       ? "الرادار صافٍ — لا أخطاء نشطة"
                       : "لا أخطاء محلولة"}
                   </p>
-                  <p className="mt-1 text-[11.5px] font-bold text-slate-400">
+                  <p className="mt-1 text-[12px] font-bold text-slate-400">
                     {mirasRadarTab === "active"
                       ? "النظام يعمل بسلام. أي خطأ جديد سيظهر هنا لحظياً."
                       : "حين تحلّ خطأً سينتقل إلى هنا."}
@@ -50945,7 +50954,7 @@ ${rows
                             {r.message}
                           </p>
                           {Number(r.count || 1) > 1 && (
-                            <span className="shrink-0 rounded-lg bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                            <span className="shrink-0 rounded-lg bg-rose-500 px-2 py-0.5 text-[12px] font-bold text-white shadow-sm">
                               ×{r.count}
                             </span>
                           )}
@@ -50955,36 +50964,36 @@ ${rows
                             <SourceIcon className="h-3.5 w-3.5" />
                           </span>
                           {r.browser && (
-                            <span className="rounded-lg bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-500 ring-1 ring-slate-100">
+                            <span className="rounded-lg bg-slate-50 px-2 py-0.5 text-[12px] font-bold text-slate-500 ring-1 ring-slate-100">
                               {r.browser}
                               {r.displayMode === "pwa" ? " • PWA" : ""}
                             </span>
                           )}
                           {(r.role || r.userId) && (
-                            <span className="rounded-lg bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-500 ring-1 ring-slate-100">
+                            <span className="rounded-lg bg-slate-50 px-2 py-0.5 text-[12px] font-bold text-slate-500 ring-1 ring-slate-100">
                               {r.role === "student" ? "طالب" : r.role === "teacher" ? "معلم" : r.role}
                               {r.userId ? ` • ${r.userId}` : ""}
                             </span>
                           )}
-                          <span className="rounded-lg bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-400 ring-1 ring-slate-100">
+                          <span className="rounded-lg bg-slate-50 px-2 py-0.5 font-mono text-[12px] font-bold text-slate-400 ring-1 ring-slate-100">
                             آخر ظهور {formatKwDateTime(r.lastSeenAt)}
                           </span>
                         </div>
                         {r.stack && (
                           <details className="mt-2">
-                            <summary className="cursor-pointer text-[10px] font-bold text-indigo-500 hover:text-indigo-700">
+                            <summary className="cursor-pointer text-[12px] font-bold text-indigo-500 hover:text-indigo-700">
                               تفاصيل تقنية (Stack)
                             </summary>
                             <pre
                               dir="ltr"
-                              className="mt-1.5 max-h-40 overflow-auto rounded-xl bg-slate-950 p-3 text-[11px] leading-5 text-emerald-300"
+                              className="mt-1.5 max-h-40 overflow-auto rounded-xl bg-slate-950 p-3 text-[12px] leading-5 text-emerald-300"
                             >
                               {r.stack}
                             </pre>
                           </details>
                         )}
                         <div className="mt-2.5 flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-slate-400">
+                          <span className="text-[12px] font-bold text-slate-400">
                             أول ظهور {formatKwDateTime(r.firstSeenAt)}
                           </span>
                           {r.resolvedAt ? (
@@ -51059,7 +51068,7 @@ ${rows
                   <Bell className="h-5 w-5" />
                 </span>
                 <div className="text-right leading-tight">
-                  <p className="text-[11px] font-bold tracking-wide text-indigo-500">
+                  <p className="text-[12px] font-bold tracking-wide text-indigo-500">
                     مِراس
                   </p>
                   <h3 className="text-[15px] font-black text-slate-900">
@@ -51108,7 +51117,7 @@ ${rows
                       >
                         {sanitizeCourseIdentifiersForDisplay(item.title)}
                       </span>
-                      <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-amber-600">
+                      <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-bold text-amber-600">
                         <Clock className="h-3.5 w-3.5" />
                         {item.daysLeft === 1
                           ? "تبقّى يوم واحد"
@@ -51117,7 +51126,7 @@ ${rows
                             : `تبقّى ${item.daysLeft} أيام`}
                       </span>
                     </span>
-                    <span className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-[10px] font-bold text-indigo-600">
+                    <span className="shrink-0 rounded-lg bg-indigo-50 px-2.5 py-1 text-[12px] font-bold text-indigo-600">
                       {item.kind || "نشاط"}
                     </span>
                   </button>

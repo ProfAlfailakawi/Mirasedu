@@ -252,7 +252,7 @@ export default function LoginRevealOverlay({
               {title}
             </p>
             <p
-              className={`mt-1.5 text-center text-[11px] font-bold sm:text-[12px] ${accentText}`}
+              className={`mt-1.5 text-center text-[12px] font-bold sm:text-[12px] ${accentText}`}
             >
               {subtitle}
             </p>
@@ -340,7 +340,7 @@ export default function LoginRevealOverlay({
                   className={`h-[22px] w-[22px] sm:h-6 sm:w-6 ${accentText}`}
                   strokeWidth={1.75}
                 />
-                <span className="text-[8.5px] font-bold text-slate-400 sm:text-[11px]">
+                <span className="text-[8.5px] font-bold text-slate-400 sm:text-[12px]">
                   {label}
                 </span>
               </motion.div>

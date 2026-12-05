@@ -21,14 +21,16 @@ const identifyAt = text.indexOf('const handleLoginIdentify = async () => {');
 if (identifyAt === -1) {
   fail('لم يُعثر على handleLoginIdentify في App.tsx — أُعيدت تسميته؟ أعد توجيه هذا الفحص.');
 }
-const identifyBody = text.slice(identifyAt, identifyAt + 2500);
-const guardAt = identifyBody.indexOf('isReviewDemoEntryNumber(identity)');
-const fetchAt = identifyBody.indexOf('/api/auth/identify/');
-if (guardAt === -1 || !identifyBody.includes('enterDemo()')) {
-  fail('handleLoginIdentify لا يفتح الصندوق التجريبي عند الرمز المحجوز — لن يستطيع مراجع آبل الدخول.');
+const identifyBody = text.slice(identifyAt, identifyAt + 3500);
+const demoAt = identifyBody.indexOf('data.status === "demo"');
+if (demoAt === -1 || !identifyBody.slice(demoAt, demoAt + 200).includes('enterDemo()')) {
+  fail('handleLoginIdentify لا يفتح الصندوق التجريبي عند رد الخادم status "demo" — لن يستطيع مراجع آبل الدخول.');
 }
-if (fetchAt !== -1 && guardAt > fetchAt) {
-  fail('فحص الرمز المحجوز يأتي بعد استعلام الكشف الحقيقي — يجب أن يسبقه.');
+if (/REVIEW_DEMO_ACCESS_CODE\s*=/.test(fs.readFileSync('src/shared/review-demo-entry.ts', 'utf8'))) {
+  fail('رمز المراجع عاد مكتوباً في المستودع — مكانه السري MIRAS_REVIEW_DEMO_CODE على الخادم فقط.');
+}
+if (text.includes('isReviewDemoEntryNumber')) {
+  fail('الواجهة تفحص رمز المراجع بنفسها — يجب أن يعرفه الخادم وحده.');
 }
 if (text.includes('جرّب العرض التجريبي')) {
   fail('عاد زرّ «جرّب العرض التجريبي» إلى الواجهة — قرار المالك ألا يظهر أي زر للعرض.');

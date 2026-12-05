@@ -14622,14 +14622,10 @@ app.get("/api/teacher/allowed-students", (req, res) => {
 // الأول فقط للترحيب؛ الاسم الكامل يكشفه lookup-student لمن في الكشف أصلاً.
 app.get("/api/auth/identify/:id", (req, res) => {
   setNoCache(res);
-  // رمز مراجع آبل المحجوز يُعالَج في الواجهة (يفتح الصندوق التجريبي) ولا يوجد كطالب حقيقي.
+  // رمز مراجع آبل السري (MIRAS_REVIEW_DEMO_CODE) يُعرَّف هنا فقط: الواجهة تفتح الصندوق التجريبي عند status "demo".
   // يُفحص الرمز الخام قبل التطبيع لأن التطبيع يُسقط الحروف.
   if (isReviewDemoEntryNumber(req.params.id)) {
-    return res.status(404).json({
-      success: false,
-      status: "missing",
-      error: "هذا الرمز مخصّص للعرض التجريبي ولا يمثّل طالباً.",
-    });
+    return res.json({ success: true, status: "demo" });
   }
   const normalizedIdNumber = normalizeStudentId(String(req.params.id || ""));
   if (!/^\d{4,}$/.test(normalizedIdNumber)) {
