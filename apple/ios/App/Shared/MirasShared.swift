@@ -1,4 +1,5 @@
 import Foundation
+import Security
 import SwiftUI
 #if canImport(ActivityKit)
 import ActivityKit
@@ -11,27 +12,50 @@ import ActivityKit
 // read it. Nothing here decides anything, and it holds no token, cookie or password.
 
 enum MirasShared {
-    static let appGroup = "group.com.dralfailakawi.miras"
-    static let snapshotFile = "briefing.json"
+    /// No App Group: that capability cannot be registered through the App Store Connect API. The app and the
+    /// widget extension share one keychain access group instead; its `$(AppIdentifierPrefix)` form is covered
+    /// by the team wildcard that every automatic profile already carries, so no portal registration is needed.
+    static let account = "briefing"
+    static let service = "com.dralfailakawi.miras.shared"
 
-    static var container: URL? { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) }
+    /// Resolved from Info.plist (`$(AppIdentifierPrefix)` is expanded at build time). Nil in unsigned builds.
+    static var accessGroup: String? {
+        guard let g = Bundle.main.object(forInfoDictionaryKey: "MirasSharedKeychainGroup") as? String,
+              !g.isEmpty, !g.contains("$(") else { return nil }
+        return g
+    }
+
+    private static func query() -> [String: Any] {
+        var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                kSecAttrService as String: service,
+                                kSecAttrAccount as String: account]
+        if let g = accessGroup { q[kSecAttrAccessGroup as String] = g }
+        return q
+    }
 
     static func readBriefing() -> MirasBriefing? {
-        guard let url = container?.appendingPathComponent(snapshotFile), let data = try? Data(contentsOf: url) else { return nil }
+        var q = query()
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return nil }
         let d = JSONDecoder(); d.dateDecodingStrategy = .secondsSince1970
         return try? d.decode(MirasBriefing.self, from: data)
     }
 
     static func writeBriefing(_ b: MirasBriefing) {
-        guard let url = container?.appendingPathComponent(snapshotFile) else { return }
         let e = JSONEncoder(); e.dateEncodingStrategy = .secondsSince1970
-        if let data = try? e.encode(b) { try? data.write(to: url, options: .atomic) }
+        guard let data = try? e.encode(b) else { return }
+        let update: [String: Any] = [kSecValueData as String: data]
+        if SecItemUpdate(query() as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+            var add = query()
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            SecItemAdd(add as CFDictionary, nil)
+        }
     }
 
-    static func clear() {
-        guard let url = container?.appendingPathComponent(snapshotFile) else { return }
-        try? FileManager.default.removeItem(at: url)
-    }
+    static func clear() { SecItemDelete(query() as CFDictionary) }
 }
 
 /// The web's own tokens (index.css `--miras-*`), not new ones.
