@@ -468,7 +468,7 @@ private struct CodeSheet: View {
                 Section {
                     Button { UIPasteboard.general.string = code.s("code"); KitHaptics.success() } label: { Label("نسخ الكود", systemImage: "doc.on.doc") }
                     ShareLink(item: code.s("code")) { Label("مشاركة", systemImage: "square.and.arrow.up") }
-                    Button { reissue(); close() } label: { Label("إعادة إصدار", systemImage: "arrow.triangle.2.circlepath") }
+                    Button { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { reissue() } } label: { Label("إعادة إصدار", systemImage: "arrow.triangle.2.circlepath") }
                     Button { openWeb() } label: { Label("إنشاء أكواد جديدة وتصديرها في الويب", systemImage: "safari") }
                 }
             }

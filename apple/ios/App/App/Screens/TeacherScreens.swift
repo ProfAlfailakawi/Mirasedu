@@ -261,7 +261,7 @@ struct TeacherCoursesScreen: View {
         .buttonStyle(.plain)
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) { ask(delete: s) } label: { Label("حذف", systemImage: "trash") }
-            Button { Task { await toggle(s) } } label: { Label(open ? "قفل" : "فتح", systemImage: open ? "lock" : "lock.open") }.tint(KitTheme.warning)
+            Button { if open { ask(close: s) } else { Task { await toggle(s) } } } label: { Label(open ? "قفل" : "فتح", systemImage: open ? "lock" : "lock.open") }.tint(KitTheme.warning)
         }
         .accessibilityElement(children: .combine)
     }
@@ -270,6 +270,13 @@ struct TeacherCoursesScreen: View {
         let next = !s.b("isOpen")
         if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("PUT", "/api/teacher/sections/\(MirasCourse.pathCode(s.s("code")))", json: ["isOpen": next]) }) != nil {
             await data.sectionsLoad(force: true)
+        }
+    }
+
+    /// Closing a course stops its students at once, so it asks first (opening it again does not).
+    private func ask(close s: MRow) {
+        confirm = MirasConfirm(title: "قفل المقرر؟", message: "سيُقفل «\(s.s("courseName"))» فلا يستطيع طلبته الدخول إليه حتى تفتحه مرة أخرى. لا يُحذف شيء.", button: "اقفل المقرر") {
+            Task { await toggle(s) }
         }
     }
 

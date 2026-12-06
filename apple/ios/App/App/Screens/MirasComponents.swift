@@ -224,13 +224,14 @@ struct MirasRing: View {
 }
 
 struct MirasBar: View {
+    @ScaledMetric(relativeTo: .footnote) private var labelWidth: CGFloat = 78
     let label: String
     let value: Int
     let maximum: Int
     var tint: Color = KitTheme.accent
     var body: some View {
         HStack(spacing: 10) {
-            Text(label).font(.footnote).foregroundStyle(KitTheme.textSecondary).frame(width: 78, alignment: .leading).lineLimit(1)
+            Text(label).font(.footnote).foregroundStyle(KitTheme.textSecondary).frame(width: labelWidth, alignment: .leading).lineLimit(2).minimumScaleFactor(0.8)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
                     Capsule().fill(KitTheme.separator.opacity(0.6))

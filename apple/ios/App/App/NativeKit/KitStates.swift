@@ -27,19 +27,23 @@ final class KitResource<T: Codable>: ObservableObject {
     /// Put a value on screen directly (after a write the server answered with the new state).
     func replace(_ value: T) { state = .loaded(value, stale: false, savedAt: Date()); staleReason = nil }
 
-    func load(key: String, store: KitStore?, force: Bool = false, fetch: @escaping () async throws -> T) async {
+    func load(key plainKey: String, store: KitStore?, force: Bool = false, fetch: @escaping () async throws -> T) async {
+        // The reading belongs to the person it was made for: another identity is another key,
+        // so a role switch or a new sign-in never shows the previous person's numbers while loading.
+        let who = store?.identity
+        let key = plainKey + "|" + (who ?? "")
         if self.key != key { self.key = key; state = .idle; staleReason = nil }
         if !force, case .loaded(_, false, let at) = state, let at, Date().timeIntervalSince(at) < 20 { return }
         if state.value == nil {
-            if let cached = store?.load(T.self, key: key) { state = .loaded(cached.value, stale: true, savedAt: cached.savedAt) }
+            if let cached = store?.load(T.self, key: plainKey) { state = .loaded(cached.value, stale: true, savedAt: cached.savedAt) }
             else { state = .loading }
         }
         refreshing = true
         defer { refreshing = false }
         do {
             let fresh = try await fetch()
-            guard self.key == key else { return }
-            store?.save(fresh, key: key)
+            guard self.key == key, store?.identity == who else { return }
+            store?.save(fresh, key: plainKey)
             state = .loaded(fresh, stale: false, savedAt: Date())
             staleReason = nil
         } catch let error as KitError {

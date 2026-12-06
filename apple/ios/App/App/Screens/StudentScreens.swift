@@ -33,6 +33,7 @@ private struct ActivityCard: View {
     var points: String?
     var extra: [String] = []
     var seb = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
@@ -42,13 +43,17 @@ private struct ActivityCard: View {
                     Text(course).font(.footnote).foregroundStyle(KitTheme.textSecondary)
                 }
                 Spacer(minLength: 6)
-                if let points { KitChip(text: "\(points) درجة", tint: KitTheme.textSecondary) }
+                if let points, !typeSize.isAccessibilitySize { KitChip(text: "\(points) درجة", tint: KitTheme.textSecondary) }
             }
-            HStack(spacing: 6) {
+            // At accessibility sizes the chips stack under the title instead of squeezing it into a sliver.
+            let chips = Group {
+                if let points, typeSize.isAccessibilitySize { KitChip(text: "\(points) درجة", tint: KitTheme.textSecondary) }
                 KitChip(text: MirasActivity.phaseLabel(phase), tint: phase.color, filled: phase.isActionable)
                 if seb { KitChip(text: "يتطلب SEB", tint: KitTheme.warning) }
                 ForEach(extra, id: \.self) { KitChip(text: $0, tint: KitTheme.textSecondary) }
             }
+            if typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: 6) { chips } }
+            else { HStack(spacing: 6) { chips } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitCard()

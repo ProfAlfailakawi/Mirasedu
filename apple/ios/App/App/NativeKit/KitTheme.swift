@@ -127,6 +127,7 @@ struct KitChip: View {
             .padding(.horizontal, 9).padding(.vertical, 3)
             .foregroundStyle(filled ? Color.white : tint)
             .background(Capsule().fill(filled ? tint : tint.opacity(0.14)))
-            .lineLimit(1)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
