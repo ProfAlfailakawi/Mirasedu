@@ -609,6 +609,9 @@ struct MirasTyping {
     private(set) var corrections = 0
     private(set) var pasted = false
     private(set) var typed = false
+    /// True when the code came from the camera scanner: a real scan is instant by nature, so it is reported as a scan
+    /// (field `qr-scan`) with its true timing instead of pretending someone typed for a few seconds.
+    private(set) var scan = false
 
     mutating func changed(from old: String, to new: String, now: Date = Date()) {
         if startedAt == nil { startedAt = now }
@@ -616,11 +619,11 @@ struct MirasTyping {
         if grew > 3 { pasted = true } else if grew > 0 { typed = true; keyEvents += grew }
         if grew < 0 { corrections += 1; keyEvents += 1 }
     }
-    mutating func scanned(now: Date = Date()) { if startedAt == nil { startedAt = now.addingTimeInterval(-3) }; pasted = true }
+    mutating func scanned(now: Date = Date()) { if startedAt == nil { startedAt = now }; pasted = true; scan = true }
 
     func telemetry(field: String, now: Date = Date()) -> [String: Any] {
         let ms = max(0, Int(now.timeIntervalSince(startedAt ?? now) * 1000))
-        return ["fieldName": field, "durationMs": ms, "keyEvents": keyEvents, "correctionEvents": corrections,
-                "pasted": pasted, "typed": typed, "looksAutomated": ms > 0 && ms < 600 && keyEvents <= 2]
+        return ["fieldName": scan ? "qr-scan" : field, "durationMs": ms, "keyEvents": keyEvents, "correctionEvents": corrections,
+                "pasted": pasted, "typed": typed, "looksAutomated": !scan && ms > 0 && ms < 600 && keyEvents <= 2]
     }
 }

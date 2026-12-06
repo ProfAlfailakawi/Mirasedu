@@ -7623,10 +7623,12 @@ function getActivationTelemetry(req: express.Request) {
     0,
     60,
   );
+  // A camera scan of the printed code is instant by nature; it is not typing, so the typing-speed rules do not apply.
+  const isCameraScan = fieldName === "qr-scan";
   const looksAutomated =
     Boolean(raw.looksAutomated) ||
-    (!typed && durationMs > 0 && durationMs < 350) ||
-    (keyEvents >= 8 && durationMs > 0 && durationMs < 1200);
+    (!isCameraScan && !typed && durationMs > 0 && durationMs < 350) ||
+    (!isCameraScan && keyEvents >= 8 && durationMs > 0 && durationMs < 1200);
   return {
     typed,
     pasted,

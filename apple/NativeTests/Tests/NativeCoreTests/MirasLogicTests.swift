@@ -276,5 +276,10 @@ final class MirasJoinCodeTests: XCTestCase {
         var p = MirasTyping(); p.changed(from: "", to: "LAB-TGKR-JKRG-4XLW", now: t0)
         let ptel = p.telemetry(field: "join-lab", now: t0.addingTimeInterval(0.2))
         XCTAssertEqual(ptel["pasted"] as? Bool, true); XCTAssertEqual(ptel["looksAutomated"] as? Bool, true)
+        // A camera scan is reported honestly as a scan, with its real (instant) timing, and is not flagged as typing automation.
+        var q = MirasTyping(); q.scanned(now: t0)
+        let qtel = q.telemetry(field: "join-lab", now: t0.addingTimeInterval(0.1))
+        XCTAssertEqual(qtel["fieldName"] as? String, "qr-scan"); XCTAssertEqual(qtel["pasted"] as? Bool, true)
+        XCTAssertEqual(qtel["durationMs"] as? Int, 100); XCTAssertEqual(qtel["looksAutomated"] as? Bool, false)
     }
 }
