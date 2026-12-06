@@ -89,7 +89,15 @@ import { DnaEmpty, DnaHubMap, DnaIconTile, DnaStepper, DnaTimeline, DnaHeat, Dna
 import { submissionJourneyProps } from "./src/design/journeyReveal";
 import { JourneyRail } from "./src/design/JourneyRail";
 import { DnaChangeMark, DnaCountText, DnaMotionGroup, useMotionPhase } from "./src/design/motion";
-import AccountMenu, { readMirasThemePref, type MirasThemePref, type AccountMenuItem } from "./src/components/AccountMenu";
+import AccountMenu, {
+  readMirasThemePref,
+  MIRAS_THEME_KEY,
+  MIRAS_THEME_PREF_ICON,
+  MIRAS_THEME_PREF_LABEL,
+  MIRAS_THEME_PREF_ORDER,
+  type MirasThemePref,
+  type AccountMenuItem,
+} from "./src/components/AccountMenu";
 import { publicDeviceLoginSteps, publicLoginApprovalSteps } from "./src/design/publicLoginJourney";
 import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
@@ -2732,7 +2740,7 @@ const tourVisuals = {
         <p className="mt-2.5 font-mono text-[13px] font-bold tracking-[0.15em] text-white">MR-7K2A</p>
         <p className="mt-1 text-[12px] font-bold text-emerald-200/80">تم التفعيل على هذا الجهاز</p>
       </div>
-      <div className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-bold text-white/50">
+      <div className="mt-2 flex items-center justify-center gap-1.5 text-[12px] font-bold text-white/75">
         <Lock className="h-3 w-3" /> مرتبط باسمك ومقررك
       </div>
     </TourCard>
@@ -8281,8 +8289,8 @@ export default function App() {
   const [uploadText, setUploadText] = useState("");
   const [uploadFileName, setUploadFileName] = useState("");
   const [isProjectGenerating, setIsProjectGenerating] = useState(false);
-  // السِمة: النهاري هو الافتراضي للمعلم والطالب، ولا يتغيّر إلا باختيار
-  // المستخدم نفسه (يُحفظ محلياً): فاتح، أو داكن، أو «تلقائي» يتبع إعداد الجهاز.
+  // المظهر: «تلقائي» هو الافتراضي ويتبع إعداد الجهاز، ويختار المستخدم «نهاري» أو
+  // «ليلي» من قائمة الحساب أو من شاشة إنشاء الحساب (يُحفظ في miras_theme).
   const [themePref, setThemePref] = useState<MirasThemePref>(() => readMirasThemePref());
   const [systemDark, setSystemDark] = useState<boolean>(() => {
     try {
@@ -8308,23 +8316,33 @@ export default function App() {
     themePref === "auto" ? (systemDark ? "dark" : "light") : themePref;
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", theme === "dark" ? "#0A0A12" : "#FFFFFF");
+    // يطابق السكربت المضمّن في index.html الذي يثبّت المظهر قبل أول رسم.
+    const root = document.documentElement;
+    root.setAttribute("data-theme", theme);
+    root.setAttribute("data-theme-pref", themePref);
+    root.style.colorScheme = theme;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      const forDark = (meta.getAttribute("media") || "").includes("dark");
+      const dark = themePref === "auto" ? forDark : theme === "dark";
+      meta.setAttribute("content", dark ? "#0A0A12" : "#FFFFFF");
+    });
     document
       .querySelector('meta[name="color-scheme"]')
-      ?.setAttribute("content", theme === "dark" ? "dark" : "light");
-  }, [theme]);
+      ?.setAttribute("content", themePref === "auto" ? "light dark" : theme);
+  }, [theme, themePref]);
 
   const chooseThemePref = useCallback((next: MirasThemePref) => {
     setThemePref(next);
     try {
-      localStorage.setItem("miras_theme", next);
+      localStorage.setItem(MIRAS_THEME_KEY, next);
+    } catch {}
+    // قشرة Apple الأصلية (NativeShell.swift) تقرأ miras_theme وتلوّن أشرطتها به:
+    // نطلب منها إعادة القراءة فوراً بدل انتظار أول تغيير في الصفحة. لا أثر في المتصفح.
+    try {
+      (window as any).__nativeShell?.refresh?.();
     } catch {}
   }, []);
 
-  const toggleTheme = () => chooseThemePref(theme === "dark" ? "light" : "dark");
 
   /*
    * بنود قائمة الحساب (src/components/AccountMenu.tsx). كل بند ينادي الدالة نفسها
@@ -35936,19 +35954,26 @@ ${rows
             <MirasAuthShowcase />
             <div className={`meras-auth-card w-full max-w-xl h-auto max-h-[calc(100dvh-2rem)] overflow-y-auto flex flex-col justify-center miras-auth-card-safe glass-panel rounded-[var(--miras-r-xl)] shadow-premium-lg p-8 sm:p-10 border border-white/60 relative z-10 transition-all duration-300 ${passwordResetToken ? "miras-password-reset-card" : ""}`}>
               <div className="absolute top-6 left-6 z-20 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--miras-r-md)] border border-slate-200 bg-white text-slate-600 transition hover:text-indigo-700 active:scale-95"
-                  title={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
-                  aria-label={theme === "dark" ? "الوضع النهاري" : "الوضع الليلي"}
+                <div
+                  role="radiogroup"
+                  aria-label="المظهر"
+                  className="miras-theme-seg inline-flex h-11 items-center gap-0.5 rounded-[var(--miras-r-md)] border border-slate-200 bg-white p-0.5 text-slate-600"
                 >
-                  {theme === "dark" ? (
-                    <Sun className="h-5 w-5" />
-                  ) : (
-                    <Moon className="h-5 w-5" />
-                  )}
-                </button>
+                  {MIRAS_THEME_PREF_ORDER.map((pref) => (
+                    <button
+                      key={pref}
+                      type="button"
+                      role="radio"
+                      aria-checked={themePref === pref}
+                      onClick={() => chooseThemePref(pref)}
+                      className="miras-theme-seg-btn inline-flex h-full w-10 items-center justify-center rounded-[calc(var(--miras-r-md)-2px)] transition hover:text-indigo-700 active:scale-95"
+                      title={MIRAS_THEME_PREF_LABEL[pref]}
+                      aria-label={MIRAS_THEME_PREF_LABEL[pref]}
+                    >
+                      {MIRAS_THEME_PREF_ICON[pref]}
+                    </button>
+                  ))}
+                </div>
 
                 {!isAppStandalone && (
                   <button
@@ -42209,7 +42234,7 @@ ${rows
               {/* 2. TEXTBOOK UPLOAD AND محرك محلي ANALYZER (COMPLETED MECHANICS) */}
               {teacherTab === "textbook" && (
                 <div className="space-y-5 p-3 sm:p-6 lg:p-8">
-                  <div className="bg-slate-900 text-white rounded-3xl p-6">
+                  <div className="miras-textbook-hero bg-slate-900 text-white rounded-3xl p-6">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                       <div>
                         <span className="inline-flex items-center gap-1.5 text-[12px] bg-indigo-800 text-indigo-200 px-3 py-1 rounded-full font-mono">

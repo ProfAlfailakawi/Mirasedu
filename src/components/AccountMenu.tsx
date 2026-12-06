@@ -16,18 +16,36 @@ import { Moon, Sun, SunMoon, ChevronLeft } from "lucide-react";
 
 export type MirasThemePref = "light" | "dark" | "auto";
 
+export const MIRAS_THEME_KEY = "miras_theme";
+
+/**
+ * اختيار المظهر المحفوظ. «تلقائي» هو الافتراضي (يتبع إعداد الجهاز)، ولا يتغيّر إلا
+ * باختيار المستخدم نفسه: نهاري أو ليلي. أي قيمة قديمة غير معروفة (أو غيابها)
+ * تُرحَّل إلى «تلقائي» وتُكتب صريحةً، لأن قشرة Apple الأصلية (NativeShell.swift)
+ * تقرأ miras_theme مباشرة وتعدّ غيابه «فاتحاً». السكربت المضمّن في index.html
+ * يطبّق القاعدة نفسها قبل أول رسم.
+ */
 export function readMirasThemePref(): MirasThemePref {
   try {
-    const value = localStorage.getItem("miras_theme");
-    if (value === "dark" || value === "auto") return value;
+    const value = localStorage.getItem(MIRAS_THEME_KEY);
+    if (value === "light" || value === "dark" || value === "auto") return value;
+    localStorage.setItem(MIRAS_THEME_KEY, "auto");
   } catch {}
-  return "light";
+  return "auto";
 }
 
 export const MIRAS_THEME_PREF_LABEL: Record<MirasThemePref, string> = {
-  light: "فاتح",
-  dark: "داكن",
   auto: "تلقائي",
+  light: "نهاري",
+  dark: "ليلي",
+};
+
+export const MIRAS_THEME_PREF_ORDER: MirasThemePref[] = ["auto", "light", "dark"];
+
+export const MIRAS_THEME_PREF_ICON: Record<MirasThemePref, ReactNode> = {
+  auto: <SunMoon aria-hidden="true" />,
+  light: <Sun aria-hidden="true" />,
+  dark: <Moon aria-hidden="true" />,
 };
 
 export type AccountMenuItem = {
@@ -135,11 +153,10 @@ export default function AccountMenu({
     </button>
   );
 
-  const prefs: Array<{ key: MirasThemePref; icon: ReactNode }> = [
-    { key: "light", icon: <Sun aria-hidden="true" /> },
-    { key: "dark", icon: <Moon aria-hidden="true" /> },
-    { key: "auto", icon: <SunMoon aria-hidden="true" /> },
-  ];
+  const prefs: Array<{ key: MirasThemePref; icon: ReactNode }> = MIRAS_THEME_PREF_ORDER.map((key) => ({
+    key,
+    icon: MIRAS_THEME_PREF_ICON[key],
+  }));
 
   return (
     <>
@@ -195,7 +212,7 @@ export default function AccountMenu({
 
               <div className="miras-acct-section">
                 <span className="miras-acct-section-title" id={`${titleId}-theme`}>
-                  السمة
+                  المظهر
                 </span>
                 <div className="miras-acct-seg" role="radiogroup" aria-labelledby={`${titleId}-theme`}>
                   {prefs.map((p) => (

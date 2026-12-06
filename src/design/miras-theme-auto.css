@@ -1,0 +1,96 @@
+/*
+ * المظهر التلقائي — آخر طبقة تُحمَّل، عرض فقط.
+ *
+ * صار «تلقائي» هو الافتراضي (يتبع prefers-color-scheme)، فصار الليلي أول ما يراه
+ * كل من جهازه داكن. هذه الطبقة تسدّ ما بقي فاتحاً أو دون AA في الليلي بعد جولة
+ * Playwright على كل الشاشات (390px و1280px ومقاسات iPhone Duo). أغلب القواعد مقيّدة
+ * بـ html[data-theme="dark"]؛ وقلّة للنهاري (معلَّمة «نهاري» أو html:not([data-theme="dark"]))
+ * لنصوص كانت دون AA أصلاً: عنوان لوح «مركز محتوى المقرر»، ولوحة الأوامر، وأرقام الأكواد.
+ */
+
+/* ١) خلفية غلاف المعلم على الجوال (index.css: طبقة ≤920px) كانت تدرّجاً فاتحاً
+      ثابتاً، فتظهر جزيرة بيضاء خلف لوحة التنبيهات وعند السحب الزائد. */
+@media (max-width: 920px) {
+  html[data-theme="dark"].miras-teacher-scroll-locked:not(#_),
+  html[data-theme="dark"].miras-teacher-scroll-locked body:not(#_),
+  html[data-theme="dark"].miras-teacher-scroll-locked body #root:not(#_),
+  html[data-theme="dark"].miras-teacher-scroll-locked body .miras-app-teacher-root.miras-teacher-viewport-v5:not(#_),
+  html[data-theme="dark"].miras-teacher-scroll-locked body .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-teacher-v5-shell:not(#_),
+  html[data-theme="dark"].miras-teacher-scroll-locked body .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-teacher-v5-shell .teacher-command-main:not(#_) {
+    background: var(--miras-surface-2) !important;
+  }
+}
+html[data-theme="dark"] .meras-teacher-shell.teacher-calm-shell:not(#_) {
+  background: var(--miras-surface-2) !important;
+}
+
+/* ٢) لوح «مركز محتوى المقرر»: bg-slate-900 يصير بنفسجياً في الليلي مع نصوصٍ فاتحة
+      فوقه (2.9:1). يبقى لوحاً داكناً مرفوعاً بنصٍّ فاتح. */
+html[data-theme="dark"] #root .miras-textbook-hero.bg-slate-900:not(#_) {
+  background: var(--miras-surface-3) !important;
+  color: var(--miras-ink) !important;
+  border: 1px solid var(--miras-line);
+}
+html[data-theme="dark"] #root .miras-textbook-hero.bg-slate-900 h2:not(#_) { color: var(--miras-ink) !important; }
+html[data-theme="dark"] #root .miras-textbook-hero.bg-slate-900 .text-slate-400:not(#_) { color: var(--miras-ink-2) !important; }
+html[data-theme="dark"] #root .miras-textbook-hero .bg-indigo-800:not(#_) {
+  background: var(--miras-brand-tint) !important;
+  color: var(--miras-brand-ink) !important;
+}
+
+/* في النهاري أيضاً: قاعدة عامة تلوّن h2 بلون الحبر فيقع عنوان اللوح داكناً على داكن (1.05:1). */
+#root .miras-textbook-hero.bg-slate-900 h2:not(#_) { color: #FFFFFF !important; }
+#root .miras-textbook-hero.bg-slate-900 .text-slate-400:not(#_) { color: #CBD5E1 !important; }
+
+/* ٣) أصناف نصٍّ داكنة بلا مقابل ليلي (الفصل المختار، بيانات الطالب في التفعيل، بوابة التنبيهات). */
+html[data-theme="dark"] #root .text-indigo-950:not(#_) { color: var(--miras-brand-ink) !important; }
+html[data-theme="dark"] #root .text-amber-950:not(#_) { color: #FCD34D !important; }
+html[data-theme="dark"] .miras-notification-gate.text-indigo-950:not(#_) { color: var(--miras-brand-ink) !important; }
+html[data-theme="dark"] .miras-notification-gate.text-amber-950:not(#_) { color: #FCD34D !important; }
+
+/* ٤) تظليل نتائج البحث (mark) وأزرار التنبيه: كهرماني فاتح كان جزيرة في الليلي. */
+html[data-theme="dark"] mark.bg-amber-200:not(#_) { background: rgba(245, 158, 11, 0.32) !important; color: #FDE68A !important; }
+html[data-theme="dark"] .hover\:bg-amber-200:hover:not(#_) { background: rgba(245, 158, 11, 0.22) !important; }
+
+/* ٥) شارة Esc في لوحة الأوامر (3.2:1). */
+html[data-theme="dark"] .miras-cmdk-esc:not(#_) { color: var(--miras-ink-2) !important; background: rgba(148, 163, 184, 0.16) !important; }
+
+/* ٦) تنبيه تدوير الجهاز (يظهر أفقياً على اللمس) كان أبيض دائماً. */
+html[data-theme="dark"] .miras-orientation-guard:not(#_) { background: var(--miras-surface-2) !important; }
+html[data-theme="dark"] .miras-orientation-guard-card:not(#_) {
+  background: var(--miras-surface) !important;
+  border-color: var(--miras-line) !important;
+  box-shadow: var(--miras-e3) !important;
+}
+html[data-theme="dark"] .miras-orientation-guard-icon:not(#_) { background: var(--miras-brand-tint) !important; color: var(--miras-brand-ink) !important; box-shadow: none !important; }
+html[data-theme="dark"] .miras-orientation-guard-title:not(#_) { color: var(--miras-ink) !important; }
+
+/* ٧) لوحة الأوامر في النهاري: شارة Esc (4.0:1) وتلميحات التذييل (2.4:1) دون AA. */
+html:not([data-theme="dark"]) .miras-cmdk-esc:not(#_) { color: #475569 !important; }
+html:not([data-theme="dark"]) .miras-cmdk-foot > span:not(#_) { color: #5B6578 !important; }
+html[data-theme="dark"] .miras-cmdk-foot > span:not(#_) { color: var(--miras-ink-3) !important; }
+
+/* ٨) حالات المرور (hover:bg-*-50/100/200) لم يكن لها مقابل ليلي: صفٌّ تحت المؤشر في جدول
+      التصحيح كان يبيضّ كله. تُرسم هنا بدرجات الأسطح والصبغات الليلية نفسها. */
+html[data-theme="dark"] :is(.hover\:bg-slate-50, .hover\:bg-slate-100, .hover\:bg-slate-200, .hover\:bg-white):hover:not(#_) { background-color: var(--miras-surface-3) !important; }
+html[data-theme="dark"] :is(.hover\:bg-slate-50\/20, .hover\:bg-slate-50\/40):hover:not(#_) { background-color: rgba(255, 255, 255, 0.04) !important; }
+html[data-theme="dark"] :is(.hover\:bg-indigo-50, .hover\:bg-indigo-100, .hover\:bg-indigo-50\/30, .hover\:bg-indigo-50\/40):hover:not(#_) { background-color: var(--miras-brand-tint) !important; }
+html[data-theme="dark"] :is(.hover\:bg-emerald-50, .hover\:bg-emerald-100):hover:not(#_) { background-color: #0E2A22 !important; }
+html[data-theme="dark"] :is(.hover\:bg-amber-50, .hover\:bg-amber-100, .hover\:bg-amber-100\/50):hover:not(#_) { background-color: #2E2210 !important; }
+html[data-theme="dark"] :is(.hover\:bg-rose-50, .hover\:bg-rose-100, .hover\:bg-red-50, .hover\:bg-red-100):hover:not(#_) { background-color: #2E1418 !important; }
+
+/* ٩) مفاتيح تذييل لوحة الأوامر (↑↓ ↵ Esc) في الليلي: 3.9:1. */
+html[data-theme="dark"] .miras-cmdk-foot b:not(#_) { color: var(--miras-ink-2) !important; }
+
+/* ١٠) ألوان النص عند المرور (hover:text-*-600…900) كانت تُظلم النص على السطح الليلي. */
+html[data-theme="dark"] :is(.hover\:text-slate-600, .hover\:text-slate-700, .hover\:text-slate-800, .hover\:text-slate-900):hover:not(#_) { color: var(--miras-ink) !important; }
+html[data-theme="dark"] .hover\:text-indigo-700:hover:not(#_) { color: var(--miras-brand-ink) !important; }
+html[data-theme="dark"] :is(.hover\:text-rose-600, .hover\:text-rose-700):hover:not(#_) { color: #FDA4AF !important; }
+html[data-theme="dark"] :is(.hover\:text-emerald-700, .hover\:text-emerald-800):hover:not(#_) { color: #6EE7B7 !important; }
+html[data-theme="dark"] .hover\:text-amber-700:hover:not(#_) { color: #FCD34D !important; }
+
+/* ١١) أرقام بطاقات حالة الأكواد في النهاري: لون التمييز صافياً على أبيض (2.4:1 للأخضر).
+      يُمزج بالأسود قليلاً فيبقى اللون نفسه ويتجاوز 3:1 للنص الكبير. (نهاري) */
+html:not([data-theme="dark"]) body .meras-teacher-shell .miras-code-stat:not(#_):not(#_):not(#__) > span:not(.miras-code-stat-label) {
+  color: color-mix(in srgb, rgb(var(--acc)) 68%, black);
+}
