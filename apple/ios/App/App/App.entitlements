@@ -8,9 +8,9 @@
 	<array>
 		<string>webcredentials:mirasedu.web.app</string>
 	</array>
-	<key>com.apple.security.application-groups</key>
+	<key>keychain-access-groups</key>
 	<array>
-		<string>group.com.dralfailakawi.miras</string>
+		<string>$(AppIdentifierPrefix)com.dralfailakawi.miras.shared</string>
 	</array>
 </dict>
 </plist>

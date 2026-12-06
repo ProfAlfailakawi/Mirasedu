@@ -106,5 +106,7 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>MirasSharedKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.dralfailakawi.miras.shared</string>
 </dict>
 </plist>

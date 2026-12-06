@@ -25,5 +25,7 @@
 		<key>NSExtensionPointIdentifier</key>
 		<string>com.apple.widgetkit-extension</string>
 	</dict>
+	<key>MirasSharedKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)com.dralfailakawi.miras.shared</string>
 </dict>
 </plist>
