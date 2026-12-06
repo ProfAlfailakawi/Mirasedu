@@ -6,21 +6,32 @@ import WebKit
 //
 // The app keeps ONE Capacitor web view (MainViewController): passkeys, print,
 // downloads, links and the Duo geometry bridge all live on it and keep working
-// unchanged. The SwiftUI shell only adds native chrome for a signed-in teacher:
+// unchanged. The SwiftUI shell adds native chrome for every signed-in workspace:
 //   · compact width (iPhone, Duo closed): TabView with the system tab bar;
 //   · regular width (iPad, Mac, Duo open):  NavigationSplitView with a sidebar.
 // The single web view moves into whichever container is on screen.
 //
 // The shell never decides what a person may open. It reads the destinations the
-// web app itself renders for the signed-in teacher (its dock) and, when one is
-// chosen, presses that same web control. Roles, routes and rules stay in the web
-// app and the server. A student (and anyone signed out) sees the page bare, as
-// before: no native chrome around an exam.
+// web app itself announces for the signed-in account and, when one is chosen,
+// runs the same web action its own button runs. Two forms of the same contract:
+//   · teacher: the web dock, button.miras-dock-item[data-dock-id], is pressed;
+//   · student: the page has no dock, so it publishes window.__mirasNativeNav
+//     (src/shared/apple-native-nav.ts) and answers __mirasNativeNavActions.go(id).
+// Roles, routes and rules stay in the web app and the server.
+//
+// Without chrome (the page shown bare, full screen, exactly as before the shell):
+//   · signed out, sign-in, activation, OTP, payment, device lock: one linear task with
+//     no destination to offer; a tab bar there would only steal height from the keyboard;
+//   · a proctored exam (camera) or a Safe Exam Browser session: the page publishes an
+//     empty list, so nothing native can distract the student or cover the proctoring UI.
+// The native window theme still follows the page's choice in every one of those states.
 
 struct ShellNavItem: Identifiable, Hashable {
     let id: String
     let label: String
     let badge: Int
+    /// Lives on the iPhone tab bar; the rest are listed under «المزيد».
+    var primary = false
 }
 
 struct ShellRequest: Equatable {
@@ -57,13 +68,16 @@ final class ShellModel: ObservableObject {
     @Published var pageReady = false
     @Published var request: ShellRequest?
 
-    /// Signed in as a teacher = the web app renders its dock. Before that the page is shown bare.
+    /// Title of the sidebar section: «التدريس» for a teacher, «دراستي» for a student.
+    @Published private(set) var sectionTitle = "التدريس"
+
+    /// Signed in = the page announces destinations (the teacher's dock, or the student's
+    /// published list). Otherwise, or during an exam, the page is shown bare.
     var signedIn: Bool { !destinations.isEmpty }
 
-    /// The iPhone tab bar: home and the three daily screens; the rest live under «المزيد».
-    static let tabOrder = ["home", "sections", "questions", "submissions"]
-    var tabs: [ShellNavItem] { Self.tabOrder.compactMap { id in destinations.first { $0.id == id } } }
-    var moreItems: [ShellNavItem] { destinations.filter { !Self.tabOrder.contains($0.id) } }
+    /// The iPhone tab bar: what the page marks as primary (four at most); the rest live under «المزيد».
+    var tabs: [ShellNavItem] { Array(destinations.filter(\.primary).prefix(4)) }
+    var moreItems: [ShellNavItem] { let t = Set(tabs.map(\.id)); return destinations.filter { !t.contains($0.id) } }
 
     func label(for id: String) -> String {
         if id == ShellScript.accountID { return "الحساب والإعدادات" }
@@ -86,12 +100,22 @@ final class ShellModel: ObservableObject {
             #if DEBUG
             // Debug-only, for simulator review (launch with `-MirasDemo YES`): open the isolated
             // demo sandbox as a teacher, as the sign-in screen's reviewer entry would. Not in release builds.
+            // `-MirasDemoRole student` opens the sandbox's student account instead of the teacher's.
             if UserDefaults.standard.bool(forKey: "MirasDemo"), !signedIn {
+                let student = UserDefaults.standard.string(forKey: "MirasDemoRole") == "student"
                 run("""
-                (async () => { if (localStorage.getItem('miras_teacher_session')) return;
+                (async () => { const student = \(student ? "true" : "false");
+                  if (localStorage.getItem(student ? 'miras_student_session' : 'miras_teacher_session')) return;
                   const r = await fetch('/api/demo/enter', { method: 'POST' }); if (!r.ok) return;
                   const d = await r.json(); sessionStorage.setItem('miras_demo_session', d.sessionId);
-                  localStorage.setItem('miras_teacher_session', JSON.stringify(d.teacher)); location.reload(); })()
+                  if (student) {
+                    const q = await fetch('/api/demo/role', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'student' }) });
+                    if (!q.ok) return; const k = await q.json();
+                    localStorage.removeItem('miras_teacher_session');
+                    localStorage.setItem('miras_student_session', JSON.stringify(k.student));
+                    localStorage.setItem('miras_onboarding_student_v3:' + k.student.id, 'done');
+                  } else { localStorage.setItem('miras_teacher_session', JSON.stringify(d.teacher)); }
+                  location.reload(); })()
                 """)
             }
             #endif
@@ -100,14 +124,17 @@ final class ShellModel: ObservableObject {
         let wasSignedIn = signedIn
         let list: [ShellNavItem] = (dict["dock"] as? [[String: Any]] ?? []).compactMap { d in
             guard let id = d["id"] as? String, !id.isEmpty else { return nil }
-            return ShellNavItem(id: id, label: (d["label"] as? String) ?? id, badge: (d["badge"] as? Int) ?? 0)
+            return ShellNavItem(id: id, label: (d["label"] as? String) ?? id, badge: (d["badge"] as? Int) ?? 0,
+                                primary: (d["primary"] as? Bool) ?? false)
         }
         applyTheme(dict["themePref"] as? String)
         let search = (dict["search"] as? Bool) ?? false
-        if search != canSearch { canSearch = search }
         if list.map(\.id) != destinations.map(\.id) || search != canSearch {
             DispatchQueue.main.async { UIMenuSystem.main.setNeedsRebuild() }
         }
+        if search != canSearch { canSearch = search }
+        let section = (dict["section"] as? String) ?? "التدريس"
+        if section != sectionTitle { sectionTitle = section }
         if list != destinations { destinations = list }
         let a = dict["active"] as? String
         if a != active { active = a }
@@ -219,23 +246,40 @@ enum ShellScript {
         schedule();
       }
       function num(t) { var m = String(t || '').match(/\d+/); return m ? parseInt(m[0], 10) : 0; }
+      var TEACHER_TABS = { home: 1, sections: 1, questions: 1, submissions: 1 };
+      // A student has no dock: the page publishes its destinations (src/shared/apple-native-nav.ts).
+      function published() {
+        var N = window.__mirasNativeNav, A = window.__mirasNativeNavActions;
+        return (N && N.items && A && typeof A.go === 'function') ? N : null;
+      }
       function read() {
-        var dock = [], seen = {};
-        document.querySelectorAll('button.miras-dock-item[data-dock-id]').forEach(function (el) {
-          var id = el.getAttribute('data-dock-id');
-          if (!id || seen[id]) return;
-          seen[id] = 1;
-          var label = ((el.querySelector('.miras-dock-label') || {}).textContent || el.getAttribute('aria-label') || id).trim();
-          var b = el.querySelector('.miras-dock-badge');
-          var badge = b ? num(b.textContent) : (el.querySelector('.miras-dock-dot') ? 1 : 0);
-          dock.push({ id: id, label: label, badge: badge });
-        });
-        if (dock.length) dock.unshift({ id: 'home', label: 'الرئيسية', badge: 0 });
-        var active = root.getAttribute('data-miras-teacher-tab') || null;
+        var dock = [], seen = {}, active = null, search = false, section = 'التدريس';
+        var N = window.__mirasNativeNav;
+        if (N && N.items) {
+          // Published list (student). An empty list (exam, SEB, signed out) means: no native chrome.
+          N.items.forEach(function (it) {
+            if (!it || !it.id || seen[it.id]) return;
+            seen[it.id] = 1;
+            dock.push({ id: String(it.id), label: String(it.label || it.id).trim(), badge: (it.badge | 0), primary: !!it.tab });
+          });
+          if (dock.length) { active = N.active || null; search = !!N.search; section = N.section || 'دراستي'; }
+        } else {
+          document.querySelectorAll('button.miras-dock-item[data-dock-id]').forEach(function (el) {
+            var id = el.getAttribute('data-dock-id');
+            if (!id || seen[id]) return;
+            seen[id] = 1;
+            var label = ((el.querySelector('.miras-dock-label') || {}).textContent || el.getAttribute('aria-label') || id).trim();
+            var b = el.querySelector('.miras-dock-badge');
+            var badge = b ? num(b.textContent) : (el.querySelector('.miras-dock-dot') ? 1 : 0);
+            dock.push({ id: id, label: label, badge: badge, primary: !!TEACHER_TABS[id] });
+          });
+          if (dock.length) dock.unshift({ id: 'home', label: 'الرئيسية', badge: 0, primary: true });
+          active = dock.length ? (root.getAttribute('data-miras-teacher-tab') || null) : null;
+          search = !!document.querySelector('button.miras-dock-search-btn');
+        }
         var themePref = 'light';
         try { var tp = localStorage.getItem('miras_theme'); if (tp === 'dark' || tp === 'auto') themePref = tp; } catch (e) {}
-        return { dock: dock, active: dock.length ? active : null, themePref: themePref,
-                 search: !!document.querySelector('button.miras-dock-search-btn') };
+        return { dock: dock, active: active, themePref: themePref, search: search, section: section };
       }
       var last = '', timer = 0;
       function send() {
@@ -264,13 +308,19 @@ enum ShellScript {
       window.__nativeShell = {
         place: place,
         dock: function (id) {
+          var N = published();
+          if (N) { try { window.__mirasNativeNavActions.go(id); } catch (e) {} schedule(); return; }
           if (id === 'home') {
             if (window.__mirasNative && window.__mirasNative.openTab) { window.__mirasNative.openTab('home'); schedule(); }
             return;
           }
           press(document.querySelector('button.miras-dock-item[data-dock-id="' + CSS_ESC(id) + '"]'));
         },
-        search: function () { press(document.querySelector('button.miras-dock-search-btn')); },
+        search: function () {
+          var A = window.__mirasNativeNavActions;
+          if (published() && typeof A.search === 'function') { try { A.search(); } catch (e) {} schedule(); return; }
+          press(document.querySelector('button.miras-dock-search-btn'));
+        },
         account: function () { press(document.querySelector('.miras-acct-button')); },
         refresh: function () { last = ''; schedule(); }
       };
@@ -438,7 +488,11 @@ struct WebSlot: UIViewControllerRepresentable {
 enum ShellSymbols {
     static func symbol(for id: String) -> String {
         switch id {
-        case "home": return "house"
+        case "home", "overview": return "house"
+        case "quizzes": return "checklist"
+        case "projects": return "paperplane"
+        case "timeline": return "clock.arrow.circlepath"
+        case "alerts": return "bell"
         case "sections": return "book.closed"
         case "students": return "person.2"
         case "questions": return "square.stack.3d.up"
@@ -514,8 +568,14 @@ private func selectionHaptic() {
 /// iPhone (and Duo closed): the system tab bar.
 struct TabsShell: View {
     @ObservedObject var model: ShellModel
-    @State private var selection = "home"
+    @State private var selection: String
     @State private var morePath: [String] = []
+
+    init(model: ShellModel) {
+        self.model = model
+        let tabs = model.tabs.map(\.id)
+        _selection = State(initialValue: model.active.flatMap { tabs.contains($0) ? $0 : nil } ?? tabs.first ?? "home")
+    }
 
     var body: some View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
@@ -673,7 +733,7 @@ struct SplitShell: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
             List(selection: Binding(get: { model.active }, set: choose)) {
-                Section("التدريس") {
+                Section(model.sectionTitle) {
                     ForEach(model.destinations) { item in ShellRow(item: item).tag(Optional(item.id)) }
                 }
                 Section {

@@ -19273,3 +19273,31 @@ html body #root .meras-auth-card {
 /* بطاقة الدخول: توسيط آمن — عندما يزيد المحتوى عن ارتفاع البطاقة (iPhone Duo،
    الشاشات القصيرة) كان التوسيط يقصّ أعلاها فيظهر زر الوضع الليلي مقطوعاً. */
 .meras-auth-card.miras-auth-card-safe { justify-content: safe center; }
+
+/* قشرة Apple الأصلية لحساب الطالب (apple/ios/App/App/NativeShell.swift): تبويباتها تحلّ
+   محلّ زرّ «الرئيسية» وجرس التنبيهات ومبدّل «الاختبارات/المشاريع» داخل الصفحة، فلا يتكرّر
+   شيء على الشاشة. الوظيفة نفسها (App.tsx: toggleStudentNotifications وsetStudentTab)
+   تُستدعى من التبويب. الخاصية لا تُضبط إلا داخل التطبيق وبعد دخول الطالب. */
+html[data-native-shell] .miras-student-home-btn,
+html[data-native-shell] .miras-student-bell-btn,
+html[data-native-shell] .miras-practice-switcher {
+  display: none !important;
+}
+
+/* مراجعة الأدوار (iPhone/iPad/Duo): تحسينات تباين ومساحة لمس بلا تغيير في الوظيفة ولا في المظهر. */
+/* البحث السريع (⌘K) في الوضع النهاري: الألوان القديمة #94a3b8 و#cbd5e1 على الأبيض بتباين 2.5 و1.5. */
+:root:not([data-theme="dark"]) .miras-cmdk-group,
+:root:not([data-theme="dark"]) .miras-cmdk-sub,
+:root:not([data-theme="dark"]) .miras-cmdk-empty,
+:root:not([data-theme="dark"]) .miras-cmdk-foot { color: #64748b; }
+:root:not([data-theme="dark"]) .miras-cmdk-hint { color: #64748b; }
+:root:not([data-theme="dark"]) .miras-cmdk-foot b { color: #475569; }
+/* شارة حالة الاتصال (طالب/معلم) ارتفاعها 19px: نوسّع منطقة اللمس دون تغيير حجمها المرئي. */
+.miras-student-account-pill,
+.miras-teacher-account-pill,
+.miras-zero-name-pill { position: relative; }
+.miras-student-account-pill::after,
+.miras-teacher-account-pill::after,
+.miras-zero-name-pill::after { content: ""; position: absolute; inset: -14px -6px; }
+/* أزرار المظهر في شاشة الدخول: 40×44 → 44×44. */
+.miras-theme-seg-btn { min-width: 44px; }
