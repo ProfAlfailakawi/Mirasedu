@@ -50,14 +50,27 @@ struct MirasNextWidget: Widget {
         .configurationDisplayName("مِراس")
         .description("النشاط التالي وما ينتظرك.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
+        .noContentMargins()
+    }
+}
+
+private extension WidgetConfiguration {
+    /// الواجهات تضع حشوتها بنفسها (14)، فنلغي هوامش iOS 17 كي لا تتضاعف.
+    func noContentMargins() -> some WidgetConfiguration {
+        if #available(iOS 17.0, *) { return self.contentMarginsDisabled() } else { return self }
     }
 }
 
 private extension View {
+    /// iOS 17+: خلفية الودجت عبر containerBackground (المطلوبة وإلا تظهر «Please adopt containerBackground API»).
+    /// أحجام شاشة القفل تأخذ خلفية شفافة (النظام يرسم الخلفية). iOS 16: خلفية عادية للأحجام الرئيسية فقط.
     @ViewBuilder func fieldBackground(_ family: WidgetFamily) -> some View {
-        switch family {
-        case .accessoryRectangular, .accessoryInline, .accessoryCircular: self
-        default: self.background(MirasPalette.field)
+        let isAccessory = family == .accessoryRectangular || family == .accessoryInline || family == .accessoryCircular
+        if #available(iOS 17.0, *) {
+            if isAccessory { self.containerBackground(for: .widget) { Color.clear } }
+            else { self.containerBackground(for: .widget) { MirasPalette.field } }
+        } else {
+            if isAccessory { self } else { self.background(MirasPalette.field) }
         }
     }
 }
