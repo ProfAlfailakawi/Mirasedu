@@ -1,4 +1,5 @@
 import { isAppleNativeShell } from "./src/shared/apple-native-shell";
+import { buildStudentNativeNav, publishNativeNav } from "./src/shared/apple-native-nav";
 import { openPrintOverlay } from "./src/shared/print-overlay";
 import { cameraBlockedStatus, cameraBlockedHint, notificationsActivatedText } from "./src/shared/native-copy";
 import { isLikelyUnsupportedExamWebViewUA } from "./src/shared/exam-webview";
@@ -6904,6 +6905,9 @@ export default function App() {
   const [quizTimer, setQuizTimer] = useState(0);
   const [quizStartTime, setQuizStartTime] = useState<number | null>(null);
   const [quizStartGuardActive, setQuizStartGuardActive] = useState(false);
+  // بدء اختبار (من فتح نافذة التحقق حتى ظهور الأسئلة): القشرة الأصلية تتنحّى قبل فحص
+  // «الشاشة الكاملة» كي لا يُحسب شريطها الجانبي/السفلي نافذة مصغّرة على iPad.
+  const [quizStartRunning, setQuizStartRunning] = useState(false);
   const [normalExamViewportLock, setNormalExamViewportLock] = useState<{
     active: boolean;
     reason: string;
@@ -20627,7 +20631,8 @@ ${rows
 
     // Security check: Ask for webcam before quiz
     triggerSecurityVerification("دخول الاختبار التدريبي", () => {
-      runQuizGeneration(chapId);
+      setQuizStartRunning(true);
+      void runQuizGeneration(chapId).finally(() => setQuizStartRunning(false));
     });
   };
 
@@ -30486,6 +30491,79 @@ ${rows
     return bTime - aTime;
   });
 
+  // قشرة Apple الأصلية لحساب الطالب (apple/ios/App/App/NativeShell.swift): واجهة الطالب بلا
+  // شريط سفلي، فتنشر الصفحة وجهاتها للقشرة بالعقد نفسه (src/shared/apple-native-nav.ts)
+  // وتنفّذ عند الاختيار الدوال نفسها التي تنفّذها أزرارها. أثناء الاختبار المراقب أو جلسة
+  // SEB تنشر قائمة فارغة فتتنحّى القشرة كلها. لا أثر لشيء من هذا في المتصفح.
+  const studentNativeNavActionsRef = useRef<{ go: (id: string) => void; search: () => void }>({
+    go: () => undefined,
+    search: () => undefined,
+  });
+  studentNativeNavActionsRef.current = {
+    go: (id: string) => {
+      if (id === "alerts") {
+        void toggleStudentNotifications(true);
+        return;
+      }
+      if (id === "timeline") {
+        closeStudentPanels();
+        setStudentTimelineOpen(true);
+        return;
+      }
+      closeStudentPanels();
+      if (id === "overview") {
+        setStudentTab("overview");
+      } else if (id === "quizzes" || id === "projects") {
+        setStudentTab("practice");
+        setPracticeSubTab(id === "quizzes" ? "quizzes" : "exercises");
+        void loadPracticeData();
+      }
+    },
+    search: () => {
+      closeStudentPanels();
+      setCmdkOpen(true);
+    },
+  };
+  useEffect(() => {
+    const nav = buildStudentNativeNav({
+      inWorkspace: currentView === "student_workspace" && !!studentSession,
+      examLock:
+        !!selectedChapterQuiz ||
+        !!sebSessionInfo ||
+        quizStartRunning ||
+        (securityModalOpen && String(webcamPurpose).includes("الاختبار")),
+      examCards: studentVisibleExamCards.length,
+      projectCards: studentVisibleProjectCards.length,
+      timelineCount: studentSubmissionTimeline.length,
+      unreadAlerts: studentNotificationBadgeCount,
+      alertsOpen: studentNotificationsOpen,
+      timelineOpen: studentTimelineOpen,
+      studentTab,
+      practiceSubTab,
+    });
+    publishNativeNav(nav, {
+      go: (id) => studentNativeNavActionsRef.current.go(id),
+      search: () => studentNativeNavActionsRef.current.search(),
+    });
+  }, [
+    currentView,
+    studentSession?.id,
+    selectedChapterQuiz,
+    !!sebSessionInfo,
+    quizStartRunning,
+    securityModalOpen,
+    webcamPurpose,
+    studentVisibleExamCards.length,
+    studentVisibleProjectCards.length,
+    studentSubmissionTimeline.length,
+    studentNotificationBadgeCount,
+    studentNotificationsOpen,
+    studentTimelineOpen,
+    studentTab,
+    practiceSubTab,
+  ]);
+  useEffect(() => () => publishNativeNav(null), []);
+
   const studentSubmissionGradeForDisplay = (sub: any) => {
     const kind = String(sub?.kind || "").toLowerCase();
     const exam =
@@ -32237,6 +32315,28 @@ ${rows
     setStudentDevicesOpen(false);
     setStudentMirrorOpen(false);
     setStudentTimelineOpen(false);
+  };
+  // جرس الطالب: زرّ الترويسة والتبويب الأصلي «التنبيهات» يستدعيان هذه الدالة نفسها.
+  const toggleStudentNotifications = async (forceOpen?: boolean) => {
+    const willOpen = forceOpen ?? !studentNotificationsOpen;
+    closeStudentPanels();
+    try {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+    } catch {}
+    setStudentNotificationsOpen(willOpen);
+    if (willOpen) {
+      // تحديث فوري للتنبيهات لحظة فتح الجرس بدل انتظار
+      // دورة الاستطلاع (٥ث) — يعالج إحساس البطء.
+      fetchInAppNotifications();
+      refreshStudentLiveState().catch(() => undefined);
+      // لا نطلق طلب إذن المتصفح تلقائيًا؛ البوابة الأنيقة
+      // داخل القائمة تتولى ذلك بضغطة المستخدم. هنا فقط
+      // نحدّث الحالة ونحدّث رمز FCM إن كان الإذن ممنوحًا.
+      const perm = readBrowserNotifPermission();
+      setBrowserNotifPermission(perm);
+      if (perm === "granted" && !notificationState.token) registerFcmToken(false);
+      await fetchInAppNotifications();
+    }
   };
   // دالة مُعلَنة (function) لا ثابت سهمي: كانت `const` مُعرّفة بعد محرّك البحث
   // (useMemo أعلى الملف) فيقع في المنطقة الميتة الزمنية (TDZ) عند استدعائها داخل
@@ -37500,7 +37600,7 @@ ${rows
                               closeStudentPanels();
                               setStudentTab("overview");
                             }}
-                            className="miras-student-tool inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-indigo-50 hover:text-indigo-700"
+                            className="miras-student-tool miras-student-home-btn inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-sm hover:bg-indigo-50 hover:text-indigo-700"
                           >
                             <Home className="h-5 w-5" />
                           </button>
@@ -37512,34 +37612,8 @@ ${rows
                                 ? "المواعيد والتنبيهات"
                                 : "المواعيد والتنبيهات وتفعيل الإشعارات"
                             }
-                            onClick={async () => {
-                              const willOpen = !studentNotificationsOpen;
-                              closeStudentPanels();
-                              try {
-                                (
-                                  document.activeElement as HTMLElement | null
-                                )?.blur?.();
-                              } catch {}
-                              setStudentNotificationsOpen(willOpen);
-                              if (willOpen) {
-                                // تحديث فوري للتنبيهات لحظة فتح الجرس بدل انتظار
-                                // دورة الاستطلاع (٥ث) — يعالج إحساس البطء.
-                                fetchInAppNotifications();
-                                refreshStudentLiveState().catch(() => undefined);
-                                // لا نطلق طلب إذن المتصفح تلقائيًا؛ البوابة الأنيقة
-                                // داخل القائمة تتولى ذلك بضغطة المستخدم. هنا فقط
-                                // نحدّث الحالة ونحدّث رمز FCM إن كان الإذن ممنوحًا.
-                                const perm = readBrowserNotifPermission();
-                                setBrowserNotifPermission(perm);
-                                if (
-                                  perm === "granted" &&
-                                  !notificationState.token
-                                )
-                                  registerFcmToken(false);
-                                await fetchInAppNotifications();
-                              }
-                            }}
-                            className={`miras-student-tool miras-student-tool--notify inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-100 text-indigo-700 relative bg-gradient-to-br from-white to-indigo-50/50 ${studentNotificationBadgeCount > 0 ? "notification-alert-glowing-btn ring-1 ring-indigo-200" : ""}`}
+                            onClick={() => void toggleStudentNotifications()}
+                            className={`miras-student-tool miras-student-tool--notify miras-student-bell-btn inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-100 text-indigo-700 relative bg-gradient-to-br from-white to-indigo-50/50 ${studentNotificationBadgeCount > 0 ? "notification-alert-glowing-btn ring-1 ring-indigo-200" : ""}`}
                           >
                             <Bell className="h-5 w-5" />
                             {studentNotificationBadgeCount > 0 && (
@@ -38859,7 +38933,7 @@ ${rows
                           {/* Sub-navigation for practice view */}
                           {(studentVisibleExamCards.length > 0 ||
                             studentVisibleProjectCards.length > 0) && (
-                            <div className="flex w-fit gap-2 rounded-2xl border border-slate-200/60 bg-white/80 p-1 shadow-inner">
+                            <div className="miras-practice-switcher flex w-fit gap-2 rounded-2xl border border-slate-200/60 bg-white/80 p-1 shadow-inner">
                               {studentVisibleExamCards.length > 0 && (
                                 <button
                                   aria-label="الاختبارات"
