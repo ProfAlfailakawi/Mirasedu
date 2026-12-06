@@ -17766,7 +17766,8 @@ html.miras-teacher-scroll-locked .meras-teacher-shell.teacher-calm-shell .teache
   --miras-line-soft:    #EFF2F7;
   --miras-ink:          #0B1020;
   --miras-ink-2:        #46506A;
-  --miras-ink-3:        #6B7690;
+  /* كان #6B7690: 4.0–4.2:1 على الأسطح المصبوغة (فحص AA للمظهر التلقائي). */
+  --miras-ink-3:        #5E6983;
 
   /* ── نصف القطر: ثلاث قيم فقط ── */
   --miras-r-md: 14px;

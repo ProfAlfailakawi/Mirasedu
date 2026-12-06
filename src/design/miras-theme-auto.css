@@ -1,11 +1,11 @@
 /*
- * المظهر التلقائي — آخر طبقة تُحمَّل، عرض فقط، وللّيلي وحده.
+ * المظهر التلقائي — آخر طبقة تُحمَّل، عرض فقط.
  *
  * صار «تلقائي» هو الافتراضي (يتبع prefers-color-scheme)، فصار الليلي أول ما يراه
  * كل من جهازه داكن. هذه الطبقة تسدّ ما بقي فاتحاً أو دون AA في الليلي بعد جولة
- * Playwright على كل الشاشات (390px و1280px). النهاري لا يتغيّر: كل قاعدة هنا
- * مقيّدة بـ html[data-theme="dark"]، إلا قاعدتين للنهاري معلَّمتين أدناه (لوح «مركز محتوى
- * المقرر» ولوحة الأوامر) كانتا دون AA أصلاً.
+ * Playwright على كل الشاشات (390px و1280px ومقاسات iPhone Duo). أغلب القواعد مقيّدة
+ * بـ html[data-theme="dark"]؛ وقلّة للنهاري (معلَّمة «نهاري» أو html:not([data-theme="dark"]))
+ * لنصوص كانت دون AA أصلاً: عنوان لوح «مركز محتوى المقرر»، ولوحة الأوامر، وأرقام الأكواد.
  */
 
 /* ١) خلفية غلاف المعلم على الجوال (index.css: طبقة ≤920px) كانت تدرّجاً فاتحاً
@@ -88,3 +88,9 @@ html[data-theme="dark"] .hover\:text-indigo-700:hover:not(#_) { color: var(--mir
 html[data-theme="dark"] :is(.hover\:text-rose-600, .hover\:text-rose-700):hover:not(#_) { color: #FDA4AF !important; }
 html[data-theme="dark"] :is(.hover\:text-emerald-700, .hover\:text-emerald-800):hover:not(#_) { color: #6EE7B7 !important; }
 html[data-theme="dark"] .hover\:text-amber-700:hover:not(#_) { color: #FCD34D !important; }
+
+/* ١١) أرقام بطاقات حالة الأكواد في النهاري: لون التمييز صافياً على أبيض (2.4:1 للأخضر).
+      يُمزج بالأسود قليلاً فيبقى اللون نفسه ويتجاوز 3:1 للنص الكبير. (نهاري) */
+html:not([data-theme="dark"]) body .meras-teacher-shell .miras-code-stat:not(#_):not(#_):not(#__) > span:not(.miras-code-stat-label) {
+  color: color-mix(in srgb, rgb(var(--acc)) 68%, black);
+}
