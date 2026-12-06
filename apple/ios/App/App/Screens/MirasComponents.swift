@@ -1,0 +1,363 @@
+import SwiftUI
+
+// MARK: - Which web destination each native screen replaces
+
+enum MirasScreen: String, CaseIterable, Identifiable {
+    // student
+    case studentOverview, studentQuizzes, studentProjects, studentAlerts, studentTimeline
+    // teacher
+    case teacherHome, teacherCourses, teacherStudents, teacherQuestions, teacherSubmissions, teacherCodes
+
+    var id: String { rawValue }
+
+    /// The destination id the page announces (the teacher's dock, the student's published list).
+    var destination: String {
+        switch self {
+        case .studentOverview: return "overview"
+        case .studentQuizzes: return "quizzes"
+        case .studentProjects: return "projects"
+        case .studentAlerts: return "alerts"
+        case .studentTimeline: return "timeline"
+        case .teacherHome: return "home"
+        case .teacherCourses: return "sections"
+        case .teacherStudents: return "students"
+        case .teacherQuestions: return "questions"
+        case .teacherSubmissions: return "submissions"
+        case .teacherCodes: return "codes"
+        }
+    }
+
+    var forStudent: Bool {
+        switch self {
+        case .studentOverview, .studentQuizzes, .studentProjects, .studentAlerts, .studentTimeline: return true
+        default: return false
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .studentOverview: return "نظرة عامة"
+        case .studentQuizzes: return "الاختبارات"
+        case .studentProjects: return "المشاريع"
+        case .studentAlerts: return "التنبيهات"
+        case .studentTimeline: return "السجل الزمني"
+        case .teacherHome: return "الرئيسية"
+        case .teacherCourses: return "المقررات"
+        case .teacherStudents: return "الطلبة"
+        case .teacherQuestions: return "الأسئلة"
+        case .teacherSubmissions: return "التسليمات"
+        case .teacherCodes: return "الأكواد"
+        }
+    }
+
+    /// The native screen for a destination, only for the role that owns it. Anything else stays web.
+    static func screen(for id: String?, role: MirasRole?) -> MirasScreen? {
+        guard let id, let role else { return nil }
+        return allCases.first { $0.destination == id && $0.forStudent == (role == .student) }
+    }
+}
+
+// MARK: - A native screen laid over the web view that stays underneath it
+
+/// The web view is never taken out of the window (sign-in, passkeys, the proctored exam, print and the
+/// shell's own navigation all live in it). The native screen is drawn above the very slot the page
+/// would have filled; «افتح في الويب» lifts the native layer and the same destination is there.
+struct MirasHost<Content: View>: View {
+    let placement: ShellPlacement
+    var stopsAtBottomBar = false
+    var ignoredEdges: Edge.Set = [.top, .bottom]
+    @ViewBuilder var native: (_ openWeb: @escaping () -> Void) -> Content
+    @State private var showWeb = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                .ignoresSafeArea(edges: ignoredEdges)
+                .accessibilityHidden(!showWeb)
+                .allowsHitTesting(showWeb)
+            if !showWeb {
+                native { toggle(true) }
+                    .background(KitTheme.background.ignoresSafeArea())
+                    .transition(.opacity)
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if showWeb {
+                Button { toggle(false) } label: {
+                    Label("الشاشة الأصلية", systemImage: "rectangle.on.rectangle.angled")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(KitTheme.separator, lineWidth: 0.5))
+                }
+                .buttonStyle(KitPress())
+                .foregroundStyle(KitTheme.accent)
+                .padding(14)
+                .transition(.scale.combined(with: .opacity))
+            }
+        }
+    }
+
+    private func toggle(_ web: Bool) {
+        KitHaptics.select()
+        withAnimation(KitMotion.animation(KitMotion.quick, reduce: reduceMotion)) { showWeb = web }
+        // Back from the page: the person or what they did there (sign-in, activation, a submission) may have changed.
+        if !web { Task { await MirasNative.shared.resync(); await MirasData.refreshAll() } }
+    }
+}
+
+/// What a destination shows: the native screen when the signed-in role has one, else the page as before.
+struct MirasContent: View {
+    @ObservedObject var model: ShellModel
+    @ObservedObject private var native = MirasNative.shared
+    let id: String
+    let placement: ShellPlacement
+    var stopsAtBottomBar = false
+    var ignoredEdges: Edge.Set = [.top, .bottom]
+    var embedded = false
+
+    var body: some View {
+        if let screen = MirasScreen.screen(for: id, role: native.info?.role) {
+            MirasHost(placement: placement, stopsAtBottomBar: stopsAtBottomBar, ignoredEdges: ignoredEdges) { openWeb in
+                MirasScreens.view(screen, model: model, openWeb: openWeb, embedded: embedded)
+            }
+            .id(screen)
+        } else {
+            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                .ignoresSafeArea(edges: ignoredEdges)
+        }
+    }
+}
+
+@MainActor
+enum MirasScreens {
+    @ViewBuilder
+    static func view(_ screen: MirasScreen, model: ShellModel, openWeb: @escaping () -> Void, embedded: Bool) -> some View {
+        switch screen {
+        case .studentOverview: StudentOverviewScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .studentQuizzes: StudentQuizzesScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .studentProjects: StudentProjectsScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .studentAlerts: StudentAlertsScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .studentTimeline: StudentTimelineScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherHome: TeacherHomeScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherCourses: TeacherCoursesScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherStudents: TeacherStudentsScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherQuestions: TeacherQuestionsScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherSubmissions: TeacherSubmissionsScreen(model: model, openWeb: openWeb, embedded: embedded)
+        case .teacherCodes: TeacherCodesScreen(model: model, openWeb: openWeb, embedded: embedded)
+        }
+    }
+}
+
+/// A navigation stack of its own on a tab or in the split view's detail; none when pushed inside «المزيد».
+struct MirasNav<Content: View>: View {
+    var embedded: Bool
+    @ViewBuilder var content: Content
+    var body: some View {
+        if embedded { content } else { NavigationStack { content } }
+    }
+}
+
+/// «افتح في الويب» and refresh in every native screen's navigation bar.
+struct MirasToolbar: ToolbarContent {
+    var openWeb: () -> Void
+    var refresh: (() -> Void)?
+    var body: some ToolbarContent {
+        ToolbarItemGroup(placement: .primaryAction) {
+            Menu {
+                if let refresh { Button { refresh() } label: { Label("تحديث", systemImage: "arrow.clockwise") } }
+                Button { openWeb() } label: { Label("افتح هذه الشاشة في الويب", systemImage: "safari") }
+            } label: { Image(systemName: "ellipsis.circle") }
+                .accessibilityLabel("المزيد من الخيارات")
+        }
+    }
+}
+
+// MARK: - Small building blocks
+
+struct MirasHeader: View {
+    let title: String
+    var detail: String?
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title).font(KitTheme.headline()).foregroundStyle(KitTheme.textPrimary)
+            Spacer()
+            if let detail { Text(detail).font(.footnote).foregroundStyle(KitTheme.textSecondary) }
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct MirasStat: View {
+    let title: String
+    let value: String
+    var symbol: String
+    var tint: Color = KitTheme.accent
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: symbol).foregroundStyle(tint)
+            Text(value).font(KitTheme.number(.title)).foregroundStyle(KitTheme.textPrimary).contentTransition(.numericText())
+            Text(title).font(.footnote).foregroundStyle(KitTheme.textSecondary).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitCard(padding: KitTheme.Space.m)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct MirasRing: View {
+    let percent: Int
+    var tint: Color = KitTheme.accent
+    var body: some View {
+        ZStack {
+            Circle().stroke(KitTheme.separator.opacity(0.7), lineWidth: 8)
+            Circle().trim(from: 0, to: CGFloat(min(100, max(0, percent))) / 100)
+                .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
+            Text("\(percent)٪").font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5).padding(.horizontal, 10)
+        }
+        .frame(width: 64, height: 64)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(percent) بالمئة")
+    }
+}
+
+struct MirasBar: View {
+    let label: String
+    let value: Int
+    let maximum: Int
+    var tint: Color = KitTheme.accent
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(label).font(.footnote).foregroundStyle(KitTheme.textSecondary).frame(width: 78, alignment: .leading).lineLimit(1)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(KitTheme.separator.opacity(0.6))
+                    Capsule().fill(tint).frame(width: max(4, g.size.width * CGFloat(value) / CGFloat(max(1, maximum))))
+                }
+            }
+            .frame(height: 8)
+            Text("\(value)").font(.footnote.weight(.semibold).monospacedDigit()).frame(minWidth: 30, alignment: .trailing)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label): \(value)")
+    }
+}
+
+/// An inline banner for a failed or finished action (the screen stays as it was).
+struct MirasBanner: View {
+    let message: String
+    var tone: Color = KitTheme.danger
+    var symbol = "exclamationmark.circle.fill"
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: symbol)
+            Text(message).font(.footnote).fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(tone)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tone.opacity(0.1), in: RoundedRectangle(cornerRadius: KitTheme.Radius.s, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A line of a list: title, quiet second line, a chip or two on the trailing side.
+struct MirasRowView<Trailing: View>: View {
+    let title: String
+    var subtitle: String?
+    var symbol: String?
+    var tint: Color = KitTheme.accent
+    @ViewBuilder var trailing: Trailing
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(tint)
+                    .frame(width: 32, height: 32).background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.body.weight(.medium)).foregroundStyle(KitTheme.textPrimary).lineLimit(2)
+                if let subtitle, !subtitle.isEmpty { Text(subtitle).font(.footnote).foregroundStyle(KitTheme.textSecondary).lineLimit(2) }
+            }
+            Spacer(minLength: 6)
+            trailing
+        }
+        .padding(.vertical, 4)
+        .contentShape(Rectangle())
+    }
+}
+extension MirasRowView where Trailing == EmptyView {
+    init(title: String, subtitle: String? = nil, symbol: String? = nil, tint: Color = KitTheme.accent) {
+        self.init(title: title, subtitle: subtitle, symbol: symbol, tint: tint) { EmptyView() }
+    }
+}
+
+struct MirasLabeled: View {
+    let label: String
+    let value: String
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(label).font(.subheadline).foregroundStyle(KitTheme.textSecondary)
+            Spacer(minLength: 12)
+            Text(value.isEmpty ? "—" : value).font(.subheadline.weight(.medium)).foregroundStyle(KitTheme.textPrimary).multilineTextAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension MirasEnrollment.Tone {
+    var color: Color {
+        switch self {
+        case .good: return KitTheme.success
+        case .warning: return KitTheme.warning
+        case .danger: return KitTheme.danger
+        case .neutral: return KitTheme.textSecondary
+        }
+    }
+}
+
+extension ActivityPhase {
+    var color: Color {
+        switch self {
+        case .open: return KitTheme.success
+        case .upcoming: return KitTheme.info
+        case .closed: return KitTheme.textSecondary
+        case .submitted: return KitTheme.accent
+        case .graded: return KitTheme.success
+        case .returned: return KitTheme.warning
+        }
+    }
+}
+
+/// Run a write; show the server's own words on failure and hand the answer back on success.
+@MainActor
+func mirasPerform<T>(_ message: Binding<String?>, success: Binding<String?>? = nil, _ work: () async throws -> T) async -> T? {
+    message.wrappedValue = nil
+    do {
+        let value = try await work()
+        KitHaptics.success()
+        return value
+    } catch let error as KitError {
+        if error != .cancelled { message.wrappedValue = error.message; KitHaptics.error() }
+        return nil
+    } catch {
+        message.wrappedValue = "تعذّر إكمال الطلب."
+        KitHaptics.error()
+        return nil
+    }
+}
+
+/// The screen's own list container: search, pull-to-refresh and the kit's states in one place.
+struct MirasList<T: Codable, Content: View>: View {
+    @ObservedObject var resource: KitResource<T>
+    var reload: (Bool) async -> Void
+    @ViewBuilder var content: (T) -> Content
+    var body: some View {
+        KitResourceView(resource: resource, retry: { Task { await reload(true) } }) { value in
+            content(value)
+                .refreshable { await reload(true) }
+        }
+    }
+}
