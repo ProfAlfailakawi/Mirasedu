@@ -76,6 +76,8 @@ import './design/miras-refresh-2026.css';
 import './design/miras-pages-polish.css';
 import './design/miras-phase1.css';
 import './design/miras-signature.css';
+// المظهر التلقائي (الليلي افتراضيٌّ لمن جهازه داكن): سدّ ما بقي فاتحاً — آخر الطبقات، عرض فقط.
+import './design/miras-theme-auto.css';
 import { installDockMotion } from './design/dockMotion';
 
 /* علامات الدوو (عرض فقط): «duo» لشاشةٍ شبه مربّعة (الخارجية 466×678 والداخلية 669×951)،
