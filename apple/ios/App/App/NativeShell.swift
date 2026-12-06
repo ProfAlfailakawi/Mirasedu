@@ -494,36 +494,16 @@ struct ShellRoot: View {
     }
 }
 
-/// The launch screen until the page has drawn: Miras's mark on its indigo, then it lifts away.
+/// Holds the OS launch frame until the page has drawn, then lifts away (no second splash).
 struct LaunchCurtain: View {
-    @State private var shown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
+    // The same flat frame the OS already shows from LaunchScreen.storyboard, so the only
+    // splash the person sees is the web one. No re-drawn letter, no second logo.
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [MirasBrand.indigo, MirasBrand.deep], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-            VStack(spacing: 18) {
-                Text("م")
-                    .font(.system(size: 58, weight: .black, design: .rounded))
-                    .foregroundStyle(MirasBrand.indigo)
-                    .frame(width: 104, height: 104)
-                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(.white))
-                    .shadow(color: .black.opacity(0.25), radius: 24, y: 12)
-                    .scaleEffect(shown ? 1 : 0.86)
-                Text("مِراس")
-                    .font(.system(size: 30, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .opacity(shown ? 1 : 0)
-                    .offset(y: shown ? 0 : 8)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("مِراس، جارٍ التحميل")
-        .onAppear {
-            if reduceMotion { shown = true; return }
-            withAnimation(.spring(response: 0.7, dampingFraction: 0.75)) { shown = true }
-        }
+        Image("Splash")
+            .resizable()
+            .scaledToFill()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 
