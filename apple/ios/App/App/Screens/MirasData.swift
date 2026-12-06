@@ -1,0 +1,186 @@
+import SwiftUI
+
+// MARK: - What the native screens read (one copy each, shared by every tab)
+
+@MainActor
+enum MirasData {
+    /// Everything on screen asks again (after the page did something, or the person pulled to refresh).
+    static func refreshAll() async {
+        guard let role = MirasNative.shared.info?.role else { return }
+        if role == .student { await StudentData.shared.load(force: true) }
+        else { await TeacherData.shared.loadAll(force: true) }
+    }
+
+    static var now: Date { Date() }
+}
+
+// MARK: - Student
+
+@MainActor
+final class StudentData: ObservableObject {
+    static let shared = StudentData()
+
+    let state = KitResource<MDoc>()
+    let inbox = KitResource<MRows>()
+    let exercises = KitResource<MRows>()
+    /// Alerts the student has opened (derived ones are only remembered here).
+    @Published private(set) var seen: Set<String> = []
+    @Published var lastActionError: String?
+
+    private var seenIdentity: String?
+
+    private var native: MirasNative { MirasNative.shared }
+    private var me: MirasSessionInfo? { native.info?.role == .student ? native.info : nil }
+
+    var stateRow: MRow { state.value?.root ?? MRow() }
+    var student: MRow { stateRow.obj("student") }
+    var enrollments: [MRow] { stateRow.rows("enrollments") }
+    var exams: [MRow] { stateRow.rows("exams") }
+    var projects: [MRow] { stateRow.rows("projects") }
+    var submissions: [MRow] { stateRow.rows("submissions") }
+    var studentName: String { student.first("name").isEmpty ? stateRow.s("studentName") : student.s("name") }
+
+    var alerts: [MirasAlert] { MirasAlerts.build(state: stateRow, inbox: inbox.value?.rows ?? []) }
+    var unread: Int { alerts.filter { isUnread($0) }.count }
+
+    func isUnread(_ a: MirasAlert) -> Bool {
+        if let r = a.serverRead { return !r && !seen.contains(a.id) }
+        return !seen.contains(a.id)
+    }
+
+    func load(force: Bool = false) async {
+        guard let me else { return }
+        loadSeen(for: me)
+        let id = me.userId
+        await state.load(key: "student-state", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/live/student-state", query: ["studentId": id, "t": String(Int(Date().timeIntervalSince1970))])
+        }
+        await loadInbox(force: force)
+        publishBriefing()
+    }
+
+    func loadInbox(force: Bool = false) async {
+        guard let me else { return }
+        let section = student.s("sectionCode")
+        await inbox.load(key: "student-inbox", store: native.store, force: force) { [native] in
+            var q = ["userId": me.userId, "role": "student", "t": String(Int(Date().timeIntervalSince1970))]
+            if !section.isEmpty { q["sectionCode"] = section; q["courseCode"] = section }
+            return try await native.api.get("/api/notifications/inbox", query: q)
+        }
+    }
+
+    func loadExercises(force: Bool = false) async {
+        guard let me else { return }
+        await exercises.load(key: "student-exercises", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/exercises", query: ["studentId": me.userId])
+        }
+    }
+
+    func publishBriefing() {
+        guard let me, state.value != nil else { return }
+        MirasCompanion.shared.update(MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread))
+    }
+
+    // MARK: Seen
+
+    private func seenKey(_ me: MirasSessionInfo) -> String { "miras.seen." + me.identity }
+
+    private func loadSeen(for me: MirasSessionInfo) {
+        guard seenIdentity != me.identity else { return }
+        seenIdentity = me.identity
+        seen = Set(UserDefaults.standard.stringArray(forKey: seenKey(me)) ?? [])
+    }
+
+    func markSeen(_ list: [MirasAlert]) async {
+        guard let me, !list.isEmpty else { return }
+        var next = seen
+        for a in list { next.insert(a.id) }
+        seen = next
+        UserDefaults.standard.set(Array(next.suffix(2000)), forKey: seenKey(me))
+        let keys = list.flatMap(\.seenKeys)
+        try? await native.api.sendIgnoringBody("POST", "/api/notifications/mark-seen", json: ["userId": me.userId, "role": "student", "keys": keys])
+        publishBriefing()
+    }
+
+    /// Redeem a join code for this student. The server decides everything (course, device binding, rate limits).
+    func activate(code: String, telemetry: [String: Any]) async throws -> MRow {
+        guard let me else { throw KitError.unauthorized }
+        let body: [String: Any] = [
+            "studentId": me.userId, "joinCode": code, "code": code, "courseCode": "", "sectionCode": "",
+            "deviceToken": MirasWebTransport.deviceMarker, "activationTelemetry": telemetry
+        ]
+        let answer: MDoc = try await native.api.send("POST", "/api/students/join-lab", json: body)
+        await load(force: true)
+        return answer.root
+    }
+}
+
+// MARK: - Teacher
+
+@MainActor
+final class TeacherData: ObservableObject {
+    static let shared = TeacherData()
+
+    let workspace = KitResource<MirasWorkspace>()
+    let sections = KitResource<MRows>()
+    let questions = KitResource<MRows>()
+    let submissions = KitResource<MRows>()
+    let codes = KitResource<MRows>()
+
+    private var native: MirasNative { MirasNative.shared }
+    var me: MirasSessionInfo? { native.info?.role.isTeacher == true ? native.info : nil }
+    var isAdmin: Bool { native.info?.role == .admin }
+    var email: String { me?.email ?? "" }
+
+    func loadAll(force: Bool = false) async {
+        await workspaceLoad(force: force)
+        await submissionsLoad(force: force)
+        publishBriefing()
+    }
+
+    func workspaceLoad(force: Bool = false) async {
+        guard me != nil else { return }
+        await workspace.load(key: "teacher-workspace", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/teacher/workspace")
+        }
+    }
+    func sectionsLoad(force: Bool = false) async {
+        guard me != nil else { return }
+        await sections.load(key: "teacher-sections", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/teacher/sections")
+        }
+    }
+    func questionsLoad(force: Bool = false) async {
+        guard me != nil else { return }
+        await questions.load(key: "teacher-questions", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/teacher/question-bank")
+        }
+    }
+    func submissionsLoad(force: Bool = false) async {
+        guard me != nil else { return }
+        await submissions.load(key: "teacher-submissions", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/teacher/submissions")
+        }
+    }
+    func codesLoad(force: Bool = false) async {
+        guard me != nil else { return }
+        await codes.load(key: "teacher-codes", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/teacher/join-codes")
+        }
+    }
+
+    /// Submissions that have been handed in and carry no grade yet.
+    var waitingForGrade: [MRow] {
+        (submissions.value?.rows ?? []).filter { s in
+            let status = s.s("status")
+            return MirasActivity.visibleGrade(s).isEmpty && s.first("grade", "score").isEmpty
+                && !MirasActivity.isReturnedStatus(status) && !status.contains("قيد الحل")
+        }
+    }
+
+    func publishBriefing() {
+        guard let me, let ws = workspace.value else { return }
+        let name = native.info?.email ?? ""
+        MirasCompanion.shared.update(MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count))
+    }
+}
