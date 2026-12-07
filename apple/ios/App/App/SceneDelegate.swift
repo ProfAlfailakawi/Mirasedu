@@ -19,6 +19,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         window?.makeKeyAndVisible()
 
+        #if DEBUG
+        // Local-only visual review of the first-use TipKit hint. This supplies shell
+        // navigation state in memory and never calls the demo or production APIs.
+        if ProcessInfo.processInfo.arguments.contains("-MirasTipPreview") {
+            ShellModel.shared.receive(["dock": [
+                ["id": "home", "label": "الرئيسية", "badge": 0, "primary": true],
+                ["id": "lessons", "label": "الحصص", "badge": 0, "primary": true],
+                ["id": "account", "label": "الحساب", "badge": 0, "primary": false]
+            ], "active": "home", "themePref": "auto", "section": "مساحة العمل"])
+            ShellModel.shared.receive(["kind": "ready"])
+        }
+        #endif
+
         // Quick actions, miras:// links and Spotlight results open a destination once the person is signed in.
         MirasCompanion.shared.start()
         if let shortcut = connectionOptions.shortcutItem { _ = MirasCompanion.shared.handle(shortcut: shortcut) }
