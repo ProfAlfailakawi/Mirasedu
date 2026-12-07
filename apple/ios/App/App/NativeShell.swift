@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import WebKit
+import TipKit
 
 // MARK: - Native shell (SwiftUI) around Miras's web screens
 //
@@ -586,6 +587,21 @@ struct TabsShell: View {
     }
 
     var body: some View {
+        withNavigationTip(tabBar)
+            .onAppear { follow(model.active) }
+            .onReceive(model.$active) { follow($0) }
+            .onReceive(model.$request) { r in
+                guard let r else { return }
+                if model.tabs.contains(where: { $0.id == r.id }) {
+                    if selection == r.id { model.openDestination(r.id) } else { choose(r.id) }
+                } else {
+                    selection = ShellScript.moreID
+                    morePath = [r.id]
+                }
+            }
+    }
+
+    private var tabBar: some View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
                 MirasContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
@@ -598,16 +614,14 @@ struct TabsShell: View {
                 .tag(ShellScript.moreID)
                 .badge(model.moreItems.reduce(0) { $0 + $1.badge })
         }
-        .onAppear { follow(model.active) }
-        .onReceive(model.$active) { follow($0) }
-        .onReceive(model.$request) { r in
-            guard let r else { return }
-            if model.tabs.contains(where: { $0.id == r.id }) {
-                if selection == r.id { model.openDestination(r.id) } else { choose(r.id) }
-            } else {
-                selection = ShellScript.moreID
-                morePath = [r.id]
-            }
+    }
+
+    @ViewBuilder
+    private func withNavigationTip<V: View>(_ view: V) -> some View {
+        if #available(iOS 17.0, *) {
+            view.popoverTip(MirasMoreTip(), arrowEdge: .bottom)
+        } else {
+            view
         }
     }
 
@@ -627,6 +641,14 @@ struct TabsShell: View {
               model.tabs.contains(where: { $0.id == active }) else { return }
         selection = active
     }
+}
+
+/// A single, dismissible first-use hint for the extra destinations on the tab bar.
+@available(iOS 17.0, *)
+private struct MirasMoreTip: Tip {
+    var title: Text { Text("أقسام إضافية") }
+    var message: Text? { Text("ستجد هنا بقية أقسام مساحة العمل والبحث السريع وإعدادات الحساب.") }
+    var image: Image? { Image(systemName: "ellipsis.circle") }
 }
 
 /// «المزيد»: the rest of the teacher's destinations, search, and the account.
