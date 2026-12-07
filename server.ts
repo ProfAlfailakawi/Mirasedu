@@ -6703,6 +6703,7 @@ async function sendApnsToToken(
     aps: {
       alert: { title, body },
       sound: "default",
+      category: "MIRAS_ALERT",
       "thread-id": String(custom.courseCode || custom.type || "miras"),
     },
     ...custom,

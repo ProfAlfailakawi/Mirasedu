@@ -47,7 +47,7 @@ final class MirasCompanion {
     func forget(keepShortcuts: Bool) {
         MirasShared.clear()
         WidgetCenter.shared.reloadAllTimelines()
-        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: ["miras"]) { _ in }
+        KitSpotlight.clear(domain: "miras")
         endLive()
         if !keepShortcuts { UIApplication.shared.shortcutItems = [] }
     }
@@ -99,29 +99,26 @@ final class MirasCompanion {
     }
 
     func handle(activity: NSUserActivity) -> Bool {
-        guard activity.activityType == CSSearchableItemActionType,
-              let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, raw.hasPrefix("miras:") else { return false }
-        return open(destination: String(raw.dropFirst("miras:".count)))
+        // A Spotlight result: «shell:<id>» (current) or «miras:<id>» (entries indexed by an earlier build).
+        if let id = KitSpotlight.routeID(from: activity) { return open(destination: id) }
+        if activity.activityType == CSSearchableItemActionType,
+           let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, raw.hasPrefix("miras:") {
+            return open(destination: String(raw.dropFirst("miras:".count)))
+        }
+        // The page continued from another device (Handoff).
+        return ShellContinuity.shared.continueActivity(activity)
     }
 
     // MARK: Spotlight
 
     private func indexSpotlight(_ b: MirasBriefing, role: MirasRole) {
-        var items: [CSSearchableItem] = []
-        func add(_ id: String, _ title: String, _ detail: String) {
-            let a = CSSearchableItemAttributeSet(contentType: .content)
-            a.title = title; a.contentDescription = detail
-            let it = CSSearchableItem(uniqueIdentifier: "miras:" + id, domainIdentifier: "miras", attributeSet: a)
-            it.expirationDate = Date().addingTimeInterval(14 * 24 * 3600)
-            items.append(it)
-        }
-        for (id, title, _) in Self.titles(role) { add(id, "مِراس — " + title, "افتح \(title)") }
+        var entries: [KitSpotlight.Entry] = Self.titles(role).map { id, title, _ in .init(id: id, title: "مِراس — " + title, detail: "افتح \(title)", keywords: [title]) }
         let target = role == .student ? "quizzes" : "home"
-        for i in b.items { add(i.kind == "project" && role == .student ? "projects" : target, i.title, [i.course, i.detail].filter { !$0.isEmpty }.joined(separator: " · ")) }
-        // Only what the current person has: the previous list goes first.
-        CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: ["miras"]) { _ in
-            CSSearchableIndex.default().indexSearchableItems(items) { _ in }
+        for i in b.items {
+            entries.append(.init(id: i.kind == "project" && role == .student ? "projects" : target, title: i.title,
+                                 detail: [i.course, i.detail].filter { !$0.isEmpty }.joined(separator: " · "), keywords: [i.course]))
         }
+        KitSpotlight.replace(domain: "miras", appName: "مِراس", entries: entries)
     }
 
     // MARK: Live Activity
@@ -149,6 +146,12 @@ final class MirasCompanion {
         }
     }
 
+    /// True while a Live Activity of the app is on the Lock Screen / Dynamic Island.
+    var liveRunning: Bool {
+        guard #available(iOS 16.2, *) else { return false }
+        return Activity<MirasLiveAttributes>.activities.contains { $0.activityState == .active }
+    }
+
     func endLive() {
         guard #available(iOS 16.2, *) else { return }
         for a in Activity<MirasLiveAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
@@ -156,5 +159,12 @@ final class MirasCompanion {
     #else
     private func syncLive(_ b: MirasBriefing, now: Date = Date()) {}
     func endLive() {}
+    var liveRunning: Bool { false }
     #endif
+
+    /// The person's switch (see MirasLiveToggle): off ends the Live Activity at once and keeps it off; on starts it again if one is due.
+    func setLive(_ on: Bool) {
+        liveEnabled = on
+        if on, let b = MirasShared.readBriefing() { syncLive(b) }
+    }
 }

@@ -79,7 +79,7 @@ struct MirasHost<Content: View>: View {
             if !showWeb {
                 native { toggle(true) }
                     .background(KitTheme.background.ignoresSafeArea())
-                    .transition(.opacity)
+                    .transition(KitMotion.page(reduce: reduceMotion))
             }
         }
         .overlay(alignment: .bottomLeading) {
@@ -116,17 +116,24 @@ struct MirasContent: View {
     var stopsAtBottomBar = false
     var ignoredEdges: Edge.Set = [.top, .bottom]
     var embedded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let screen = MirasScreen.screen(for: id, role: native.info?.role) {
-            MirasHost(placement: placement, stopsAtBottomBar: stopsAtBottomBar, ignoredEdges: ignoredEdges) { openWeb in
-                MirasScreens.view(screen, model: model, openWeb: openWeb, embedded: embedded)
+        // A calm change between native and web (and between screens): a soft fade, none when Reduce Motion is on.
+        Group {
+            if let screen = MirasScreen.screen(for: id, role: native.info?.role) {
+                MirasHost(placement: placement, stopsAtBottomBar: stopsAtBottomBar, ignoredEdges: ignoredEdges) { openWeb in
+                    MirasScreens.view(screen, model: model, openWeb: openWeb, embedded: embedded)
+                }
+                .id(screen)
+                .transition(KitMotion.page(reduce: reduceMotion))
+            } else {
+                WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                    .ignoresSafeArea(edges: ignoredEdges)
+                    .transition(KitMotion.page(reduce: reduceMotion))
             }
-            .id(screen)
-        } else {
-            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
-                .ignoresSafeArea(edges: ignoredEdges)
         }
+        .animation(KitMotion.animation(KitMotion.pageAnimation, reduce: reduceMotion), value: native.info?.role)
     }
 }
 
@@ -168,8 +175,24 @@ struct MirasToolbar: ToolbarContent {
             Menu {
                 if let refresh { Button { refresh() } label: { Label("تحديث", systemImage: "arrow.clockwise") } }
                 Button { openWeb() } label: { Label("افتح هذه الشاشة في الويب", systemImage: "safari") }
+                MirasLiveToggle()
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("المزيد من الخيارات")
+        }
+    }
+}
+
+/// Stops (or turns back on) the Live Activity on the Lock Screen and in the Dynamic Island. Off means off: it
+/// stays ended until the person turns it on here again.
+struct MirasLiveToggle: View {
+    @AppStorage("miras.liveActivity") private var live = true
+    var body: some View {
+        Button {
+            KitHaptics.select()
+            MirasCompanion.shared.setLive(!live)
+        } label: {
+            Label(live ? "إيقاف النشاط الحي على شاشة القفل" : "تشغيل النشاط الحي على شاشة القفل",
+                  systemImage: live ? "stop.circle" : "play.circle")
         }
     }
 }

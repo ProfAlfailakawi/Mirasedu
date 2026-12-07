@@ -58,6 +58,10 @@
 	</array>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>يُستخدم للوصول إلى الصور والملفات التي تختارها بنفسك لرفعها داخل التطبيق، ولا يُقرأ شيء آخر من مكتبتك.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.dralfailakawi.miras.browsing</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
