@@ -129,6 +129,8 @@ final class ShellModel: ObservableObject {
                                 primary: (d["primary"] as? Bool) ?? false)
         }
         applyTheme(dict["themePref"] as? String)
+        ShellContinuity.shared.pageChanged()
+        ShellNotifications.shared.installIfNeeded()
         let search = (dict["search"] as? Bool) ?? false
         if list.map(\.id) != destinations.map(\.id) || search != canSearch {
             DispatchQueue.main.async { UIMenuSystem.main.setNeedsRebuild() }
