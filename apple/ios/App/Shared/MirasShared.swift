@@ -46,11 +46,11 @@ enum MirasShared {
     static func writeBriefing(_ b: MirasBriefing) {
         let e = JSONEncoder(); e.dateEncodingStrategy = .secondsSince1970
         guard let data = try? e.encode(b) else { return }
-        let update: [String: Any] = [kSecValueData as String: data]
+        let update: [String: Any] = [kSecValueData as String: data, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         if SecItemUpdate(query() as CFDictionary, update as CFDictionary) == errSecItemNotFound {
             var add = query()
             add[kSecValueData as String] = data
-            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
             SecItemAdd(add as CFDictionary, nil)
         }
     }

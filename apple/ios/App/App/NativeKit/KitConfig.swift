@@ -25,6 +25,11 @@ struct KitConfig {
     var logoutPath = "/api/auth/logout"
     var sessionCookieName = "session_id"
 
+    /// The language of the kit's own words (errors, empty and loading states). The app sets it from the page's language;
+    /// Arabic until it says otherwise.
+    nonisolated(unsafe) static var english = false
+    static func say(_ ar: String, _ en: String) -> String { english ? en : ar }
+
     nonisolated(unsafe) static var current = KitConfig(
         appName: "App", baseURL: URL(string: "https://example.invalid")!,
         accentLight: "#2C5E4F", accentDark: "#5FA08A",

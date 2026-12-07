@@ -26,7 +26,7 @@ enum MirasConfig {
             surface: ("#FFFFFF", "#12121C"), surfaceRaised: ("#EDF1F8", "#1B1B29"),
             separator: ("#E6EAF2", "#262636"),
             textPrimary: ("#0B1020", "#F2F4FA"), textSecondary: ("#46506A", "#AFB6C9"),
-            success: ("#15803D", "#4ADE80"), warning: ("#B45309", "#FBBF24"),
+            success: ("#166534", "#4ADE80"), warning: ("#92400E", "#FBBF24"),
             danger: ("#B91C1C", "#F87171"), info: ("#1D4ED8", "#93C5FD"))
     }
 }

@@ -55,7 +55,7 @@ final class KitResource<T: Codable>: ObservableObject {
         } catch is CancellationError {
             return
         } catch {
-            if state.value == nil { state = .failed(.server(0, error.localizedDescription)) }
+            if state.value == nil { state = .failed(.server(0, nil)) }   // never the system raw wording: the fixed cause text is shown
         }
     }
 }
@@ -93,7 +93,7 @@ struct KitStaleBanner: View {
             Image(systemName: "wifi.slash").imageScale(.small)
             Text(line).font(.footnote).lineLimit(2)
             Spacer(minLength: 4)
-            Button("حدّث", action: retry).font(.footnote.weight(.semibold))
+            Button(KitConfig.say("حدّث", "Refresh"), action: retry).font(.footnote.weight(.semibold))
         }
         .foregroundStyle(KitTheme.warning)
         .padding(.horizontal, KitTheme.Space.l).padding(.vertical, 8)
@@ -101,10 +101,10 @@ struct KitStaleBanner: View {
         .accessibilityElement(children: .combine)
     }
     private var line: String {
-        let base = reason?.message ?? "آخر قراءة محفوظة"
+        let base = reason?.message ?? KitConfig.say("آخر قراءة محفوظة", "Last saved reading")
         guard let savedAt else { return base }
-        let f = RelativeDateTimeFormatter(); f.locale = Locale(identifier: "ar"); f.unitsStyle = .short
-        return "\(base) — قراءة \(f.localizedString(for: savedAt, relativeTo: Date()))"
+        let f = RelativeDateTimeFormatter(); f.locale = Locale(identifier: KitConfig.english ? "en" : "ar-u-nu-latn"); f.unitsStyle = .short
+        return "\(base) — " + KitConfig.say("قراءة ", "read ") + f.localizedString(for: savedAt, relativeTo: Date())
     }
 }
 
@@ -116,7 +116,12 @@ struct KitEmptyView: View {
     var action: (() -> Void)?
     var body: some View {
         VStack(spacing: KitTheme.Space.m) {
-            Image(systemName: symbol).font(.system(size: 38, weight: .light)).foregroundStyle(KitTheme.accent.opacity(0.8))
+            ZStack {
+                Circle().fill(KitTheme.accent.opacity(0.10)).frame(width: 84, height: 84)
+                Circle().strokeBorder(KitTheme.accent.opacity(0.22), lineWidth: 0.8).frame(width: 84, height: 84)
+                Image(systemName: symbol).font(.system(size: 34, weight: .light)).foregroundStyle(KitTheme.accent.opacity(0.9))
+            }
+            .accessibilityHidden(true)
             Text(title).font(KitTheme.headline()).multilineTextAlignment(.center)
             if let message { Text(message).font(.subheadline).foregroundStyle(KitTheme.textSecondary).multilineTextAlignment(.center) }
             if let actionTitle, let action {
@@ -125,6 +130,7 @@ struct KitEmptyView: View {
         }
         .frame(maxWidth: 360).padding(KitTheme.Space.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .kitReveal()
         .accessibilityElement(children: .combine)
     }
 }
@@ -142,8 +148,8 @@ struct KitErrorView: View {
             }
         }()
         KitEmptyView(symbol: symbol, title: error.message,
-                     message: error == .unauthorized ? "افتح الصفحة الرئيسية من الويب لتسجيل الدخول." : nil,
-                     actionTitle: error == .unauthorized ? nil : "أعد المحاولة", action: retry)
+                     message: error == .unauthorized ? KitConfig.say("افتح الصفحة الرئيسية من الويب لتسجيل الدخول.", "Open the home page on the web to sign in.") : nil,
+                     actionTitle: error == .unauthorized ? nil : KitConfig.say("أعد المحاولة", "Try again"), action: retry)
     }
 }
 
@@ -200,6 +206,6 @@ struct KitSkeletonList: View {
         .modifier(KitShimmer())
         .frame(maxHeight: .infinity, alignment: .top)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("جارٍ التحميل")
+        .accessibilityLabel(KitConfig.say("جارٍ التحميل", "Loading"))
     }
 }

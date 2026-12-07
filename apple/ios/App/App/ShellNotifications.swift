@@ -13,8 +13,8 @@ final class ShellNotifications: NSObject, UNUserNotificationCenterDelegate {
     static let openAction = "open"
     static let alertsAction = "alerts"
 
-    private weak var inner: UNUserNotificationCenterDelegate?
-    private var installed = false
+    // Read from the notification callbacks on whatever queue UserNotifications uses (a weak load is safe); written on the main actor only.
+    nonisolated(unsafe) private weak var inner: UNUserNotificationCenterDelegate?
 
     static func registerCategories() {
         let open = UNNotificationAction(identifier: openAction, title: "فتح", options: [.foreground])
@@ -29,19 +29,18 @@ final class ShellNotifications: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    /// Wraps Capacitor's router once it is the delegate. Idempotent; safe to call on every page message.
+    /// Wraps Capacitor's router once it is the delegate (and again if Capacitor installs a new one).
+    /// Idempotent; safe to call on every page message.
     func installIfNeeded() {
-        guard !installed else { return }
         let center = UNUserNotificationCenter.current()
         guard let current = center.delegate, current !== self else { return }
         inner = current
         center.delegate = self
-        installed = true
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        let target = MainActor.assumeIsolated { inner }
+        let target = inner
         if let target, target.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:willPresent:withCompletionHandler:))) {
             target.userNotificationCenter?(center, willPresent: notification, withCompletionHandler: completionHandler)
         } else {
@@ -60,7 +59,7 @@ final class ShellNotifications: NSObject, UNUserNotificationCenterDelegate {
             }
             return
         }
-        let target = MainActor.assumeIsolated { inner }
+        let target = inner
         if let target, target.responds(to: #selector(UNUserNotificationCenterDelegate.userNotificationCenter(_:didReceive:withCompletionHandler:))) {
             target.userNotificationCenter?(center, didReceive: response, withCompletionHandler: completionHandler)
         } else { completionHandler() }

@@ -491,7 +491,9 @@ enum MirasLink {
     /// The destination a person with this role may be sent to; nil when the role has no such screen.
     static func allowed(_ id: String, role: MirasRole) -> String? {
         let set = role == .student ? studentDestinations : teacherDestinations
-        return set.contains(id) ? id : nil
+        // A Spotlight result for one item is «<destination>#<item id>»: it opens the destination only.
+        let destination = id.split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false).first.map(String.init) ?? id
+        return set.contains(destination) ? destination : nil
     }
 }
 

@@ -220,6 +220,8 @@ final class MirasBriefingTests: XCTestCase {
         XCTAssertNil(MirasLink.destination(from: URL(string: "https://open/submissions")!))
         XCTAssertNil(MirasLink.allowed("submissions", role: .student)); XCTAssertEqual(MirasLink.allowed("quizzes", role: .student), "quizzes")
         XCTAssertNil(MirasLink.allowed("quizzes", role: .teacher))
+        XCTAssertEqual(MirasLink.allowed("quizzes#exam-7", role: .student), "quizzes", "a Spotlight result for one item opens its destination")
+        XCTAssertNil(MirasLink.allowed("secret#quizzes", role: .student))
     }
 }
 

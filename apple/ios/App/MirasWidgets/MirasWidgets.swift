@@ -84,9 +84,10 @@ struct MirasNextView: View {
     var body: some View {
         Group {
             switch family {
-            case .accessoryInline: inline
-            case .accessoryCircular: circular
-            case .accessoryRectangular: rectangular
+            // Lock-screen sizes can be read without unlocking: names and counts are redacted until the device is unlocked.
+            case .accessoryInline: inline.privacySensitive()
+            case .accessoryCircular: circular.privacySensitive()
+            case .accessoryRectangular: rectangular.privacySensitive()
             case .systemMedium: medium
             default: small
             }

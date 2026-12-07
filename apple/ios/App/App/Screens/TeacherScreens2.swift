@@ -76,7 +76,7 @@ struct TeacherQuestionsScreen: View {
     }
 
     private func approve(_ q: MRow) async {
-        if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("POST", "/api/teacher/question-bank/approve", json: ["questions": [q.body(["isApproved": true])]]) }) != nil {
+        if await mirasPerform($failure, guardKey: "question:\(q.s("id"))", { try await MirasNative.shared.api.sendIgnoringBody("POST", "/api/teacher/question-bank/approve", json: ["questions": [q.body(["isApproved": true])]]) }) != nil {
             await data.questionsLoad(force: true)
         }
     }
@@ -85,7 +85,7 @@ struct TeacherQuestionsScreen: View {
         confirm = MirasConfirm(title: "حذف السؤال؟", message: "سيُحذف السؤال من بنك الأسئلة نهائياً. الاختبارات التي استُخدم فيها تحتفظ بنسختها.", button: "احذف السؤال") {
             Task {
                 let id = q.s("id").addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? q.s("id")
-                if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("DELETE", "/api/teacher/question-bank/\(id)") }) != nil {
+                if await mirasPerform($failure, guardKey: "question:\(q.s("id"))", { try await MirasNative.shared.api.sendIgnoringBody("DELETE", "/api/teacher/question-bank/\(id)") }) != nil {
                     await data.questionsLoad(force: true)
                 }
             }
@@ -439,7 +439,7 @@ struct TeacherCodesScreen: View {
         }
     }
     private func post(_ action: String, _ body: [String: Any]) async {
-        if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("POST", "/api/teacher/join-codes/\(action)", json: body) }) != nil {
+        if await mirasPerform($failure, guardKey: "code:\(body["code"] as? String ?? body["oldCode"] as? String ?? action)", { try await MirasNative.shared.api.sendIgnoringBody("POST", "/api/teacher/join-codes/\(action)", json: body) }) != nil {
             await data.codesLoad(force: true)
             await data.workspaceLoad(force: true)
         }
