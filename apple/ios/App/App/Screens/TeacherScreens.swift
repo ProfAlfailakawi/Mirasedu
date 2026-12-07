@@ -268,7 +268,7 @@ struct TeacherCoursesScreen: View {
 
     private func toggle(_ s: MRow) async {
         let next = !s.b("isOpen")
-        if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("PUT", "/api/teacher/sections/\(MirasCourse.pathCode(s.s("code")))", json: ["isOpen": next]) }) != nil {
+        if await mirasPerform($failure, guardKey: "section:\(s.s("code"))", { try await MirasNative.shared.api.sendIgnoringBody("PUT", "/api/teacher/sections/\(MirasCourse.pathCode(s.s("code")))", json: ["isOpen": next]) }) != nil {
             await data.sectionsLoad(force: true)
         }
     }
@@ -283,7 +283,7 @@ struct TeacherCoursesScreen: View {
     private func ask(delete s: MRow) {
         confirm = MirasConfirm(title: "حذف المقرر؟", message: "سيُحذف «\(s.s("courseName"))» مع كشفه وأكوده، ويُزال من حسابات طلبته. لا يمكن التراجع.", button: "احذف المقرر") {
             Task {
-                if await mirasPerform($failure, { try await MirasNative.shared.api.sendIgnoringBody("DELETE", "/api/teacher/sections/\(MirasCourse.pathCode(s.s("code")))") }) != nil {
+                if await mirasPerform($failure, guardKey: "section:\(s.s("code"))", { try await MirasNative.shared.api.sendIgnoringBody("DELETE", "/api/teacher/sections/\(MirasCourse.pathCode(s.s("code")))") }) != nil {
                     await data.sectionsLoad(force: true); await data.workspaceLoad(force: true)
                 }
             }

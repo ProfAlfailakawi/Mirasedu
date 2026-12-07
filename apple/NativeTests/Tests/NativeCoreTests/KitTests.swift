@@ -1,4 +1,5 @@
 import XCTest
+import CryptoKit
 @testable import NativeKit
 
 // MARK: - Test doubles
@@ -204,6 +205,14 @@ final class KitAPITests: XCTestCase {
         XCTAssertEqual(url.absoluteString, "https://app.example.test/api/x?home=1&termId=5")
     }
 
+    func testPlusInAValueIsEscapedNotReadAsASpace() throws {
+        let (session, _) = makeSession()
+        let url = try session.api.url("/native/menu/search", query: ["q": "a+b & c=d #1"])
+        XCTAssertEqual(url.absoluteString, "https://app.example.test/native/menu/search?q=a%2Bb%20%26%20c%3Dd%20%231")
+        // Read back the way the page does (URLSearchParams: «+» is a space, «%2B» is a plus): the term survives.
+        XCTAssertEqual(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first?.value, "a+b & c=d #1")
+    }
+
     func testErrorClassification() {
         func c(_ s: Int, _ body: String = "") -> KitError { KitAPI.classify(status: s, body: Data(body.utf8), session: nil) }
         XCTAssertEqual(c(401), .unauthorized)
@@ -211,11 +220,24 @@ final class KitAPITests: XCTestCase {
         XCTAssertEqual(c(404), .notFound)
         XCTAssertEqual(c(409, #"{"error":"تغيّر","code":"stale-view"}"#), .conflict("تغيّر", code: "stale-view"))
         XCTAssertEqual(c(500, "not json"), .server(500, nil))
+        // A machine code is not a message for a person.
+        XCTAssertEqual(c(500, #"{"error":"NOT_JSON_500","code":"NATIVE_REQUEST_FAILED"}"#), .server(500, nil))
+        XCTAssertEqual(c(403, #"{"error":"NATIVE_REQUEST_NOT_ALLOWED"}"#), .forbidden(nil))
+        XCTAssertEqual(c(422, #"{"error":"سلتك فاضية","code":"EMPTY_CART"}"#), .server(422, "سلتك فاضية"))
         XCTAssertEqual(KitAPI.classify(URLError(.notConnectedToInternet)), .offline)
         XCTAssertEqual(KitAPI.classify(URLError(.timedOut)), .timeout)
         XCTAssertEqual(KitAPI.classify(URLError(.cancelled)), .cancelled)
         XCTAssertTrue(KitError.offline.isTransient); XCTAssertFalse(KitError.unauthorized.isTransient)
         XCTAssertFalse(KitError.offline.message.isEmpty)
+    }
+
+    func testKitWordsFollowThePageLanguage() {
+        defer { KitConfig.english = false }
+        KitConfig.english = false
+        XCTAssertEqual(KitError.offline.message, "لا يوجد اتصال بالإنترنت.")
+        KitConfig.english = true
+        XCTAssertEqual(KitError.offline.message, "No internet connection.")
+        XCTAssertEqual(KitError.forbidden("custom").message, "custom")
     }
 
     func testReadsRetryOnTransientFailure() async throws {
@@ -308,6 +330,35 @@ final class KitStoreTests: XCTestCase {
         XCTAssertEqual(store.load(String.self, key: "k")?.savedAt, when)
     }
 
+    private func cacheFiles(_ dir: URL) throws -> [URL] {
+        try FileManager.default.subpathsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".json") }.map { dir.appendingPathComponent($0) }
+    }
+
+    func testFilesAreSealedAtRestAndStillRoundTrip() throws {
+        let dir = tempDir()
+        let store = KitStore(namespace: "seal", directory: dir); store.identity = "a"
+        store.save(["phone": "99887766", "address": "قطعة 4"], key: "k")
+        let raw = try Data(contentsOf: try XCTUnwrap(cacheFiles(dir).first))
+        let text = String(decoding: raw, as: UTF8.self)
+        XCTAssertFalse(text.contains("99887766")); XCTAssertFalse(text.contains("قطعة")); XCTAssertFalse(text.contains("payload"))
+        XCTAssertEqual(store.load([String: String].self, key: "k")?.value["phone"], "99887766")
+    }
+
+    func testAnotherKeyCannotReadAndAPlainFileIsAMissThatGoes() throws {
+        let dir = tempDir()
+        let a = KitStore(namespace: "kp", directory: dir, keyProvider: { SymmetricKey(data: Data(repeating: 1, count: 32)) }); a.identity = "a"
+        a.save(7, key: "k")
+        let b = KitStore(namespace: "kp", directory: dir, keyProvider: { SymmetricKey(data: Data(repeating: 2, count: 32)) }); b.identity = "a"
+        XCTAssertNil(b.load(Int.self, key: "k"))
+        XCTAssertTrue(try cacheFiles(dir).isEmpty, "an unreadable file is removed")
+        // The plain JSON an older build wrote is never trusted.
+        a.save(8, key: "k")
+        let url = try XCTUnwrap(cacheFiles(dir).first)
+        try Data(#"{"savedAt":1700000000,"payload":8}"#.utf8).write(to: url)
+        XCTAssertNil(a.load(Int.self, key: "k"))
+        XCTAssertTrue(try cacheFiles(dir).isEmpty)
+    }
+
     func testCorruptFileIsAMissNotACrash() throws {
         let dir = tempDir()
         let store = KitStore(namespace: "c", directory: dir); store.identity = "a"
@@ -367,3 +418,4 @@ final class KitThemeTests: XCTestCase {
         XCTAssertEqual(KitThemeMode.light.title, "نهاري")
     }
 }
+

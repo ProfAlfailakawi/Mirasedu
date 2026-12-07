@@ -355,9 +355,22 @@ extension ActivityPhase {
     }
 }
 
+/// Writes that are running right now, by key.
+@MainActor
+enum MirasInFlight {
+    private static var keys = Set<String>()
+    static func begin(_ key: String) -> Bool { keys.insert(key).inserted }
+    static func end(_ key: String) { keys.remove(key) }
+}
+
 /// Run a write; show the server's own words on failure and hand the answer back on success.
 @MainActor
-func mirasPerform<T>(_ message: Binding<String?>, success: Binding<String?>? = nil, _ work: () async throws -> T) async -> T? {
+func mirasPerform<T>(_ message: Binding<String?>, success: Binding<String?>? = nil, guardKey: String? = nil, _ work: () async throws -> T) async -> T? {
+    // A second tap on the same write while it is still running is ignored (a double tap must not send it twice).
+    if let guardKey {
+        guard MirasInFlight.begin(guardKey) else { return nil }
+    }
+    defer { if let guardKey { MirasInFlight.end(guardKey) } }
     message.wrappedValue = nil
     do {
         let value = try await work()

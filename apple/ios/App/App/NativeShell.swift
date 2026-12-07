@@ -149,12 +149,12 @@ final class ShellModel: ObservableObject {
         }
     }
 
-    /// The page's theme choice (account menu): «فاتح» is the default, «تلقائي» follows the
+    /// The page's theme choice (account menu): «تلقائي» is the default and follows the
     /// device. The native bars follow it so they never disagree with the page. Under
     /// «تلقائي» the window stays unspecified, so the page's prefers-color-scheme keeps tracking.
     private var appliedThemePref = ""
     private func applyTheme(_ pref: String?) {
-        let p = pref ?? "light"
+        let p = pref ?? "auto"
         let style: UIUserInterfaceStyle = p == "dark" ? .dark : p == "auto" ? .unspecified : .light
         let windows = bridge.viewIfLoaded?.window?.windowScene?.windows ?? []
         guard p != appliedThemePref || windows.contains(where: { $0.overrideUserInterfaceStyle != style }) else { return }
@@ -280,8 +280,8 @@ enum ShellScript {
           active = dock.length ? (root.getAttribute('data-miras-teacher-tab') || null) : null;
           search = !!document.querySelector('button.miras-dock-search-btn');
         }
-        var themePref = 'light';
-        try { var tp = localStorage.getItem('miras_theme'); if (tp === 'dark' || tp === 'auto') themePref = tp; } catch (e) {}
+        var themePref = 'auto';
+        try { var tp = localStorage.getItem('miras_theme'); if (tp === 'dark' || tp === 'light' || tp === 'auto') themePref = tp; } catch (e) {}
         return { dock: dock, active: active, themePref: themePref, search: search, section: section };
       }
       var last = '', timer = 0;
@@ -515,6 +515,7 @@ enum ShellSymbols {
 struct ShellRoot: View {
     @ObservedObject var model: ShellModel
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var curtain = true
 
@@ -531,8 +532,8 @@ struct ShellRoot: View {
             }
             if curtain {
                 LaunchCurtain()
-                    .transition(.asymmetric(insertion: .identity,
-                                            removal: .opacity.combined(with: .scale(scale: 1.08))))
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .identity,
+                                                                     removal: .opacity.combined(with: .scale(scale: 1.08))))
                     .zIndex(1)
             }
         }
@@ -540,13 +541,13 @@ struct ShellRoot: View {
         .onAppear { lift(after: 15) }   // never hold the page hostage
         .tint(Color("ShellAccent"))
         .environment(\.layoutDirection, .rightToLeft)
-        .environment(\.locale, Locale(identifier: "ar"))
+        .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
     }
 
     private func lift(after delay: Double) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             guard curtain else { return }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.9)) { curtain = false }
+            withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.6, dampingFraction: 0.9)) { curtain = false }
         }
     }
 }
@@ -724,6 +725,7 @@ private struct GlassCircle: ViewModifier {
 /// iPad, Mac and Duo open: a sidebar with every destination.
 struct SplitShell: View {
     @ObservedObject var model: ShellModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var visibility: NavigationSplitViewVisibility = .all
     @State private var hingeSidebarWidth: CGFloat?
     @State private var width: CGFloat = 0
@@ -763,9 +765,9 @@ struct SplitShell: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .overlay(alignment: .bottom) {
                     if visibility == .detailOnly {
-                        SidebarButton { withAnimation(.easeInOut(duration: 0.25)) { visibility = .all } }
+                        SidebarButton { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .all } }
                             .padding(16)
-                            .transition(.scale.combined(with: .opacity))
+                            .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
                     }
                 }
         }
@@ -800,7 +802,7 @@ struct SplitShell: View {
         if id != ShellScript.accountID && id == model.active { return }
         selectionHaptic()
         model.openDestination(id)
-        if overlaysPage { withAnimation(.easeInOut(duration: 0.25)) { visibility = .detailOnly } }
+        if overlaysPage { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .detailOnly } }
     }
 }
 

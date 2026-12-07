@@ -115,7 +115,8 @@ final class MirasCompanion {
         var entries: [KitSpotlight.Entry] = Self.titles(role).map { id, title, _ in .init(id: id, title: "مِراس — " + title, detail: "افتح \(title)", keywords: [title]) }
         let target = role == .student ? "quizzes" : "home"
         for i in b.items {
-            entries.append(.init(id: i.kind == "project" && role == .student ? "projects" : target, title: i.title,
+            // One identifier per item (destination#item): entries of the same destination must not replace one another.
+            entries.append(.init(id: (i.kind == "project" && role == .student ? "projects" : target) + "#" + i.id, title: i.title,
                                  detail: [i.course, i.detail].filter { !$0.isEmpty }.joined(separator: " · "), keywords: [i.course]))
         }
         KitSpotlight.replace(domain: "miras", appName: "مِراس", entries: entries)
