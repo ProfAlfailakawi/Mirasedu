@@ -63,6 +63,8 @@ import { GradeDistribution, useSwipeBetweenStudents, type DeskScore } from "./sr
 import { motion, AnimatePresence } from "motion/react";
 import logoImg from "./src/assets/images/meras_logo_1781178543060.png";
 import LearningIntelligencePanel from "./src/features/learning-intelligence/LearningIntelligencePanel";
+import EncyclopediaEntry from "./src/features/encyclopedia/EncyclopediaEntry";
+import { EncyclopediaOffer, type EncyclopediaSection } from "./src/features/encyclopedia/TeacherEncyclopedia";
 import LoginRevealOverlay from "./src/components/LoginRevealOverlay";
 import MirasLoader from "./src/components/MirasLoader";
 import AccountDeletionRequestsAdmin from "./src/components/AccountDeletionRequests";
@@ -6250,6 +6252,7 @@ export default function App() {
   }, [solutionOpenForScrollWatch]);
   const [studentNavigatorFilter, setStudentNavigatorFilter] = useState<"all" | "submitted" | "missing">("all");
   const [sectionFormOpen, setSectionFormOpen] = useState(false);
+  const [encyclopediaSheet, setEncyclopediaSheet] = useState<{ section: EncyclopediaSection; mode: "offer" | "manage" } | null>(null);
   const sectionCourseNameInputRef = useRef<HTMLInputElement | null>(null);
   const [editingSectionCode, setEditingSectionCode] = useState<string | null>(
     null,
@@ -17384,7 +17387,14 @@ ${rows
           ? `تم تعديل المقرر (${savedCourseName}) بنجاح.`
           : `تم إضافة المقرر (${savedCourseName})، وتم تحويلك إلى شاشة الطلبة الخاصة به.`,
       );
-      if (!editingSectionCode) setTeacherTab("students");
+      if (!editingSectionCode) {
+        setTeacherTab("students");
+        // مقرر جديد: نعرض مرة واحدة إضافة مساق الموسوعة لطلبته.
+        setEncyclopediaSheet({
+          section: { code: savedCode, courseName: savedCourseName },
+          mode: "offer",
+        });
+      }
     } catch (e) {
       setErrorMsg("تعذر حفظ المقرر حالياً.");
     }
@@ -38248,6 +38258,14 @@ ${rows
                       </div>
                     </div>
 
+                    {/* مساق «موسوعة تكنولوجيا التعليم»: يظهر فقط إن فعّله أستاذ أحد مقررات الطالب */}
+                    {studentSession?.id && (
+                      <EncyclopediaEntry
+                        studentId={String(studentSession.id)}
+                        headers={() => jsonHeaders({ auth: "student" })}
+                      />
+                    )}
+
                     {/* Learning Intelligence hidden for now — may be re-enabled later */}
                     {false && (
                     <LearningIntelligencePanel
@@ -44647,6 +44665,15 @@ ${rows
                               <span>حذف</span>
                             </button>
                           </div>
+                          <button
+                            type="button"
+                            title="موسوعة تكنولوجيا التعليم"
+                            onClick={() => setEncyclopediaSheet({ section: sec as EncyclopediaSection, mode: "manage" })}
+                            className={`miras-btn-labeled-sm w-full border ${(sec as any).encyclopediaEnabled ? "border-indigo-200 bg-indigo-50 text-indigo-800" : "border-dashed border-slate-300 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-700"}`}
+                          >
+                            <BookOpen className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{(sec as any).encyclopediaEnabled ? "الموسوعة مفعّلة" : "أضف الموسوعة"}</span>
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -51218,6 +51245,15 @@ ${rows
           ready={loginRevealDataReady}
           trouble={loginRevealRole === "student" && (liveConnectionTrouble || isAppOffline)}
           onDone={() => setLoginRevealRole(null)}
+        />
+      )}
+      {encyclopediaSheet && (
+        <EncyclopediaOffer
+          section={encyclopediaSheet.section}
+          mode={encyclopediaSheet.mode}
+          headers={() => teacherHeaders() as Record<string, string>}
+          onDone={() => fetchSections()}
+          onClose={() => setEncyclopediaSheet(null)}
         />
       )}
     </div>
