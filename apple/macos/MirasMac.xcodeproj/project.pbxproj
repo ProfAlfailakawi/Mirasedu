@@ -1,0 +1,23 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 60; objects = {
+1D984B772A706E4BEAA42277 = {isa = PBXBuildFile; fileRef = CF4E21686B002B9A78219CB2; };
+C3A898D5EDA1057889AA54D0 = {isa = PBXBuildFile; fileRef = ABA7D56956D0323F92B8DE62; };
+CF4E21686B002B9A78219CB2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasMacApp.swift; sourceTree = "<group>"; };
+9B135F2808FBBE8D2240B18E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MirasMac.entitlements; sourceTree = "<group>"; };
+ABA7D56956D0323F92B8DE62 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+373E1AE39BBE83534B7D3A50 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MirasMac-Info.plist; sourceTree = "<group>"; };
+8A7426232297010D1B89F9F9 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MirasMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+EF521308047581AC95D2A188 = {isa = PBXGroup; children = (CF4E21686B002B9A78219CB2, 9B135F2808FBBE8D2240B18E, ABA7D56956D0323F92B8DE62, 373E1AE39BBE83534B7D3A50, 8861481870D2F132B5F1AB34, ); sourceTree = "<group>"; };
+8861481870D2F132B5F1AB34 = {isa = PBXGroup; name = Products; children = (8A7426232297010D1B89F9F9, ); sourceTree = "<group>"; };
+4C97A8F5997D2D338702A9DC = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (1D984B772A706E4BEAA42277, ); runOnlyForDeploymentPostprocessing = 0; };
+26077303D40F8A57A783FB1A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+AA819734593CBE696E797036 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C3A898D5EDA1057889AA54D0, ); runOnlyForDeploymentPostprocessing = 0; };
+96E59C81A03195AA3B000B64 = {isa = PBXNativeTarget; buildConfigurationList = ED2B723D49E174C0B3D22DAE; buildPhases = (4C97A8F5997D2D338702A9DC, 26077303D40F8A57A783FB1A, AA819734593CBE696E797036, ); buildRules = (); dependencies = (); name = MirasMac; productName = MirasMac; productReference = 8A7426232297010D1B89F9F9; productType = "com.apple.product-type.application"; };
+B955CF3171F20B55550D537D = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {96E59C81A03195AA3B000B64 = {CreatedOnToolsVersion = 27.0; }; }; }; buildConfigurationList = 79D9EBC9FCDD2BA5043A8912; compatibilityVersion = "Xcode 15.0"; developmentRegion = ar; hasScannedForEncodings = 0; knownRegions = (ar, en, Base, ); mainGroup = EF521308047581AC95D2A188; productRefGroup = 8861481870D2F132B5F1AB34; projectDirPath = ""; projectRoot = ""; targets = (96E59C81A03195AA3B000B64, ); };
+0B64A2808540D0841D2C1357 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+FB4E902C4F2838D57B6F7C1B = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+7260A9EEC93FA9E3163F682E = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MirasMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.9; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras; PRODUCT_NAME = MirasMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
+E5B4F151846F493C2B2EA1A1 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MirasMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.9; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras; PRODUCT_NAME = MirasMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
+79D9EBC9FCDD2BA5043A8912 = {isa = XCConfigurationList; buildConfigurations = (0B64A2808540D0841D2C1357, FB4E902C4F2838D57B6F7C1B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ED2B723D49E174C0B3D22DAE = {isa = XCConfigurationList; buildConfigurations = (7260A9EEC93FA9E3163F682E, E5B4F151846F493C2B2EA1A1, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+}; rootObject = B955CF3171F20B55550D537D; }
