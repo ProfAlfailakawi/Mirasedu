@@ -75,6 +75,8 @@ function ensurePdfjs(): Plugin {
 export default defineConfig(() => {
   return {
     plugins: [ensurePdfjs(), react(), tailwindcss(), buildStamp()],
+    // عامل البحث في متن الموسوعة يستورد محرّكه كسولاً، وهذا يتطلب عاملاً بصيغة ES.
+    worker: {format: 'es' as const},
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

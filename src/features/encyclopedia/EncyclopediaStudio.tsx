@@ -34,6 +34,7 @@ import {
   type MirasProgress,
   type ReviewStore,
 } from "./data";
+import { askBook, type BookHit } from "./book";
 import "./encyclopedia.css";
 
 type Moment = {
@@ -52,7 +53,7 @@ type Screen =
   | { k: "slides"; n: number; lecture: number; at?: number }
   | { k: "review"; hash: string; title: string; n?: number }
   | { k: "ar"; n: number }
-  | { k: "search" };
+  | { k: "search"; n?: number };
 
 export type EncyclopediaStudioProps = {
   studentId: string;
@@ -81,6 +82,14 @@ const I = {
   target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   redo: "M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4",
   expand: "M4 9V4h5M20 15v5h-5M20 9V4h-5M4 15v5h5",
+  book: "M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4M9 8h6M9 11h4",
+};
+
+/** «الفصل الثالث: الحاسوب التعليمي» ← «الحاسوب التعليمي». */
+const chapterOf = (section: string) => section.replace(/^[^:]*:\s*/u, "").trim();
+const unitForSection = (section: string) => {
+  const chapter = chapterOf(section);
+  return UNITS.find((item) => item.chapterTitle === chapter) || null;
 };
 
 /** منحنى ناعم يمرّ بكل المحطات (Catmull-Rom → Bézier). */
@@ -331,6 +340,7 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
   const back = useCallback(() => {
     setScreen((current) => {
       if (current.k === "home") { onClose(); return current; }
+      if (current.k === "search" && current.n) return { k: "unit", n: current.n };
       if (current.k === "unit" || current.k === "search") return { k: "home" };
       if (current.k === "review") return current.n ? { k: "unit", n: current.n } : { k: "home" };
       return { k: "unit", n: (current as any).n };
@@ -369,20 +379,40 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
   useEffect(() => {
     if (screen.k !== "search") return;
     const clean = query.trim();
-    if (clean.length < 2) { setMoments([]); setMomentsState("idle"); return; }
+    if (clean.length < 2 || (screen.k === "search" && screen.n)) { setMoments([]); setMomentsState("idle"); return; }
     const controller = new AbortController();
     setMomentsState("loading");
     const timer = window.setTimeout(() => {
       fetchMoments(clean, controller.signal).then((list) => { setMoments(list); setMomentsState("ready"); }).catch(() => { if (!controller.signal.aborted) { setMoments([]); setMomentsState("ready"); } });
     }, 450);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [fetchMoments, query, screen.k]);
+  }, [fetchMoments, query, screen]);
 
-  const slideHits = useMemo(() => (screen.k === "search" ? searchSlides(query) : []), [query, screen.k]);
+  /* ── البحث في نص الكتاب: عامل خلفي في جهاز الطالب على فهرس من GitHub Pages ── */
+  const scopeUnit = screen.k === "search" && screen.n ? UNITS.find((item) => item.n === screen.n) || null : null;
+  const scopeChapter = scopeUnit?.chapterTitle || "";
+  const [bookHits, setBookHits] = useState<BookHit[]>([]);
+  const [bookState, setBookState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  const [openHits, setOpenHits] = useState<Record<string, boolean>>({});
+  useEffect(() => {
+    if (screen.k !== "search") return;
+    const clean = query.trim();
+    if (clean.length < 2) { setBookHits([]); setBookState("idle"); return; }
+    let live = true;
+    setBookState("loading");
+    const timer = window.setTimeout(() => {
+      askBook(clean, { section: scopeChapter || undefined, limit: 8 })
+        .then((answer) => { if (live) { setBookHits(answer.hits); setBookState("ready"); } })
+        .catch(() => { if (live) { setBookHits([]); setBookState("error"); } });
+    }, 380);
+    return () => { live = false; window.clearTimeout(timer); };
+  }, [query, scopeChapter, screen.k]);
+
+  const slideHits = useMemo(() => (screen.k === "search" && !scopeChapter ? searchSlides(query) : []), [query, scopeChapter, screen.k]);
   const unitHits = useMemo(() => {
     const q = normalizeArabic(query);
-    return q.length < 2 ? [] : UNITS.filter((item) => normalizeArabic(item.title).includes(q));
-  }, [query]);
+    return q.length < 2 || scopeChapter ? [] : UNITS.filter((item) => normalizeArabic(item.title).includes(q));
+  }, [query, scopeChapter]);
 
   /* ── لحظات الشرح داخل شاشة المشاهدة ── */
   const [unitMoments, setUnitMoments] = useState<Moment[]>([]);
@@ -473,6 +503,7 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
           { key: "watch", label: "شاهد", hint: videos.length ? `${videos.length} مقطعاً` : "لحظات من الشرح", icon: I.play, on: true, go: () => setScreen({ k: "watch", n: unit.n }) },
           { key: "slides", label: "الشرائح", hint: `${slideCount} شريحة`, icon: I.slides, on: lectures.length > 0, go: () => firstLecture && setScreen({ k: "slides", n: unit.n, lecture: firstLecture.id }) },
           { key: "map", label: "الخريطة", hint: "الوحدة في نظرة", icon: I.map, on: !unit.bonus, go: () => setScreen({ k: "review", hash: `mind${unit.n}`, title: `خريطة: ${unit.title}`, n: unit.n }) },
+          { key: "ask", label: "اسأل الفصل", hint: "إجابات من نص الكتاب", icon: I.book, on: Boolean(unit.chapterTitle), go: () => { setQuery(""); setScreen({ k: "search", n: unit.n }); } },
           { key: "ar", label: "جرّب AR", hint: "الكتاب يتحرّك", icon: I.ar, on: true, go: () => setScreen({ k: "ar", n: unit.n }) },
           { key: "review", label: "اختبر نفسك", hint: doneUnit ? "راجعتها" : "بطاقات وأسئلة", icon: I.check, on: !unit.bonus, go: () => setScreen({ k: "review", hash: `u${unit.n}`, title: unit.title, n: unit.n }) },
         ].filter((tile) => tile.on);
@@ -578,9 +609,34 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
           <div className="ency-wrap">
             <label className="ency-search">
               <Icon d={I.search} size={22} />
-              <input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="اسأل الموسوعة: مصطلح، فكرة، جهاز…" enterKeyHint="search" autoComplete="off" />
+              <input autoFocus type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={scopeChapter ? "اسأل هذا الفصل بكلماتك…" : "اسأل الموسوعة بكلماتك: فكرة، مصطلح، سؤال…"} enterKeyHint="search" autoComplete="off" />
             </label>
-            {query.trim().length < 2 && <p className="ency-empty">يبحث في الشرائح وفي كلام الفيديوهات معاً.</p>}
+            {scopeUnit && (
+              <p className="ency-scope">
+                <span>داخل فصل «{scopeChapter}»</span>
+                <button type="button" onClick={() => setScreen({ k: "search" })}>كل الكتاب</button>
+              </p>
+            )}
+            {query.trim().length < 2 && <p className="ency-empty">{scopeChapter ? "إجابات من نص هذا الفصل في الكتاب، بصفحاتها." : "يبحث في نص الكتاب والشرائح وكلام الفيديوهات معاً."}</p>}
+            {bookHits.length > 0 && (
+              <section className="ency-sec"><h2>من الكتاب</h2>
+                <div className="ency-book-hits">
+                  {bookHits.map((hit) => {
+                    const target = scopeChapter ? null : unitForSection(hit.section);
+                    return (
+                      <article key={hit.id} className={`ency-book-hit${hit.kind === "concept" ? " is-concept" : ""}${target || scopeUnit ? "" : " is-plain"}${openHits[hit.id] ? " is-open" : ""}`} style={target ? { ["--u" as any]: target.color } : undefined}>
+                        {hit.kind === "concept" && <span className="ency-book-kind">محور في الكتاب</span>}
+                        <p onClick={() => setOpenHits((current) => ({ ...current, [hit.id]: !current[hit.id] }))}>{hit.text}</p>
+                        <footer>
+                          <span>ص {hit.page} · {chapterOf(hit.section)}</span>
+                          {target && <button type="button" onClick={() => openUnit(target.n)}>افتح المحطة<Icon d={I.back} size={15} /></button>}
+                        </footer>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
             {unitHits.length > 0 && (
               <section className="ency-sec"><h2>المحطات</h2>
                 <div className="ency-chips">{unitHits.map((item) => <button key={item.n} type="button" style={{ ["--u" as any]: item.color }} onClick={() => openUnit(item.n)}><b>{item.bonus ? "+" : item.n}</b>{item.title}</button>)}</div>
@@ -613,8 +669,9 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
                 </div>
               </section>
             )}
-            {query.trim().length >= 2 && momentsState === "ready" && !moments.length && !slideHits.length && !unitHits.length && <p className="ency-empty">لا توجد نتيجة مطابقة. جرّب كلمة أقصر.</p>}
-            {momentsState === "loading" && <p className="ency-empty">أبحث في كلام الفيديوهات…</p>}
+            {query.trim().length >= 2 && momentsState !== "loading" && bookState !== "loading" && !bookHits.length && !moments.length && !slideHits.length && !unitHits.length && <p className="ency-empty">لا توجد نتيجة مطابقة. جرّب كلمة أخرى أو صياغة أقصر.</p>}
+            {(momentsState === "loading" || bookState === "loading") && !bookHits.length && <p className="ency-empty">أبحث في الكتاب…</p>}
+            {bookState === "error" && <p className="ency-empty">تعذّر فتح فهرس الكتاب الآن. أعد المحاولة بعد لحظة.</p>}
           </div>
         </main>
       )}
