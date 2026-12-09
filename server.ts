@@ -24803,6 +24803,42 @@ app.get("/api/students/:id/encyclopedia/search", encyclopediaSearchRateLimit, as
   }
 });
 
+// تفعيل الموسوعة لمقرر: مسار خاص يغيّر حقلي الموسوعة فقط، ولا يمرّ بمسار تعديل
+// المقرر العام (رمزه واسمه وترحيل مراجعه). يطابق المقرر بالمكافئ كبقية مسارات
+// الأستاذ، لأن المطابقة الحرفية كانت ترفض مقررات قائمة بـ 404.
+const encyclopediaTeacherRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات كثيرة. أعد المحاولة بعد قليل." },
+});
+
+app.put("/api/teacher/encyclopedia/:code", encyclopediaTeacherRateLimit, (req, res) => {
+  setNoCache(res);
+  const teacherEmail = teacherEmailFromRequest(req);
+  const section = getTeacherOwnedEquivalentSections(String(req.params.code || "").trim(), teacherEmail)[0];
+  if (!section) return res.status(404).json({ error: "المقرر غير موجود في حسابك." });
+  const patch: any = {};
+  if (req.body?.enabled !== undefined) patch.encyclopediaEnabled = req.body.enabled === true;
+  if (req.body?.examDate !== undefined) {
+    const examDate = String(req.body.examDate || "").trim();
+    patch.encyclopediaExamDate = /^\d{4}-\d{2}-\d{2}$/.test(examDate) ? examDate : "";
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ error: "لا يوجد ما يُحفظ." });
+  dbInstance.updateSection(section.code, patch);
+  bumpLiveContentRevision();
+  const updated = activeSections().find((s: any) => s.code === section.code) || { ...section, ...patch };
+  return res.json({
+    success: true,
+    section: {
+      code: updated.code,
+      encyclopediaEnabled: updated.encyclopediaEnabled === true,
+      encyclopediaExamDate: updated.encyclopediaExamDate || "",
+    },
+  });
+});
+
 // لوحة الأستاذ: من فعّل المقرر وكم محطة أنجز — أرقام فقط، بلا إجابات الطالب.
 app.get("/api/teacher/encyclopedia/:code", (req, res) => {
   setNoCache(res);
