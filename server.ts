@@ -12502,35 +12502,26 @@ function isAdminEmail(email?: string): boolean {
   return MIRAS_ADMIN_EMAILS.has(String(email || "").trim().toLowerCase());
 }
 
-// فحص البريد بلا تعبير نمطي: الرمز يأتي من الرابط، والتعبيرات ذات التكرار
-// المتداخل قد تبطؤ تربيعياً على مدخلات طويلة متكررة (ReDoS).
-const EMAIL_LOCAL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789._%+-";
-const EMAIL_DOMAIN_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789.-";
-function isPlainEmail(value: string): boolean {
-  const v = String(value || "").toLowerCase();
-  const at = v.indexOf("@");
-  if (at < 1 || at !== v.lastIndexOf("@")) return false;
-  const local = v.slice(0, at);
-  const domain = v.slice(at + 1);
-  for (const ch of local) if (!EMAIL_LOCAL_CHARS.includes(ch)) return false;
-  for (const ch of domain) if (!EMAIL_DOMAIN_CHARS.includes(ch)) return false;
-  const dot = domain.lastIndexOf(".");
-  if (dot < 1) return false;
-  const tld = domain.slice(dot + 1);
-  if (tld.length < 2) return false;
-  for (const ch of tld) if (ch < "a" || ch > "z") return false;
-  return true;
-}
-
-function trimDashes(value: string): string {
-  let start = 0;
-  let end = value.length;
-  while (start < end && value[start] === "-") start++;
-  while (end > start && value[end - 1] === "-") end--;
-  return value.slice(start, end);
-}
-
 function extractEmailFromSectionCode(code?: string): string {
+  // فحص البريد بلا تعبير نمطي: الرمز قد يأتي من الرابط، والتعبيرات ذات التكرار
+  // المتداخل قد تبطؤ تربيعياً على مدخلات طويلة متكررة (ReDoS).
+  const EMAIL_LOCAL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789._%+-";
+  const EMAIL_DOMAIN_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789.-";
+  function isPlainEmail(value: string): boolean {
+    const v = String(value || "").toLowerCase();
+    const at = v.indexOf("@");
+    if (at < 1 || at !== v.lastIndexOf("@")) return false;
+    const local = v.slice(0, at);
+    const domain = v.slice(at + 1);
+    for (const ch of local) if (!EMAIL_LOCAL_CHARS.includes(ch)) return false;
+    for (const ch of domain) if (!EMAIL_DOMAIN_CHARS.includes(ch)) return false;
+    const dot = domain.lastIndexOf(".");
+    if (dot < 1) return false;
+    const tld = domain.slice(dot + 1);
+    if (tld.length < 2) return false;
+    for (const ch of tld) if (ch < "a" || ch > "z") return false;
+    return true;
+  }
   const raw = String(code || "").trim().toLowerCase();
   if (raw.indexOf("@") === -1) return "";
   // أكواد المقررات المربوطة بالمعلم تُخزَّن بصيغة "رقم-بريد" أو "بريد-رقم".
@@ -12583,6 +12574,13 @@ function sectionOwnerEmail(code?: string): string {
 }
 
 function sectionDisplayCode(code?: string): string {
+  function trimDashes(value: string): string {
+    let start = 0;
+    let end = value.length;
+    while (start < end && value[start] === "-") start++;
+    while (end > start && value[end - 1] === "-") end--;
+    return value.slice(start, end);
+  }
   const value = String(code || "").trim();
   if (!value) return "";
   const upper = value.toUpperCase();
