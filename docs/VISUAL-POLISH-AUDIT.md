@@ -1,7 +1,7 @@
 # VISUAL-POLISH-AUDIT
 
 Visual-layer only. No logic, routes, handlers, ids, aria names or data changed.
-Rules followed: `docs/DESIGN.md` (single indigo brand colour, colour only for status, lucide at 1.75, labelled primary buttons, 44px touch, reduced-motion via `MotionConfig`). The repo has no `guard-*` scripts; the only guards are `verify:pwa` and `verify:demo-entry`, both run in `npm run build` and both pass.
+Rules followed: `DESIGN.md` (single indigo brand colour, colour only for status, lucide at 1.75, labelled primary buttons, 44px touch, reduced-motion via `MotionConfig`). The repo has no `guard-*` scripts; the only guards are `verify:pwa` and `verify:demo-entry`, both run in `npm run build` and both pass.
 
 Method: source read of every UI file, plus Playwright screenshots (Chromium, 390px and 1280px) of the production build served locally in demo mode (`/api/demo/enter`, teacher and student sessions). The demo-entry button is hidden in the UI (`MIRAS_DEMO_ENTRY_VISIBLE = false`), so the demo session was seeded through the same API calls `enterDemo` makes.
 
