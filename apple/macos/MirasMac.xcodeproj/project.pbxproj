@@ -8,6 +8,7 @@
 
 
 /* Begin PBXBuildFile section */
+		7A0BA4A8141E5AA0E96DF4BE /* MacMenuBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C070F81917995020F8B4C8E5 /* MacMenuBar.swift */; };
 		057DCCDE83BCF49342F0B899 /* MirasMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */; };
 		401EAD918F720350D9230824 /* MacShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B9D83690AF11542A316CE5 /* MacShell.swift */; };
 		C53DDD9F5C230FAC4A5A62DD /* MacWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */; };
@@ -37,6 +38,7 @@
 
 /* Begin PBXFileReference section */
 		FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasMacApp.swift; sourceTree = "<group>"; };
+		C070F81917995020F8B4C8E5 /* MacMenuBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBar.swift; sourceTree = "<group>"; };
 		28B9D83690AF11542A316CE5 /* MacShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacShell.swift; sourceTree = "<group>"; };
 		A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWeb.swift; sourceTree = "<group>"; };
 		D2986A944B56AD6FD2EDF8D9 /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
@@ -81,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */,
+				C070F81917995020F8B4C8E5 /* MacMenuBar.swift */,
 				28B9D83690AF11542A316CE5 /* MacShell.swift */,
 				A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */,
 				D2986A944B56AD6FD2EDF8D9 /* MacViews.swift */,
@@ -235,6 +238,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				057DCCDE83BCF49342F0B899 /* MirasMacApp.swift in Sources */,
+				7A0BA4A8141E5AA0E96DF4BE /* MacMenuBar.swift in Sources */,
 				401EAD918F720350D9230824 /* MacShell.swift in Sources */,
 				C53DDD9F5C230FAC4A5A62DD /* MacWeb.swift in Sources */,
 				8D3A16303FAA2AE025815FA5 /* MacViews.swift in Sources */,

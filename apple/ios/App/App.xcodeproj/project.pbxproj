@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0422527872479687944438AF /* MirasControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6060712E2C6BFAD4EA126D /* MirasControl.swift */; };
+		53F176EC3B965BA42E4A055B /* MirasControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D6060712E2C6BFAD4EA126D /* MirasControl.swift */; };
+		17689516DF08D0379974F214 /* MirasExamControlWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E13DF349E416A753AD4B059 /* MirasExamControlWidget.swift */; };
 		18AAFB30D8CAE81B36461693 /* MirasJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DEB25A6DDD6B74F5D504BAD /* MirasJSON.swift */; };
 		199948381591B6D62012F3DE /* KitMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94ACC52F4CAB44228AE55D7B /* KitMotion.swift */; };
 		1CBCF6EA11FCCCBC13D2DB13 /* StudentScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA2B8DF2C5067831525E8AC /* StudentScreens.swift */; };
@@ -80,6 +83,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7D6060712E2C6BFAD4EA126D /* MirasControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasControl.swift; sourceTree = "<group>"; };
+		9E13DF349E416A753AD4B059 /* MirasExamControlWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasExamControlWidget.swift; sourceTree = "<group>"; };
 		010009D30CC4EA6A0F217336 /* MirasShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasShared.swift; sourceTree = "<group>"; };
 		02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkWatcher.swift; sourceTree = "<group>"; };
 		0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBanner.swift; sourceTree = "<group>"; };
@@ -213,6 +218,7 @@
 			isa = PBXGroup;
 			children = (
 				71EBFB733192AD5DE6D25C71 /* MirasExamWidget.swift */,
+				9E13DF349E416A753AD4B059 /* MirasExamControlWidget.swift */,
 				1344A77F43947D9C980B05FE /* MirasWidgets.swift */,
 				DAC77A71329A2014F74C9E2E /* Info.plist */,
 				CF0B12376221FF99BAC739D3 /* MirasWidgets.entitlements */,
@@ -265,6 +271,7 @@
 			isa = PBXGroup;
 			children = (
 				010009D30CC4EA6A0F217336 /* MirasShared.swift */,
+				7D6060712E2C6BFAD4EA126D /* MirasControl.swift */,
 			);
 			name = Shared;
 			path = Shared;
@@ -415,6 +422,7 @@
 				EE6119A41C64EEA9D24D8523 /* MirasLogic.swift in Sources */,
 				1F28517246978D3C9ADC8C57 /* MirasCompanion.swift in Sources */,
 				FDD49921DAD3E69729D91F8C /* MirasShared.swift in Sources */,
+				0422527872479687944438AF /* MirasControl.swift in Sources */,
 				D52B3DE3D660CD77E8A3D3D8 /* KitContinuity.swift in Sources */,
 				0DB4ED3BCBB48C42ECAC2446 /* ShellContinuity.swift in Sources */,
 				3F9707C327D7A8A12A59F665 /* ShellNotifications.swift in Sources */,
@@ -429,6 +437,8 @@
 				C830E69829A6A35EA7DA638E /* MirasShortcuts.swift in Sources */,
 				96E41F6417E08EBB097334BF /* MirasWidgets.swift in Sources */,
 				3BD11FEAA3FE5BDADD3B6D6F /* MirasShared.swift in Sources */,
+				53F176EC3B965BA42E4A055B /* MirasControl.swift in Sources */,
+				17689516DF08D0379974F214 /* MirasExamControlWidget.swift in Sources */,
 				B16A6080DB90B3BB0C13FD69 /* MirasJSON.swift in Sources */,
 				6216B4574CE28BD80EF33E18 /* MirasLogic.swift in Sources */,
 			);
@@ -637,6 +647,7 @@
 		CC2F4B91D755793291870D1A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MIRAS_WIDGETS_EXTENSION";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = MirasWidgets/MirasWidgets.entitlements;
@@ -665,6 +676,7 @@
 		CFB9B531ADAF7373D6EEFA91 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) MIRAS_WIDGETS_EXTENSION";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = MirasWidgets/MirasWidgets.entitlements;

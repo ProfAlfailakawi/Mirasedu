@@ -21,8 +21,10 @@ struct MirasMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var delegate
     @ObservedObject private var model: ShellModel
     @ObservedObject private var engine: MacWebEngine
+    @AppStorage(MirasMacApp.menuBarKey) private var showsMenuBar = true
 
     static let bundleID = "com.dralfailakawi.miras"
+    static let menuBarKey = "miras.menuBarStatus"
 
     init() {
         MirasConfig.install()
@@ -56,6 +58,14 @@ struct MirasMacApp: App {
                 .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
                 .tint(KitTheme.accent)
         }
+
+        // «مِراس الآن»: the next or running activity with its countdown, while the app is open.
+        MenuBarExtra(isInserted: $showsMenuBar) {
+            MacMenuBarStatus(model: model)
+        } label: {
+            MacMenuBarLabel()
+        }
+        .menuBarExtraStyle(.window)
     }
 }
 
@@ -128,6 +138,7 @@ struct MacCommands: Commands {
 struct MacSettings: View {
     @ObservedObject var model: ShellModel
     @ObservedObject var engine: MacWebEngine
+    @AppStorage(MirasMacApp.menuBarKey) private var showsMenuBar = true
 
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -154,6 +165,11 @@ struct MacSettings: View {
                     Button { engine.zoomIn() } label: { Image(systemName: "plus") }.accessibilityLabel("تكبير")
                     Button("إعادة") { engine.zoomReset() }.disabled(engine.zoom == 1)
                 }
+            }
+            Section {
+                Toggle("إظهار «مِراس الآن» في شريط القوائم", isOn: $showsMenuBar)
+                Text("النشاط الجاري أو التالي وعدّاده التنازلي، من آخر قراءة لشاشاتك في هذه النافذة.")
+                    .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Section {
                 LabeledContent("الإصدار", value: version)

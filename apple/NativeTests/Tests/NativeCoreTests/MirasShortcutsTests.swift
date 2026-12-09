@@ -103,4 +103,33 @@ final class MirasShortcutsTests: XCTestCase {
         XCTAssertEqual(teacher.map(\.id), ["home#exam:9", "sections#course:S1"])
         XCTAssertEqual(teacher.last?.detail, "مقرر")
     }
+
+    // MARK: Control Center
+
+    func testExamControlSendsTheTeacherToTheMonitorAndTheStudentToTheNextExam() {
+        let b = briefing([item("exam:late", start: 7200, end: 9000), item("exam:soon", start: 600, end: 4200)])
+        XCTAssertEqual(MirasExamControl.destination(b, role: .teacher, at: now), "home")
+        XCTAssertEqual(MirasExamControl.destination(b, role: .admin, at: now), "home")
+        XCTAssertEqual(MirasExamControl.destination(b, role: .student, at: now), "quizzes#exam:soon")
+        XCTAssertEqual(MirasLink.allowed(MirasExamControl.destination(b, role: .student, at: now), role: .student), "quizzes")
+        XCTAssertEqual(MirasExamControl.destination(nil, role: .student, at: now), "quizzes")
+        XCTAssertEqual(MirasExamControl.destination(b, role: .student, at: now.addingTimeInterval(10_000)), "quizzes")
+    }
+
+    func testExamControlLabelFollowsTheStoredRole() {
+        XCTAssertTrue(MirasExamControl.isTeacher(briefing([], role: "teacher")))
+        XCTAssertFalse(MirasExamControl.isTeacher(briefing([])))
+        XCTAssertFalse(MirasExamControl.isTeacher(nil))
+        XCTAssertEqual(MirasExamControl.title(isTeacher: true), "مراقبة الاختبار")
+        XCTAssertEqual(MirasExamControl.title(isTeacher: false), "اختباري القادم")
+    }
+
+    func testLiveHideCoversOnlyTheHiddenItem() {
+        let a = item("exam:a", start: 0, end: 600), b = item("exam:b", start: 700, end: 900)
+        let stored = MirasLiveHide.key(title: a.title, end: a.end!)
+        XCTAssertTrue(MirasLiveHide.isHidden(a, stored: stored))
+        XCTAssertFalse(MirasLiveHide.isHidden(b, stored: stored))
+        XCTAssertFalse(MirasLiveHide.isHidden(a, stored: nil))
+        XCTAssertFalse(MirasLiveHide.isHidden(item("p", "project", start: nil, end: nil), stored: stored))
+    }
 }

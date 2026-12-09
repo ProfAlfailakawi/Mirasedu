@@ -156,3 +156,30 @@ enum MirasSpotlightPlan {
         return out
     }
 }
+
+/// The Control Center control («مراقبة الاختبار» / «اختباري القادم»): one button whose target follows the
+/// signed-in role. A teacher lands on the exam monitor (the teacher home, where open exams are followed);
+/// a student lands on the exams screen at their next exam. It only opens a screen: it never starts an exam.
+enum MirasExamControl {
+    static func destination(_ b: MirasBriefing?, role: MirasRole, at date: Date) -> String {
+        guard role == .student else { return MirasShortcutScreen.exams.destination(for: role) }
+        guard let next = MirasNext.exam(b, at: date) else { return MirasShortcutScreen.exams.destination(for: .student) }
+        return MirasNext.destination(for: next.item, role: .student) + "#" + next.item.id
+    }
+
+    /// The label the control shows: the stored reading's role, else the student wording.
+    static func isTeacher(_ b: MirasBriefing?) -> Bool { b?.role == "teacher" }
+    static func title(isTeacher: Bool) -> String { isTeacher ? "مراقبة الاختبار" : "اختباري القادم" }
+    static func symbol(isTeacher: Bool) -> String { isTeacher ? "eye" : "hourglass" }
+}
+
+/// «إخفاء» on the Live Activity: the person hides the activity for *this* exam or project only; the next one
+/// still shows. The key is the item's title and end, the same fields the activity itself carries.
+enum MirasLiveHide {
+    static let defaultsKey = "miras.liveHidden"
+    static func key(title: String, end: Date) -> String { "\(title)|\(Int(end.timeIntervalSince1970))" }
+    static func isHidden(_ item: MirasBriefing.Item, stored: String?) -> Bool {
+        guard let stored, let end = item.end else { return false }
+        return stored == key(title: item.title, end: end)
+    }
+}

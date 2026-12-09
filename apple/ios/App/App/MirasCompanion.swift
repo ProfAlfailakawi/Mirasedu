@@ -49,6 +49,7 @@ final class MirasCompanion {
         WidgetCenter.shared.reloadAllTimelines()
         KitSpotlight.clear(domain: "miras")
         MirasIntentsSupport.refreshShortcutParameters()
+        MirasControls.reload()
         endLive()
         if !keepShortcuts { UIApplication.shared.shortcutItems = [] }
     }
@@ -60,6 +61,7 @@ final class MirasCompanion {
         let changed = MirasShared.readBriefing().map { $0.courses != briefing.courses || $0.items != briefing.items } ?? true
         MirasShared.writeBriefing(briefing)
         WidgetCenter.shared.reloadAllTimelines()
+        MirasControls.reload()
         indexSpotlight(briefing, role: me.role)
         // Shortcuts and Siri learn the person's own courses and upcoming items as parameter values.
         if changed { MirasIntentsSupport.refreshShortcutParameters() }
@@ -96,6 +98,14 @@ final class MirasCompanion {
         ShellModel.shared.whenSignedIn {
             guard let role = MirasNative.shared.info?.role else { return }
             _ = self.open(destination: screen.destination(for: role))
+        }
+    }
+
+    /// The Control Center control: a teacher's exam monitor, or a student's next exam. Opens a screen only.
+    func openExamControl() {
+        ShellModel.shared.whenSignedIn {
+            guard let role = MirasNative.shared.info?.role else { return }
+            _ = self.open(destination: MirasExamControl.destination(MirasShared.readBriefing(), role: role, at: Date()))
         }
     }
 
@@ -162,6 +172,8 @@ final class MirasCompanion {
             return e > now && s <= now.addingTimeInterval(3600)
         }
         guard let item = soon, let end = item.end else { endLive(); return }
+        // The person pressed «إخفاء» on this one: it stays hidden until the next exam or project.
+        if MirasLiveHide.isHidden(item, stored: UserDefaults.standard.string(forKey: MirasLiveHide.defaultsKey)) { endLive(); return }
         let state = MirasLiveAttributes.ContentState(title: item.title, course: item.course, kind: item.kind, detail: item.detail, start: item.start, end: end)
         let content = ActivityContent(state: state, staleDate: end)
         let all = Activity<MirasLiveAttributes>.activities
@@ -184,6 +196,15 @@ final class MirasCompanion {
     func endLive() {
         guard #available(iOS 16.2, *) else { return }
         for a in Activity<MirasLiveAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
+    }
+
+    /// The Live Activity's «إخفاء» button (HideMirasLiveActivityIntent).
+    func hideLiveForNow() {
+        guard #available(iOS 16.2, *) else { return }
+        if let state = Activity<MirasLiveAttributes>.activities.first(where: { $0.activityState == .active })?.content.state {
+            UserDefaults.standard.set(MirasLiveHide.key(title: state.title, end: state.end), forKey: MirasLiveHide.defaultsKey)
+        }
+        endLive()
     }
     #else
     private func syncLive(_ b: MirasBriefing, now: Date = Date()) {}
