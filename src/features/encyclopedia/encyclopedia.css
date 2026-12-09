@@ -141,6 +141,22 @@
 .ency-moment-text { font-size: 14px; line-height: 1.75; color: var(--soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .ency-empty { color: var(--soft); text-align: center; padding: 40px 0; }
 
+/* ── من الكتاب: مقاطع موثّقة من المتن بصفحاتها، بلون محطتها ── */
+.ency-scope { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; font-size: 14px; color: var(--soft); }
+.ency .ency-scope button { min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 14px; font-weight: 700; color: var(--ink); }
+.ency-book-hits { display: grid; gap: 12px; }
+.ency-book-hit { display: grid; gap: 10px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--line); border-inline-start: 4px solid var(--u); background: var(--card); animation: ency-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.ency-book-hit.is-concept { background: color-mix(in srgb, var(--u) 10%, var(--card)); }
+.ency-book-kind { justify-self: start; padding: 2px 12px; border-radius: 99px; background: color-mix(in srgb, var(--u) 24%, transparent); font: 700 13px/1.9 Alexandria, sans-serif; }
+.ency-book-hit.is-plain { border-inline-start-color: color-mix(in srgb, var(--soft) 45%, transparent); }
+.ency-book-hit.is-plain .ency-book-kind { background: color-mix(in srgb, var(--soft) 18%, transparent); }
+.ency-book-hit p { font-size: 15px; line-height: 1.95; color: var(--ink); cursor: pointer; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.ency-book-hit.is-open p { -webkit-line-clamp: unset; display: block; }
+.ency-book-hit footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; font-size: 13px; color: var(--soft); }
+.ency .ency-book-hit footer button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.ency-book-hit footer button svg { transform: scaleX(-1); }
+.ency .ency-book-hit footer button:hover { text-decoration: underline; text-decoration-color: var(--u); text-underline-offset: 5px; }
+
 /* ── سينما الشرائح ── */
 .ency-cinema { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #08070c; color: #f1ede4; animation: ency-in 0.35s both; }
 .ency-cinema-bar { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); }
