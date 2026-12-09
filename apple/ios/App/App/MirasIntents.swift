@@ -102,8 +102,9 @@ struct OpenMirasCourseIntent: AppIntent {
     static let description: IntentDescription? = IntentDescription("يفتح قائمة مقرراتك في مِراس.")
     static let openAppWhenRun = true
 
+    /// Optional: a Shortcuts tile with no course opens the course list itself.
     @Parameter(title: "المقرر")
-    var course: MirasCourseEntity
+    var course: MirasCourseEntity?
 
     static var parameterSummary: some ParameterSummary { Summary("افتح \(\.$course)") }
 
@@ -111,11 +112,12 @@ struct OpenMirasCourseIntent: AppIntent {
     init(course: MirasCourseEntity) { self.course = course }
 
     func perform() async throws -> some IntentResult {
-        let code = course.id
+        let code = course?.id
         await MainActor.run {
             guard let role = MirasNative.shared.info?.role ?? MirasIntentsSupport.role(of: MirasIntentsSupport.briefing()) else {
                 _ = MirasCompanion.shared.open(destination: "overview"); return
             }
+            guard let code else { MirasCompanion.shared.open(screen: .courses); return }
             _ = MirasCompanion.shared.open(destination: MirasShortcutScreen.courseDestination(code: code, role: role))
         }
         return .result()
@@ -157,15 +159,20 @@ struct OpenMirasActivityIntent: AppIntent {
     static let description: IntentDescription? = IntentDescription("يفتح شاشة الاختبارات أو المشاريع في مِراس. لا يبدأ الاختبار بنفسه.")
     static let openAppWhenRun = true
 
+    /// Optional: a Shortcuts tile with no activity opens the nearest one ahead (or the exams screen).
     @Parameter(title: "النشاط")
-    var activity: MirasActivityEntity
+    var activity: MirasActivityEntity?
 
     static var parameterSummary: some ParameterSummary { Summary("افتح \(\.$activity)") }
 
     init() {}
 
     func perform() async throws -> some IntentResult {
-        let item = MirasBriefing.Item(id: activity.id, kind: activity.kind, title: activity.title, course: activity.course, start: nil, end: nil, detail: "")
+        guard let chosen = activity ?? MirasActivityEntity.all().first else {
+            await MainActor.run { MirasCompanion.shared.open(screen: .exams) }
+            return .result()
+        }
+        let item = MirasBriefing.Item(id: chosen.id, kind: chosen.kind, title: chosen.title, course: chosen.course, start: nil, end: nil, detail: "")
         await MainActor.run {
             let role = MirasNative.shared.info?.role ?? MirasIntentsSupport.role(of: MirasIntentsSupport.briefing()) ?? .student
             _ = MirasCompanion.shared.open(destination: MirasNext.destination(for: item, role: role) + "#" + item.id)
@@ -238,28 +245,29 @@ struct MirasNextExamCard: View {
     }
 }
 
-// MARK: Shortcuts (Arabic first, English too)
+// MARK: Shortcuts
+//
+// The phrases here are the development-language (English) keys; their Arabic forms live in
+// ar.lproj/AppShortcuts.strings (keys must match these exactly, `${param}` included).
 
 struct MirasAppShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: MirasNextExamIntent(), phrases: [
-            "امتحاني القادم في \(.applicationName)",
-            "متى امتحاني القادم في \(.applicationName)",
             "My next exam in \(.applicationName)",
+            "When is my next exam in \(.applicationName)",
         ], shortTitle: "امتحاني القادم", systemImageName: "hourglass")
         AppShortcut(intent: OpenMirasScreenIntent(), phrases: [
-            "افتح \(\.$screen) في \(.applicationName)",
-            "اعرض \(\.$screen) في \(.applicationName)",
             "Open \(\.$screen) in \(.applicationName)",
-            "افتح \(.applicationName)",
+            "Show \(\.$screen) in \(.applicationName)",
+            "Open \(.applicationName)",
         ], shortTitle: "افتح شاشة", systemImageName: "square.grid.2x2")
         AppShortcut(intent: OpenMirasCourseIntent(), phrases: [
-            "افتح مقرر \(\.$course) في \(.applicationName)",
             "Open course \(\.$course) in \(.applicationName)",
+            "My courses in \(.applicationName)",
         ], shortTitle: "مقرراتي", systemImageName: "book.closed")
         AppShortcut(intent: OpenMirasActivityIntent(), phrases: [
-            "افتح \(\.$activity) في \(.applicationName)",
-            "Open \(\.$activity) in \(.applicationName)",
+            "Open activity \(\.$activity) in \(.applicationName)",
+            "My exams and projects in \(.applicationName)",
         ], shortTitle: "اختباراتي ومشاريعي", systemImageName: "checklist")
     }
     static let shortcutTileColor: ShortcutTileColor = .purple
