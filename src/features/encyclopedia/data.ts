@@ -8,7 +8,9 @@ export const ENCYCLOPEDIA_TITLE = "موسوعة تكنولوجيا التعلي�
 export const ENCYCLOPEDIA_AUTHORS = "د. أحمد الفيلكاوي · د. عبدالعزيز العنزي";
 // صور الشرائح تُنشر مع الموقع (public/encyclopedia/slides). المقاطع أثقل من أن
 // تُحفظ في المستودع، فتبقى في حاوية مِراس الخاصة ويبثّها الخادم برمز وسائط.
-export const ENCYCLOPEDIA_SLIDES = "/encyclopedia/slides";
+// صور الشرائح على GitHub Pages (مستودع ProfAlfailakawi/miras-encyclopedia) لأنها
+// مجانية بلا فوترة؛ Firebase Hosting يُدفع فيه ما يتجاوز حصة النقل المجانية.
+export const ENCYCLOPEDIA_SLIDES = "https://profalfailakawi.github.io/miras-encyclopedia/slides";
 export const ENCYCLOPEDIA_REVIEW_URL = "/encyclopedia/review/index.html";
 export const ENCYCLOPEDIA_LIVING_URL = "https://dr-alfailakawi.com/living/";
 
