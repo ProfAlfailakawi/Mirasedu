@@ -34,7 +34,7 @@ import {
   type MirasProgress,
   type ReviewStore,
 } from "./data";
-import { askBook, type BookHit } from "./book";
+import { askBook, warmBookSearch, type BookHit } from "./book";
 import "./encyclopedia.css";
 
 type Moment = {
@@ -334,7 +334,9 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
       link.id = "ency-fonts"; link.rel = "stylesheet"; link.href = "/encyclopedia/review/fonts.css";
       document.head.appendChild(link);
     }
-    return () => { document.body.style.overflow = previous; };
+    // تسخين البحث في نص الكتاب بعد أن تستقر الشاشة، كي يكون أول سؤال فورياً.
+    const warm = window.setTimeout(warmBookSearch, 1200);
+    return () => { document.body.style.overflow = previous; window.clearTimeout(warm); };
   }, []);
 
   const back = useCallback(() => {
@@ -404,7 +406,7 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
       askBook(clean, { section: scopeChapter || undefined, limit: 8 })
         .then((answer) => { if (live) { setBookHits(answer.hits); setBookState("ready"); } })
         .catch(() => { if (live) { setBookHits([]); setBookState("error"); } });
-    }, 380);
+    }, 120);
     return () => { live = false; window.clearTimeout(timer); };
   }, [query, scopeChapter, screen.k]);
 

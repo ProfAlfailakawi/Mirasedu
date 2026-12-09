@@ -19,10 +19,11 @@ const pending = new Map<number, { resolve: (answer: BookAnswer) => void; reject:
 function getWorker() {
   if (!worker) {
     worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: "ency-book-search" });
-    worker.onmessage = (event: MessageEvent<{ id: number; error?: string } & BookAnswer>) => {
+    worker.onmessage = (event: MessageEvent<{ id: number; error?: string; stale?: boolean } & BookAnswer>) => {
       const entry = pending.get(event.data.id);
       if (!entry) return;
       pending.delete(event.data.id);
+      if (event.data.stale) return; // حلّ محلّه سؤال أحدث؛ الواجهة تنتظر ذاك.
       if (event.data.error) entry.reject(new Error(event.data.error));
       else entry.resolve({ hits: event.data.hits, understanding: event.data.understanding });
     };
@@ -34,6 +35,15 @@ function getWorker() {
     };
   }
   return worker;
+}
+
+/** يُستدعى عند فتح الموسوعة: يجلب الفهرس ويسخّن المحرّك في الخلفية قبل أول سؤال. */
+export function warmBookSearch() {
+  try {
+    getWorker().postMessage({ id: 0, query: "", url: ENCYCLOPEDIA_BOOK_INDEX_URL, warm: true });
+  } catch {
+    /* بيئة بلا عوامل خلفية: يبقى التحميل عند أول بحث. */
+  }
 }
 
 export function askBook(query: string, options: { section?: string; limit?: number } = {}): Promise<BookAnswer> {
