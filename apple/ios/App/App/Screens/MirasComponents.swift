@@ -69,10 +69,15 @@ struct MirasHost<Content: View>: View {
     @State private var showWeb = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Room kept under the page for «الشاشة الأصلية» while the page is in front: the pill sits in it
+    /// and never over the page, so it cannot hide a primary button (iPhone Duo closed hid «ابدأ الاختبار»).
+    static var pillRoom: CGFloat { 62 }
+
     var body: some View {
         ZStack {
             WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
-                .ignoresSafeArea(edges: ignoredEdges)
+                .ignoresSafeArea(edges: showWeb ? ignoredEdges.subtracting(.bottom) : ignoredEdges)
+                .padding(.bottom, showWeb ? Self.pillRoom : 0)
                 .accessibilityHidden(!showWeb)
                 .allowsHitTesting(showWeb)
             if !showWeb {
@@ -81,6 +86,7 @@ struct MirasHost<Content: View>: View {
                     .transition(KitMotion.page(reduce: reduceMotion))
             }
         }
+        .background(KitTheme.background.ignoresSafeArea())
         .preference(key: MirasWebInFrontKey.self, value: showWeb)
         .overlay(alignment: .bottomLeading) {
             if showWeb {
@@ -93,7 +99,8 @@ struct MirasHost<Content: View>: View {
                 }
                 .buttonStyle(KitPress())
                 .foregroundStyle(KitTheme.accent)
-                .padding(14)
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // stays inside pillRoom at any text size
+                .padding(.horizontal, 14).padding(.bottom, 10)
                 .transition(.scale.combined(with: .opacity))
             }
         }
