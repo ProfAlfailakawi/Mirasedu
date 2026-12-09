@@ -49,10 +49,17 @@ enum MirasScreen: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Web-first (owner, Dec 9 2026: «كل الويب جميل … التطبيقات تلوث بصري»). Every content screen shows
+    /// Miras's own web page inside the native chrome (tab bar, Duo rail, widgets, Siri, Live Activities),
+    /// because each web page has more features and a calmer design than its native twin. A screen returns
+    /// here only when it is proven, side by side, more beautiful than its web page and equal in features.
+    static let nativeScreens: Set<MirasScreen> = []
+
     /// The native screen for a destination, only for the role that owns it. Anything else stays web.
     static func screen(for id: String?, role: MirasRole?) -> MirasScreen? {
         guard let id, let role else { return nil }
-        return allCases.first { $0.destination == id && $0.forStudent == (role == .student) }
+        guard !nativeScreens.isEmpty else { return nil }
+        return nativeScreens.first { $0.destination == id && $0.forStudent == (role == .student) }
     }
 }
 

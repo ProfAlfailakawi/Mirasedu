@@ -1,0 +1,256 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   مِراس — طبقة «الإبهار» (Dec 9 2026). آخر طبقة تُحمَّل؛ عرضٌ فقط، لا منطق.
+   ١) الترويسة سطران: العنوان والاسم كاملين في سطر، والأيقونات في سطر تحته (طلب المالك).
+   ٢) شاشة الدخول: الصفحة تتمرّر لا البطاقة (لا صندوق داخل صندوق)، فلا يُقصّ منتقي المظهر ولا أسفل البطاقة.
+   ٣) الرسالة العائمة داخل العرض الآمن دائماً (الدوو المغلق كان يدفعها خارج الحافة اليسرى).
+   ٤) التوقيع «ورقة الحبر»: مسطرة تدريج يُخطّ عليها حبرٌ نيلي واحد تحت بطاقة الدخول.
+   المحدِّدات ثقيلة عمداً (#root + ١٢ :not) لتغلب طبقات الدوو السابقة دون تعديلها.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ١) ترويسة المعلم المختصرة (الجوال، الدوو بكل وضعياته حتى 920px) ── */
+@media (max-width: 920px) {
+  html[data-theme] body #root .miras-mobile-teacher-zero-header:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0.5rem !important;
+    padding: 0.6rem 0.75rem !important;
+    grid-template-columns: none !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    column-gap: 0.65rem !important;
+    row-gap: 0.1rem !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    order: -1 !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.15 !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: auto !important;
+    align-self: center !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+    line-height: 1.4 !important;
+    font-size: 0.8rem !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-actions-row:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important; /* RTL: الحافة الأمامية = اليمين */
+    justify-self: stretch !important;
+    gap: 0.5rem !important;
+    overflow: visible !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    margin: 0 !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-action-btn:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex: 0 0 auto !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 44px !important;
+  }
+}
+
+/* ── ١-ب) ترويسة الطالب: الاسم والحساب كاملين في سطر، والأيقونات في سطر تحته ── */
+html[data-theme] body #root .meras-topbar .miras-student-name:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere !important;
+}
+@media (max-width: 920px) {
+  html[data-theme] body #root .meras-topbar .miras-student-header-stack:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 0.5rem !important;
+  }
+  html[data-theme] body #root .meras-topbar .miras-student-identity:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    width: 100% !important;
+    max-width: none !important;
+    flex: none !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    column-gap: 0.6rem !important;
+    row-gap: 0.15rem !important;
+  }
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    order: -1 !important;
+    width: auto !important;
+    max-width: 100% !important;
+    flex: 0 1 auto !important;
+  }
+  html[data-theme] body #root .meras-topbar .miras-student-actions-row:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    width: 100% !important;
+    max-width: none !important;
+    flex: none !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 0.5rem !important;
+  }
+  html[data-theme] body #root .meras-topbar .miras-student-actions-row > div:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+  }
+}
+
+/* ── ٢) شاشة الدخول: الصفحة هي التي تتمرّر ── */
+html[data-theme] body #root .meras-auth-shell:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-theme] body #root .meras-auth-shell .meras-auth-card:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  max-height: none !important;
+  height: auto !important;
+  overflow: clip !important;
+  flex-shrink: 0 !important;
+  justify-content: flex-start !important;
+}
+
+/* ── ٣) الرسالة العائمة داخل العرض الآمن ── */
+html body .miras-floating-toast:not(#t1):not(#t2) {
+  left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+  right: max(0.75rem, env(safe-area-inset-right, 0px), var(--duo-widget-inset, 0px)) !important;
+  width: auto !important;
+  max-width: 30rem !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+html body .miras-floating-toast > span:nth-of-type(2):not(#t1):not(#t2) {
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* ── ٤) التوقيع «ورقة الحبر»: مسطرة تدريج وخطّ حبر واحد يمتدّ عليها ── */
+.miras-ink-ruler { display: none; }
+html[data-theme] body #root .meras-auth-shell .miras-ink-ruler:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  inset-inline: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 12dvh);
+  width: min(17rem, 64vw);
+  height: 14px;
+  margin: 0 auto;
+  pointer-events: none;
+  /* التدريج: شرطة كل 8px، وشرطة أطول كل 40px — كمسطرة ورقة الامتحان */
+  background:
+    repeating-linear-gradient(to left, var(--miras-brand-line) 0 1px, transparent 1px 40px) bottom / 100% 10px no-repeat,
+    repeating-linear-gradient(to left, var(--miras-brand-line) 0 1px, transparent 1px 8px) bottom / 100% 5px no-repeat,
+    linear-gradient(var(--miras-brand-line), var(--miras-brand-line)) bottom / 100% 1px no-repeat;
+  opacity: 0.9;
+}
+html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 38%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to left, var(--miras-brand), color-mix(in srgb, var(--miras-brand) 55%, transparent));
+  transform-origin: right center;
+  animation: miras-ink-stroke 1100ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 260ms both;
+}
+html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16)::after {
+  /* قطرة الحبر في طرف الخط، تجفّ (تخفت) بعد الكتابة */
+  content: "";
+  position: absolute;
+  inset-inline-end: -3px;
+  top: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--miras-brand);
+  animation: miras-ink-dry 1800ms ease-out 1300ms both;
+}
+@keyframes miras-ink-stroke {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes miras-ink-dry {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.35; transform: scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16),
+  html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16)::after { animation: none !important; }
+}
+/* تظهر فقط حيث يبقى أسفل الشاشة فارغاً تحت البطاقة؛ لا تلامس البطاقة على الشاشات القصيرة */
+@media (max-height: 759px) {
+  html[data-theme] body #root .meras-auth-shell .miras-ink-ruler:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) { display: none; }
+}
+
+/* ── ٤-ب) خطّ الحبر تحت عنوان كل شاشة: الهوية نفسها في الدخول والمعلّم والطالب ──
+   خلفيةٌ لا عنصرٌ زائف (الطبقات السابقة تستعمل ::before/::after)، تُخطّ مرّة عند الظهور. */
+html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16),
+html[data-theme] body #root .meras-topbar .miras-student-name:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+  padding-bottom: 5px !important;
+  background-image: linear-gradient(to left, var(--miras-brand), color-mix(in srgb, var(--miras-brand) 40%, transparent)) !important;
+  background-repeat: no-repeat !important;
+  background-position: right bottom !important;
+  background-size: 1.75rem 2px !important;
+  animation: miras-ink-title 900ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 120ms both;
+}
+@keyframes miras-ink-title {
+  from { background-size: 0 2px; }
+  to { background-size: 1.75rem 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16),
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) { animation: none !important; }
+}
+/* سطرٌ واحد تحت المسطرة: معنى الاسم نفسه (مِراس = المِران)، بلون النص الثالث */
+html[data-theme] body #root .meras-auth-shell .miras-ink-ruler:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16)::after {
+  content: "بالمِران يأتي الإتقان";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 10px);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--miras-ink-3);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
