@@ -147,6 +147,9 @@
 
 .miras-acct-list { display: grid; gap: 2px; padding: 8px 0 0; }
 .miras-acct-list--end { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--miras-line-soft); }
+.miras-acct-legal { display: flex; justify-content: center; gap: 8px; padding: 10px 0 2px; font-size: 12px; color: var(--miras-ink-3); }
+.miras-acct-legal a { color: var(--miras-ink-3); text-decoration: none; padding: 4px 2px; }
+.miras-acct-legal a:hover, .miras-acct-legal a:focus-visible { color: var(--miras-brand-ink); text-decoration: underline; }
 .miras-acct-item {
   display: flex !important;
   align-items: center;

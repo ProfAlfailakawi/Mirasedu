@@ -184,13 +184,11 @@ struct MirasToolbar: ToolbarContent {
                 #endif
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("المزيد من الخيارات")
-        }
-#if canImport(UIKit) // Duo rail: the shell that defines these buttons is iPhone/iPad only
-        ShellRailSpacer()
-        ToolbarItemGroup(placement: .primaryAction) {
+            // One capsule, in الجدول's order: options, search, alerts (iPhone Duo closed: at the top of the side bar).
+            #if canImport(UIKit) // the shell that defines these buttons is iPhone/iPad only
             ShellRailButtons()
+            #endif
         }
-#endif
     }
 }
 
@@ -474,17 +472,6 @@ extension View {
         #else
         environment(\.layoutDirection, .rightToLeft)
             .frame(minWidth: 460, idealWidth: 520, maxWidth: 640, minHeight: 420, idealHeight: 560, maxHeight: 760)
-        #endif
-    }
-}
-
-enum MirasClipboard {
-    static func copy(_ text: String) {
-        #if canImport(UIKit)
-        UIPasteboard.general.string = text
-        #elseif canImport(AppKit)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
         #endif
     }
 }

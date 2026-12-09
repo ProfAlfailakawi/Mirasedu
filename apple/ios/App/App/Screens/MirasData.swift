@@ -146,13 +146,10 @@ final class TeacherData: ObservableObject {
 
     let workspace = KitResource<MirasWorkspace>()
     let sections = KitResource<MRows>()
-    let questions = KitResource<MRows>()
     let submissions = KitResource<MRows>()
-    let codes = KitResource<MRows>()
 
     private var native: MirasNative { MirasNative.shared }
     var me: MirasSessionInfo? { native.info?.role.isTeacher == true ? native.info : nil }
-    var isAdmin: Bool { native.info?.role == .admin }
     var email: String { me?.email ?? "" }
 
     func loadAll(force: Bool = false) async {
@@ -173,22 +170,10 @@ final class TeacherData: ObservableObject {
             try await native.api.get("/api/teacher/sections")
         }
     }
-    func questionsLoad(force: Bool = false) async {
-        guard me != nil else { return }
-        await questions.load(key: "teacher-questions", store: native.store, force: force) { [native] in
-            try await native.api.get("/api/teacher/question-bank")
-        }
-    }
     func submissionsLoad(force: Bool = false) async {
         guard me != nil else { return }
         await submissions.load(key: "teacher-submissions", store: native.store, force: force) { [native] in
             try await native.api.get("/api/teacher/submissions")
-        }
-    }
-    func codesLoad(force: Bool = false) async {
-        guard me != nil else { return }
-        await codes.load(key: "teacher-codes", store: native.store, force: force) { [native] in
-            try await native.api.get("/api/teacher/join-codes")
         }
     }
 

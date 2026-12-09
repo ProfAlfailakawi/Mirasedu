@@ -8438,6 +8438,15 @@ export default function App() {
         !!params.get("seb_token") ||
         /SafeExamBrowser|SEB/i.test(navigator.userAgent);
       if (isSeb) return false;
+      // رابط تفعيل أو استعادة كلمة مرور أو موافقة دخول (ومنها روابط التطبيق على iPhone):
+      // الشخص في منتصف مهمة، فلا ننتظر شاشة الإقلاع.
+      if (
+        params.get("miras_code") ||
+        params.get("joinCode") ||
+        params.get("resetToken") ||
+        String(window.location.hash || "").startsWith("#miras-public-login=")
+      )
+        return false;
       return !window.sessionStorage.getItem("miras_splash_seen");
     } catch {
       return true;
@@ -11366,9 +11375,14 @@ export default function App() {
     // ⚠️ توقيت مقصود — لا يُختصر (مرجع الذوق المعتمد). يجب أن يبقى متوافقاً مع
     // ‎delay-[3300ms] duration-500‎ في className الخاص بـ‎.miras-splash‎ أدناه،
     // ومع ‎miras-splash-land 3.4s‎ في index.css.
+    // مع «تقليل الحركة» لا تتحرّك الشاشة أصلاً (index.css)، فلا معنى لانتظار الحركة كاملة.
+    let reduceMotion = false;
+    try {
+      reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {}
     const splashTimer = setTimeout(() => {
       setShowSplash(false);
-    }, 3900);
+    }, reduceMotion ? 700 : 3900);
 
     return () => {
       window.removeEventListener("storage", handleStorage);
@@ -34662,7 +34676,11 @@ ${rows
         </div>
       </div>
       {showSplash && (
-        <div className="miras-splash fixed inset-0 z-[100] flex flex-col items-center justify-center animate-out fade-out duration-500 delay-[3300ms] fill-mode-forwards">
+        <div
+          className="miras-splash fixed inset-0 z-[100] flex flex-col items-center justify-center animate-out fade-out duration-500 delay-[3300ms] fill-mode-forwards"
+          // لمسة واحدة تتخطّى شاشة الإقلاع؛ مدّتها الأصلية كما هي لمن ينتظر.
+          onClick={() => setShowSplash(false)}
+        >
           <div className="relative flex flex-col items-center">
             <MirasMarkDrawn className="miras-splash-mark h-24 w-24 sm:h-28 sm:w-28" />
             <div className="miras-splash-reveal mt-7 flex flex-col items-center">

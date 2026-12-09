@@ -235,6 +235,16 @@ export default function AccountMenu({
               {items.length > 0 && <div className="miras-acct-list">{items.map(renderItem)}</div>}
 
               {logout && <div className="miras-acct-list miras-acct-list--end">{renderItem({ ...logout, tone: "danger" })}</div>}
+
+              <nav className="miras-acct-legal" aria-label="الصفحات القانونية">
+                <a href="/privacy-policy.html" target="_blank" rel="noopener">
+                  سياسة الخصوصية
+                </a>
+                <span aria-hidden="true">·</span>
+                <a href="/terms.html" target="_blank" rel="noopener">
+                  شروط الاستخدام
+                </a>
+              </nav>
             </div>
           </div>,
           document.body,

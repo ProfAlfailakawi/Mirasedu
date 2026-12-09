@@ -1,0 +1,25 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["55V8UB9X3H.com.dralfailakawi.miras"],
+        "components": [
+          { "/": "*", "?": { "seb": "*" }, "exclude": true, "comment": "Safe Exam Browser links stay in the browser" },
+          { "/": "*", "?": { "miras_seb": "*" }, "exclude": true },
+          { "/": "*", "?": { "seb_token": "*" }, "exclude": true },
+          { "/": "*", "?": { "seb_pass": "*" }, "exclude": true },
+          { "/": "/api/*", "exclude": true },
+          { "/": "/seb/*", "exclude": true },
+          { "/": "/", "?": { "miras_code": "?*" }, "comment": "activation and join-code links (QR, starter cards)" },
+          { "/": "/", "?": { "joinCode": "?*" }, "comment": "older join-code links" },
+          { "/": "/", "?": { "resetToken": "?*" }, "comment": "password reset link" },
+          { "/": "/", "#": "miras-public-login=*", "comment": "approve a sign-in on a shared device" },
+          { "/": "/", "comment": "the site's front page" }
+        ]
+      }
+    ]
+  },
+  "webcredentials": {
+    "apps": ["55V8UB9X3H.com.dralfailakawi.miras"]
+  }
+}
