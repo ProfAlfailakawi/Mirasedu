@@ -37048,6 +37048,12 @@ ${rows
                   try {
                     const raw = localStorage.getItem("miras_student_session");
                     const parsed = raw ? JSON.parse(raw) : null;
+                    // الجلسة المحفوظة باقية أثناء قفل البصمة: لا تُفتح من هنا بلا بصمة.
+                    if (parsed?.id && sessionNeedsPasskeyUnlock("student", parsed)) {
+                      setPasskeyUnlockRequired(true);
+                      setCurrentView("signup");
+                      return;
+                    }
                     if (parsed?.id && parsed?.authToken) {
                       setStudentSession(parsed);
                       if (Array.isArray(parsed.enrollments))

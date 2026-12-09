@@ -68,3 +68,16 @@ test("App.tsx wires the save effects through the lock-aware helper", async () =>
   assert.match(logout, /localStorage\.removeItem\("miras_student_session"\)/);
   assert.match(logout, /localStorage\.removeItem\("miras_teacher_session"\)/);
 });
+
+test("the student «retry restore» button routes a locked session to Face ID instead of opening it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
+  const start = src.indexOf('{currentView === "student_workspace" && !studentSession && (');
+  assert.ok(start > 0);
+  const block = src.slice(start, src.indexOf("إعادة المحاولة", start));
+  const guard = block.indexOf('sessionNeedsPasskeyUnlock("student", parsed)');
+  const restore = block.indexOf("setStudentSession(parsed)");
+  assert.ok(guard > 0, "زر الاستعادة يفتح الجلسة المقفلة بلا بصمة");
+  assert.ok(guard < restore, "فحص القفل يجب أن يسبق فتح الجلسة");
+  assert.match(block.slice(guard, restore), /setPasskeyUnlockRequired\(true\)[\s\S]*setCurrentView\("signup"\)[\s\S]*return;/);
+});
