@@ -12502,6 +12502,34 @@ function isAdminEmail(email?: string): boolean {
   return MIRAS_ADMIN_EMAILS.has(String(email || "").trim().toLowerCase());
 }
 
+// فحص البريد بلا تعبير نمطي: الرمز يأتي من الرابط، والتعبيرات ذات التكرار
+// المتداخل قد تبطؤ تربيعياً على مدخلات طويلة متكررة (ReDoS).
+const EMAIL_LOCAL_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789._%+-";
+const EMAIL_DOMAIN_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789.-";
+function isPlainEmail(value: string): boolean {
+  const v = String(value || "").toLowerCase();
+  const at = v.indexOf("@");
+  if (at < 1 || at !== v.lastIndexOf("@")) return false;
+  const local = v.slice(0, at);
+  const domain = v.slice(at + 1);
+  for (const ch of local) if (!EMAIL_LOCAL_CHARS.includes(ch)) return false;
+  for (const ch of domain) if (!EMAIL_DOMAIN_CHARS.includes(ch)) return false;
+  const dot = domain.lastIndexOf(".");
+  if (dot < 1) return false;
+  const tld = domain.slice(dot + 1);
+  if (tld.length < 2) return false;
+  for (const ch of tld) if (ch < "a" || ch > "z") return false;
+  return true;
+}
+
+function trimDashes(value: string): string {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "-") start++;
+  while (end > start && value[end - 1] === "-") end--;
+  return value.slice(start, end);
+}
+
 function extractEmailFromSectionCode(code?: string): string {
   const raw = String(code || "").trim().toLowerCase();
   if (raw.indexOf("@") === -1) return "";
@@ -12511,20 +12539,26 @@ function extractEmailFromSectionCode(code?: string): string {
   // عمليات تطبيع الكود والمطابقة. لذا نقسّم على الشرطات ونأخذ الجزء الذي يكوّن
   // بريداً صالحاً بمفرده (الحالة الشائعة لبُرد المؤسسة بلا شرطات داخلية)، مع
   // دعم البُرد ذات الشرطات الداخلية عبر دمج الأجزاء من أول جزء يحوي '@'.
-  const emailRe = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
   const parts = raw.split("-").map((p) => p.trim()).filter(Boolean);
-  const exact = parts.find((p) => emailRe.test(p));
+  const exact = parts.find((p) => isPlainEmail(p));
   if (exact) return exact;
   const atIdx = parts.findIndex((p) => p.includes("@"));
   if (atIdx !== -1) {
     for (let end = parts.length; end > atIdx; end--) {
       const candidate = parts.slice(atIdx, end).join("-");
-      if (emailRe.test(candidate)) return candidate;
+      if (isPlainEmail(candidate)) return candidate;
     }
     return parts.slice(atIdx).join("-");
   }
-  const loose = raw.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i);
-  return loose ? loose[0] : "";
+  // التقاط فضفاض: أوسع مقطع حول '@' من محارف البريد المسموحة.
+  const at = raw.indexOf("@");
+  let from = at;
+  while (from > 0 && EMAIL_LOCAL_CHARS.includes(raw[from - 1])) from--;
+  let to = at + 1;
+  while (to < raw.length && EMAIL_DOMAIN_CHARS.includes(raw[to])) to++;
+  let loose = raw.slice(from, to);
+  while (loose && !isPlainEmail(loose) && loose.length > at - from + 1) loose = loose.slice(0, -1);
+  return isPlainEmail(loose) ? loose : "";
 }
 
 function sectionOwnerEmail(code?: string): string {
@@ -12560,11 +12594,10 @@ function sectionDisplayCode(code?: string): string {
   // embedded owner email.
   const embeddedEmail = extractEmailFromSectionCode(value);
   if (embeddedEmail) {
-    const cleaned = value
-      .replace(new RegExp(embeddedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), "")
-      .replace(/^-+|-+$/g, "")
-      .replace(/--+/g, "-")
-      .trim();
+    const lower = value.toLowerCase();
+    const idx = lower.indexOf(embeddedEmail.toLowerCase());
+    const withoutEmail = idx === -1 ? value : value.slice(0, idx) + value.slice(idx + embeddedEmail.length);
+    const cleaned = trimDashes(withoutEmail.split("-").filter((part, i, all) => part || i === 0 || i === all.length - 1).join("-")).trim();
     if (cleaned) return cleaned.toUpperCase();
   }
   return upper;
