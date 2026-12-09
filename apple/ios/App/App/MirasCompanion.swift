@@ -48,6 +48,7 @@ final class MirasCompanion {
         MirasShared.clear()
         WidgetCenter.shared.reloadAllTimelines()
         KitSpotlight.clear(domain: "miras")
+        MirasIntentsSupport.refreshShortcutParameters()
         endLive()
         if !keepShortcuts { UIApplication.shared.shortcutItems = [] }
     }
@@ -56,9 +57,12 @@ final class MirasCompanion {
 
     func update(_ briefing: MirasBriefing) {
         guard let me = MirasNative.shared.info, briefing.account == me.identity else { return }
+        let changed = MirasShared.readBriefing().map { $0.courses != briefing.courses || $0.items != briefing.items } ?? true
         MirasShared.writeBriefing(briefing)
         WidgetCenter.shared.reloadAllTimelines()
         indexSpotlight(briefing, role: me.role)
+        // Shortcuts and Siri learn the person's own courses and upcoming items as parameter values.
+        if changed { MirasIntentsSupport.refreshShortcutParameters() }
         syncLive(briefing)
     }
 
@@ -87,6 +91,14 @@ final class MirasCompanion {
         return true
     }
 
+    /// A screen asked for by Siri or the Shortcuts app («افتح اختباراتي»): the signed-in role picks its own screen.
+    func open(screen: MirasShortcutScreen) {
+        ShellModel.shared.whenSignedIn {
+            guard let role = MirasNative.shared.info?.role else { return }
+            _ = self.open(destination: screen.destination(for: role))
+        }
+    }
+
     func handle(shortcut item: UIApplicationShortcutItem) -> Bool {
         guard item.type.hasPrefix("miras.open."), let id = item.userInfo?["id"] as? String else { return false }
         return open(destination: id)
@@ -112,13 +124,9 @@ final class MirasCompanion {
     // MARK: Spotlight
 
     private func indexSpotlight(_ b: MirasBriefing, role: MirasRole) {
-        var entries: [KitSpotlight.Entry] = Self.titles(role).map { id, title, _ in .init(id: id, title: "مِراس — " + title, detail: "افتح \(title)", keywords: [title]) }
-        let target = role == .student ? "quizzes" : "home"
-        for i in b.items {
-            // One identifier per item (destination#item): entries of the same destination must not replace one another.
-            entries.append(.init(id: (i.kind == "project" && role == .student ? "projects" : target) + "#" + i.id, title: i.title,
-                                 detail: [i.course, i.detail].filter { !$0.isEmpty }.joined(separator: " · "), keywords: [i.course]))
-        }
+        let screens = Self.titles(role).map { (id: $0.0, title: $0.1) }
+        let entries = MirasSpotlightPlan.entries(b, role: role, screens: screens)
+            .map { KitSpotlight.Entry(id: $0.id, title: $0.title, detail: $0.detail, keywords: $0.keywords) }
         KitSpotlight.replace(domain: "miras", appName: "مِراس", entries: entries)
     }
 

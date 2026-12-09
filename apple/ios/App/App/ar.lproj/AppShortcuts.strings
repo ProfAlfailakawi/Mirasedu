@@ -1,0 +1,10 @@
+/* Siri and Shortcuts phrases in Arabic (MirasAppShortcuts in MirasIntents.swift). Keys = the English phrases. */
+"My next exam in ${applicationName}" = "امتحاني القادم في ${applicationName}";
+"When is my next exam in ${applicationName}" = "متى امتحاني القادم في ${applicationName}";
+"Open ${screen} in ${applicationName}" = "افتح ${screen} في ${applicationName}";
+"Show ${screen} in ${applicationName}" = "اعرض ${screen} في ${applicationName}";
+"Open ${applicationName}" = "افتح ${applicationName}";
+"Open course ${course} in ${applicationName}" = "افتح مقرر ${course} في ${applicationName}";
+"My courses in ${applicationName}" = "مقرراتي في ${applicationName}";
+"Open activity ${activity} in ${applicationName}" = "افتح النشاط ${activity} في ${applicationName}";
+"My exams and projects in ${applicationName}" = "اختباراتي ومشاريعي في ${applicationName}";
