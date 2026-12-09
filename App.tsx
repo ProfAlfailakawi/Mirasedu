@@ -398,6 +398,7 @@ import {
   Info,
   Hash,
 } from "lucide-react";
+import { hapticError, hapticSuccess } from "./src/shared/nativeHaptics";
 
 type MirasLocalVisionMode =
   "off" | "respectful" | "low_light" | "strict" | "balanced";
@@ -4465,11 +4466,15 @@ export default function App() {
     setErrorMsgRaw(
       simplifyMirasMessage(extractApiErrorReason(value, "تنفيذ الإجراء"), "error"),
     );
+    // فشل الحفظ أو التسليم أو الاعتماد: اهتزاز الخطأ داخل التطبيق فقط.
+    hapticError();
   };
   const [successMsg, setSuccessMsgRaw] = useState("");
   const setSuccessMsg = (value: any) => {
     const text = String(value || "").trim();
     setSuccessMsgRaw(text ? simplifyMirasMessage(text, "success") : "");
+    // نجح الحفظ أو التسليم أو الاعتماد: نقرة خفيفة داخل التطبيق فقط.
+    if (text) hapticSuccess();
   };
   const [dialogState, setDialogState] = useState<any>(null);
   const [dialogInput, setDialogInput] = useState("");
