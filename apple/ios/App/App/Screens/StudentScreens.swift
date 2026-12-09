@@ -470,13 +470,8 @@ struct StudentQuizzesScreen: View {
 
     private func phase(_ e: MRow) -> ActivityPhase { data.examPhase(e) }
 
-    /// The exams the web's «الاختبارات» page lists: open, returned, or with a grade the student may see.
-    /// Upcoming, closed and not-yet-graded ones stay off the list there, so they stay off here.
-    private var listed: [MRow] {
-        data.exams.filter { e in
-            switch phase(e) { case .open, .returned, .graded: return true; default: return false }
-        }
-    }
+    /// The exams the web's «الاختبارات» page lists: open with nothing handed in, or returned by the teacher.
+    private var listed: [MRow] { MirasStudentView.quizList(data.stateRow) }
 
     private var sorted: [MRow] {
         func rank(_ p: ActivityPhase) -> Int {

@@ -79,6 +79,37 @@ final class MirasParityTests: XCTestCase {
         XCTAssertEqual(c.total, 2); XCTAssertEqual(c.graded, 1); XCTAssertEqual(c.needs, 2) // e1 open + x returned
     }
 
+    func testQuizListMatchesTheWeb() {
+        let state = row(#"""
+        {"enrollments":[{"courseCode":"A"}],
+         "exams":[{"id":"open","courseCode":"A","close":"\#(iso(3600))"},
+                  {"id":"graded","courseCode":"A","close":"\#(iso(3600))","points":10},
+                  {"id":"returned","courseCode":"A","close":"\#(iso(-3600))"},
+                  {"id":"later","courseCode":"A","open":"\#(iso(3600))"}],
+         "submissions":[{"kind":"exam","activityId":"graded","status":"تم رصد الدرجة","visibleGrade":"9"},
+                        {"kind":"exam","activityId":"returned","status":"معاد للطالب"}]}
+        """#)
+        XCTAssertEqual(MirasStudentView.quizList(state, now: now).map(\.id), ["open", "returned"])
+    }
+
+    func testCourseOpenNeedsAnActiveEnrolment() {
+        let e = [row(#"{"courseCode":"A"}"#), row(#"{"courseCode":"P","pendingActivation":true}"#), row(#"{"courseCode":"I","isActive":false}"#)]
+        XCTAssertTrue(MirasStudentView.courseOpen("A", enrollments: e))
+        XCTAssertFalse(MirasStudentView.courseOpen("Z", enrollments: e))
+        XCTAssertFalse(MirasStudentView.courseOpen("P", enrollments: e))
+        XCTAssertFalse(MirasStudentView.courseOpen("I", enrollments: e))
+    }
+
+    func testGradeAlertKeepsFullMarkForUnlistedProject() {
+        let state = row(#"""
+        {"enrollments":[{"courseCode":"A"}],
+         "projects":[{"id":"p","courseCode":"A","dueDate":"2027-01-01","points":10}],
+         "submissions":[{"id":"s","kind":"project","activityId":"p","activityTitle":"م","status":"تم رصد الدرجة","visibleGrade":"9"}]}
+        """#)
+        let a = MirasAlerts.build(state: state, inbox: [], now: now).first { $0.id.hasPrefix("grade:") }
+        XCTAssertEqual(a?.body, "م — 9/10")
+    }
+
     func testReturnNotice() {
         XCTAssertTrue(MirasNotice.isReturnNotice("إعادة اختبار — تمت إتاحة الاختبار لك من جديد."))
         XCTAssertFalse(MirasNotice.isReturnNotice("درجتك متاحة"))

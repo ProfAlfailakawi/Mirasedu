@@ -447,12 +447,24 @@ enum MirasStudentView {
         return !cancelledStatuses.contains(a.first("status", "state").trimmingCharacters(in: .whitespaces).lowercased())
     }
     /// False when the student's own enrolment in that course is closed, suspended or removed.
+    /// True only when the student has an active enrolment in that course (the web's activeEnrollmentCodes +
+    /// isCourseOpenForStudent): no match, pending activation, inactive, closed, suspended or removed all deny.
     static func courseOpen(_ code: String, enrollments: [MRow]) -> Bool {
         let c = code.trimmingCharacters(in: .whitespaces).lowercased()
         guard !c.isEmpty, let e = enrollments.first(where: {
             [$0.s("courseCode"), $0.s("sectionCode")].map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.contains(c)
-        }) else { return true }
-        return MirasEnrollment.status(e).tone != .danger && MirasEnrollment.status(e).text != "مغلق"
+        }) else { return false }
+        if e["isActive"] == .bool(false) { return false }
+        return MirasEnrollment.status(e).tone == .good
+    }
+    /// The web's «الاختبارات» list (studentVisibleExamCards): an exam open now with nothing handed in, or one the
+    /// teacher returned. Anything already handed in (graded or not), upcoming or closed stays off the list.
+    static func quizList(_ state: MRow, now: Date = Date()) -> [MRow] {
+        let subs = state.rows("submissions")
+        return exams(state).filter { e in
+            let p = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: subs), activity: e, now: now)
+            switch p { case .open, .returned: return true; default: return false }
+        }
     }
     static func exams(_ state: MRow) -> [MRow] {
         let enrollments = state.rows("enrollments")
@@ -903,7 +915,8 @@ enum MirasAlerts {
                                       symbol: "arrow.uturn.backward.circle", tone: .warning, link: "projects", serverRead: nil))
             }
         }
-        let activities = exams + projects
+        // The full mark comes from the activity even when it is no longer listed (a graded, closed project).
+        let activities = state.rows("exams") + state.rows("projects")
         for s in MirasSubmission.timeline(submissions) {
             let grade = MirasSubmission.grade(s, activity: activities.first { $0.s("id") == s.s("activityId") })
             if grade.isEmpty { continue }

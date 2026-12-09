@@ -194,7 +194,8 @@ final class MirasBriefingTests: XCTestCase {
     func iso(_ d: TimeInterval) -> String { ISO8601DateFormatter().string(from: now.addingTimeInterval(d)) }
     func testStudentBriefingOrdersAndSkipsDone() {
         let state = row("""
-        {"exams":[{"id":"e1","title":"ا","courseCode":"A","open":"\(iso(-60))","close":"\(iso(7200))"},
+        {"enrollments":[{"courseCode":"A"}],
+         "exams":[{"id":"e1","title":"ا","courseCode":"A","open":"\(iso(-60))","close":"\(iso(7200))"},
                   {"id":"e2","title":"ب","courseCode":"A","open":"\(iso(-600))","close":"\(iso(-60))"},
                   {"id":"e3","title":"ج","courseCode":"A","open":"\(iso(86400))","close":"\(iso(90000))"}],
          "projects":[{"id":"p1","title":"م","courseCode":"A","dueDate":"\(iso(3600))","closeDate":"\(iso(7200))"}],
@@ -230,8 +231,9 @@ final class MirasAlertsTests: XCTestCase {
     func iso(_ d: TimeInterval) -> String { ISO8601DateFormatter().string(from: now.addingTimeInterval(d)) }
     func testBuildsServerAndDerivedAlerts() {
         let state = row("""
-        {"exams":[{"id":"e1","title":"اختبار","open":"\(iso(-100))","close":"\(iso(3600))"}],
-         "projects":[{"id":"p1","title":"مشروع","dueDate":"\(iso(86400))","closeDate":"\(iso(90000))"}],
+        {"enrollments":[{"courseCode":"A"}],
+         "exams":[{"id":"e1","title":"اختبار","courseCode":"A","open":"\(iso(-100))","close":"\(iso(3600))"}],
+         "projects":[{"id":"p1","title":"مشروع","courseCode":"A","dueDate":"\(iso(86400))","closeDate":"\(iso(90000))"}],
          "submissions":[{"id":"s1","kind":"project","activityId":"p0","activityTitle":"قديم","visibleGrade":"9","updatedAt":"\(iso(-50))"}]}
         """)
         let inbox = [row(#"{"id":"n1","title":"اختبار متاح","body":"ب","type":"exam_available","createdAt":"2026-12-05T10:00:00Z","read":false}"#),
