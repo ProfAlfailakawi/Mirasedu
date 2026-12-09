@@ -225,6 +225,8 @@ export function createDemoDatabaseState(liveTeachers: Teacher[]): DatabaseState 
     ownerEmail: "demo.teacher@miras.test",
     /* بلا اسمٍ هنا تقرأ بطاقات الأكواد «اسم الدكتور غير محمّل». */
     teacherName: DEMO_TEACHER_NAME,
+    /* المقرر الأول يعرض مساق الموسوعة مفعَّلاً حتى يراه زائر البيئة التجريبية. */
+    ...(code === "ET101" || code === "ET202" ? { encyclopediaEnabled: true } : {}),
   }) as Section);
 
   const teachers: Teacher[] = [

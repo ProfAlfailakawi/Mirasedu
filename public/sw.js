@@ -440,6 +440,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/seb/')) return;
+  // مساق الموسوعة يفتح صفحة المراجعة داخل إطار (تنقّل mode=navigate). لو مرّ من
+  // المعالج أدناه لكُتبت صفحته فوق نسخة '/' المخزّنة فتفسد واجهة مِراس بلا اتصال.
+  if (url.pathname.startsWith('/encyclopedia/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

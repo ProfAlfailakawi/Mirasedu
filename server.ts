@@ -9936,7 +9936,7 @@ function renewActiveStudentSession(
 
 function pathMatchesStudentOwnedApi(pathname: string) {
   return /^\/api\/students\/[^/]+$/.test(pathname) ||
-    /^\/api\/students\/[^/]+\/(session-status|snapshot|log-violation|activate|reset-devices|activate-course)$/.test(pathname) ||
+    /^\/api\/students\/[^/]+\/(session-status|snapshot|log-violation|activate|reset-devices|activate-course|encyclopedia|encyclopedia\/search)$/.test(pathname) ||
     pathname === "/api/learning-fingerprint" ||
     pathname.startsWith("/api/quizzes") ||
     pathname.startsWith("/api/exercises") ||
@@ -22533,7 +22533,7 @@ app.get("/api/teacher/sections", (req, res) => {
 });
 
 app.post("/api/teacher/sections", (req, res) => {
-  const { code, courseName, semester, isOpen } = req.body;
+  const { code, courseName, semester, isOpen, encyclopediaEnabled } = req.body;
   const teacherEmail = teacherEmailFromRequest(req);
   if (!teacherEmail)
     return res.status(401).json({ error: "جلسة الأستاذ غير واضحة." });
@@ -22563,6 +22563,7 @@ app.post("/api/teacher/sections", (req, res) => {
     semester: semester || "الفصل الحالي",
     isOpen: typeof isOpen === "boolean" ? isOpen : true,
     ownerEmail: teacherEmail,
+    ...(encyclopediaEnabled === true ? { encyclopediaEnabled: true } : {}),
   };
   dbInstance.addSection(section);
   return res.json({ success: true, section });
@@ -22614,6 +22615,11 @@ app.put("/api/teacher/sections/:code", (req, res) => {
     ownerEmail: teacherEmail,
   };
   if (req.body?.semester !== undefined) patch.semester = req.body.semester || "الفصل الحالي";
+  if (req.body?.encyclopediaEnabled !== undefined) patch.encyclopediaEnabled = req.body.encyclopediaEnabled === true;
+  if (req.body?.encyclopediaExamDate !== undefined) {
+    const examDate = String(req.body.encyclopediaExamDate || "").trim();
+    patch.encyclopediaExamDate = /^\d{4}-\d{2}-\d{2}$/.test(examDate) ? examDate : "";
+  }
 
   dbInstance.updateSection(section.code, patch);
   migrateTeacherCourseCodeReferences(currentCode, nextCode);
@@ -24681,6 +24687,213 @@ app.post("/api/students/:id/activate-course", (req, res) => {
     return res.status(400).json({ error: "اكتب كود تفعيل المقرر أولاً." });
   }
   return processStudentCourseActivation(req, res, studentId, rawCode);
+});
+
+
+// ───────────────────────── موسوعة تكنولوجيا التعليم ─────────────────────────
+// مساقٌ اختياري يفعّله الأستاذ لكل مقرر (Section.encyclopediaEnabled). الطالب
+// يراه فقط إن كان أحد مقرراته الفعّالة مفعَّلاً فيه. التقدّم يُحفظ على سجل
+// الطالب نفسه (encyclopediaProgress) بحجم محدود، فلا يضيع بتبديل الجهاز.
+const ENCYCLOPEDIA_PROGRESS_MAX_BYTES = 48 * 1024;
+const ENCYCLOPEDIA_SEARCH_ORIGIN = "https://dr-alfailakawi.com";
+const encyclopediaSearchCache = new Map<string, { at: number; payload: any }>();
+
+// رمز الوسائط: وسم <video> لا يرسل ترويسة الجلسة، فنعطي الطالب المصرَّح له
+// رمزاً موقَّعاً قصير العمر يُلحق برابط المقطع.
+const ENCYCLOPEDIA_MEDIA_TTL_MS = 12 * 60 * 60 * 1000;
+const ENCYCLOPEDIA_MEDIA_CHUNK = 4 * 1024 * 1024;
+function createEncyclopediaMediaToken() {
+  const expires = Date.now() + ENCYCLOPEDIA_MEDIA_TTL_MS;
+  return `${expires}.${signMirasPayload(`encyclopedia-media:${expires}`)}`;
+}
+function verifyEncyclopediaMediaToken(value: any) {
+  const [expiresText, signature] = String(value || "").split(".");
+  const expires = Number(expiresText);
+  if (!expires || !signature || expires < Date.now()) return false;
+  const expected = signMirasPayload(`encyclopedia-media:${expires}`);
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function encyclopediaCoursesForStudent(student: any) {
+  const codes = getStudentActiveCourseCodes(student);
+  return activeSections()
+    .filter(
+      (section: any) =>
+        section?.encyclopediaEnabled === true &&
+        codes.some((code) => sectionCodeEquivalent(code, section.code)),
+    )
+    .map((section: any) => ({
+      code: section.code,
+      courseName: section.courseName,
+      examDate: section.encyclopediaExamDate || "",
+    }));
+}
+
+function sanitizeEncyclopediaProgress(input: any) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  let serialized = "";
+  try {
+    serialized = JSON.stringify(input);
+  } catch {
+    return null;
+  }
+  if (Buffer.byteLength(serialized, "utf8") > ENCYCLOPEDIA_PROGRESS_MAX_BYTES) return null;
+  return JSON.parse(serialized);
+}
+
+app.get("/api/students/:id/encyclopedia", (req, res) => {
+  setNoCache(res);
+  const studentId = normalizeStudentId(req.params.id);
+  const student = dbInstance
+    .getStudents()
+    .find((s: any) => normalizeStudentId(s.id) === studentId);
+  if (!student) return res.status(404).json({ error: "الطالب غير موجود." });
+  const courses = encyclopediaCoursesForStudent(student);
+  return res.json({
+    success: true,
+    enabled: courses.length > 0,
+    courses,
+    progress: courses.length ? (student as any).encyclopediaProgress || {} : {},
+    mediaToken: courses.length ? createEncyclopediaMediaToken() : "",
+  });
+});
+
+app.put("/api/students/:id/encyclopedia", (req, res) => {
+  const studentId = normalizeStudentId(req.params.id);
+  const student = dbInstance
+    .getStudents()
+    .find((s: any) => normalizeStudentId(s.id) === studentId);
+  if (!student) return res.status(404).json({ error: "الطالب غير موجود." });
+  if (!encyclopediaCoursesForStudent(student).length) {
+    return res.status(403).json({ error: "الموسوعة غير مفعّلة في مقرراتك." });
+  }
+  const progress = sanitizeEncyclopediaProgress(req.body?.progress);
+  if (!progress) return res.status(400).json({ error: "بيانات التقدّم غير صالحة." });
+  progress.updatedAt = new Date().toISOString();
+  dbInstance.updateStudent(student.id, { encyclopediaProgress: progress } as any);
+  return res.json({ success: true });
+});
+
+const encyclopediaSearchRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات بحث كثيرة. أعد المحاولة بعد قليل." },
+});
+
+// البحث داخل كلام الفيديوهات يملكه موقع المؤلف؛ نمرّره من الخادم (لا من
+// المتصفح) حتى لا نحتاج CORS ولا نطاقاً جديداً داخل قشرة التطبيق.
+app.get("/api/students/:id/encyclopedia/search", encyclopediaSearchRateLimit, async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 120);
+  if (q.length < 2) return res.json({ success: true, query: q, moments: [] });
+  const key = q.toLowerCase();
+  const cached = encyclopediaSearchCache.get(key);
+  if (cached && Date.now() - cached.at < 6 * 60 * 60 * 1000) {
+    return res.json(cached.payload);
+  }
+  try {
+    const url = `${ENCYCLOPEDIA_SEARCH_ORIGIN}/api/encyclopedia/video-search?${new URLSearchParams({ q, limit: "8" })}`;
+    const upstream = await fetch(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!upstream.ok) throw new Error(`upstream ${upstream.status}`);
+    const data: any = await upstream.json();
+    const moments = (Array.isArray(data?.moments) ? data.moments : [])
+      .filter((m: any) => m && typeof m.videoId === "string" && /^[\w-]{6,20}$/.test(m.videoId))
+      .slice(0, 8)
+      .map((m: any) => ({
+        videoId: m.videoId,
+        startSeconds: Math.max(0, Math.floor(Number(m.startSeconds) || 0)),
+        excerpt: String(m.excerpt || "").slice(0, 320),
+        doorNumber: Number(m.video?.doorNumber || m.doorNumber) || 0,
+        chapterNumber: Number(m.video?.chapterNumber || m.chapterNumber) || 0,
+        videoNumber: Number(m.video?.videoNumber) || 0,
+      }));
+    const payload = { success: true, query: q, moments };
+    if (encyclopediaSearchCache.size > 400) encyclopediaSearchCache.clear();
+    encyclopediaSearchCache.set(key, { at: Date.now(), payload });
+    return res.json(payload);
+  } catch {
+    return res.json({ success: true, query: q, moments: [], degraded: true });
+  }
+});
+
+// بثّ مقاطع الشرائح من الحاوية الخاصة مع دعم Range. كل ردّ مقطوع عند ٤ م.ب
+// حتى يبقى تحت حدّ حجم الردّ عبر الاستضافة، والمتصفح يطلب الباقي تلقائياً.
+// الفيديو يُطلب على أجزاء (٤ م.ب لكل طلب) فالحدّ واسع، لكنه يمنع سحب الحاوية آلياً.
+const encyclopediaMediaRateLimit = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات كثيرة على المقاطع. أعد المحاولة بعد قليل." },
+});
+
+app.get("/api/encyclopedia-media/v/:name", encyclopediaMediaRateLimit, async (req, res) => {
+  if (!verifyEncyclopediaMediaToken(req.query.token)) {
+    return res.status(403).json({ error: "رابط المقطع غير صالح أو منتهٍ." });
+  }
+  const file = dbInstance.encyclopediaMediaFile(String(req.params.name || ""));
+  if (!file) return res.status(404).json({ error: "المقطع غير موجود." });
+  try {
+    const [metadata] = await file.getMetadata();
+    const size = Number(metadata?.size || 0);
+    if (!size) return res.status(404).json({ error: "المقطع غير موجود." });
+    const match = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+    let start = match && match[1] ? Number(match[1]) : 0;
+    let end = match && match[2] ? Number(match[2]) : size - 1;
+    if (match && !match[1] && match[2]) {
+      start = Math.max(0, size - Number(match[2]));
+      end = size - 1;
+    }
+    if (!Number.isFinite(start) || start >= size || start < 0) {
+      res.setHeader("Content-Range", `bytes */${size}`);
+      return res.status(416).end();
+    }
+    end = Math.min(end, size - 1, start + ENCYCLOPEDIA_MEDIA_CHUNK - 1);
+    res.status(206);
+    res.setHeader("Content-Type", "video/mp4");
+    res.setHeader("Accept-Ranges", "bytes");
+    res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
+    res.setHeader("Content-Length", String(end - start + 1));
+    res.setHeader("Cache-Control", "private, max-age=3600");
+    const stream = file.createReadStream({ start, end });
+    stream.on("error", () => { if (!res.headersSent) res.status(502); res.end(); });
+    stream.pipe(res);
+  } catch {
+    return res.status(404).json({ error: "المقطع غير موجود." });
+  }
+});
+
+// لوحة الأستاذ: من فعّل المقرر وكم محطة أنجز — أرقام فقط، بلا إجابات الطالب.
+app.get("/api/teacher/encyclopedia/:code", (req, res) => {
+  setNoCache(res);
+  const teacherEmail = teacherEmailFromRequest(req);
+  const section = getTeacherOwnedEquivalentSections(String(req.params.code || "").trim(), teacherEmail)[0];
+  if (!section) return res.status(404).json({ error: "المقرر غير موجود." });
+  const rows = dbInstance
+    .getStudents()
+    .filter((student: any) =>
+      getStudentActiveCourseCodes(student).some((code) => sectionCodeEquivalent(code, section.code)),
+    )
+    .map((student: any) => {
+      const progress = (student as any).encyclopediaProgress || {};
+      const units = Object.keys(progress).filter((k) => /^u\d+$/.test(k) && progress[k]).length;
+      return {
+        id: student.id,
+        name: student.name || "",
+        units,
+        lastExam: progress.lastExam && typeof progress.lastExam === "object"
+          ? { s: Number(progress.lastExam.s) || 0, t: Number(progress.lastExam.t) || 0 }
+          : null,
+        updatedAt: progress.updatedAt || "",
+      };
+    });
+  return res.json({ success: true, enabled: (section as any).encyclopediaEnabled === true, students: rows });
 });
 
 app.get("/api/live/student-state", (req, res) => {

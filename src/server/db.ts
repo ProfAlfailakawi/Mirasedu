@@ -492,6 +492,8 @@ export interface Section {
   semester: string;
   isOpen: boolean;
   ownerEmail?: string; // instructor isolation: each teacher sees only his courses unless admin
+  encyclopediaEnabled?: boolean; // مساق «موسوعة تكنولوجيا التعليم» الاختياري لطلبة هذا المقرر
+  encyclopediaExamDate?: string; // YYYY-MM-DD — يفعّل «أسبوع الاختبار» في واجهة الطالب
 }
 
 export interface TextbookChapter {
@@ -3557,6 +3559,13 @@ export class LocalDatabase {
   public clearAllAllowedStudents() {
     this.data.allowedStudents = [];
     this.persist();
+  }
+
+  // مقاطع عرض الموسوعة محفوظة في حاوية مِراس الخاصة (لا رابط عام لها)؛
+  // الخادم يبثّها للطلبة بعد التحقق من رمز الوسائط.
+  public encyclopediaMediaFile(name: string): any | null {
+    if (!dbBucket || !/^media\d{1,3}\.mp4$/.test(name)) return null;
+    return dbBucket.file(`encyclopedia/intro/v1/v/${name}`);
   }
 
   public addSection(section: Section) {
