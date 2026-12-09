@@ -10,6 +10,8 @@ let package = Package(
     targets: [
         .target(name: "NativeKit", path: "Sources/NativeKit"),
         .target(name: "MirasLogic", dependencies: ["NativeKit"], path: "Sources/MirasLogic"),
-        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "MirasLogic"], path: "Tests/NativeCoreTests"),
+        // The Mac app's navigation boundary (apple/macos/Policy): pure Foundation, the file that ships.
+        .target(name: "MacPolicy", path: "Sources/MacPolicy"),
+        .testTarget(name: "NativeCoreTests", dependencies: ["NativeKit", "MirasLogic", "MacPolicy"], path: "Tests/NativeCoreTests"),
     ]
 )

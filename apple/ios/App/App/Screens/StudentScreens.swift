@@ -90,13 +90,13 @@ struct StudentOverviewScreen: View {
                         Button { openWeb() } label: { Label("الأجهزة الموثقة وإعدادات الحساب في الويب", systemImage: "safari") }
                             .font(.footnote).buttonStyle(.bordered).tint(KitTheme.accent)
                     }
-                    .padding(KitTheme.Space.l)
+                    .padding(KitTheme.Space.l).mirasReadableWidth()
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
             .kitBackdrop()
             .navigationTitle("نظرة عامة")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true) } }) }
         }
         .studentLoop()
@@ -162,7 +162,7 @@ struct StudentOverviewScreen: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     TextField("LAB-XXXX-XXXX-XXXX", text: $code)
-                        .textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable)
+                        .mirasCodeInput()
                         .environment(\.layoutDirection, .leftToRight).multilineTextAlignment(.leading)
                         .font(.system(.body, design: .monospaced))
                         .padding(10).background(KitTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: KitTheme.Radius.s, style: .continuous))
@@ -299,13 +299,13 @@ struct StudentQuizzesScreen: View {
                                 Button { KitHaptics.select(); selected = exam } label: { card(exam) }.buttonStyle(KitPress())
                             }
                         }
-                        .padding(KitTheme.Space.l)
+                        .padding(KitTheme.Space.l).mirasReadableWidth()
                     }
                 }
             }
             .kitBackdrop()
             .navigationTitle("الاختبارات")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true) } }) }
         }
         .studentLoop()
@@ -374,10 +374,10 @@ private struct ExamDetailSheet: View {
                     } footer: { Text("الاختبار مراقب بالكاميرا، ويجري داخل صفحة الويب.") }
                 }
             }
-            .navigationTitle(exam.s("title")).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(exam.s("title")).mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 }
 
@@ -419,13 +419,13 @@ struct StudentProjectsScreen: View {
                                 }
                             }
                         }
-                        .padding(KitTheme.Space.l)
+                        .padding(KitTheme.Space.l).mirasReadableWidth()
                     }
                 }
             }
             .kitBackdrop()
             .navigationTitle("المشاريع")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true); await data.loadExercises(force: true) } }) }
         }
         .studentLoop()
@@ -483,10 +483,10 @@ private struct ProjectDetailSheet: View {
                     } footer: { Text("رفع الملفات يتم من صفحة الويب.") }
                 }
             }
-            .navigationTitle(project.s("title")).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(project.s("title")).mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 }
 
@@ -526,7 +526,7 @@ struct StudentAlertsScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("التنبيهات")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("تحديد الكل كمقروء") { Task { await data.markSeen(data.alerts.filter { data.isUnread($0) }) } }
@@ -584,7 +584,7 @@ struct StudentTimelineScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("السجل الزمني")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true) } }) }
         }
         .studentLoop()
@@ -593,6 +593,7 @@ struct StudentTimelineScreen: View {
 
 // MARK: - QR scanner (camera; absent on the simulator)
 
+#if canImport(UIKit)
 struct QRScannerSheet: View {
     static var available: Bool { AVCaptureDevice.default(for: .video) != nil }
     var onCode: (String) -> Void
@@ -604,10 +605,10 @@ struct QRScannerSheet: View {
                 ScannerRepresentable(onCode: onCode).ignoresSafeArea()
                 RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.white.opacity(0.9), lineWidth: 3).frame(width: 240, height: 240)
             }
-            .navigationTitle("امسح رمز المقرر").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("امسح رمز المقرر").mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 
     private struct ScannerRepresentable: UIViewControllerRepresentable {
@@ -654,3 +655,11 @@ struct QRScannerSheet: View {
         }
     }
 }
+#else
+/// The Mac app has no native scanner: the code is typed or pasted (the page's own scanner stays in the web view).
+struct QRScannerSheet: View {
+    static var available: Bool { false }
+    var onCode: (String) -> Void
+    var body: some View { EmptyView() }
+}
+#endif

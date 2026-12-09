@@ -59,7 +59,7 @@ struct TeacherQuestionsScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("الأسئلة")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button { editing = QuestionDraft() } label: { Label("سؤال جديد", systemImage: "plus") } }
                 MirasToolbar(openWeb: openWeb, refresh: { Task { await data.questionsLoad(force: true) } })
@@ -147,17 +147,17 @@ private struct QuestionForm: View {
                     Section("الإجابة النموذجية") { TextField("الإجابة", text: $shortAnswer, axis: .vertical).lineLimit(1...5) }
                 }
                 Section("الدرجة") {
-                    TextField("الدرجة", text: $points).keyboardType(.decimalPad).environment(\.layoutDirection, .leftToRight).multilineTextAlignment(.leading)
+                    TextField("الدرجة", text: $points).mirasDecimalInput().environment(\.layoutDirection, .leftToRight).multilineTextAlignment(.leading)
                 }
                 if let failure { Section { MirasBanner(message: failure) } }
             }
-            .navigationTitle(original == nil ? "سؤال جديد" : "تعديل السؤال").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(original == nil ? "سؤال جديد" : "تعديل السؤال").mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { done(false) } }
                 ToolbarItem(placement: .confirmationAction) { Button(busy ? "جارٍ الحفظ…" : "حفظ") { Task { await save() } }.disabled(busy) }
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 
     private func removeLast() {
@@ -243,7 +243,7 @@ struct TeacherSubmissionsScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("التسليمات")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.submissionsLoad(force: true) } }) }
         }
         .task(id: MirasNative.shared.info?.identity) {
@@ -305,7 +305,7 @@ private struct SubmissionSheet: View {
                 }
                 Section {
                     HStack {
-                        TextField(maxPoints.map { "من \(MirasGrade.format($0))" } ?? "الدرجة", text: $grade).keyboardType(.decimalPad)
+                        TextField(maxPoints.map { "من \(MirasGrade.format($0))" } ?? "الدرجة", text: $grade).mirasDecimalInput()
                             .environment(\.layoutDirection, .leftToRight).multilineTextAlignment(.leading)
                         if let m = maxPoints { Text("/ \(MirasGrade.format(m))").foregroundStyle(KitTheme.textSecondary) }
                     }
@@ -319,14 +319,14 @@ private struct SubmissionSheet: View {
                 if let failure { Section { MirasBanner(message: failure) } }
                 if let success { Section { MirasBanner(message: success, tone: KitTheme.success, symbol: "checkmark.circle.fill") } }
             }
-            .navigationTitle(submission.first("studentName", "studentId")).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(submission.first("studentName", "studentId")).mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { done(success != nil) } } }
             .alert("إرجاع التسليم للطالب؟", isPresented: $confirmReturn) {
                 Button("أرجع", role: .destructive) { Task { await giveBack() } }
                 Button("إلغاء", role: .cancel) {}
             } message: { Text("سيُفتح التسليم لطالب «\(submission.first("studentName", "studentId"))» ويصله إشعار بالإرجاع.") }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 
     private func saveGrade() async {
@@ -414,7 +414,7 @@ struct TeacherCodesScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("الأكواد")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.codesLoad(force: true) } }) }
         }
         .task { await data.codesLoad() }
@@ -466,15 +466,15 @@ private struct CodeSheet: View {
                     MirasLabeled(label: "طُبع", value: MirasTime.parse(code.s("printedAt")).map(MirasText.dateTime) ?? "لم يُطبع")
                 }
                 Section {
-                    Button { UIPasteboard.general.string = code.s("code"); KitHaptics.success() } label: { Label("نسخ الكود", systemImage: "doc.on.doc") }
+                    Button { MirasClipboard.copy(code.s("code")); KitHaptics.success() } label: { Label("نسخ الكود", systemImage: "doc.on.doc") }
                     ShareLink(item: code.s("code")) { Label("مشاركة", systemImage: "square.and.arrow.up") }
                     Button { close(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { reissue() } } label: { Label("إعادة إصدار", systemImage: "arrow.triangle.2.circlepath") }
                     Button { openWeb() } label: { Label("إنشاء أكواد جديدة وتصديرها في الويب", systemImage: "safari") }
                 }
             }
-            .navigationTitle("الكود").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("الكود").mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { close() } } }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 }

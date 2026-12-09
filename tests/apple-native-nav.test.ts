@@ -74,9 +74,17 @@ test('publishNativeNav asks the shell to re-read, and clears on null', () => {
 });
 
 test('the Swift shell reads the same contract the page publishes', () => {
-  const swift = fs.readFileSync('apple/ios/App/App/NativeShell.swift', 'utf8');
-  for (const needle of ['__mirasNativeNav', '__mirasNativeNavActions', 'primary', 'sectionTitle']) {
-    assert.ok(swift.includes(needle), `NativeShell.swift must mention ${needle}`);
+  // The page script lives in ShellContract.swift (one copy for iPhone, iPad and the Mac app);
+  // each platform's shell model receives what it posts.
+  const contract = fs.readFileSync('apple/ios/App/App/ShellContract.swift', 'utf8');
+  for (const needle of ['__mirasNativeNav', '__mirasNativeNavActions', 'primary', 'section']) {
+    assert.ok(contract.includes(needle), `ShellContract.swift must mention ${needle}`);
+  }
+  for (const shell of ['apple/ios/App/App/NativeShell.swift', 'apple/macos/MacShell.swift']) {
+    const swift = fs.readFileSync(shell, 'utf8');
+    for (const needle of ['sectionTitle', 'primary', 'ShellScript']) {
+      assert.ok(swift.includes(needle), `${shell} must mention ${needle}`);
+    }
   }
   const app = fs.readFileSync('App.tsx', 'utf8');
   assert.match(app, /examLock:\s*!!selectedChapterQuiz \|\|\s*!!sebSessionInfo \|\|\s*quizStartRunning/);
