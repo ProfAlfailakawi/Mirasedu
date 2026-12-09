@@ -112,6 +112,7 @@ node node_modules/.bin/tsx --test tests/apple-native-shell.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/exam-webview-native.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/install-banner.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/review-demo-entry.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/flows.demo-orphan.mjs || overall=1
 node node_modules/.bin/tsx --test tests/duo-ipad-scope.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/device-audit.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/device-review-notifications.test.ts || overall=1

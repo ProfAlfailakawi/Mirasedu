@@ -106,8 +106,11 @@ import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
   allowDemoTransportOrigin,
   forgetDemoSessionId,
+  forgetStashedRealTeacherSession,
   readDemoSessionId,
   rememberDemoSessionId,
+  stashRealTeacherSession,
+  takeStashedRealTeacherSession,
 } from "./src/shared/demo-transport";
 
 // البصمة مسار اختياري؛ لا نحمل مكتبتها مع أول شاشة لكل طالب. تُجلب مرة واحدة
@@ -3889,8 +3892,8 @@ export default function App() {
   const [instructorMode, setInstructorMode] = useState(true);
 
   /* البيئة التجريبية: الخادم هو من يقرر إن كانت متاحة وإن كانت هذه الجلسة
-     داخلها. لا نستنتج شيئاً من المتصفح — الكعكة HttpOnly ولا يراها العميل. */
-  const MIRAS_PRE_DEMO_TEACHER_SESSION = "miras_pre_demo_teacher_session";
+     داخلها. لا نستنتج شيئاً من المتصفح — الكعكة HttpOnly ولا يراها العميل.
+     خبيئة الجلسة الحقيقية أثناء العرض في src/shared/demo-transport.ts. */
   /*
    * إظهار زرّ الدخول إلى العرض.
    *
@@ -3978,9 +3981,9 @@ export default function App() {
       }
       if (identity?.authToken) {
         try {
-          const previous = localStorage.getItem("miras_teacher_session");
-          if (previous) sessionStorage.setItem(MIRAS_PRE_DEMO_TEACHER_SESSION, previous);
-          else sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+          // تُخبّأ في localStorage لا sessionStorage: إغلاق تطبيق iPhone يمحو
+          // الثاني، فكان المعلم يخرج من حسابه بعد كل معاينة لحساب الطالب.
+          stashRealTeacherSession(localStorage.getItem("miras_teacher_session"));
           localStorage.removeItem("miras_teacher_session");
           localStorage.removeItem("miras_student_session");
           localStorage.setItem(initialRole === "student" ? "miras_student_session" : "miras_teacher_session", JSON.stringify(identity));
@@ -3995,7 +3998,7 @@ export default function App() {
       if (demoCreated) {
         try { await fetch("/api/demo/exit", { method: "POST" }); } catch {}
         forgetDemoSessionId();
-        try { sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION); } catch {}
+        forgetStashedRealTeacherSession();
       }
       setDemoBusy(false);
     }
@@ -4070,10 +4073,9 @@ export default function App() {
     forgetDemoSessionId();
     /* تُمحى جلسة العرض وتُعاد الجلسة السابقة كما كانت قبل الدخول. */
     try {
-      const previous = sessionStorage.getItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+      const previous = takeStashedRealTeacherSession();
       if (previous) localStorage.setItem("miras_teacher_session", previous);
       else localStorage.removeItem("miras_teacher_session");
-      sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
     } catch {
       /* لا يمنع الخروج */
     }
@@ -11261,6 +11263,8 @@ export default function App() {
       localStorage.removeItem("miras_teacher_session");
       sessionStorage.removeItem(MIRAS_PUBLIC_TEACHER_SESSION_KEY);
     } catch {}
+    // خروج صريح: لا تعود جلسة مخبّأة قبل معاينة حساب الطالب عند الفتح القادم.
+    forgetStashedRealTeacherSession();
     const wasStudent = !!studentSession;
     setStudentSession(null);
     setTeacherSession(null);
