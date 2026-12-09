@@ -66,8 +66,16 @@ export function slideInfo(index: number): EncyclopediaSlide {
 
 export const slideImage = (index: number) =>
   `${ENCYCLOPEDIA_SLIDES}/${String(index).padStart(3, "0")}.webp`;
+// Firebase Hosting يحذف ترويسة Range قبل أن تصل إلى Cloud Run، فيستلم المتصفح
+// قطعة لم يطلبها. Chrome يتسامح، أما WebKit (Safari وتطبيق iPhone) فيتوقف عن
+// التشغيل. لذلك تُطلب المقاطع من خادم Cloud Run مباشرة على النطاق الحي.
+const ENCYCLOPEDIA_MEDIA_ORIGIN = "https://miras-api-538577909672.us-central1.run.app";
+const mediaOrigin = () =>
+  typeof window !== "undefined" && /(^|\.)(mirasedu\.web\.app|meras-320eb\.firebaseapp\.com)$/.test(window.location.hostname)
+    ? ENCYCLOPEDIA_MEDIA_ORIGIN
+    : "";
 export const slideVideo = (media: string, token: string) =>
-  `/api/encyclopedia-media/v/${media}.mp4?token=${encodeURIComponent(token)}`;
+  `${mediaOrigin()}/api/encyclopedia-media/v/${media}.mp4?token=${encodeURIComponent(token)}`;
 
 export type EncyclopediaVideo = { id: string; d: number; c: number; n: number; p: number };
 const VIDEOS = videosData as EncyclopediaVideo[];
