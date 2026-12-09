@@ -395,7 +395,6 @@ struct TabsShell: View {
                 } else {
                     selection = ShellScript.moreID
                     morePath = [r.id]
-                    retireMoreTip()
                 }
             }
     }
@@ -404,7 +403,6 @@ struct TabsShell: View {
         TabView(selection: Binding(get: { selection }, set: choose)) {
             ForEach(model.tabs) { item in
                 MirasContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
-                    .overlay(alignment: .bottom) { moreTip(onTab: item.id) }
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
                     .tag(item.id)
                     .badge(item.badge)
@@ -416,24 +414,6 @@ struct TabsShell: View {
         }
     }
 
-    /// The first-use hint about «المزيد». It is an inline card inside the page area of the tab on
-    /// screen, just above the tab bar: never a popover, so it is not a presentation (it cannot hold
-    /// back a `.sheet`), it never covers or intercepts the bar, and the bar itself is untouched.
-    @ViewBuilder
-    private func moreTip(onTab id: String) -> some View {
-        if #available(iOS 17.0, *), id == selection {
-            TipView(MirasMoreTip())
-                .frame(maxWidth: 440)
-                .padding(.horizontal, 12).padding(.bottom, 8)
-                .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
-        }
-    }
-
-    /// «المزيد» was opened: the hint has done its job and never comes back.
-    private func retireMoreTip() {
-        if #available(iOS 17.0, *) { MirasMoreTip().invalidate(reason: .actionPerformed) }
-    }
-
     private func choose(_ new: String) {
         if new == selection {
             if new == ShellScript.moreID { morePath = [] }   // re-tap: back to the list
@@ -441,7 +421,7 @@ struct TabsShell: View {
         }
         selection = new
         selectionHaptic()
-        if new == ShellScript.moreID { morePath = []; retireMoreTip() } else { model.openDestination(new) }
+        if new == ShellScript.moreID { morePath = [] } else { model.openDestination(new) }
     }
 
     /// The page moved on its own (a card, a link): the tab follows, without navigating again.
@@ -452,24 +432,47 @@ struct TabsShell: View {
     }
 }
 
-/// A single first-use hint for the extra destinations under «المزيد». Shown once at most
-/// (`MaxDisplayCount(1)`), and retired for good when closed or when «المزيد» is opened.
+/// A single first-use hint, drawn only as the first inline row of the «المزيد» list (never over a
+/// page, the home screen or the tab bar). Shown once at most (`MaxDisplayCount(1)`), retired when
+/// closed or when a row is tapped, and marked done the first time the list appears.
 @available(iOS 17.0, *)
 private struct MirasMoreTip: Tip {
-    var title: Text { Text("أقسام إضافية في «المزيد»") }
-    var message: Text? { Text("بقية أقسام مساحة العمل والبحث السريع وإعدادات الحساب تجدها في تبويب «المزيد».") }
+    var title: Text { Text("أقسام إضافية") }
+    var message: Text? { Text("بقية أقسام مساحة العمل والبحث السريع وإعدادات الحساب هنا.") }
     var image: Image? { Image(systemName: "ellipsis.circle") }
     var options: [TipOption] { Tips.MaxDisplayCount(1) }
+}
+
+/// The once-only bookkeeping for the «المزيد» hint.
+enum MoreHint {
+    static let doneKey = "shell.moreHintDone"
+    /// Called from the list's onAppear: true only the very first time (then it is marked done).
+    static func takeFirstAppearance(_ defaults: UserDefaults = .standard) -> Bool {
+        guard !defaults.bool(forKey: doneKey) else { return false }
+        defaults.set(true, forKey: doneKey)
+        return true
+    }
+    static func retire() {
+        if #available(iOS 17.0, *) { MirasMoreTip().invalidate(reason: .actionPerformed) }
+    }
 }
 
 /// «المزيد»: the rest of the teacher's destinations, search, and the account.
 struct MoreView: View {
     @ObservedObject var model: ShellModel
     @Binding var path: [String]
+    /// The hint row is shown only during the list's first appearance, then never again.
+    @State private var hintVisible = false
 
     var body: some View {
         NavigationStack(path: $path) {
             List {
+                if hintVisible, #available(iOS 17.0, *) {
+                    TipView(MirasMoreTip()) { _ in retireHint() }
+                        .listRowInsets(EdgeInsets(top: 4, leading: 4, bottom: 4, trailing: 4))
+                        .listRowBackground(Color.clear)
+                        .simultaneousGesture(TapGesture().onEnded { retireHint() })
+                }
                 Section {
                     ForEach(model.moreItems) { item in
                         NavigationLink(value: item.id) { ShellRow(item: item) }
@@ -491,6 +494,8 @@ struct MoreView: View {
                 }
             }
             .navigationTitle("المزيد")
+            .onAppear { if MoreHint.takeFirstAppearance() { hintVisible = true } }
+            .onChange(of: path) { p in if !p.isEmpty { retireHint() } }   // a row was tapped
             .navigationDestination(for: String.self) { id in
                 MirasContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .navigationTitle(model.label(for: id))
@@ -504,6 +509,12 @@ struct MoreView: View {
                     .id(id)
             }
         }
+    }
+
+    private func retireHint() {
+        guard hintVisible else { return }
+        hintVisible = false
+        MoreHint.retire()
     }
 }
 

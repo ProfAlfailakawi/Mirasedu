@@ -55,7 +55,10 @@ final class MacWebEngine: NSObject, ObservableObject {
     @Published private(set) var failure: KitError?
     @Published private(set) var canGoBack = false
     @Published private(set) var canGoForward = false
-    @Published var popup: MacPopup?
+    /// The one child window. Replacing or clearing it (a second window.open, close, a failure) retires the old one.
+    @Published var popup: MacPopup? {
+        didSet { if let old = oldValue, old.webView !== popup?.webView { retire(old.webView) } }
+    }
     @Published var notice: MacNotice?
     @Published var zoom: Double = MacWebEngine.savedZoom { didSet { applyZoom() } }
 
@@ -176,14 +179,28 @@ final class MacWebEngine: NSObject, ObservableObject {
     """
 
     fileprivate static func installPrintBridge(on controller: WKUserContentController, target: MacWebEngine) {
-        controller.add(PrintHandler(), name: printHandler)
-        controller.addUserScript(WKUserScript(source: printShim, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        controller.add(PrintHandler(target: target), name: printHandler)
+        // Top documents only: a frame inside the page never gets the print hand-over.
+        controller.addUserScript(WKUserScript(source: printShim, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    /// Which web view may ask for the print panel: only the main frame of the app's main web view, or of
+    /// the one child window the page opened (its print sheet); never a sub-frame, never anything else.
+    fileprivate func mayPrint(from webView: WKWebView?, mainFrame: Bool) -> Bool {
+        guard mainFrame, let webView else { return false }
+        return webView === view || webView === popup?.webView
     }
 
     private final class PrintHandler: NSObject, WKScriptMessageHandler {
+        weak var target: MacWebEngine?
+        init(target: MacWebEngine) { self.target = target }
         func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
             let webView = message.webView
-            Task { @MainActor in if let webView { MacWebEngine.print(webView) } }
+            let mainFrame = message.frameInfo.isMainFrame
+            Task { @MainActor [weak target] in
+                guard let target, target.mayPrint(from: webView, mainFrame: mainFrame), let webView else { return }
+                MacWebEngine.print(webView)
+            }
         }
     }
 
@@ -345,6 +362,9 @@ extension MacWebEngine: WKUIDelegate {
             case .refuse: return nil
             }
         }
+        // One child window at a time: a second window.open replaces the first, which is stopped and
+        // detached cleanly (no delegates, no script handler left pointing at it).
+        popup = nil
         // The child must not speak for the main page: it gets its own script channel (print only),
         // never the shell's bridge that reports destinations and the signed-in state.
         let controller = WKUserContentController()
@@ -368,11 +388,25 @@ extension MacWebEngine: WKUIDelegate {
         if popup?.webView === webView { popup = nil }
     }
 
+    /// A child web view that is going away: stop it and cut every link back to the app.
+    fileprivate func retire(_ child: WKWebView) {
+        guard child !== view else { return }
+        child.stopLoading()
+        child.navigationDelegate = nil
+        child.uiDelegate = nil
+        child.configuration.userContentController.removeScriptMessageHandler(forName: Self.printHandler)
+        child.configuration.userContentController.removeAllUserScripts()
+    }
+
     /// The camera is used by the proctored exam and the page's QR reader (video only; the site never
     /// asks for sound). Granted only to the site's own origin, and only after macOS itself has asked the person.
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo,
                  type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
-        guard type == .camera, origin.protocol == "https", MacSite.allowedHosts.contains(origin.host.lowercased()) else {
+        // Only the site's own top document in the main web view: never a frame inside it (an embed), never
+        // a child window, and both the requesting origin and the frame's own origin must be the site.
+        guard type == .camera, webView === view, frame.isMainFrame,
+              origin.protocol == "https", MacSite.allowedHosts.contains(origin.host.lowercased()),
+              frame.securityOrigin.protocol == "https", MacSite.allowedHosts.contains(frame.securityOrigin.host.lowercased()) else {
             decisionHandler(.deny); return
         }
         switch AVCaptureDevice.authorizationStatus(for: .video) {
