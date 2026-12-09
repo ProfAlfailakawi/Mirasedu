@@ -42,17 +42,21 @@ export function EncyclopediaOffer({ section, mode, headers, onDone, onClose }: {
   const save = async (next: boolean) => {
     setBusy(true); setError("");
     try {
-      const response = await fetch(`/api/teacher/sections/${encodeURIComponent(section.code)}`, {
+      // مسار خاص بالموسوعة: يغيّر حقليها فقط، فلا يمسّ اسم المقرر ولا رمزه ولا فتحه.
+      const response = await fetch(`/api/teacher/encyclopedia/${encodeURIComponent(section.code)}`, {
         method: "PUT",
         headers: headers(),
-        // لا نرسل isOpen: تفعيل الموسوعة لا يفتح المقرر ولا يغلقه ولا يُشعر الطلبة بذلك.
-        body: JSON.stringify({ courseName: section.courseName, encyclopediaEnabled: next, encyclopediaExamDate: next ? examDate : "" }),
+        body: JSON.stringify({ enabled: next, examDate: next ? examDate : "" }),
       });
-      if (!response.ok) throw new Error();
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(typeof data?.error === "string" ? data.error : "");
+      }
       await onDone();
       onClose();
-    } catch {
-      setError("تعذّر الحفظ الآن. حاول مرة أخرى.");
+    } catch (err) {
+      const message = err instanceof Error && err.message ? err.message : "";
+      setError(message || "تعذّر الحفظ الآن. حاول مرة أخرى.");
     } finally {
       setBusy(false);
     }
