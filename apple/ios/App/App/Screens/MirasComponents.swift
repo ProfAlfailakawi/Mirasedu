@@ -178,6 +178,9 @@ struct MirasToolbar: ToolbarContent {
                 MirasLiveToggle()
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("المزيد من الخيارات")
+        }
+        ShellRailSpacer()
+        ToolbarItemGroup(placement: .primaryAction) {
             ShellRailButtons()
         }
     }
