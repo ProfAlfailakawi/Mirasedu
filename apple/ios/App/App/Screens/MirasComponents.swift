@@ -149,13 +149,35 @@ struct MirasContent: View {
                 .id(screen)
                 .transition(KitMotion.page(reduce: reduceMotion))
             } else {
-                WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
-                    .ignoresSafeArea(edges: ignoredEdges)
+                webPage
                     .transition(KitMotion.page(reduce: reduceMotion))
                     .preference(key: MirasWebInFrontKey.self, value: true)
             }
         }
         .animation(KitMotion.animation(KitMotion.pageAnimation, reduce: reduceMotion), value: native.info?.role)
+    }
+
+    /// The page. On an iPhone tab it also carries the side bar's top capsule (search, alerts): on iPhone
+    /// Duo closed the system lifts that toolbar group above the side tabs, exactly as it did for the native
+    /// screens, so going web-first keeps the rail. Elsewhere the navigation bar stays hidden: one header only.
+    @ViewBuilder private var webPage: some View {
+        #if canImport(UIKit)
+        if placement == .tabs {
+            NavigationStack {
+                WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                    .ignoresSafeArea(edges: ignoredEdges)
+                    .toolbar { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
+                    .toolbar(model.tabsOnSide ? .visible : .hidden, for: .navigationBar)
+                    .toolbarBackground(.hidden, for: .navigationBar)
+            }
+        } else {
+            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                .ignoresSafeArea(edges: ignoredEdges)
+        }
+        #else
+        WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+            .ignoresSafeArea(edges: ignoredEdges)
+        #endif
     }
 }
 

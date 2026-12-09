@@ -191,7 +191,7 @@ html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not
   border-radius: 2px;
   background: linear-gradient(to left, var(--miras-brand), color-mix(in srgb, var(--miras-brand) 55%, transparent));
   transform-origin: right center;
-  animation: miras-ink-stroke 1100ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 260ms both;
+  animation: miras-ink-stroke 1100ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 260ms backwards;
 }
 html[data-theme] body #root .meras-auth-shell .miras-ink-ruler__ink:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16)::after {
   /* قطرة الحبر في طرف الخط، تجفّ (تخفت) بعد الكتابة */
@@ -230,8 +230,8 @@ html[data-theme] body #root .meras-topbar .miras-student-name:not(#w1):not(#w2):
   background-image: linear-gradient(to left, var(--miras-brand), color-mix(in srgb, var(--miras-brand) 40%, transparent)) !important;
   background-repeat: no-repeat !important;
   background-position: right bottom !important;
-  background-size: 1.75rem 2px !important;
-  animation: miras-ink-title 900ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 120ms both;
+  background-size: 1.75rem 2px;
+  animation: miras-ink-title 900ms var(--mo-ease, cubic-bezier(.2,.7,.2,1)) 120ms backwards;
 }
 @keyframes miras-ink-title {
   from { background-size: 0 2px; }
