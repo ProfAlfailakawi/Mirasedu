@@ -49,6 +49,9 @@ struct OpenMirasScreenIntent: AppIntent {
     static let title: LocalizedStringResource = "افتح شاشة في مِراس"
     static let description: IntentDescription? = IntentDescription("يفتح مِراس على الشاشة المطلوبة من شاشات حسابك (الطالب أو الأستاذ).")
     static let openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves iOS 16–25).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     @Parameter(title: "الشاشة", default: .home)
     var screen: MirasScreenOption
@@ -101,6 +104,9 @@ struct OpenMirasCourseIntent: AppIntent {
     static let title: LocalizedStringResource = "افتح مقرراً في مِراس"
     static let description: IntentDescription? = IntentDescription("يفتح قائمة مقرراتك في مِراس.")
     static let openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves iOS 16–25).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     /// Optional: a Shortcuts tile with no course opens the course list itself.
     @Parameter(title: "المقرر")
@@ -158,6 +164,9 @@ struct OpenMirasActivityIntent: AppIntent {
     static let title: LocalizedStringResource = "افتح اختباراً أو مشروعاً"
     static let description: IntentDescription? = IntentDescription("يفتح شاشة الاختبارات أو المشاريع في مِراس. لا يبدأ الاختبار بنفسه.")
     static let openAppWhenRun = true
+    /// iOS 26+: the declaration the system reads (`openAppWhenRun` above serves iOS 16–25).
+    @available(iOS 26.0, *)
+    static var supportedModes: IntentModes { .foreground(.immediate) }
 
     /// Optional: a Shortcuts tile with no activity opens the nearest one ahead (or the exams screen).
     @Parameter(title: "النشاط")

@@ -10,6 +10,7 @@ struct MirasWidgetsBundle: WidgetBundle {
         MirasNextWidget()
         MirasExamWidget()
         if #available(iOS 16.1, *) { MirasLiveActivity() }
+        if #available(iOS 18.0, *) { MirasExamControlWidget() }
     }
 }
 
@@ -190,7 +191,7 @@ struct MirasNextView: View {
 struct MirasLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MirasLiveAttributes.self) { context in
-            LiveCard(state: context.state)
+            LiveCard(state: context.state, role: context.attributes.role)
                 .padding(16)
                 .background(MirasPalette.field)
                 .activityBackgroundTint(MirasPalette.deep)
@@ -200,7 +201,12 @@ struct MirasLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.leading) { Image(systemName: context.state.kind == "exam" ? "checklist" : "paperplane").foregroundStyle(MirasPalette.violet) }
                 DynamicIslandExpandedRegion(.trailing) { LiveClock(state: context.state).font(.title3.weight(.bold).monospacedDigit()) }
                 DynamicIslandExpandedRegion(.center) { Text(context.state.title).font(.headline).lineLimit(1).privacySensitive() }
-                DynamicIslandExpandedRegion(.bottom) { Text([context.state.course, context.state.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).privacySensitive() }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(spacing: 8) {
+                        Text([context.state.course, context.state.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).privacySensitive()
+                        LiveButtons(role: context.attributes.role)
+                    }
+                }
             } compactLeading: {
                 Image(systemName: "graduationcap").foregroundStyle(MirasPalette.violet)
             } compactTrailing: {
@@ -224,7 +230,15 @@ private struct LiveClock: View {
 @available(iOS 16.1, *)
 private struct LiveCard: View {
     let state: MirasLiveAttributes.ContentState
+    let role: String
     var body: some View {
+        VStack(spacing: 10) {
+            row
+            LiveButtons(role: role)
+        }
+    }
+
+    private var row: some View {
         HStack(spacing: 14) {
             Image(systemName: state.kind == "exam" ? "checklist" : "paperplane").font(.title2).foregroundStyle(MirasPalette.violet)
             VStack(alignment: .leading, spacing: 3) {
@@ -241,6 +255,29 @@ private struct LiveCard: View {
             LiveClock(state: state).font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(.white)
         }
         .environment(\.layoutDirection, .rightToLeft)
+    }
+}
+
+/// iOS 17+: «افتح» (the role's exam screen) and «إخفاء» (until the next activity). Nothing else.
+@available(iOS 16.1, *)
+private struct LiveButtons: View {
+    let role: String
+    var body: some View {
+        if #available(iOS 17.0, *) {
+            HStack(spacing: 8) {
+                Link(destination: MirasLink.url(role == "teacher" ? "home" : "quizzes")) {
+                    Label("افتح", systemImage: "arrow.up.forward.app").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent).tint(MirasPalette.violet)
+                Button(intent: HideMirasLiveActivityIntent()) {
+                    Label("إخفاء", systemImage: "eye.slash").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).tint(.white)
+            }
+            .font(.caption.weight(.semibold))
+            .labelStyle(.titleAndIcon)
+            .environment(\.layoutDirection, .rightToLeft)
+        }
     }
 }
 #endif
