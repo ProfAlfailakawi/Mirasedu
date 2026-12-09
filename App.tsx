@@ -1,4 +1,5 @@
 import { isAppleNativeShell } from "./src/shared/apple-native-shell";
+import { biometryWords, readBiometryKind } from "./src/shared/biometry-words";
 import { buildStudentNativeNav, publishNativeNav } from "./src/shared/apple-native-nav";
 import { openPrintOverlay } from "./src/shared/print-overlay";
 import { cameraBlockedStatus, cameraBlockedHint, notificationsActivatedText } from "./src/shared/native-copy";
@@ -379,6 +380,7 @@ import {
   UserX,
   UserCheck,
   Fingerprint,
+  ScanFace,
   QrCode,
   FlaskConical,
   RefreshCw as MirasRefreshCw,
@@ -8394,7 +8396,7 @@ export default function App() {
     if (!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
       items.push({
         key: "passkey",
-        label: "تفعيل الدخول بالبصمة",
+        label: `تفعيل الدخول ${biometryWords().method}`,
         hint: "لهذا الجهاز",
         icon: <Fingerprint />,
         tone: "brand",
@@ -18788,23 +18790,24 @@ ${rows
 
   const passkeyFriendlyError = (
     error: any,
-    fallback = "تعذّر الدخول بالبصمة. حاول مرة أخرى أو استخدم كلمة المرور.",
+    fallback = biometryWords().failed,
   ) => {
+    const words = biometryWords();
     const text = String(
       error?.name || error?.message || error || "",
     ).toLowerCase();
     if (text.includes("notallowed")) {
-      return "البصمة غير صحيحة أو لم يتم اعتمادها. حاول مرة أخرى أو استخدم كلمة المرور.";
+      return words.mismatch;
     }
     if (text.includes("abort") || text.includes("cancel")) {
-      return "تم إلغاء التحقق بالبصمة.";
+      return words.cancelled;
     }
     if (
       text.includes("notsupported") ||
       text.includes("not supported") ||
       text.includes("unsupported")
     ) {
-      return "هذا الجهاز لا يدعم الدخول بالبصمة.";
+      return words.unsupported;
     }
     if (
       text.includes("challenge") ||
@@ -19486,10 +19489,7 @@ ${rows
           message: finishData.error,
         });
         if (!_options?.automatic) {
-          setErrorMsg(
-            finishData.error ||
-              "البصمة غير صحيحة أو لم يتم اعتمادها. حاول مرة أخرى أو استخدم كلمة المرور.",
-          );
+          setErrorMsg(finishData.error || biometryWords().mismatch);
         }
         return;
       }
@@ -33281,6 +33281,13 @@ ${rows
         : sanitizeCourseIdentifiersForDisplay(
             simplifyMirasMessage(errorMsg, "error"),
           );
+  // A message the screen already shows in place (the passkey sign-in card) is not repeated as a
+  // floating toast: one message, once, next to what it is about.
+  const errorShownInline =
+    currentView === "signup" &&
+    !passwordResetToken &&
+    !!instructorMode &&
+    showCompactPasskeyLogin;
   const visibleNotificationMessage = sanitizeCourseIdentifiersForDisplay(
     simplifyMirasMessage(notificationState.message, "info"),
   );
@@ -35924,7 +35931,7 @@ ${rows
         </div>
       )}
 
-      {visibleErrorMsg && (
+      {visibleErrorMsg && !errorShownInline && (
         <div
           className="miras-floating-toast fixed inset-x-3 top-3 z-[120] mx-auto flex max-w-[42rem] items-start gap-2.5 rounded-[var(--miras-r-lg)] border border-amber-100/80 bg-white/95 px-3.5 py-3 text-right miras-shadow-2 backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:top-4 sm:mx-0 sm:px-4"
           style={{
@@ -36067,6 +36074,10 @@ ${rows
             className="meras-auth-shell miras-calm-auth miras-r26-auth min-h-[100dvh] flex flex-col items-center justify-center px-4 py-4 relative overflow-hidden bg-[#f4f5f8]"
           >
             <MirasAuthShowcase />
+            {/* توقيع مِراس الهادئ تحت البطاقة: مسطرة تدريج يمتدّ عليها خطّ حبر واحد (زينة فقط). */}
+            <div className="miras-ink-ruler" aria-hidden="true">
+              <span className="miras-ink-ruler__ink" />
+            </div>
             <div className={`meras-auth-card w-full max-w-xl h-auto max-h-[calc(100dvh-2rem)] overflow-y-auto flex flex-col justify-center miras-auth-card-safe glass-panel rounded-[var(--miras-r-xl)] shadow-premium-lg p-8 sm:p-10 border border-white/60 relative z-10 transition-all duration-300 ${passwordResetToken ? "miras-password-reset-card" : ""}`}>
               <div className="absolute top-6 left-6 z-20 flex items-center gap-2">
                 <div
@@ -36281,8 +36292,8 @@ ${rows
                           {canShowLoginPasskey && (
                           <button
                             type="button"
-                            title="الدخول بالبصمة"
-                            aria-label="الدخول بالبصمة"
+                            title={`الدخول ${biometryWords().method}`}
+                            aria-label={`الدخول ${biometryWords().method}`}
                             disabled={passkeyBusy || loginCloudGateActive}
                             onClick={() => loginWithPasskey()}
                             className="miras-passkey-auto-button inline-flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-100 bg-white text-emerald-700 transition-all duration-300 btn-spring-active miras-shadow-2 hover:bg-emerald-50 disabled:opacity-70"
@@ -36292,10 +36303,10 @@ ${rows
                                 size={32}
                                 role="current"
                                 delay={0}
-                                label={loginCloudGateActive ? "جارٍ الاتصال بالسحابة…" : "جارٍ التحقق بالبصمة…"}
+                                label={loginCloudGateActive ? "جارٍ الاتصال بالسحابة…" : `جارٍ التحقق ${biometryWords().method}…`}
                               />
                             ) : (
-                              <Fingerprint className="h-9 w-9" />
+                              readBiometryKind() === "face" ? <ScanFace className="h-9 w-9" /> : <Fingerprint className="h-9 w-9" />
                             )}
                           </button>
                           )}
@@ -36321,7 +36332,7 @@ ${rows
                             onClick={() => loginWithPasskey()}
                             className="miras-passkey-unlock-label text-[14px] font-black text-emerald-700 underline-offset-4 hover:underline"
                           >
-                            افتح ببصمتك
+                            {biometryWords().unlock}
                           </button>
                         )}
 
@@ -39893,7 +39904,7 @@ ${rows
                       style={{ width: "0.95rem", height: "0.95rem", flex: "0 0 auto", color: liveConnectionTrouble || teacherCloudSyncing ? "#f59e0b" : "#64748b" }}
                     />
                   )}
-                  {teacherSession?.name || "حساب المعلم"}
+                  <span className="miras-zero-name-text" title={teacherSession?.name || undefined}>{teacherSession?.name || "حساب المعلم"}</span>
                   {connectionPopoverOpen && (
                     <div
                       style={{
@@ -39937,7 +39948,7 @@ ${rows
                     type="button"
                     title="التنبيهات المهمة"
                     aria-label="التنبيهات المهمة"
-                    
+                    data-rail-dup="bell"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();

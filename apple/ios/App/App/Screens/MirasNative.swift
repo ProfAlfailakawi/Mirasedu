@@ -169,7 +169,40 @@ final class MirasNative: ObservableObject {
         session.identityFromCookies = { MirasSessionInfo.identity(from: $0) }
         session.$identity.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.refreshInfo() }.store(in: &bag)
         refreshInfo()
+        #if canImport(UIKit)
+        // Web-first: no native screen polls any more, so the widgets' briefing is read again each time the app comes back.
+        NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                Task { @MainActor in await MirasData.refreshAll() }
+                self?.startTeacherLoop()
+            }
+            .store(in: &bag)
+        NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.teacherLoop?.cancel(); self?.teacherLoop = nil }
+            .store(in: &bag)
+        #endif
     }
+
+    #if canImport(UIKit)
+    /// While the app is open a teacher's workspace is read again every thirty seconds (as the native screens'
+    /// TeacherLoop did), so the widgets, Spotlight and the Live Activity of an exam about to start stay current.
+    private var teacherLoop: Task<Void, Never>?
+    private func startTeacherLoop() {
+        teacherLoop?.cancel()
+        teacherLoop = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: Self.teacherLoopSeconds * 1_000_000_000)
+                if Task.isCancelled { break }
+                guard UIApplication.shared.applicationState == .active,
+                      self?.info?.role.isTeacher == true else { continue }
+                await TeacherData.shared.loadAll(force: true)
+            }
+        }
+    }
+    static let teacherLoopSeconds: UInt64 = 30
+    #endif
 
     /// Start mirroring the page's cookies (both ways). Safe to call again.
     func attach(webView: WKWebView) {
@@ -189,8 +222,12 @@ final class MirasNative: ObservableObject {
         let next = cookie.flatMap { MirasSessionInfo.decode(cookieValue: $0.value) }
         if next != info {
             info = next
-            // The teacher's home is the web page now, so the widgets' briefing is read here once per sign-in.
-            if next?.role.isTeacher == true { Task { @MainActor in await TeacherData.shared.loadAll() } }
+            // Every screen is the web page now (web-first), so the briefing that feeds the widgets, Spotlight,
+            // Siri parameters and the Live Activity is read here once per sign-in, for both roles.
+            if let role = next?.role {
+                if role.isTeacher { Task { @MainActor in await TeacherData.shared.loadAll() } }
+                else { Task { @MainActor in await StudentData.shared.load() } }
+            }
         }
         if next != nil { settled = true }
     }

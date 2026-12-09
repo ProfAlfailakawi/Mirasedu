@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import Capacitor
+import LocalAuthentication
 
 /// Native host for the web experience.
 /// Adds the platform behaviours a browser tab does not give the user:
@@ -21,6 +22,7 @@ final class MainViewController: CAPBridgeViewController {
         NativePrint.install(on: webView, host: self)
         NativeBridge.install(on: webView, host: self)
         ShellScript.install(on: webView)
+        NativeBiometry.install(on: webView, origin: bridge?.config.serverURL)
 
         view.backgroundColor = UIColor(named: "ShellBackground") ?? .systemBackground
         webView.isOpaque = false
@@ -216,6 +218,33 @@ final class MainViewController: CAPBridgeViewController {
     }
 
     deinit { webView?.removeObserver(self, forKeyPath: #keyPath(WKWebView.url)) }
+}
+
+/// Tells the page which biometry this device has, before its first script runs, so the sign-in
+/// wording matches the hardware: Face ID «افتح بوجهك», Touch ID «افتح ببصمتك», else a neutral line.
+/// Read-only: the page never learns anything else, and passkeys still go through WebAuthn.
+enum NativeBiometry {
+    static func kind() -> String {
+        let context = LAContext()
+        var error: NSError?
+        _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error)
+        switch context.biometryType {
+        case .faceID: return "face"
+        case .touchID: return "touch"
+        case .opticID: return "optic"
+        default: return "none"
+        }
+    }
+
+    /// Given to the app's own origin only (the configured server), never to another page the web view opens.
+    static func install(on webView: WKWebView, origin server: URL?) {
+        guard let server, let scheme = server.scheme, let host = server.host else { return }
+        let origin = "\(scheme)://\(host)" + (server.port.map { ":\($0)" } ?? "")
+        let found = Self.kind()
+        let js = "try { if (location.origin === '\(origin)') { window.__mirasBiometry = '\(found)'; document.documentElement.setAttribute('data-biometry', '\(found)'); } } catch (e) {}"
+        webView.configuration.userContentController.addUserScript(
+            WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
 }
 
 /// window.print() is a silent no-op inside WKWebView. The page keeps calling it

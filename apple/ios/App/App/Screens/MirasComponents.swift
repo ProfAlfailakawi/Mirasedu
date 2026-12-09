@@ -49,10 +49,17 @@ enum MirasScreen: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Web-first (owner, Dec 9 2026: «كل الويب جميل … التطبيقات تلوث بصري»). Every content screen shows
+    /// Miras's own web page inside the native chrome (tab bar, Duo rail, widgets, Siri, Live Activities),
+    /// because each web page has more features and a calmer design than its native twin. A screen returns
+    /// here only when it is proven, side by side, more beautiful than its web page and equal in features.
+    static let nativeScreens: Set<MirasScreen> = []
+
     /// The native screen for a destination, only for the role that owns it. Anything else stays web.
     static func screen(for id: String?, role: MirasRole?) -> MirasScreen? {
         guard let id, let role else { return nil }
-        return allCases.first { $0.destination == id && $0.forStudent == (role == .student) }
+        guard !nativeScreens.isEmpty else { return nil }
+        return nativeScreens.first { $0.destination == id && $0.forStudent == (role == .student) }
     }
 }
 
@@ -126,6 +133,8 @@ struct MirasContent: View {
     @ObservedObject var model: ShellModel
     @ObservedObject private var native = MirasNative.shared
     let id: String
+    /// This tab page's identity as the owner of the page's rail mark (ShellRailMarkOwner).
+    @State private var railOwner = UUID().uuidString
     let placement: ShellPlacement
     var stopsAtBottomBar = false
     var ignoredEdges: Edge.Set = [.top, .bottom]
@@ -142,13 +151,39 @@ struct MirasContent: View {
                 .id(screen)
                 .transition(KitMotion.page(reduce: reduceMotion))
             } else {
-                WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
-                    .ignoresSafeArea(edges: ignoredEdges)
+                webPage
                     .transition(KitMotion.page(reduce: reduceMotion))
                     .preference(key: MirasWebInFrontKey.self, value: true)
             }
         }
         .animation(KitMotion.animation(KitMotion.pageAnimation, reduce: reduceMotion), value: native.info?.role)
+    }
+
+    /// The page. On an iPhone tab it also carries the side bar's top capsule (search, alerts): on iPhone
+    /// Duo closed the system lifts that toolbar group above the side tabs, exactly as it did for the native
+    /// screens, so going web-first keeps the rail. Elsewhere the navigation bar stays hidden: one header only.
+    @ViewBuilder private var webPage: some View {
+        #if canImport(UIKit)
+        if placement == .tabs {
+            let railUp = ShellTabRail.showsBar(tabsOnSide: model.tabsOnSide, drawn: ShellRailButtons.drawnCount())
+            NavigationStack {
+                // While the rail bar is up the page starts below it (a clear bar still takes taps across its frame).
+                WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                    .ignoresSafeArea(edges: railUp ? ignoredEdges.subtracting(.top) : ignoredEdges)
+                    .toolbar { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
+                    .toolbar(railUp ? .visible : .hidden, for: .navigationBar)
+                    .toolbarBackground(.hidden, for: .navigationBar)
+                    .task(id: ShellRailButtons.railMark()) { model.showRail(railOwner, mark: ShellRailButtons.railMark()) }
+                    .onDisappear { model.hideRail(railOwner) }
+            }
+        } else {
+            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                .ignoresSafeArea(edges: ignoredEdges)
+        }
+        #else
+        WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+            .ignoresSafeArea(edges: ignoredEdges)
+        #endif
     }
 }
 
