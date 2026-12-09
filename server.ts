@@ -24776,9 +24776,17 @@ app.put("/api/students/:id/encyclopedia", (req, res) => {
   return res.json({ success: true });
 });
 
+const encyclopediaSearchRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات بحث كثيرة. أعد المحاولة بعد قليل." },
+});
+
 // البحث داخل كلام الفيديوهات يملكه موقع المؤلف؛ نمرّره من الخادم (لا من
 // المتصفح) حتى لا نحتاج CORS ولا نطاقاً جديداً داخل قشرة التطبيق.
-app.get("/api/students/:id/encyclopedia/search", async (req, res) => {
+app.get("/api/students/:id/encyclopedia/search", encyclopediaSearchRateLimit, async (req, res) => {
   const q = String(req.query.q || "").trim().slice(0, 120);
   if (q.length < 2) return res.json({ success: true, query: q, moments: [] });
   const key = q.toLowerCase();
@@ -24816,7 +24824,16 @@ app.get("/api/students/:id/encyclopedia/search", async (req, res) => {
 
 // بثّ مقاطع الشرائح من الحاوية الخاصة مع دعم Range. كل ردّ مقطوع عند ٤ م.ب
 // حتى يبقى تحت حدّ حجم الردّ عبر الاستضافة، والمتصفح يطلب الباقي تلقائياً.
-app.get("/api/encyclopedia-media/v/:name", async (req, res) => {
+// الفيديو يُطلب على أجزاء (٤ م.ب لكل طلب) فالحدّ واسع، لكنه يمنع سحب الحاوية آلياً.
+const encyclopediaMediaRateLimit = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 600,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات كثيرة على المقاطع. أعد المحاولة بعد قليل." },
+});
+
+app.get("/api/encyclopedia-media/v/:name", encyclopediaMediaRateLimit, async (req, res) => {
   if (!verifyEncyclopediaMediaToken(req.query.token)) {
     return res.status(403).json({ error: "رابط المقطع غير صالح أو منتهٍ." });
   }
