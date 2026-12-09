@@ -23,7 +23,6 @@ import {
   searchSlides,
   slideImage,
   slideInfo,
-  slideVideo,
   unitsDone,
   videoEmbed,
   videoLabel,
@@ -60,7 +59,6 @@ export type EncyclopediaStudioProps = {
   headers: () => Record<string, string>;
   initialProgress: Record<string, any>;
   examDate?: string;
-  mediaToken: string;
   theme: "light" | "dark";
   onClose: () => void;
   onProgress?: (store: ReviewStore) => void;
@@ -169,19 +167,17 @@ function MetroMap({ store, currentUnit, onOpen }: { store: ReviewStore; currentU
 }
 
 /* ───────────────────────────── سينما الشرائح ───────────────────────────── */
-function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, onPosition, onBack }: {
+function SlideCinema({ unit, lectures, lecture, startAt, onLecture, onPosition, onBack }: {
   unit: EncyclopediaUnit;
   lectures: EncyclopediaLecture[];
   lecture: EncyclopediaLecture;
   startAt: number;
-  mediaToken: string;
   onLecture: (id: number) => void;
   onPosition: (lecture: number, position: number) => void;
   onBack: () => void;
 }) {
   const total = lecture.slides.length;
   const [position, setPosition] = useState(() => Math.min(Math.max(0, startAt), total - 1));
-  const [playing, setPlaying] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -190,7 +186,7 @@ function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, 
 
   // يُعاد الموضع عند تبديل المحاضرة فقط؛ ربطه بـ startAt يعيد الطالب للخلف أثناء التقليب السريع.
   useEffect(() => { setPosition(Math.min(Math.max(0, startAt), total - 1)); }, [lecture.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { setPlaying(false); setLoaded(false); onPosition(lecture.id, position); }, [lecture.id, position]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setLoaded(false); onPosition(lecture.id, position); }, [lecture.id, position]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const next = lecture.slides[position + 1];
     if (next) { const img = new Image(); img.src = slideImage(next); }
@@ -238,7 +234,7 @@ function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, 
         onTouchStart={(event) => { const t = event.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; }}
         onTouchEnd={(event) => {
           const start = touch.current; touch.current = null;
-          if (!start || playing) return;
+          if (!start) return;
           const t = event.changedTouches[0];
           const dx = t.clientX - start.x; const dy = t.clientY - start.y;
           if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx > 0 ? 1 : -1);
@@ -247,12 +243,6 @@ function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, 
         <div className="ency-cinema-frame">
           {!loaded && <span className="ency-cinema-loading" aria-hidden="true" />}
           <img key={slide} src={slideImage(slide)} alt={info.t || `الشريحة ${position + 1}`} onLoad={() => setLoaded(true)} className={loaded ? "is-in" : ""} draggable={false} />
-          {info.v && !playing && (
-            <button type="button" className="ency-cinema-play" onClick={() => setPlaying(true)} aria-label="تشغيل فيديو الشريحة"><Icon d={I.play} size={30} /></button>
-          )}
-          {info.v && playing && (
-            <video src={slideVideo(info.v, mediaToken)} controls autoPlay playsInline onEnded={() => setPlaying(false)} />
-          )}
         </div>
         <button type="button" className="ency-cinema-nav is-prev" onClick={() => go(-1)} disabled={position === 0} aria-label="الشريحة السابقة"><Icon d={I.back} /></button>
         <button type="button" className="ency-cinema-nav is-next" onClick={() => go(1)} disabled={position === total - 1} aria-label="الشريحة التالية"><Icon d={I.back} /></button>
@@ -260,9 +250,6 @@ function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, 
 
       <footer className="ency-cinema-foot">
         <div className="ency-scrub">
-          <div className="ency-scrub-ticks" aria-hidden="true">
-            {lecture.slides.map((id, i) => (slideInfo(id).v ? <i key={id} style={{ insetInlineStart: `${total > 1 ? (i / (total - 1)) * 100 : 0}%` }} /> : null))}
-          </div>
           <input type="range" min={0} max={total - 1} value={position} onChange={(event) => setPosition(Number(event.target.value))} aria-label="موضعك في العرض" style={{ ["--p" as any]: `${total > 1 ? (position / (total - 1)) * 100 : 0}%` }} />
         </div>
       </footer>
@@ -271,7 +258,7 @@ function SlideCinema({ unit, lectures, lecture, startAt, mediaToken, onLecture, 
 }
 
 /* ───────────────────────────── الواجهة ───────────────────────────── */
-export default function EncyclopediaStudio({ studentId, headers, initialProgress, examDate, mediaToken, theme, onClose, onProgress }: EncyclopediaStudioProps) {
+export default function EncyclopediaStudio({ studentId, headers, initialProgress, examDate, theme, onClose, onProgress }: EncyclopediaStudioProps) {
   const [screen, setScreen] = useState<Screen>({ k: "home" });
   const [store, setStore] = useState<ReviewStore>(() => {
     const { m: _m, updatedAt: _u, ...review } = initialProgress || {};
@@ -563,7 +550,6 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
             lectures={lectures}
             lecture={lecture}
             startAt={screen.at ?? extra.slides?.[lecture.id] ?? 0}
-            mediaToken={mediaToken}
             onLecture={(id) => setScreen({ k: "slides", n: unit.n, lecture: id })}
             onPosition={(id, position) => patchExtra((current) => ({ ...current, slides: { ...(current.slides || {}), [id]: position } }))}
             onBack={back}

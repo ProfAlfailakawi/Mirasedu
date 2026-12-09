@@ -6,7 +6,7 @@ import "./encyclopedia.css";
 
 const EncyclopediaStudio = lazy(() => import("./EncyclopediaStudio"));
 
-type Access = { enabled: boolean; progress: Record<string, any>; examDate?: string; mediaToken: string };
+type Access = { enabled: boolean; progress: Record<string, any>; examDate?: string };
 
 function currentTheme(): "light" | "dark" {
   const attr = document.documentElement.getAttribute("data-theme");
@@ -31,7 +31,7 @@ export default function EncyclopediaEntry({ studentId, headers: headersProp }: {
       if (!response.ok) return;
       const data = await response.json();
       const examDate = (Array.isArray(data?.courses) ? data.courses : []).map((course: any) => String(course?.examDate || "")).filter(Boolean).sort()[0];
-      setAccess({ enabled: data?.enabled === true, progress: data?.progress || {}, examDate, mediaToken: String(data?.mediaToken || "") });
+      setAccess({ enabled: data?.enabled === true, progress: data?.progress || {}, examDate });
       setStore(data?.progress || {});
     } catch {
       /* بلا اتصال: البطاقة لا تظهر، وبقية مساحة الطالب تعمل كما هي. */
@@ -82,7 +82,6 @@ export default function EncyclopediaEntry({ studentId, headers: headersProp }: {
             headers={headers}
             initialProgress={{ ...access.progress, ...store, m: (store as any).m ?? access.progress?.m }}
             examDate={access.examDate}
-            mediaToken={access.mediaToken}
             theme={theme}
             onProgress={setStore}
             onClose={() => { setOpen(false); void load(); }}

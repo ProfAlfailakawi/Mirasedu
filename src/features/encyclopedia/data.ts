@@ -44,7 +44,7 @@ export const UNITS: EncyclopediaUnit[] = [
 export const CORE_UNITS = UNITS.filter((unit) => !unit.bonus);
 
 export type EncyclopediaLecture = { id: number; unit: number; title: string; slides: number[] };
-export type EncyclopediaSlide = { t?: string; v?: string };
+export type EncyclopediaSlide = { t?: string };
 
 const LECTURES = (slidesData as { lectures: EncyclopediaLecture[] }).lectures;
 const SLIDES = (slidesData as unknown as { slides: Record<string, EncyclopediaSlide> }).slides;
@@ -66,16 +66,6 @@ export function slideInfo(index: number): EncyclopediaSlide {
 
 export const slideImage = (index: number) =>
   `${ENCYCLOPEDIA_SLIDES}/${String(index).padStart(3, "0")}.webp`;
-// Firebase Hosting يحذف ترويسة Range قبل أن تصل إلى Cloud Run، فيستلم المتصفح
-// قطعة لم يطلبها. Chrome يتسامح، أما WebKit (Safari وتطبيق iPhone) فيتوقف عن
-// التشغيل. لذلك تُطلب المقاطع من خادم Cloud Run مباشرة على النطاق الحي.
-const ENCYCLOPEDIA_MEDIA_ORIGIN = "https://miras-api-538577909672.us-central1.run.app";
-const mediaOrigin = () =>
-  typeof window !== "undefined" && /(^|\.)(mirasedu\.web\.app|meras-320eb\.firebaseapp\.com)$/.test(window.location.hostname)
-    ? ENCYCLOPEDIA_MEDIA_ORIGIN
-    : "";
-export const slideVideo = (media: string, token: string) =>
-  `${mediaOrigin()}/api/encyclopedia-media/v/${media}.mp4?token=${encodeURIComponent(token)}`;
 
 export type EncyclopediaVideo = { id: string; d: number; c: number; n: number; p: number };
 const VIDEOS = videosData as EncyclopediaVideo[];
