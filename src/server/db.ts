@@ -3561,13 +3561,6 @@ export class LocalDatabase {
     this.persist();
   }
 
-  // مقاطع عرض الموسوعة محفوظة في حاوية مِراس الخاصة (لا رابط عام لها)؛
-  // الخادم يبثّها للطلبة بعد التحقق من رمز الوسائط.
-  public encyclopediaMediaFile(name: string): any | null {
-    if (!dbBucket || !/^media\d{1,3}\.mp4$/.test(name)) return null;
-    return dbBucket.file(`encyclopedia/intro/v1/v/${name}`);
-  }
-
   public addSection(section: Section) {
     this.data.sections.push(section);
     this.persist();

@@ -24698,24 +24698,6 @@ const ENCYCLOPEDIA_PROGRESS_MAX_BYTES = 48 * 1024;
 const ENCYCLOPEDIA_SEARCH_ORIGIN = "https://dr-alfailakawi.com";
 const encyclopediaSearchCache = new Map<string, { at: number; payload: any }>();
 
-// رمز الوسائط: وسم <video> لا يرسل ترويسة الجلسة، فنعطي الطالب المصرَّح له
-// رمزاً موقَّعاً قصير العمر يُلحق برابط المقطع.
-const ENCYCLOPEDIA_MEDIA_TTL_MS = 12 * 60 * 60 * 1000;
-const ENCYCLOPEDIA_MEDIA_CHUNK = 4 * 1024 * 1024;
-function createEncyclopediaMediaToken() {
-  const expires = Date.now() + ENCYCLOPEDIA_MEDIA_TTL_MS;
-  return `${expires}.${signMirasPayload(`encyclopedia-media:${expires}`)}`;
-}
-function verifyEncyclopediaMediaToken(value: any) {
-  const [expiresText, signature] = String(value || "").split(".");
-  const expires = Number(expiresText);
-  if (!expires || !signature || expires < Date.now()) return false;
-  const expected = signMirasPayload(`encyclopedia-media:${expires}`);
-  const a = Buffer.from(signature);
-  const b = Buffer.from(expected);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
-}
-
 function encyclopediaCoursesForStudent(student: any) {
   const codes = getStudentActiveCourseCodes(student);
   return activeSections()
@@ -24756,7 +24738,6 @@ app.get("/api/students/:id/encyclopedia", (req, res) => {
     enabled: courses.length > 0,
     courses,
     progress: courses.length ? (student as any).encyclopediaProgress || {} : {},
-    mediaToken: courses.length ? createEncyclopediaMediaToken() : "",
   });
 });
 
@@ -24819,53 +24800,6 @@ app.get("/api/students/:id/encyclopedia/search", encyclopediaSearchRateLimit, as
     return res.json(payload);
   } catch {
     return res.json({ success: true, query: q, moments: [], degraded: true });
-  }
-});
-
-// بثّ مقاطع الشرائح من الحاوية الخاصة مع دعم Range. كل ردّ مقطوع عند ٤ م.ب
-// حتى يبقى تحت حدّ حجم الردّ عبر الاستضافة، والمتصفح يطلب الباقي تلقائياً.
-// الفيديو يُطلب على أجزاء (٤ م.ب لكل طلب) فالحدّ واسع، لكنه يمنع سحب الحاوية آلياً.
-const encyclopediaMediaRateLimit = rateLimit({
-  windowMs: 5 * 60 * 1000,
-  max: 600,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "طلبات كثيرة على المقاطع. أعد المحاولة بعد قليل." },
-});
-
-app.get("/api/encyclopedia-media/v/:name", encyclopediaMediaRateLimit, async (req, res) => {
-  if (!verifyEncyclopediaMediaToken(req.query.token)) {
-    return res.status(403).json({ error: "رابط المقطع غير صالح أو منتهٍ." });
-  }
-  const file = dbInstance.encyclopediaMediaFile(String(req.params.name || ""));
-  if (!file) return res.status(404).json({ error: "المقطع غير موجود." });
-  try {
-    const [metadata] = await file.getMetadata();
-    const size = Number(metadata?.size || 0);
-    if (!size) return res.status(404).json({ error: "المقطع غير موجود." });
-    const match = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
-    let start = match && match[1] ? Number(match[1]) : 0;
-    let end = match && match[2] ? Number(match[2]) : size - 1;
-    if (match && !match[1] && match[2]) {
-      start = Math.max(0, size - Number(match[2]));
-      end = size - 1;
-    }
-    if (!Number.isFinite(start) || start >= size || start < 0) {
-      res.setHeader("Content-Range", `bytes */${size}`);
-      return res.status(416).end();
-    }
-    end = Math.min(end, size - 1, start + ENCYCLOPEDIA_MEDIA_CHUNK - 1);
-    res.status(206);
-    res.setHeader("Content-Type", "video/mp4");
-    res.setHeader("Accept-Ranges", "bytes");
-    res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
-    res.setHeader("Content-Length", String(end - start + 1));
-    res.setHeader("Cache-Control", "private, max-age=3600");
-    const stream = file.createReadStream({ start, end });
-    stream.on("error", () => { if (!res.headersSent) res.status(502); res.end(); });
-    stream.pipe(res);
-  } catch {
-    return res.status(404).json({ error: "المقطع غير موجود." });
   }
 });
 
