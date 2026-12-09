@@ -173,10 +173,36 @@ final class MirasNative: ObservableObject {
         // Web-first: no native screen polls any more, so the widgets' briefing is read again each time the app comes back.
         NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
             .receive(on: DispatchQueue.main)
-            .sink { _ in Task { @MainActor in await MirasData.refreshAll() } }
+            .sink { [weak self] _ in
+                Task { @MainActor in await MirasData.refreshAll() }
+                self?.startTeacherLoop()
+            }
+            .store(in: &bag)
+        NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.teacherLoop?.cancel(); self?.teacherLoop = nil }
             .store(in: &bag)
         #endif
     }
+
+    #if canImport(UIKit)
+    /// While the app is open a teacher's workspace is read again every thirty seconds (as the native screens'
+    /// TeacherLoop did), so the widgets, Spotlight and the Live Activity of an exam about to start stay current.
+    private var teacherLoop: Task<Void, Never>?
+    private func startTeacherLoop() {
+        teacherLoop?.cancel()
+        teacherLoop = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: Self.teacherLoopSeconds * 1_000_000_000)
+                if Task.isCancelled { break }
+                guard UIApplication.shared.applicationState == .active,
+                      self?.info?.role.isTeacher == true else { continue }
+                await TeacherData.shared.loadAll(force: true)
+            }
+        }
+    }
+    static let teacherLoopSeconds: UInt64 = 30
+    #endif
 
     /// Start mirroring the page's cookies (both ways). Safe to call again.
     func attach(webView: WKWebView) {

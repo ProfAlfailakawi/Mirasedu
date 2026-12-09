@@ -163,12 +163,15 @@ struct MirasContent: View {
     @ViewBuilder private var webPage: some View {
         #if canImport(UIKit)
         if placement == .tabs {
+            let railUp = ShellTabRail.showsBar(tabsOnSide: model.tabsOnSide, drawn: ShellRailButtons.drawnCount())
             NavigationStack {
+                // While the rail bar is up the page starts below it (a clear bar still takes taps across its frame).
                 WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
-                    .ignoresSafeArea(edges: ignoredEdges)
+                    .ignoresSafeArea(edges: railUp ? ignoredEdges.subtracting(.top) : ignoredEdges)
                     .toolbar { ToolbarItemGroup(placement: .primaryAction) { ShellRailButtons() } }
-                    .toolbar(model.tabsOnSide ? .visible : .hidden, for: .navigationBar)
+                    .toolbar(railUp ? .visible : .hidden, for: .navigationBar)
                     .toolbarBackground(.hidden, for: .navigationBar)
+                    .task(id: ShellRailButtons.railMark()) { model.markRail(ShellRailButtons.railMark()) }
             }
         } else {
             WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)

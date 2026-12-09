@@ -29,3 +29,15 @@ test('only known kinds are accepted from the native hint', () => {
   delete (globalThis as any).__mirasBiometry;
   assert.equal(readBiometryKind(), 'none');
 });
+
+test('both shells give the biometry hint to the app\'s own origin only (Apple and Google parity)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ios = readFileSync('apple/ios/App/App/MainViewController.swift', 'utf8');
+  const android = readFileSync('google/android/app/src/main/java/kw/edu/mirasedu/app/MainActivity.java', 'utf8');
+  assert.match(ios, /location\.origin === '\\\(origin\)'/);
+  assert.match(ios, /NativeBiometry\.install\(on: webView, origin: bridge\?\.config\.serverURL\)/);
+  assert.match(android, /OWN_ORIGIN = "https:\/\/mirasedu\.web\.app"/);
+  assert.match(android, /addDocumentStartJavaScript\(web, js, Collections\.singleton\(OWN_ORIGIN\)\)/);
+  assert.match(android, /location\.origin==='" \+ OWN_ORIGIN/);
+  assert.match(android, /FEATURE_FINGERPRINT\)\) return "touch"/);
+});

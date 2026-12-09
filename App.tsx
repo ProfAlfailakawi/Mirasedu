@@ -39904,7 +39904,7 @@ ${rows
                       style={{ width: "0.95rem", height: "0.95rem", flex: "0 0 auto", color: liveConnectionTrouble || teacherCloudSyncing ? "#f59e0b" : "#64748b" }}
                     />
                   )}
-                  {teacherSession?.name || "حساب المعلم"}
+                  <span className="miras-zero-name-text" title={teacherSession?.name || undefined}>{teacherSession?.name || "حساب المعلم"}</span>
                   {connectionPopoverOpen && (
                     <div
                       style={{
@@ -39948,7 +39948,7 @@ ${rows
                     type="button"
                     title="التنبيهات المهمة"
                     aria-label="التنبيهات المهمة"
-                    
+                    data-rail-dup="bell"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();

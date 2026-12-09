@@ -22,7 +22,7 @@ final class MainViewController: CAPBridgeViewController {
         NativePrint.install(on: webView, host: self)
         NativeBridge.install(on: webView, host: self)
         ShellScript.install(on: webView)
-        NativeBiometry.install(on: webView)
+        NativeBiometry.install(on: webView, origin: bridge?.config.serverURL)
 
         view.backgroundColor = UIColor(named: "ShellBackground") ?? .systemBackground
         webView.isOpaque = false
@@ -236,8 +236,12 @@ enum NativeBiometry {
         }
     }
 
-    static func install(on webView: WKWebView) {
-        let js = "try { window.__mirasBiometry = '\(kind())'; document.documentElement.setAttribute('data-biometry', '\(kind())'); } catch (e) {}"
+    /// Given to the app's own origin only (the configured server), never to another page the web view opens.
+    static func install(on webView: WKWebView, origin server: URL?) {
+        guard let server, let scheme = server.scheme, let host = server.host else { return }
+        let origin = "\(scheme)://\(host)" + (server.port.map { ":\($0)" } ?? "")
+        let found = Self.kind()
+        let js = "try { if (location.origin === '\(origin)') { window.__mirasBiometry = '\(found)'; document.documentElement.setAttribute('data-biometry', '\(found)'); } } catch (e) {}"
         webView.configuration.userContentController.addUserScript(
             WKUserScript(source: js, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }

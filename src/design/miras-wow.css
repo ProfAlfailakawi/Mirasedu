@@ -139,6 +139,11 @@ html[data-theme] body #root .meras-auth-shell:not(#w1):not(#w2):not(#w3):not(#w4
   overflow-y: auto !important;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
+  /* «justify-center» on the shell (Tailwind) pushed a card taller than the space above its top edge on
+     WebKit (481–759px heights): nothing could scroll to it. The card now starts right under the shell's
+     own top padding (the band it overlaps), as it already does in Chrome, and the page scrolls down to
+     the rest: its top, and the theme picker in it, are always reachable. */
+  justify-content: flex-start !important;
 }
 html[data-theme] body #root .meras-auth-shell .meras-auth-card:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
   max-height: none !important;
@@ -253,4 +258,58 @@ html[data-theme] body #root .meras-auth-shell .miras-ink-ruler:not(#w1):not(#w2)
   color: var(--miras-ink-3);
   letter-spacing: normal;
   white-space: nowrap;
+}
+
+/* ── iPhone Duo closed: the native rail capsule already draws search / the bell (html[data-native-rail],
+   set by the app shell only while the tabs run down the side). The page hides its own copies so they
+   never double; everywhere else (web, Android, Duo open) nothing changes. */
+html[data-native-rail~="search"] [data-rail-dup="search"],
+html[data-native-rail~="bell"] [data-rail-dup="bell"]{display:none!important}
+
+/* Rail bar up (iPhone Duo closed): the web view already starts below it, so the page drops its own top safe gap. */
+html[data-duo-rail="1"]{--duo-native-safe-top:0px!important}
+
+/* ── ١-ج) «خله في سطر» (طلب المالك): العنوان والاسم الكامل في سطر واحد دائماً على 320–382.
+   لا التفاف: الاسم يأخذ ما بقي من السطر ويصغر خطّه حتى 12px، ثم يُختصر بنقاط إن كان أطول من ذلك
+   (الاسم الكامل يبقى في title وفي قارئ الشاشة). العنوان لا ينكسر أبداً. ── */
+@media (max-width: 920px) {
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17),
+  html[data-theme] body #root .meras-topbar .miras-student-identity:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) {
+    flex-wrap: nowrap !important;
+    column-gap: 0.5rem !important;
+    min-width: 0 !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    font-size: clamp(1rem, 5vw, 1.25rem) !important;
+  }
+  /* The pill keeps overflow visible (its connection popover hangs below it); only the name text clips. */
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    font-size: clamp(0.75rem, 3.6vw, 0.8rem) !important;
+    padding-inline: 0.55rem !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-text:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17),
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    overflow-wrap: normal !important;
+    letter-spacing: -0.01em !important;
+  }
+}
+/* 320–359: a little tighter so a full four-part name still fits whole (measured: «د. فاطمة عبدالرحمن يوسف العنزي» at 320). */
+@media (max-width: 359.98px) {
+  html[data-theme] body #root .miras-mobile-teacher-zero-header:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { padding-inline: 0.6rem !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { column-gap: 0.25rem !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { font-size: 0.95rem !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { padding-inline: 0.35rem !important; gap: 0.25rem !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-text:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17),
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { letter-spacing: -0.02em !important; }
 }
