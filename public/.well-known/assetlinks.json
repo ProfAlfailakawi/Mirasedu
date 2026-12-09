@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kw.edu.mirasedu.app",
+      "sha256_cert_fingerprints": [
+        "00:27:39:5B:59:7F:56:EA:DC:8C:F6:F3:64:FA:D9:04:5E:08:0B:56:9C:11:F6:50:3E:BB:27:C9:DB:FF:0A:6A"
+      ]
+    }
+  }
+]
