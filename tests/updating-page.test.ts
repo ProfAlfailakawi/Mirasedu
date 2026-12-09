@@ -179,7 +179,7 @@ test('U4 the page is self-contained, RTL, light/dark, and in Modern Standard Ara
   assert.match(PAGE, /<button type="button" id="retry">/);
   // The app mark itself (brand/miras-mark.svg), not an invented logo.
   assert.ok(PAGE.includes('M386 178A86 86 0 1 0 214 178') && PAGE.includes('M250 219 C 268 308, 244 374, 150 404'));
-  // docs/DESIGN.md: no emoji in the interface.
+  // DESIGN.md: no emoji in the interface.
   assert.ok(!/\p{Extended_Pictographic}/u.test(PAGE.replace(/<!--[\s\S]*?-->/g, '')), 'no emoji');
 });
 
