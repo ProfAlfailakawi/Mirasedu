@@ -225,7 +225,7 @@ struct TeacherSubmissionsScreen: View {
                     } else {
                         List(rows, id: \.id) { s in
                             Button { KitHaptics.select(); selected = s } label: {
-                                let grade = MirasActivity.visibleGrade(s)
+                                let grade = MirasActivity.storedVisibleGrade(s)
                                 MirasRowView(title: s.first("studentName", "studentId"),
                                              subtitle: [s.s("activityTitle"), s.s("courseCode"), MirasTime.parse(s.s("submittedAt")).map(MirasText.dateTime) ?? ""].filter { !$0.isEmpty }.joined(separator: " · "),
                                              symbol: s.s("kind") == "exam" ? "checklist" : "paperplane") {
@@ -277,7 +277,7 @@ private struct SubmissionSheet: View {
 
     init(submission: MRow, openWeb: @escaping () -> Void, done: @escaping (Bool) -> Void) {
         self.submission = submission; self.openWeb = openWeb; self.done = done
-        _grade = State(initialValue: MirasActivity.visibleGrade(submission))
+        _grade = State(initialValue: MirasActivity.storedVisibleGrade(submission))
     }
 
     private var maxPoints: Double? { submission.d("points") ?? submission.d("maxPoints") }

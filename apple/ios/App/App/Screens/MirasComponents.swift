@@ -10,8 +10,10 @@ import AppKit
 enum MirasScreen: String, CaseIterable, Identifiable {
     // student
     case studentOverview, studentQuizzes, studentProjects, studentAlerts, studentTimeline
-    // teacher
-    case teacherHome, teacherCourses, teacherStudents, teacherQuestions, teacherSubmissions, teacherCodes
+    // teacher. الرئيسية (live exam pulse), الأسئلة (projects, exams, bank import), التسليمات (grading desk) and
+    // الأكواد (generate, print, health, attempts) do far more on the web than natively, so they show the web page
+    // inside the shell (same tab, same icon) until a native screen matches them in full.
+    case teacherCourses, teacherStudents
 
     var id: String { rawValue }
 
@@ -23,12 +25,8 @@ enum MirasScreen: String, CaseIterable, Identifiable {
         case .studentProjects: return "projects"
         case .studentAlerts: return "alerts"
         case .studentTimeline: return "timeline"
-        case .teacherHome: return "home"
         case .teacherCourses: return "sections"
         case .teacherStudents: return "students"
-        case .teacherQuestions: return "questions"
-        case .teacherSubmissions: return "submissions"
-        case .teacherCodes: return "codes"
         }
     }
 
@@ -46,12 +44,8 @@ enum MirasScreen: String, CaseIterable, Identifiable {
         case .studentProjects: return "المشاريع"
         case .studentAlerts: return "التنبيهات"
         case .studentTimeline: return "السجل الزمني"
-        case .teacherHome: return "الرئيسية"
         case .teacherCourses: return "المقررات"
         case .teacherStudents: return "الطلبة"
-        case .teacherQuestions: return "الأسئلة"
-        case .teacherSubmissions: return "التسليمات"
-        case .teacherCodes: return "الأكواد"
         }
     }
 
@@ -161,12 +155,8 @@ enum MirasScreens {
         case .studentProjects: StudentProjectsScreen(model: model, openWeb: openWeb, embedded: embedded)
         case .studentAlerts: StudentAlertsScreen(model: model, openWeb: openWeb, embedded: embedded)
         case .studentTimeline: StudentTimelineScreen(model: model, openWeb: openWeb, embedded: embedded)
-        case .teacherHome: TeacherHomeScreen(model: model, openWeb: openWeb, embedded: embedded)
         case .teacherCourses: TeacherCoursesScreen(model: model, openWeb: openWeb, embedded: embedded)
         case .teacherStudents: TeacherStudentsScreen(model: model, openWeb: openWeb, embedded: embedded)
-        case .teacherQuestions: TeacherQuestionsScreen(model: model, openWeb: openWeb, embedded: embedded)
-        case .teacherSubmissions: TeacherSubmissionsScreen(model: model, openWeb: openWeb, embedded: embedded)
-        case .teacherCodes: TeacherCodesScreen(model: model, openWeb: openWeb, embedded: embedded)
         }
     }
 }
@@ -496,5 +486,124 @@ enum MirasClipboard {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+// MARK: - The web's DnaStepper: قيد الحل → سُلِّم → رُصدت → أُعلنت
+
+/// The submission journey the web shows on every exam, project and history card. Steps come from
+/// `MirasSubmission.steps` (the same rules as the page); this only draws them.
+struct MirasStepper: View {
+    let steps: [MirasSubmission.Step]
+    var compact = true
+    @ScaledMetric(relativeTo: .caption) private var node: CGFloat = 18
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Array(steps.enumerated()), id: \.element.id) { i, step in
+                VStack(spacing: 4) {
+                    HStack(spacing: 0) {
+                        connector(i == 0 ? nil : steps[i - 1].state, to: step.state, hidden: i == 0)
+                        dot(step)
+                        connector(step.state, to: i + 1 < steps.count ? steps[i + 1].state : nil, hidden: i == steps.count - 1)
+                    }
+                    Text(step.label)
+                        .font(.caption2.weight(step.state == .current ? .bold : .semibold))
+                        .foregroundStyle(step.state == .pending ? KitTheme.textSecondary : color(step.state))
+                        .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                }
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("مراحل التسليم: " + steps.map { "\($0.label) \(word($0.state))" }.joined(separator: "، "))
+    }
+
+    private func dot(_ step: MirasSubmission.Step) -> some View {
+        ZStack {
+            Circle().fill(step.state == .pending ? KitTheme.surfaceRaised : color(step.state).opacity(step.state == .current ? 0.16 : 1))
+            Circle().strokeBorder(step.state == .pending ? KitTheme.separator : color(step.state), lineWidth: step.state == .current ? 2 : 1)
+            Image(systemName: symbol(step.state))
+                .font(.system(size: node * 0.5, weight: .bold))
+                .foregroundStyle(step.state == .current ? color(step.state) : step.state == .pending ? KitTheme.textSecondary : .white)
+            if let badge = step.badge {
+                Text("\(badge)").font(.system(size: node * 0.45, weight: .bold)).monospacedDigit()
+                    .padding(2).background(Circle().fill(KitTheme.warning)).foregroundStyle(.white)
+                    .offset(x: node * 0.45, y: -node * 0.45)
+            }
+        }
+        .frame(width: node, height: node)
+    }
+
+    private func connector(_ from: MirasSubmission.StepState?, to: MirasSubmission.StepState?, hidden: Bool) -> some View {
+        Rectangle()
+            .fill(hidden ? Color.clear : (from == .done && to != .pending ? KitTheme.success.opacity(0.7) : KitTheme.separator))
+            .frame(height: 2).frame(maxWidth: .infinity)
+    }
+
+    private func color(_ s: MirasSubmission.StepState) -> Color {
+        switch s {
+        case .done: return KitTheme.success
+        case .current: return KitTheme.accent
+        case .pending: return KitTheme.textSecondary
+        case .returned: return KitTheme.warning
+        case .blocked: return KitTheme.danger
+        }
+    }
+    private func symbol(_ s: MirasSubmission.StepState) -> String {
+        switch s {
+        case .done: return "checkmark"
+        case .current: return "circle.fill"
+        case .pending: return "circle"
+        case .returned: return "arrow.uturn.backward"
+        case .blocked: return "xmark"
+        }
+    }
+    private func word(_ s: MirasSubmission.StepState) -> String {
+        switch s {
+        case .done: return "مكتملة"
+        case .current: return "الحالية"
+        case .pending: return "لاحقة"
+        case .returned: return "معاد"
+        case .blocked: return "متوقفة"
+        }
+    }
+}
+
+/// The small tags the web puts under a submission: متأخر / تمديد، أُعيد تسليمه، استثناء حتى…
+struct MirasSubmissionTags: View {
+    let submission: MRow
+    var body: some View {
+        let late = MirasSubmission.lateText(submission)
+        let exception = MirasSubmission.exceptionUntil(submission)
+        if late != nil || submission.b("resubmittedAfterReturn") || exception != nil {
+            HStack(spacing: 6) {
+                if let late { KitChip(text: late, tint: KitTheme.warning) }
+                if submission.b("resubmittedAfterReturn") { KitChip(text: "أُعيد تسليمه", tint: KitTheme.accent) }
+                if let exception { KitChip(text: "استثناء حتى " + MirasText.dateTime(exception), tint: KitTheme.warning) }
+            }
+        }
+    }
+}
+
+/// A ring with a percentage inside, small enough for a list row (the web's course activation ring).
+struct MirasMiniRing: View {
+    let percent: Int
+    var tint: Color = KitTheme.accent
+    /// What the centre shows instead of the percentage (the web's course ring shows its activated-student count).
+    var label: String? = nil
+    var accessibility: String? = nil
+    @ScaledMetric(relativeTo: .caption) private var size: CGFloat = 38
+    var body: some View {
+        ZStack {
+            Circle().stroke(KitTheme.separator.opacity(0.7), lineWidth: 4)
+            Circle().trim(from: 0, to: CGFloat(min(100, max(0, percent))) / 100)
+                .stroke(tint, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+            Text(label ?? "\(percent)٪").font(.system(size: size * 0.3, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibility ?? "\(percent) بالمئة")
     }
 }

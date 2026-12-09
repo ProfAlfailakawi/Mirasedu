@@ -11,7 +11,7 @@ A native Mac app (SwiftUI, App Sandbox) for the same product as the iPhone/iPad 
 - **Native screens**: the iOS app's SwiftUI screens, compiled from the very same files
   (`apple/ios/App/App/NativeKit`, `Screens`, `Screens/Logic`). They read real data through the page's own requests
   (`MirasWebTransport`), never a second network stack and never sample data.
-  Student: نظرة عامة، الاختبارات، المشاريع، التنبيهات، السجل الزمني. Teacher: الرئيسية، المقررات، الطلبة، الأسئلة، التسليمات، الأكواد.
+  Student: نظرة عامة، الاختبارات، المشاريع، التنبيهات، السجل الزمني. Teacher: المقررات، الطلبة (الرئيسية والأسئلة والتسليمات والأكواد تعرض صفحة الويب لأنها أوسع من الشاشة الأصلية).
 - **The page**, in the same window, for everything else: sign-in (password or passkey), activation, payment,
   the proctored exam, uploads, analytics, the account menu, and «افتح هذه الشاشة في الويب» from any native screen.
 

@@ -94,6 +94,33 @@ enum MirasTime {
     }
 }
 
+extension MirasTime {
+    /// «2026-12-10», optionally «T00:00[:00[.000]]» and «Z»/«+00:00»: a calendar day in Kuwait (the web's date-only pattern).
+    private static func kuwaitDay(_ s: String) -> (y: Int, m: Int, d: Int)? {
+        let t = MirasText.latinDigits(s).trimmingCharacters(in: .whitespaces)
+        let pattern = #"^(\d{4})-(\d{2})-(\d{2})(?:T00:00(?::00(?:\.000)?)?(?:Z|\+00:00)?)?$"#
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)), m.numberOfRanges == 4 else { return nil }
+        func part(_ i: Int) -> Int { Int((t as NSString).substring(with: m.range(at: i))) ?? 0 }
+        return (part(1), part(2), part(3))
+    }
+    private static func utc(_ y: Int, _ m: Int, _ d: Int, _ h: Int, _ mi: Int, _ sec: Int, _ ms: Int) -> Date? {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        guard let day = c.date(from: DateComponents(year: y, month: m, day: d)) else { return nil }
+        return day.addingTimeInterval(Double(h) * 3600 + Double(mi) * 60 + Double(sec) + Double(ms) / 1000)
+    }
+    /// When an activity opens (the web's `mirasDateStartMs`): a bare date opens at midnight Kuwait time.
+    static func start(_ s: String) -> Date? {
+        if let k = kuwaitDay(s) { return utc(k.y, k.m, k.d, -3, 0, 0, 0) }
+        return parse(s)
+    }
+    /// When a deadline passes (the web's `mirasDeadlineEndMs`): a bare date runs to 23:59:59.999 Kuwait time.
+    static func deadline(_ s: String) -> Date? {
+        if let k = kuwaitDay(s) { return utc(k.y, k.m, k.d, 20, 59, 59, 999) }
+        return parse(s)
+    }
+}
+
 // MARK: - Session cookie (who is signed in)
 
 enum MirasRole: String { case student, teacher, admin
@@ -157,30 +184,36 @@ enum MirasActivity {
             .max { MirasTime.parse($0.s("updatedAt")) ?? .distantPast < MirasTime.parse($1.s("updatedAt")) ?? .distantPast }
     }
 
-    static func phase(opens: String, closes: String, submission: MRow?, now: Date = Date()) -> ActivityPhase {
+    /// Where an activity stands for the student, as the web decides it.
+    /// `closes` is read as the web reads a deadline: a bare date («2026-12-10») runs to the end of that Kuwait day.
+    /// `extensionUntil` is the teacher's private extension for this student (`myExtensionUntil`), which keeps it open.
+    /// `activity` is the exam or project itself: its points complete the grade («8/10»), its review settings release it.
+    static func phase(opens: String, closes: String, submission: MRow?, extensionUntil: String = "", activity: MRow? = nil, now: Date = Date()) -> ActivityPhase {
         if let sub = submission {
-            if isReturnedStatus(sub.s("status")) { return .returned }
-            let g = visibleGrade(sub)
+            if MirasSubmission.isReturned(sub) { return .returned }
+            let g = MirasSubmission.grade(sub, activity: activity)
             return g.isEmpty ? .submitted : .graded(g)
         }
-        if let o = MirasTime.parse(opens), o > now { return .upcoming(o) }
-        if let c = MirasTime.parse(closes) {
+        if let o = MirasTime.start(opens), o > now { return .upcoming(o) }
+        let ext = MirasTime.parse(extensionUntil).flatMap { $0 > now ? $0 : nil }
+        if let c = MirasTime.deadline(closes) {
+            if let ext, ext > c { return .open(until: ext) }
             if c <= now { return .closed }
             return .open(until: c)
         }
         return .open(until: nil)
     }
 
-    static func visibleGrade(_ sub: MRow) -> String {
-        let g = sub.first("visibleGrade")
-        return g
-    }
+    /// The grade the student may see (the web's `studentSubmissionGradeForDisplay`); empty when it is not released.
+    static func visibleGrade(_ sub: MRow) -> String { MirasSubmission.grade(sub, activity: nil) }
+    /// The released grade field as stored, for the teacher's own screens.
+    static func storedVisibleGrade(_ sub: MRow) -> String { sub.first("visibleGrade") }
 
     static func phaseLabel(_ p: ActivityPhase, now: Date = Date()) -> String {
         switch p {
         case .upcoming(let d): return "يبدأ بعد \(MirasText.duration(d.timeIntervalSince(now)))"
         case .open(let until): return until.map { "متاح · يُغلق بعد \(MirasText.duration($0.timeIntervalSince(now)))" } ?? "متاح الآن"
-        case .closed: return "أُغلق"
+        case .closed: return "انتهى الوقت"
         case .submitted: return "تم التسليم"
         case .graded(let g): return "الدرجة \(g)"
         case .returned: return "أُعيد إليك"
@@ -200,6 +233,291 @@ enum MirasEnrollment {
         return ("نشط", .good)
     }
     enum Tone { case good, warning, danger, neutral }
+}
+
+// MARK: - Student: one submission as the web describes it
+
+/// The web's reading of a submission for its own student (App.tsx: normalizedTeacherExamState,
+/// studentSubmissionGradeForDisplay, studentSubmissionStatusForDisplay, studentSubmissionLifecycleSteps).
+/// Only what the web shows the student is ever produced here.
+enum MirasSubmission {
+    static let inProgressStatus = "دخل الاختبار - قيد الحل الآن"
+    static let exitedStatus = "خرج من الاختبار قبل التسليم"
+    static let withdrawnStatus = "انسحاب من الاختبار"
+    static let cheatingStatus = "محاولة غش"
+    static let timeExpiredStatus = "انتهى الوقت"
+    static let gradedStatus = "تم رصد الدرجة"
+
+    enum State: Equatable { case idle, returned, cheating, exited, withdrawn, completed, active }
+
+    /// The teacher gave it back (status says so, or an older record carries only `returnedAt`).
+    static func isReturned(_ sub: MRow) -> Bool {
+        let status = sub.s("status").trimmingCharacters(in: .whitespaces)
+        if MirasActivity.isReturnedStatus(status) { return true }
+        if !status.isEmpty { return false }
+        return !sub.s("returnedAt").isEmpty || sub.s("returnNote").contains("إرجاع")
+    }
+
+    static func state(_ sub: MRow) -> State {
+        let status = sub.s("status").trimmingCharacters(in: .whitespaces)
+        if MirasActivity.isReturnedStatus(status) || !sub.s("returnedAt").isEmpty { return .returned }
+        let lower = status.lowercased()
+        let text = sub.s("answerText").trimmingCharacters(in: .whitespaces)
+        let terminal = ["terminalStatus", "attemptStatus", "sessionStatus", "presenceStatus", "finishReason", "exitReason"]
+            .map { sub.s($0).trimmingCharacters(in: .whitespaces).lowercased() }.filter { !$0.isEmpty }.joined(separator: " ")
+        func word(_ words: [String], in t: String) -> Bool {
+            words.contains { t.range(of: "\\b\($0)\\b", options: .regularExpression) != nil }
+        }
+        if status == cheatingStatus || text.contains("حاول الطالب الغش") || word(["cheating", "violation", "violated", "expelled"], in: terminal)
+            || terminal.contains("landscape_orientation") || terminal.contains("orientation_violation") { return .cheating }
+        if status == exitedStatus || lower == "exit" || lower == "exited" || lower.contains("exited_before_submit")
+            || status.contains("خرج من الاختبار قبل التسليم") || word(["exited", "expelled"], in: terminal) { return .exited }
+        if status == withdrawnStatus || status == "انسحاب" || text.contains("انسحب الطالب") || text.contains("انسحاب من الاختبار")
+            || text.contains("انقطعت جلسته") || text.contains("أغلق شاشة الاختبار") || terminal.contains("withdrawn") { return .withdrawn }
+        if status == timeExpiredStatus || status == gradedStatus || status == "بانتظار رصد الدرجات" || status == "درجة معتمدة"
+            || word(["finished", "completed", "submitted", "graded"], in: terminal) { return .completed }
+        let sebStart = (lower.contains("seb") || lower.contains("safe exam"))
+            && (lower.contains("start") || lower.contains("session") || lower.contains("active") || status.contains("قيد") || status.contains("نشط"))
+        let sebText = (text.lowercased().contains("seb") || text.contains("Safe Exam")) && (text.contains("بدأ") || text.contains("نشط") || text.contains("قيد"))
+        if status == inProgressStatus || ["active", "started", "solving"].contains(lower) || lower.contains("progress")
+            || status.contains("دخل الاختبار") || status.contains("قيد الحل") || status.contains("يحل") || sebStart
+            || text.contains("دخل الاختبار") || text.contains("قيد الحل") || sebText { return .active }
+        if !sub.s("submittedAt").isEmpty || !sub.s("gradedAt").isEmpty || !rawGrade(sub).isEmpty { return .completed }
+        return .idle
+    }
+
+    static func isInProgress(_ sub: MRow) -> Bool {
+        sub.s("status") == inProgressStatus || (!sub.b("liveStale") && state(sub) == .active)
+    }
+    static func isCheating(_ sub: MRow) -> Bool { state(sub) == .cheating }
+    static func isWithdrawn(_ sub: MRow) -> Bool { let s = state(sub); return s == .withdrawn || s == .exited }
+    static func isTimeExpired(_ sub: MRow) -> Bool {
+        if isReturned(sub) || sub.s("status") == inProgressStatus { return false }
+        let text = sub.s("answerText") + " " + sub.s("status")
+        return text.range(of: "انتهى\\s*وقت\\s*الاختبار|انتهى\\s*الوقت", options: .regularExpression) != nil
+            && text.range(of: "رصد\\s*الدرجة|الدرجة", options: .regularExpression) != nil
+    }
+    static func isOfficiallyRecorded(_ sub: MRow) -> Bool {
+        let status = sub.s("status").trimmingCharacters(in: .whitespaces)
+        if isReturned(sub) || status == inProgressStatus { return false }
+        let text = sub.s("answerText") + " " + status
+        return status == gradedStatus || status == timeExpiredStatus
+            || text.range(of: "(?:رصد\\s*الدرجة|الدرجة(?:\\s*(?:المحسوبة|المعتمدة|النهائية))?)\\s*[:：]?\\s*[0-9٠-٩۰-۹]+", options: .regularExpression) != nil
+    }
+    /// An exam whose teacher chose to show or release the grade.
+    static func examReleasesGrade(_ exam: MRow?) -> Bool {
+        guard let exam else { return false }
+        let review = exam.obj("review")
+        return review["showGrade"] == .bool(true) || review["gradesReleased"] == .bool(true)
+    }
+    static func rawGrade(_ sub: MRow) -> String { sub.first("visibleGrade", "grade", "score") }
+
+    /// The activity's full mark, for «8/10».
+    static func total(_ sub: MRow, activity: MRow?) -> String {
+        sub.first("totalPoints", "maxPoints", "points").isEmpty
+            ? (activity?.first("totalPoints", "maxPoints", "points") ?? "")
+            : sub.first("totalPoints", "maxPoints", "points")
+    }
+    static func fraction(_ grade: String, total: String) -> String {
+        let g = MirasText.latinDigits(grade).trimmingCharacters(in: .whitespaces)
+        let t = MirasText.latinDigits(total).trimmingCharacters(in: .whitespaces)
+        if g.isEmpty { return "" }
+        return t.isEmpty || t == "-" ? g : "\(g)/\(t)"
+    }
+
+    /// The grade the student may see; empty when the web would not show it.
+    static func grade(_ sub: MRow, activity: MRow?) -> String {
+        if isReturned(sub) || isInProgress(sub) { return "" }
+        let raw = rawGrade(sub)
+        let total = total(sub, activity: activity)
+        if isCheating(sub) { return fraction(raw.isEmpty ? "0" : raw, total: total) }
+        if isWithdrawn(sub) { return raw.isEmpty ? "" : fraction(raw, total: total) }
+        if raw.isEmpty { return "" }
+        let isExam = sub.s("kind").lowercased() == "exam"
+        let mayShow = !sub.s("visibleGrade").trimmingCharacters(in: .whitespaces).isEmpty
+            || sub.s("status") == gradedStatus || (isExam && examReleasesGrade(activity))
+        return mayShow ? fraction(raw, total: total) : ""
+    }
+
+    static func statusText(_ sub: MRow, activity: MRow?) -> String {
+        if isReturned(sub) { return "معاد للطالب" }
+        if isInProgress(sub) { return "قيد الحل الآن" }
+        if sub.b("teacherGradeOverride") { return gradedStatus }
+        if isCheating(sub) { return "محاولة غش" }
+        if isWithdrawn(sub) { return "انسحاب" }
+        if isTimeExpired(sub) { return "انتهى الوقت" }
+        if !grade(sub, activity: activity).isEmpty || isOfficiallyRecorded(sub) { return gradedStatus }
+        let s = sub.s("status")
+        if ["submitted", "graded"].contains(s.lowercased()) || s.isEmpty { return "تم التسليم" }
+        return s
+    }
+
+    static func actionText(_ sub: MRow, activity: MRow?) -> String {
+        if isReturned(sub) { return "مطلوب منك إعادة المحاولة" }
+        if isInProgress(sub) { return "أكمل الحل قبل الإغلاق" }
+        if isCheating(sub) { return "محاولة موقوفة للمراجعة" }
+        if isWithdrawn(sub) { return "تم تسجيل الانسحاب" }
+        if isTimeExpired(sub) { return "أغلق الوقت وتم حفظ الحالة" }
+        if !grade(sub, activity: activity).isEmpty || isOfficiallyRecorded(sub) { return "تم اعتماد النتيجة" }
+        return sub.s("kind").lowercased() == "exam" ? "تم استلام الاختبار" : "تم استلام المشروع"
+    }
+
+    /// «متأخر» or «تمديد» when the web shows the late mark.
+    static func lateText(_ sub: MRow) -> String? {
+        guard sub.b("submittedLate") else { return nil }
+        return sub.b("lateByExtension") ? "تمديد" : "متأخر"
+    }
+
+    /// The teacher's re-open window after a return, while it is still running.
+    static func exceptionUntil(_ sub: MRow?, now: Date = Date()) -> Date? {
+        guard let sub, MirasActivity.isReturnedStatus(sub.s("status")),
+              let d = MirasTime.parse(sub.s("returnExceptionUntil")), d > now else { return nil }
+        return d
+    }
+
+    // MARK: The stepper: قيد الحل → سُلِّم → رُصدت → أُعلنت
+
+    enum StepState: Equatable { case done, current, pending, returned, blocked }
+    struct Step: Equatable, Identifiable {
+        let id: String
+        let label: String
+        let state: StepState
+        var badge: Int? = nil
+    }
+
+    static func steps(_ sub: MRow, activity: MRow?, returns: Int = 0) -> [Step] {
+        let inProgress = isInProgress(sub)
+        let returned = isReturned(sub)
+        let blocked = !returned && !inProgress && (isCheating(sub) || isWithdrawn(sub) || isTimeExpired(sub))
+        let announced = !returned && !inProgress && !grade(sub, activity: activity).isEmpty
+        let recorded = !returned && !inProgress
+            && (announced || sub.b("teacherGradeOverride") || isOfficiallyRecorded(sub) || statusText(sub, activity: activity) == gradedStatus)
+        let second: Step = returned
+            ? Step(id: "submitted", label: "معاد", state: .returned, badge: returns > 1 ? returns : nil)
+            : blocked ? Step(id: "submitted", label: statusText(sub, activity: activity), state: .blocked)
+            : Step(id: "submitted", label: "سُلِّم", state: inProgress ? .pending : .done)
+        return [
+            Step(id: "solving", label: "قيد الحل", state: inProgress ? .current : .done),
+            second,
+            Step(id: "recorded", label: "رُصدت", state: recorded ? .done : .pending),
+            Step(id: "announced", label: "أُعلنت", state: announced ? .done : recorded ? .current : .pending)
+        ]
+    }
+
+    // MARK: The student's own history
+
+    static func time(_ sub: MRow) -> Date {
+        ["returnedAt", "updatedAt", "gradedAt", "submittedAt"].compactMap { MirasTime.parse(sub.s($0)) }.max() ?? .distantPast
+    }
+
+    /// The web's «السجل الزمني»: one line per submission (by id), newest hand-in first.
+    static func timeline(_ submissions: [MRow]) -> [MRow] {
+        func submitted(_ s: MRow) -> Date { MirasTime.parse(s.s("submittedAt")) ?? Date(timeIntervalSince1970: 0) }
+        var byKey: [String: MRow] = [:]
+        var order: [String] = []
+        for s in submissions {
+            let fallback = "\(s.s("kind").isEmpty ? "submission" : s.s("kind"))-\(s.first("activityId", "activityTitle").isEmpty ? "activity" : s.first("activityId", "activityTitle"))-\(s.s("submittedAt").isEmpty ? "time" : s.s("submittedAt"))"
+            let key = s.first("id", "submissionId").isEmpty ? fallback : s.first("id", "submissionId")
+            if let have = byKey[key] {
+                if submitted(s) >= submitted(have) { byKey[key] = s }
+            } else { byKey[key] = s; order.append(key) }
+        }
+        return order.compactMap { byKey[$0] }.enumerated()
+            .sorted { a, b in submitted(a.element) == submitted(b.element) ? a.offset < b.offset : submitted(a.element) > submitted(b.element) }
+            .map(\.element)
+    }
+
+    /// How often the teacher gave this activity back to the student.
+    static func returnCount(_ sub: MRow, in submissions: [MRow]) -> Int {
+        submissions.filter {
+            $0.s("kind") == sub.s("kind") && $0.s("activityId") == sub.s("activityId") && (isReturned($0) || !$0.s("returnedAt").isEmpty)
+        }.count
+    }
+}
+
+/// What the student's lists include, as the web filters them (App.tsx studentCourseExams / studentCourseProjects).
+enum MirasStudentView {
+    static let cancelledStatuses: Set<String> = ["cancelled", "canceled", "disabled", "stopped", "inactive", "locked",
+                                                  "ملغي", "ملغى", "موقوف", "معطل", "مغلق"]
+    /// Not deleted, archived, inactive or stopped by the teacher.
+    static func isLive(_ a: MRow) -> Bool {
+        if a["deleted"] == .bool(true) || a["archived"] == .bool(true) || a["isDeleted"] == .bool(true) || a["isArchived"] == .bool(true) { return false }
+        if a["active"] == .bool(false) || a["isActive"] == .bool(false) { return false }
+        if a.s("status").lowercased() == "deleted" { return false }
+        return !cancelledStatuses.contains(a.first("status", "state").trimmingCharacters(in: .whitespaces).lowercased())
+    }
+    /// False when the student's own enrolment in that course is closed, suspended or removed.
+    /// True only when the student has an active enrolment in that course (the web's activeEnrollmentCodes +
+    /// isCourseOpenForStudent): no match, pending activation, inactive, closed, suspended or removed all deny.
+    static func courseOpen(_ code: String, enrollments: [MRow]) -> Bool {
+        let c = code.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !c.isEmpty, let e = enrollments.first(where: {
+            [$0.s("courseCode"), $0.s("sectionCode")].map { $0.trimmingCharacters(in: .whitespaces).lowercased() }.contains(c)
+        }) else { return false }
+        if e["isActive"] == .bool(false) { return false }
+        return MirasEnrollment.status(e).tone == .good
+    }
+    /// The web's «الاختبارات» list (studentVisibleExamCards): an exam open now with nothing handed in, or one the
+    /// teacher returned. Anything already handed in (graded or not), upcoming or closed stays off the list.
+    static func quizList(_ state: MRow, now: Date = Date()) -> [MRow] {
+        let subs = state.rows("submissions")
+        return exams(state).filter { e in
+            let p = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: subs), activity: e, now: now)
+            switch p { case .open, .returned: return true; default: return false }
+        }
+    }
+    static func exams(_ state: MRow) -> [MRow] {
+        let enrollments = state.rows("enrollments")
+        return state.rows("exams").filter { isLive($0) && courseOpen($0.s("courseCode"), enrollments: enrollments) }
+    }
+    /// Projects stay listed while open, after a return, inside a return window, or under the student's own extension.
+    static func projects(_ state: MRow, now: Date = Date()) -> [MRow] {
+        let enrollments = state.rows("enrollments"), subs = state.rows("submissions")
+        return state.rows("projects").filter { p in
+            guard isLive(p), courseOpen(p.s("courseCode"), enrollments: enrollments) else { return false }
+            let prior = MirasActivity.submission(kind: "project", activityId: p.s("id"), in: subs)
+            let closed = MirasTime.deadline(p.first("closeDate", "dueDate")).map { $0 < now } ?? false
+            let ext = MirasTime.parse(p.s("myExtensionUntil")).map { $0 > now } ?? false
+            return !closed || (prior.map(MirasSubmission.isReturned) ?? false) || MirasSubmission.exceptionUntil(prior, now: now) != nil || ext
+        }
+    }
+    /// The overview's three counters: مطلوب، مرصود، تسليم.
+    static func counts(_ state: MRow, now: Date = Date()) -> (needs: Int, graded: Int, total: Int) {
+        let timeline = MirasSubmission.timeline(state.rows("submissions"))
+        let activities = exams(state) + projects(state, now: now)
+        func activity(_ s: MRow) -> MRow? { activities.first { $0.s("id") == s.s("activityId") } }
+        let graded = timeline.filter {
+            !MirasSubmission.grade($0, activity: activity($0)).isEmpty || MirasSubmission.isOfficiallyRecorded($0) || $0.b("teacherGradeOverride")
+        }.count
+        let submitted = Set(timeline.map { $0.s("kind").lowercased() + ":" + $0.s("activityId") })
+        var open = 0
+        for e in exams(state) {
+            let p = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: state.rows("submissions")), activity: e, now: now)
+            if p.isActionable, !submitted.contains("exam:" + e.s("id")) { open += 1 }
+        }
+        for p in projects(state, now: now) where !submitted.contains("project:" + p.s("id")) { open += 1 }
+        let needs = open + timeline.filter { MirasSubmission.isReturned($0) || MirasSubmission.isInProgress($0) }.count
+        return (needs, graded, timeline.count)
+    }
+}
+
+/// The encyclopedia course entry: ten core stations, each with its colour on the web's entry card.
+enum MirasEncyclopedia {
+    static let title = "موسوعة تكنولوجيا التعليم"
+    static let unitColors = ["#f4a259", "#e9c46a", "#ff5d73", "#c77dff", "#4cc9f0", "#ffb000", "#2ec4b6", "#5b8cff", "#f15bb5", "#06d6a0"]
+    static func enabled(_ doc: MRow) -> Bool { doc["enabled"] == .bool(true) }
+    static func done(_ doc: MRow) -> [Bool] { (1...unitColors.count).map { doc.obj("progress")["u\($0)"].bool } }
+    static func subtitle(_ doc: MRow) -> String {
+        let n = done(doc).filter { $0 }.count
+        return n > 0 ? "راجعت \(n) من \(unitColors.count) محطات" : "عشر محطات: شاهد، تصفّح، جرّب، راجع"
+    }
+}
+
+/// Alerts that tell the student an activity is open to them again (the web's «إعادة متاحة لك» chip).
+enum MirasNotice {
+    static func isReturnNotice(_ text: String) -> Bool {
+        text.range(of: "إعادة|إرجاع|معاد|أعيد|تمت إتاحة|من جديد", options: .regularExpression) != nil
+    }
 }
 
 // MARK: - Teacher
@@ -443,28 +761,30 @@ struct MirasBriefing: Codable, Equatable {
     static func student(account: String, name: String, state: MRow, unread: Int, now: Date = Date()) -> MirasBriefing {
         let submissions = state.rows("submissions")
         var items: [Item] = []
-        for e in state.rows("exams") {
+        for e in MirasStudentView.exams(state) {
             let sub = MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: submissions)
-            let phase = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: sub, now: now)
+            let phase = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: sub, activity: e, now: now)
             switch phase {
             case .upcoming, .open, .returned:
                 items.append(Item(id: "exam:" + e.s("id"), kind: "exam", title: e.s("title"), course: e.s("courseCode"),
-                                  start: MirasTime.parse(e.s("open")), end: MirasTime.parse(e.s("close")), detail: MirasActivity.phaseLabel(phase, now: now)))
+                                  start: MirasTime.start(e.s("open")), end: MirasTime.deadline(e.s("close")), detail: MirasActivity.phaseLabel(phase, now: now)))
             default: break
             }
         }
-        for p in state.rows("projects") {
+        for p in MirasStudentView.projects(state, now: now) {
             let sub = MirasActivity.submission(kind: "project", activityId: p.s("id"), in: submissions)
-            let phase = MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: sub, now: now)
+            let phase = MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: sub, extensionUntil: p.s("myExtensionUntil"), activity: p, now: now)
             switch phase {
             case .open, .returned:
+                // A private extension moves the end the widget counts down to.
+                let end: Date? = { if case .open(let u) = phase { return u }; return MirasTime.deadline(p.first("dueDate", "closeDate")) }()
                 items.append(Item(id: "project:" + p.s("id"), kind: "project", title: p.s("title"), course: p.s("courseCode"),
-                                  start: nil, end: MirasTime.parse(p.first("dueDate", "closeDate")), detail: MirasActivity.phaseLabel(phase, now: now)))
+                                  start: nil, end: end, detail: MirasActivity.phaseLabel(phase, now: now)))
             default: break
             }
         }
         items.sort { ($0.end ?? .distantFuture) < ($1.end ?? .distantFuture) }
-        let waiting = submissions.filter { MirasActivity.visibleGrade($0).isEmpty && !MirasActivity.isReturnedStatus($0.s("status")) }.count
+        let waiting = MirasSubmission.timeline(submissions).filter { MirasActivity.visibleGrade($0).isEmpty && !MirasSubmission.isReturned($0) }.count
         return MirasBriefing(account: account, role: "student", name: name, updatedAt: now, items: Array(items.prefix(8)),
                              primaryCount: unread, primaryLabel: "تنبيهات جديدة", secondaryCount: waiting, secondaryLabel: "بانتظار الدرجة",
                              courses: MirasCourses.fromEnrollments(state.rows("enrollments")))
@@ -545,7 +865,11 @@ struct MirasAlert: Identifiable, Hashable {
     let link: String?
     /// Server notifications carry their own read flag; derived ones are read once the student opened this screen.
     let serverRead: Bool?
+    /// «open – close» of the activity, as the web's date badge shows it.
+    var range: String? = nil
     var isFromServer: Bool { serverRead != nil }
+    /// The activity is open to the student again (the web's «إعادة متاحة لك» chip).
+    var isReturnNotice: Bool { MirasNotice.isReturnNotice(title + " " + body) }
     /// The key sent to the server's «seen» list for a server notification (the web keys them by their text).
     var seenKeys: [String] { isFromServer ? [id, "concise:\(title) — \(body)"] : [id] }
 }
@@ -562,33 +886,41 @@ enum MirasAlerts {
                                   symbol: link == "quizzes" ? "checklist" : link == "projects" ? "paperplane" : "bell",
                                   tone: .info, link: link, serverRead: n.b("read")))
         }
-        for e in state.rows("exams") {
+        func range(_ open: String, _ close: String) -> String? {
+            let parts = [MirasTime.start(open), MirasTime.deadline(close)].compactMap { $0.map(MirasText.dateTime) }
+            return parts.isEmpty ? nil : parts.joined(separator: " – ")
+        }
+        let exams = MirasStudentView.exams(state), projects = MirasStudentView.projects(state, now: now)
+        for e in exams {
             let sub = MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: submissions)
-            let phase = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: sub, now: now)
+            let phase = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: sub, activity: e, now: now)
             switch phase {
             case .open(let until?) where until.timeIntervalSince(now) < 86_400:
                 out.append(MirasAlert(id: "closing:exam:" + e.s("id"), title: "اختبار يُغلق قريباً", body: "\(e.s("title")) — يُغلق بعد \(MirasText.duration(until.timeIntervalSince(now)))",
-                                      date: now, symbol: "hourglass", tone: .warning, link: "quizzes", serverRead: nil))
+                                      date: now, symbol: "hourglass", tone: .warning, link: "quizzes", serverRead: nil, range: range(e.s("open"), e.s("close"))))
             case .returned:
                 out.append(MirasAlert(id: "returned:exam:" + e.s("id"), title: "أُعيد إليك اختبار", body: e.s("title"), date: MirasTime.parse(sub?.s("returnedAt") ?? ""),
                                       symbol: "arrow.uturn.backward.circle", tone: .warning, link: "quizzes", serverRead: nil))
             default: break
             }
         }
-        for p in state.rows("projects") {
+        for p in projects {
             let sub = MirasActivity.submission(kind: "project", activityId: p.s("id"), in: submissions)
-            let due = MirasTime.parse(p.first("dueDate", "closeDate"))
-            let phase = MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: sub, now: now)
-            if case .open = phase, let due, due > now, due.timeIntervalSince(now) < 3 * 86_400 {
+            let phase = MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: sub, extensionUntil: p.s("myExtensionUntil"), activity: p, now: now)
+            if case .open(let due?) = phase, due > now, due.timeIntervalSince(now) < 3 * 86_400 {
                 out.append(MirasAlert(id: "due:project:" + p.s("id"), title: "موعد تسليم قريب", body: "\(p.s("title")) — بعد \(MirasText.duration(due.timeIntervalSince(now)))",
-                                      date: now, symbol: "calendar.badge.clock", tone: .warning, link: "projects", serverRead: nil))
+                                      date: now, symbol: "calendar.badge.clock", tone: .warning, link: "projects", serverRead: nil, range: MirasText.dateTime(due)))
             } else if case .returned = phase {
                 out.append(MirasAlert(id: "returned:project:" + p.s("id"), title: "أُعيد إليك مشروع", body: p.s("title"), date: nil,
                                       symbol: "arrow.uturn.backward.circle", tone: .warning, link: "projects", serverRead: nil))
             }
         }
-        for s in submissions where !MirasActivity.visibleGrade(s).isEmpty {
-            out.append(MirasAlert(id: "grade:" + s.first("id", "activityId"), title: "درجتك متاحة", body: "\(s.first("activityTitle", "examTitle", "projectTitle")) — \(MirasActivity.visibleGrade(s))",
+        // The full mark comes from the activity even when it is no longer listed (a graded, closed project).
+        let activities = state.rows("exams") + state.rows("projects")
+        for s in MirasSubmission.timeline(submissions) {
+            let grade = MirasSubmission.grade(s, activity: activities.first { $0.s("id") == s.s("activityId") })
+            if grade.isEmpty { continue }
+            out.append(MirasAlert(id: "grade:" + s.first("id", "activityId"), title: "درجتك متاحة", body: "\(s.first("activityTitle", "examTitle", "projectTitle")) — \(grade)",
                                   date: MirasTime.parse(s.first("gradedAt", "updatedAt")), symbol: "checkmark.seal", tone: .good,
                                   link: s.s("kind") == "exam" ? "quizzes" : "projects", serverRead: nil))
         }

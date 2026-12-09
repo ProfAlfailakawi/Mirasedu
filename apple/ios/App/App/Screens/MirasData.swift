@@ -23,6 +23,7 @@ final class StudentData: ObservableObject {
     let state = KitResource<MDoc>()
     let inbox = KitResource<MRows>()
     let exercises = KitResource<MRows>()
+    let encyclopedia = KitResource<MDoc>()
     /// Alerts the student has opened (derived ones are only remembered here).
     @Published private(set) var seen: Set<String> = []
     @Published var lastActionError: String?
@@ -35,10 +36,24 @@ final class StudentData: ObservableObject {
     var stateRow: MRow { state.value?.root ?? MRow() }
     var student: MRow { stateRow.obj("student") }
     var enrollments: [MRow] { stateRow.rows("enrollments") }
-    var exams: [MRow] { stateRow.rows("exams") }
-    var projects: [MRow] { stateRow.rows("projects") }
+    /// Exams and projects as the web lists them: live, not cancelled, in a course still open to this student.
+    var exams: [MRow] { MirasStudentView.exams(stateRow) }
+    var projects: [MRow] { MirasStudentView.projects(stateRow) }
     var submissions: [MRow] { stateRow.rows("submissions") }
     var studentName: String { student.first("name").isEmpty ? stateRow.s("studentName") : student.s("name") }
+
+    func examPhase(_ e: MRow) -> ActivityPhase {
+        MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: submissions), activity: e)
+    }
+    func projectPhase(_ p: MRow) -> ActivityPhase {
+        MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: MirasActivity.submission(kind: "project", activityId: p.s("id"), in: submissions),
+                            extensionUntil: p.s("myExtensionUntil"), activity: p)
+    }
+    /// The exam or project a submission belongs to (for its full mark and grade release).
+    func activity(for sub: MRow) -> MRow? {
+        let id = sub.s("activityId")
+        return sub.s("kind").lowercased() == "exam" ? stateRow.rows("exams").first { $0.s("id") == id } : stateRow.rows("projects").first { $0.s("id") == id }
+    }
 
     var alerts: [MirasAlert] { MirasAlerts.build(state: stateRow, inbox: inbox.value?.rows ?? []) }
     var unread: Int { alerts.filter { isUnread($0) }.count }
@@ -66,6 +81,14 @@ final class StudentData: ObservableObject {
             var q = ["userId": me.userId, "role": "student", "t": String(Int(Date().timeIntervalSince1970))]
             if !section.isEmpty { q["sectionCode"] = section; q["courseCode"] = section }
             return try await native.api.get("/api/notifications/inbox", query: q)
+        }
+    }
+
+    /// «موسوعة تكنولوجيا التعليم»: shown only when a teacher of one of the student's courses turned it on.
+    func loadEncyclopedia(force: Bool = false) async {
+        guard let me else { return }
+        await encyclopedia.load(key: "student-encyclopedia", store: native.store, force: force) { [native] in
+            try await native.api.get("/api/students/\(me.userId)/encyclopedia")
         }
     }
 
@@ -173,7 +196,7 @@ final class TeacherData: ObservableObject {
     var waitingForGrade: [MRow] {
         (submissions.value?.rows ?? []).filter { s in
             let status = s.s("status")
-            return MirasActivity.visibleGrade(s).isEmpty && s.first("grade", "score").isEmpty
+            return MirasActivity.storedVisibleGrade(s).isEmpty && s.first("grade", "score").isEmpty
                 && !MirasActivity.isReturnedStatus(status) && !status.contains("قيد الحل")
         }
     }

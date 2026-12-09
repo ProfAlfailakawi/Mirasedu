@@ -243,7 +243,11 @@ struct TeacherCoursesScreen: View {
         let c = counts(s.s("code"))
         return Button { editing = CourseDraft(original: s, code: s.s("code"), name: s.s("courseName"), semester: s.s("semester"), isOpen: open) } label: {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top) {
+                HStack(alignment: .top, spacing: 12) {
+                    // The web's course ring: how many students activated the course, against its roster.
+                    MirasMiniRing(percent: c.roster > 0 ? min(100, c.active * 100 / c.roster) : (c.active > 0 ? 100 : 0),
+                                  tint: open ? KitTheme.success : KitTheme.danger, label: "\(c.active)",
+                                  accessibility: "\(c.active) طالب فعّلوا المقرر")
                     VStack(alignment: .leading, spacing: 3) {
                         Text(s.s("courseName")).font(.body.weight(.semibold)).foregroundStyle(KitTheme.textPrimary)
                         Text([s.s("code"), s.s("semester")].filter { !$0.isEmpty }.joined(separator: " · ")).font(.footnote).foregroundStyle(KitTheme.textSecondary)
@@ -254,6 +258,7 @@ struct TeacherCoursesScreen: View {
                 HStack(spacing: 6) {
                     KitChip(text: "\(c.roster) في الكشف", tint: KitTheme.textSecondary)
                     KitChip(text: "\(c.active) مفعّل", tint: KitTheme.accent)
+                    if s.b("encyclopediaEnabled") { KitChip(text: "الموسوعة مفعّلة", tint: KitTheme.info) }
                 }
             }
             .contentShape(Rectangle())
@@ -262,6 +267,16 @@ struct TeacherCoursesScreen: View {
         .swipeActions(edge: .trailing) {
             Button(role: .destructive) { ask(delete: s) } label: { Label("حذف", systemImage: "trash") }
             Button { if open { ask(close: s) } else { Task { await toggle(s) } } } label: { Label(open ? "قفل" : "فتح", systemImage: open ? "lock" : "lock.open") }.tint(KitTheme.warning)
+        }
+        // «أضف الموسوعة» / «الموسوعة مفعّلة»: the course offer and its settings live in the web sheet.
+        .swipeActions(edge: .leading) {
+            Button { openWeb() } label: { Label(s.b("encyclopediaEnabled") ? "الموسوعة" : "أضف الموسوعة", systemImage: "book") }.tint(KitTheme.info)
+        }
+        .contextMenu {
+            Button { editing = CourseDraft(original: s, code: s.s("code"), name: s.s("courseName"), semester: s.s("semester"), isOpen: open) } label: { Label("تعديل", systemImage: "pencil") }
+            Button { if open { ask(close: s) } else { Task { await toggle(s) } } } label: { Label(open ? "قفل المقرر" : "فتح المقرر", systemImage: open ? "lock" : "lock.open") }
+            Button { openWeb() } label: { Label(s.b("encyclopediaEnabled") ? "إدارة الموسوعة في الويب" : "أضف الموسوعة (في الويب)", systemImage: "book") }
+            Button(role: .destructive) { ask(delete: s) } label: { Label("حذف", systemImage: "trash") }
         }
         .accessibilityElement(children: .combine)
     }
@@ -422,6 +437,9 @@ struct TeacherStudentsScreen: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Menu {
+                        // Adding a student (name filled from the ID, or an Excel roster) writes the course's whole
+                        // roster, so it runs in the web page where that roster is edited.
+                        Button { openWeb() } label: { Label("إضافة طالب أو رفع كشف (في الويب)", systemImage: "person.badge.plus") }
                         Picker("المقرر", selection: $course) {
                             Text("كل المقررات").tag("")
                             ForEach(courseCodes, id: \.self) { Text($0).tag($0) }
@@ -490,7 +508,11 @@ private struct StudentSheet: View {
                 }
                 if let failure { Section { MirasBanner(message: failure) } }
                 if let success { Section { MirasBanner(message: success, tone: KitTheme.success, symbol: "checkmark.circle.fill") } }
-                Section { Button { openWeb() } label: { Label("التفعيل اليدوي والتعديل والحذف في الويب", systemImage: "safari") } }
+                Section {
+                    Button { openWeb() } label: { Label("تعديل الاسم أو الرقم الجامعي", systemImage: "pencil") }
+                    Button { openWeb() } label: { Label("التفعيل اليدوي", systemImage: "checkmark.seal") }
+                    Button(role: .destructive) { openWeb() } label: { Label("حذف من كشف هذا المقرر", systemImage: "person.badge.minus") }
+                } footer: { Text("تُحفظ هذه التعديلات مع كشف المقرر كاملاً، فتتم في صفحة الطلبة على الويب.") }
             }
             .navigationTitle(row.name.isEmpty ? row.idNumber : row.name).mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { close() } } }
