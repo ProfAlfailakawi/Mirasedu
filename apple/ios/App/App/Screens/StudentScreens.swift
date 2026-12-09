@@ -33,6 +33,10 @@ private struct ActivityCard: View {
     var points: String?
     var extra: [String] = []
     var seb = false
+    /// The submission journey (the web's DnaStepper) once something was handed in.
+    var steps: [MirasSubmission.Step]? = nil
+    /// The submission whose late / resubmitted / exception tags show under the card.
+    var submission: MRow? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -54,6 +58,8 @@ private struct ActivityCard: View {
             }
             if typeSize.isAccessibilitySize { VStack(alignment: .leading, spacing: 6) { chips } }
             else { HStack(spacing: 6) { chips } }
+            if let steps { MirasStepper(steps: steps).padding(.top, 2) }
+            if let submission { MirasSubmissionTags(submission: submission) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .kitCard()
@@ -75,6 +81,8 @@ struct StudentOverviewScreen: View {
     @State private var failure: String?
     @State private var success: String?
     @State private var scanning = false
+    @State private var courseFilter = ""
+    @ObservedObject private var encyclopedia = StudentData.shared.encyclopedia
     @FocusState private var codeFocused: Bool
 
     var body: some View {
@@ -83,7 +91,10 @@ struct StudentOverviewScreen: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: KitTheme.Space.l) {
                         greeting.kitReveal()
+                        if courseOptions.count > 1 { coursePicker.kitReveal(delay: 0.02) }
                         nowSection.kitReveal(delay: 0.04)
+                        submissionsSummary.kitReveal(delay: 0.06)
+                        encyclopediaEntry
                         activation.kitReveal(delay: 0.08)
                         courses.kitReveal(delay: 0.12)
                         pathway.kitReveal(delay: 0.16)
@@ -100,6 +111,7 @@ struct StudentOverviewScreen: View {
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true) } }) }
         }
         .studentLoop()
+        .task(id: MirasNative.shared.info?.identity) { await data.loadEncyclopedia() }
         .sheet(isPresented: $scanning) {
             QRScannerSheet { text in
                 scanning = false
@@ -126,18 +138,158 @@ struct StudentOverviewScreen: View {
         .kitCard()
     }
 
+    private func inFilter(_ code: String) -> Bool { courseFilter.isEmpty || code == courseFilter }
+
+    /// The student's courses for the picker: code and the name the student knows it by.
+    private var courseOptions: [(code: String, name: String)] {
+        var seen = Set<String>()
+        return data.enrollments.compactMap { e in
+            let code = e.first("courseCode", "sectionCode")
+            guard !code.isEmpty, seen.insert(code).inserted else { return nil }
+            return (code, e.s("courseName").isEmpty ? code : e.s("courseName"))
+        }
+    }
+
+    private var coursePicker: some View {
+        Menu {
+            Picker("المقرر", selection: $courseFilter) {
+                Text("جميع المقررات").tag("")
+                ForEach(courseOptions, id: \.code) { Text($0.name).tag($0.code) }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "line.3.horizontal.decrease.circle").foregroundStyle(KitTheme.accent)
+                Text(courseOptions.first { $0.code == courseFilter }?.name ?? "جميع المقررات")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(KitTheme.textPrimary).lineLimit(1)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(KitTheme.textSecondary)
+            }
+            .kitCard(padding: KitTheme.Space.m)
+        }
+        .accessibilityLabel("تصفية حسب المقرر")
+    }
+
     private var openItems: [(id: String, title: String, course: String, symbol: String, phase: ActivityPhase, link: String)] {
-        let subs = data.submissions
         var out: [(String, String, String, String, ActivityPhase, String)] = []
-        for e in data.exams {
-            let p = MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: subs))
+        for e in data.exams where inFilter(e.s("courseCode")) {
+            let p = data.examPhase(e)
             if p.isActionable { out.append(("exam:" + e.s("id"), e.s("title"), courseName(e.s("courseCode"), in: data.enrollments), "checklist", p, "quizzes")) }
         }
-        for pr in data.projects {
-            let p = MirasActivity.phase(opens: "", closes: pr.first("closeDate", "dueDate"), submission: MirasActivity.submission(kind: "project", activityId: pr.s("id"), in: subs))
+        for pr in data.projects where inFilter(pr.s("courseCode")) {
+            let p = data.projectPhase(pr)
             if p.isActionable { out.append(("project:" + pr.s("id"), pr.s("title"), courseName(pr.s("courseCode"), in: data.enrollments), "paperplane", p, "projects")) }
         }
         return out
+    }
+
+    /// The web's counters (مطلوب · مرصود · تسليم) over a three-part bar, then the latest submission with its journey.
+    @ViewBuilder private var submissionsSummary: some View {
+        let c = MirasStudentView.counts(data.stateRow)
+        let timeline = MirasSubmission.timeline(data.submissions).filter { inFilter($0.first("courseCode", "sectionCode")) }
+        VStack(alignment: .leading, spacing: KitTheme.Space.s) {
+            MirasHeader(title: "تسليماتك")
+            VStack(alignment: .leading, spacing: 12) {
+                if c.total + c.needs > 0 {
+                    GeometryReader { g in
+                        let sum = CGFloat(max(1, c.needs + c.graded + max(0, c.total - c.graded - c.needs)))
+                        let rest = CGFloat(max(0, c.total - c.graded - c.needs))
+                        HStack(spacing: 3) {
+                            if c.needs > 0 { Capsule().fill(KitTheme.warning).frame(width: max(6, (g.size.width - 6) * CGFloat(c.needs) / sum)) }
+                            if c.graded > 0 { Capsule().fill(KitTheme.success).frame(width: max(6, (g.size.width - 6) * CGFloat(c.graded) / sum)) }
+                            if rest > 0 { Capsule().fill(KitTheme.accent.opacity(0.55)) }
+                        }
+                    }
+                    .frame(height: 8)
+                    .accessibilityHidden(true)
+                }
+                HStack(spacing: 0) {
+                    counter("مطلوب", c.needs, KitTheme.warning)
+                    counter("مرصود", c.graded, KitTheme.success)
+                    counter("تسليم", c.total, KitTheme.accent)
+                }
+                if let last = timeline.first { lastSubmission(last) }
+                else {
+                    Label("لا يوجد تسليمات مسجلة حتى اللحظة", systemImage: "doc.text")
+                        .font(.subheadline).foregroundStyle(KitTheme.textSecondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .kitCard()
+        }
+    }
+
+    private func counter(_ title: String, _ value: Int, _ tint: Color) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)").font(KitTheme.number(.title3)).foregroundStyle(tint).contentTransition(.numericText())
+            HStack(spacing: 4) { Circle().fill(tint).frame(width: 6, height: 6); Text(title).font(.caption).foregroundStyle(KitTheme.textSecondary) }
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func lastSubmission(_ sub: MRow) -> some View {
+        let activity = data.activity(for: sub)
+        let grade = MirasSubmission.grade(sub, activity: activity)
+        let status = MirasSubmission.statusText(sub, activity: activity)
+        let action = MirasSubmission.actionText(sub, activity: activity)
+        let smart = grade.isEmpty && action == "تم اعتماد النتيجة" ? "تم اعتماد النتيجة ورصد الدرجة"
+            : grade.isEmpty && status == MirasSubmission.gradedStatus ? "تم رصد الدرجة" : ""
+        let kind = sub.s("kind").lowercased() == "exam" ? "اختبار" : "مشروع"
+        let when = MirasTime.parse(sub.s("submittedAt")).map(MirasText.dateTime) ?? ""
+        return Button { KitHaptics.select(); model.open("timeline") } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(["آخر تسليم", kind, when].filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.caption.weight(.semibold)).foregroundStyle(KitTheme.textSecondary)
+                    Spacer(minLength: 6)
+                    Image(systemName: "list.clipboard").foregroundStyle(KitTheme.accent).accessibilityLabel("عرض السجل الكامل")
+                }
+                Text(sub.first("activityTitle", "exerciseTitle", "examTitle", "projectTitle").isEmpty ? "تسليم" : sub.first("activityTitle", "exerciseTitle", "examTitle", "projectTitle"))
+                    .font(.body.weight(.bold)).foregroundStyle(KitTheme.textPrimary).lineLimit(2)
+                if courseFilter.isEmpty, courseOptions.count > 1 {
+                    Text(courseName(sub.first("courseCode", "sectionCode"), in: data.enrollments)).font(.caption).foregroundStyle(KitTheme.textSecondary)
+                }
+                MirasStepper(steps: MirasSubmission.steps(sub, activity: activity, returns: MirasSubmission.returnCount(sub, in: data.submissions)))
+                HStack(spacing: 8) {
+                    if !grade.isEmpty { Text(grade).font(KitTheme.number(.headline)).foregroundStyle(KitTheme.accent) }
+                    else if !smart.isEmpty { Text(smart).font(.footnote.weight(.semibold)).foregroundStyle(KitTheme.textPrimary) }
+                    else { Text("لم تُرصد الدرجة").font(.footnote.weight(.semibold)).foregroundStyle(KitTheme.textSecondary) }
+                    if smart.isEmpty { Text(status).font(.footnote).foregroundStyle(KitTheme.textSecondary) }
+                }
+                MirasSubmissionTags(submission: sub)
+            }
+            .padding(KitTheme.Space.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(KitTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: KitTheme.Radius.m, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(KitPress())
+        .accessibilityHint("يفتح السجل الزمني الكامل")
+    }
+
+    /// «موسوعة تكنولوجيا التعليم»: the same entry the web shows when a teacher enabled it; the course itself opens in the page.
+    @ViewBuilder private var encyclopediaEntry: some View {
+        if let doc = encyclopedia.value?.root, MirasEncyclopedia.enabled(doc) {
+            Button { KitHaptics.select(); openWeb() } label: {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(MirasEncyclopedia.title).font(.body.weight(.bold)).foregroundStyle(KitTheme.textPrimary)
+                        Text(MirasEncyclopedia.subtitle(doc)).font(.footnote).foregroundStyle(KitTheme.textSecondary)
+                        HStack(spacing: 4) {
+                            ForEach(Array(zip(MirasEncyclopedia.unitColors, MirasEncyclopedia.done(doc)).enumerated()), id: \.offset) { _, unit in
+                                Capsule().fill(Color(kitHex: unit.0).opacity(unit.1 ? 1 : 0.28)).frame(height: 5)
+                            }
+                        }
+                        .accessibilityHidden(true)
+                    }
+                    Image(systemName: "chevron.left").font(.footnote.weight(.bold)).foregroundStyle(KitTheme.accent)
+                }
+                .kitCard()
+            }
+            .buttonStyle(KitPress())
+            .accessibilityLabel("افتح \(MirasEncyclopedia.title). \(MirasEncyclopedia.subtitle(doc))")
+            .kitReveal(delay: 0.07)
+        }
     }
 
     @ViewBuilder private var nowSection: some View {
@@ -214,7 +366,7 @@ struct StudentOverviewScreen: View {
                 KitEmptyView(symbol: "book.closed", title: "حسابك مفعّل", message: "أدخل كود المقرر الذي سلّمه لك أستاذك لتظهر مقرراتك هنا.")
                     .frame(height: 190).kitCard()
             } else {
-                ForEach(Array(data.enrollments.enumerated()), id: \.offset) { _, e in courseCard(e) }
+                ForEach(Array(data.enrollments.filter { inFilter($0.first("courseCode", "sectionCode")) }.enumerated()), id: \.offset) { _, e in courseCard(e) }
             }
         }
     }
@@ -289,7 +441,7 @@ struct StudentQuizzesScreen: View {
     var body: some View {
         MirasNav(embedded: embedded) {
             MirasList(resource: state, reload: { force in await data.load(force: force) }) { _ in
-                if data.exams.isEmpty {
+                if listed.isEmpty {
                     KitEmptyView(symbol: "checklist", title: "لا توجد اختبارات الآن", message: "تظهر اختبارات مقرراتك هنا حين يعتمدها أستاذك.", actionTitle: "افتح في الويب", action: openWeb)
                 } else {
                     ScrollView {
@@ -316,15 +468,21 @@ struct StudentQuizzesScreen: View {
         }
     }
 
-    private func phase(_ e: MRow) -> ActivityPhase {
-        MirasActivity.phase(opens: e.s("open"), closes: e.s("close"), submission: MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: data.submissions))
+    private func phase(_ e: MRow) -> ActivityPhase { data.examPhase(e) }
+
+    /// The exams the web's «الاختبارات» page lists: open, returned, or with a grade the student may see.
+    /// Upcoming, closed and not-yet-graded ones stay off the list there, so they stay off here.
+    private var listed: [MRow] {
+        data.exams.filter { e in
+            switch phase(e) { case .open, .returned, .graded: return true; default: return false }
+        }
     }
 
     private var sorted: [MRow] {
         func rank(_ p: ActivityPhase) -> Int {
             switch p { case .open, .returned: return 0; case .upcoming: return 1; case .submitted: return 2; case .graded: return 3; case .closed: return 4 }
         }
-        return data.exams.sorted { rank(phase($0)) < rank(phase($1)) }
+        return listed.sorted { rank(phase($0)) < rank(phase($1)) }
     }
 
     private var noticeCard: some View {
@@ -335,11 +493,13 @@ struct StudentQuizzesScreen: View {
 
     private func card(_ e: MRow) -> some View {
         let p = phase(e)
+        let sub = MirasActivity.submission(kind: "exam", activityId: e.s("id"), in: data.submissions)
         var extra: [String] = []
-        if let n = e.i("questionsCount") { extra.append("\(n) سؤالاً") }
-        if let t = e.obj("antiCheat").i("timerMinutes"), t > 0 { extra.append("\(t) دقيقة") }
+        if let close = MirasTime.deadline(e.s("close")) { extra.append("آخر موعد " + MirasText.day(close)) }
         return ActivityCard(title: e.s("title"), course: courseName(e.s("courseCode"), in: data.enrollments), symbol: "checklist", phase: p,
-                            points: e.i("points").map(String.init), extra: extra, seb: MirasActivity.requiresSEB(e))
+                            points: e.first("points", "totalPoints").isEmpty ? nil : e.first("points", "totalPoints"), extra: extra, seb: MirasActivity.requiresSEB(e),
+                            steps: sub.map { MirasSubmission.steps($0, activity: e, returns: MirasSubmission.returnCount($0, in: data.submissions)) },
+                            submission: sub)
     }
 }
 
@@ -359,10 +519,9 @@ private struct ExamDetailSheet: View {
                     MirasLabeled(label: "المقرر", value: course)
                     MirasLabeled(label: "الحالة", value: MirasActivity.phaseLabel(phase))
                     MirasLabeled(label: "الدرجة", value: exam.i("points").map(String.init) ?? "")
-                    MirasLabeled(label: "عدد الأسئلة", value: exam.i("questionsCount").map(String.init) ?? "")
                     if let t = exam.obj("antiCheat").i("timerMinutes"), t > 0 { MirasLabeled(label: "المدة", value: "\(t) دقيقة") }
-                    MirasLabeled(label: "يبدأ", value: when("open"))
-                    MirasLabeled(label: "يُغلق", value: when("close"))
+                    MirasLabeled(label: "يبدأ", value: MirasTime.start(exam.s("open")).map(MirasText.dateTime) ?? "")
+                    MirasLabeled(label: "يُغلق", value: MirasTime.deadline(exam.s("close")).map(MirasText.dateTime) ?? "")
                     if MirasActivity.requiresSEB(exam) { MirasLabeled(label: "المتصفح", value: "يتطلب Safe Exam Browser") }
                 }
                 if case .graded(let g) = phase { Section("الدرجة") { Text(g).font(KitTheme.number(.title)) } }
@@ -407,8 +566,11 @@ struct StudentProjectsScreen: View {
                             if !data.projects.isEmpty { MirasHeader(title: "مشاريع المقررات") }
                             ForEach(data.projects, id: \.id) { p in
                                 Button { KitHaptics.select(); selected = p } label: {
+                                    let sub = MirasActivity.submission(kind: "project", activityId: p.s("id"), in: data.submissions)
                                     ActivityCard(title: p.s("title"), course: courseName(p.s("courseCode"), in: data.enrollments), symbol: "paperplane", phase: phase(p),
-                                                 points: p.i("points").map(String.init), extra: dueText(p).map { [$0] } ?? [])
+                                                 points: p.i("points").map(String.init), extra: [dueText(p), extensionText(p)].compactMap { $0 },
+                                                 steps: sub.map { MirasSubmission.steps($0, activity: p, returns: MirasSubmission.returnCount($0, in: data.submissions)) },
+                                                 submission: sub)
                                 }.buttonStyle(KitPress())
                             }
                             if !weekly.isEmpty {
@@ -436,15 +598,17 @@ struct StudentProjectsScreen: View {
         }
     }
 
-    private func phase(_ p: MRow) -> ActivityPhase {
-        MirasActivity.phase(opens: "", closes: p.first("closeDate", "dueDate"), submission: MirasActivity.submission(kind: "project", activityId: p.s("id"), in: data.submissions))
+    private func phase(_ p: MRow) -> ActivityPhase { data.projectPhase(p) }
+    /// The teacher's private extension for this student.
+    private func extensionText(_ p: MRow) -> String? {
+        MirasTime.parse(p.s("myExtensionUntil")).flatMap { $0 > Date() ? "تمديد حتى " + MirasText.dateTime($0) : nil }
     }
     private func exercisePhase(_ ex: MRow) -> ActivityPhase {
         let sub = (exercises.value?.rows ?? []).isEmpty ? nil : data.submissions.first { $0.s("exerciseId") == ex.s("id") || ($0.s("kind") == "exercise" && $0.s("activityId") == ex.s("id")) }
-        return MirasActivity.phase(opens: "", closes: ex.first("closeDate", "dueDate"), submission: sub)
+        return MirasActivity.phase(opens: "", closes: ex.first("closeDate", "dueDate"), submission: sub, activity: ex)
     }
     private func dueText(_ p: MRow) -> String? {
-        MirasTime.parse(p.first("dueDate", "closeDate")).map { "الموعد " + MirasText.day($0) }
+        MirasTime.deadline(p.first("dueDate", "closeDate")).map { "الموعد " + MirasText.day($0) }
     }
 }
 
@@ -463,24 +627,43 @@ private struct ProjectDetailSheet: View {
                     MirasLabeled(label: "المقرر", value: course)
                     MirasLabeled(label: "الحالة", value: MirasActivity.phaseLabel(phase))
                     MirasLabeled(label: "الدرجة", value: project.i("points").map(String.init) ?? "")
-                    MirasLabeled(label: "موعد التسليم", value: MirasTime.parse(project.s("dueDate")).map(MirasText.dateTime) ?? "")
-                    MirasLabeled(label: "الإغلاق", value: MirasTime.parse(project.s("closeDate")).map(MirasText.dateTime) ?? "")
+                    MirasLabeled(label: "موعد التسليم", value: MirasTime.deadline(project.s("dueDate")).map(MirasText.dateTime) ?? "")
+                    MirasLabeled(label: "الإغلاق", value: MirasTime.deadline(project.s("closeDate")).map(MirasText.dateTime) ?? "")
+                    if let ext = MirasTime.parse(project.s("myExtensionUntil")), ext > Date() {
+                        MirasLabeled(label: "تمديد خاص بك", value: MirasText.dateTime(ext))
+                    }
                 }
                 if !project.s("description").isEmpty { Section("الوصف") { Text(project.s("description")).font(.subheadline) } }
                 if let submission {
                     Section("تسليمك") {
-                        MirasLabeled(label: "الحالة", value: submission.s("status"))
+                        MirasStepper(steps: MirasSubmission.steps(submission, activity: project)).padding(.vertical, 4)
+                        MirasLabeled(label: "الحالة", value: MirasSubmission.statusText(submission, activity: project))
+                        let grade = MirasSubmission.grade(submission, activity: project)
+                        if !grade.isEmpty { MirasLabeled(label: "درجتك", value: grade) }
                         MirasLabeled(label: "وقت التسليم", value: MirasTime.parse(submission.s("submittedAt")).map(MirasText.dateTime) ?? "")
-                        if submission.b("submittedLate") { MirasLabeled(label: "ملاحظة", value: "سُلّم بعد الموعد") }
-                        if !submission.list("attachments").isEmpty { MirasLabeled(label: "المرفقات", value: "\(submission.list("attachments").count)") }
+                        MirasSubmissionTags(submission: submission)
                         if !submission.s("returnNote").isEmpty { MirasLabeled(label: "ملاحظة الأستاذ", value: submission.s("returnNote")) }
+                    }
+                    let answer = submission.first("studentAnswer", "answerText")
+                    let files = submission.list("attachments").map { MRow($0.object) }
+                    if !answer.isEmpty || !files.isEmpty {
+                        Section("تسليمك السابق والملفات المرفقة") {
+                            if !answer.isEmpty { Text(answer).font(.subheadline).foregroundStyle(KitTheme.textPrimary).textSelection(.enabled) }
+                            ForEach(Array(files.enumerated()), id: \.offset) { _, f in
+                                Button { openWeb() } label: {
+                                    Label(f.first("originalName", "name").isEmpty ? "ملف مرفق" : f.first("originalName", "name"), systemImage: "paperclip")
+                                        .font(.subheadline).lineLimit(1)
+                                }
+                                .accessibilityHint("يفتح الملف من صفحة الويب")
+                            }
+                        }
                     }
                 }
                 if phase.isActionable {
                     Section {
                         Button { openWeb() } label: { Label("سلّم من الويب", systemImage: "arrow.up.doc.fill").frame(maxWidth: .infinity) }
                             .buttonStyle(.borderedProminent).tint(KitTheme.brand)
-                    } footer: { Text("رفع الملفات يتم من صفحة الويب.") }
+                    } footer: { Text("الإجابة النصية ورفع الملفات والتوقيع على التسليم تتم في صفحة الويب.") }
                 }
             }
             .navigationTitle(project.s("title")).mirasInlineTitle()
@@ -507,21 +690,16 @@ struct StudentAlertsScreen: View {
                 if alerts.isEmpty {
                     KitEmptyView(symbol: "bell.slash", title: "لا توجد تنبيهات الآن", message: "ستظهر هنا المواعيد القريبة والدرجات وما يصلك من أساتذتك.")
                 } else {
-                    List {
-                        ForEach(alerts) { a in
-                            Button { open(a) } label: {
-                                HStack(alignment: .top, spacing: 12) {
-                                    Circle().fill(data.isUnread(a) ? KitTheme.accent : .clear).frame(width: 8, height: 8).padding(.top, 8).accessibilityHidden(true)
-                                    MirasRowView(title: a.title, subtitle: a.body, symbol: a.symbol, tint: color(a.tone)) {
-                                        if let d = a.date { Text(relative(d)).font(.caption).foregroundStyle(KitTheme.textSecondary) }
-                                    }
-                                }
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(alerts.enumerated()), id: \.element.id) { i, a in
+                                Button { open(a) } label: { noticeRow(a, first: i == 0, last: i == alerts.count - 1) }
+                                    .buttonStyle(KitPress())
+                                    .accessibilityLabel((data.isUnread(a) ? "جديد. " : "") + (a.isReturnNotice ? "إعادة متاحة لك. " : "") + a.title + ". " + a.body + (a.range.map { ". " + $0 } ?? ""))
                             }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel((data.isUnread(a) ? "جديد. " : "") + a.title + ". " + a.body)
                         }
+                        .padding(KitTheme.Space.l).mirasReadableWidth()
                     }
-                    .listStyle(.plain).scrollContentBackground(.hidden)
                 }
             }
             .kitBackdrop()
@@ -536,6 +714,58 @@ struct StudentAlertsScreen: View {
             }
         }
         .studentLoop()
+    }
+
+    /// One notice on the web's timeline: a tone-coloured node on a thread, the card beside it.
+    private func noticeRow(_ a: MirasAlert, first: Bool, last: Bool) -> some View {
+        let tint = color(a.tone)
+        return HStack(alignment: .top, spacing: 12) {
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    Rectangle().fill(first ? Color.clear : KitTheme.separator).frame(width: 2, height: 14)
+                    Rectangle().fill(last ? Color.clear : KitTheme.separator).frame(width: 2).frame(maxHeight: .infinity)
+                }
+                Image(systemName: a.symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(tint)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(KitTheme.surface))
+                    .overlay(Circle().fill(tint.opacity(0.14)))
+                    .overlay(Circle().strokeBorder(tint.opacity(0.45), lineWidth: 1))
+                    .padding(.top, 6)
+            }
+            .frame(width: 30)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .top, spacing: 6) {
+                    if a.isReturnNotice {
+                        Label("إعادة متاحة لك", systemImage: "arrow.clockwise").font(.caption.weight(.bold))
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .foregroundStyle(KitTheme.warning).background(KitTheme.warning.opacity(0.14), in: Capsule())
+                    }
+                    Spacer(minLength: 0)
+                    if data.isUnread(a) { Circle().fill(KitTheme.accent).frame(width: 8, height: 8).padding(.top, 4) }
+                }
+                Text(a.title).font(.subheadline.weight(.bold)).foregroundStyle(KitTheme.textPrimary).fixedSize(horizontal: false, vertical: true)
+                if !a.body.isEmpty { Text(a.body).font(.footnote).foregroundStyle(KitTheme.textSecondary).fixedSize(horizontal: false, vertical: true) }
+                HStack(spacing: 6) {
+                    if let range = a.range {
+                        Text(range).font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(KitTheme.textSecondary)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(KitTheme.surfaceRaised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    Spacer(minLength: 0)
+                    if let d = a.date { Text(relative(d)).font(.caption).foregroundStyle(KitTheme.textSecondary) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .kitCard(padding: KitTheme.Space.m)
+            .overlay(alignment: .leading) {
+                if data.isUnread(a) { RoundedRectangle(cornerRadius: 2).fill(tint).frame(width: 3).padding(.vertical, 10) }
+            }
+            .padding(.bottom, KitTheme.Space.s)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
     }
 
     private func open(_ a: MirasAlert) {
@@ -564,22 +794,16 @@ struct StudentTimelineScreen: View {
     var body: some View {
         MirasNav(embedded: embedded) {
             MirasList(resource: state, reload: { force in await data.load(force: force) }) { _ in
-                let rows = data.submissions.sorted { (MirasTime.parse($0.s("submittedAt")) ?? .distantPast) > (MirasTime.parse($1.s("submittedAt")) ?? .distantPast) }
+                let rows = MirasSubmission.timeline(data.submissions)
                 if rows.isEmpty {
                     KitEmptyView(symbol: "clock.arrow.circlepath", title: "لا يوجد سجل بعد", message: "تظهر هنا اختباراتك ومشاريعك ودرجاتها بعد التسليم.")
                 } else {
-                    List {
-                        ForEach(rows, id: \.id) { r in
-                            let grade = MirasActivity.visibleGrade(r)
-                            MirasRowView(title: r.first("activityTitle", "examTitle", "projectTitle"),
-                                         subtitle: [courseName(r.s("courseCode"), in: data.enrollments), MirasTime.parse(r.s("submittedAt")).map(MirasText.dateTime) ?? ""].filter { !$0.isEmpty }.joined(separator: " · "),
-                                         symbol: r.s("kind") == "exam" ? "checklist" : "paperplane") {
-                                if grade.isEmpty { KitChip(text: MirasActivity.isReturnedStatus(r.s("status")) ? "أُعيد إليك" : "لم تُرصد الدرجة", tint: KitTheme.textSecondary) }
-                                else { KitChip(text: grade, tint: KitTheme.success, filled: true) }
-                            }
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: KitTheme.Space.m) {
+                            ForEach(Array(rows.enumerated()), id: \.offset) { i, r in entry(r, latest: i == 0) }
                         }
+                        .padding(KitTheme.Space.l).mirasReadableWidth()
                     }
-                    .listStyle(.plain).scrollContentBackground(.hidden)
                 }
             }
             .kitBackdrop()
@@ -588,6 +812,36 @@ struct StudentTimelineScreen: View {
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.load(force: true) } }) }
         }
         .studentLoop()
+    }
+
+    /// One submission as the web's history card: kind and time, title, course, the journey, the result and its tags.
+    private func entry(_ r: MRow, latest: Bool) -> some View {
+        let activity = data.activity(for: r)
+        let grade = MirasSubmission.grade(r, activity: activity)
+        let status = MirasSubmission.statusText(r, activity: activity)
+        let action = MirasSubmission.actionText(r, activity: activity)
+        let isExam = r.s("kind").lowercased() == "exam"
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                KitChip(text: isExam ? "اختبار" : "مشروع", tint: isExam ? KitTheme.accent : KitTheme.success)
+                if latest { KitChip(text: "آخر تسليم", tint: KitTheme.info, filled: true) }
+                Spacer(minLength: 4)
+                if let d = MirasTime.parse(r.s("submittedAt")) { Text(MirasText.dateTime(d)).font(.caption.monospacedDigit()).foregroundStyle(KitTheme.textSecondary) }
+            }
+            Text(r.first("activityTitle", "examTitle", "projectTitle", "exerciseTitle").isEmpty ? "تسليم" : r.first("activityTitle", "examTitle", "projectTitle", "exerciseTitle"))
+                .font(.body.weight(.bold)).foregroundStyle(KitTheme.textPrimary).fixedSize(horizontal: false, vertical: true)
+            Text(courseName(r.first("courseCode", "sectionCode"), in: data.enrollments)).font(.caption).foregroundStyle(KitTheme.textSecondary)
+            MirasStepper(steps: MirasSubmission.steps(r, activity: activity, returns: MirasSubmission.returnCount(r, in: data.submissions)))
+            HStack(spacing: 8) {
+                if !grade.isEmpty { Text(grade).font(KitTheme.number(.headline)).foregroundStyle(KitTheme.accent) }
+                Text(grade.isEmpty && status != MirasSubmission.gradedStatus ? "لم تُرصد الدرجة · " + status : action)
+                    .font(.footnote.weight(.semibold)).foregroundStyle(MirasSubmission.isReturned(r) ? KitTheme.warning : KitTheme.textSecondary)
+            }
+            MirasSubmissionTags(submission: r)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .kitCard()
+        .accessibilityElement(children: .combine)
     }
 }
 

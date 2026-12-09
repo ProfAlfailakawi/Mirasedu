@@ -187,7 +187,11 @@ final class MirasNative: ObservableObject {
     private func refreshInfo() {
         let cookie = (session.cookies.cookies(for: session.config.baseURL) ?? []).first { $0.name == "miras_session" }
         let next = cookie.flatMap { MirasSessionInfo.decode(cookieValue: $0.value) }
-        if next != info { info = next }
+        if next != info {
+            info = next
+            // The teacher's home is the web page now, so the widgets' briefing is read here once per sign-in.
+            if next?.role.isTeacher == true { Task { @MainActor in await TeacherData.shared.loadAll() } }
+        }
         if next != nil { settled = true }
     }
 }
