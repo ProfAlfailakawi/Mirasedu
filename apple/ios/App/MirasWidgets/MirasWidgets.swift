@@ -8,6 +8,7 @@ import ActivityKit
 struct MirasWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MirasNextWidget()
+        MirasExamWidget()
         if #available(iOS 16.1, *) { MirasLiveActivity() }
     }
 }

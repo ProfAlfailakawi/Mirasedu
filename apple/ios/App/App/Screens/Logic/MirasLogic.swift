@@ -422,6 +422,15 @@ struct MirasBriefing: Codable, Equatable {
     var primaryLabel: String
     var secondaryCount: Int
     var secondaryLabel: String
+    /// The person's own courses (student: enrolments; teacher: the courses they teach). Code and name only.
+    /// Optional so a reading stored by an earlier build still decodes.
+    var courses: [Course]? = nil
+
+    struct Course: Codable, Equatable, Hashable, Identifiable {
+        var code: String
+        var name: String
+        var id: String { code }
+    }
 
     /// What the widget leads with at `date`: the activity running now, else the next one.
     func focus(at date: Date) -> (item: Item, running: Bool)? {
@@ -457,7 +466,8 @@ struct MirasBriefing: Codable, Equatable {
         items.sort { ($0.end ?? .distantFuture) < ($1.end ?? .distantFuture) }
         let waiting = submissions.filter { MirasActivity.visibleGrade($0).isEmpty && !MirasActivity.isReturnedStatus($0.s("status")) }.count
         return MirasBriefing(account: account, role: "student", name: name, updatedAt: now, items: Array(items.prefix(8)),
-                             primaryCount: unread, primaryLabel: "تنبيهات جديدة", secondaryCount: waiting, secondaryLabel: "بانتظار الدرجة")
+                             primaryCount: unread, primaryLabel: "تنبيهات جديدة", secondaryCount: waiting, secondaryLabel: "بانتظار الدرجة",
+                             courses: MirasCourses.fromEnrollments(state.rows("enrollments")))
     }
 
     static func teacher(account: String, name: String, workspace: MirasWorkspace, waiting: Int, now: Date = Date()) -> MirasBriefing {
@@ -471,7 +481,31 @@ struct MirasBriefing: Codable, Equatable {
         items.sort { ($0.start ?? .distantPast) < ($1.start ?? .distantPast) }
         return MirasBriefing(account: account, role: "teacher", name: name, updatedAt: now, items: Array(items.prefix(8)),
                              primaryCount: waiting, primaryLabel: "تسليمات بانتظار التقييم",
-                             secondaryCount: workspace.requests.count, secondaryLabel: "طلبات كلمة المرور")
+                             secondaryCount: workspace.requests.count, secondaryLabel: "طلبات كلمة المرور",
+                             courses: MirasCourses.fromSections(workspace.sections))
+    }
+}
+
+/// The person's own courses for Shortcuts and Spotlight: code and name, nothing about other people.
+enum MirasCourses {
+    /// Student: one entry per enrolment (course code, else section code), in the page's order.
+    static func fromEnrollments(_ rows: [MRow]) -> [MirasBriefing.Course] {
+        unique(rows.map { ($0.first("courseCode", "sectionCode"), $0.s("courseName")) })
+    }
+    /// Teacher: the courses (sections) they teach.
+    static func fromSections(_ rows: [MRow]) -> [MirasBriefing.Course] {
+        unique(rows.map { ($0.first("code", "sectionCode", "courseCode"), $0.s("courseName")) })
+    }
+    private static func unique(_ pairs: [(String, String)]) -> [MirasBriefing.Course] {
+        var seen = Set<String>()
+        var out: [MirasBriefing.Course] = []
+        for (rawCode, rawName) in pairs {
+            let code = rawCode.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !code.isEmpty, seen.insert(code).inserted else { continue }
+            let name = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
+            out.append(.init(code: code, name: name.isEmpty ? code : name))
+        }
+        return Array(out.prefix(40))
     }
 }
 
