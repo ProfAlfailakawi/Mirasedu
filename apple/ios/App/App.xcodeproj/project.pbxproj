@@ -45,7 +45,6 @@
 		CFB204064A4A9FFC31B850E9 /* TeacherScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8B514215EBDA7730B09AA5 /* TeacherScreens.swift */; };
 		EE6119A41C64EEA9D24D8523 /* MirasLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1012ED272530798CD41888C /* MirasLogic.swift */; };
 		FDD49921DAD3E69729D91F8C /* MirasShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010009D30CC4EA6A0F217336 /* MirasShared.swift */; };
-		FF13BFF7BFC64AAEA534131C /* TeacherScreens2.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17B0F77CD4350811B9C8F22B /* TeacherScreens2.swift */; };
 		D52B3DE3D660CD77E8A3D3D8 /* KitContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D349E8164F6B83BC524E7817 /* KitContinuity.swift */; };
 		0DB4ED3BCBB48C42ECAC2446 /* ShellContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07217ADEE763D2937961006 /* ShellContinuity.swift */; };
 		3F9707C327D7A8A12A59F665 /* ShellNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D2D5942D552F31CDA78B35C /* ShellNotifications.swift */; };
@@ -86,7 +85,6 @@
 		0CEE3A01CC0DC2267B3D9593 /* OfflineBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineBanner.swift; sourceTree = "<group>"; };
 		0E4CD13E3F6DFE12DE6CFCBA /* KitTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitTheme.swift; sourceTree = "<group>"; };
 		1344A77F43947D9C980B05FE /* MirasWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasWidgets.swift; sourceTree = "<group>"; };
-		17B0F77CD4350811B9C8F22B /* TeacherScreens2.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TeacherScreens2.swift; sourceTree = "<group>"; };
 		2047B674A9A0E164288AD79D /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		337251884543A19A095C2EE5 /* KitStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStates.swift; sourceTree = "<group>"; };
@@ -243,7 +241,6 @@
 				3EA016A026B15F4E3D317D99 /* MirasData.swift */,
 				3EA2B8DF2C5067831525E8AC /* StudentScreens.swift */,
 				8A8B514215EBDA7730B09AA5 /* TeacherScreens.swift */,
-				17B0F77CD4350811B9C8F22B /* TeacherScreens2.swift */,
 			);
 			name = Screens;
 			path = Screens;
@@ -414,7 +411,6 @@
 				CA53D32E1A4EE08444950B74 /* MirasData.swift in Sources */,
 				1CBCF6EA11FCCCBC13D2DB13 /* StudentScreens.swift in Sources */,
 				CFB204064A4A9FFC31B850E9 /* TeacherScreens.swift in Sources */,
-				FF13BFF7BFC64AAEA534131C /* TeacherScreens2.swift in Sources */,
 				18AAFB30D8CAE81B36461693 /* MirasJSON.swift in Sources */,
 				EE6119A41C64EEA9D24D8523 /* MirasLogic.swift in Sources */,
 				1F28517246978D3C9ADC8C57 /* MirasCompanion.swift in Sources */,

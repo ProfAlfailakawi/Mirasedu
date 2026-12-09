@@ -995,3 +995,36 @@ struct MirasTyping {
                 "pasted": pasted, "typed": typed, "looksAutomated": !scan && ms > 0 && ms < 600 && keyEvents <= 2]
     }
 }
+
+// MARK: - App links
+/// The app links the site hands to the app (public/.well-known/apple-app-site-association) and nothing else.
+enum MirasAppLink {
+    /// Query keys the page itself reads from an app link (App.tsx: activation, join code, password reset).
+    static let keys: Set<String> = ["miras_code", "joinCode", "miras_activation", "resetToken"]
+    /// A Safe Exam Browser link must never be taken over by the app.
+    static let refused: Set<String> = ["seb", "miras_seb", "seb_token", "seb_pass", "exam_id"]
+
+    /// nil: not this app's link (Safari or the next handler keeps it).
+    /// .some(nil): the site's front page; the app opens as it is.
+    /// .some(url): the address to load in the app's page — same host, https, the front page, only the keys above,
+    /// and a fragment only when it is the shared-device sign-in approval.
+    static func target(_ url: URL, base: URL) -> URL?? {
+        guard var c = URLComponents(url: url, resolvingAgainstBaseURL: false), c.scheme == "https",
+              let host = c.host?.lowercased(), host == base.host?.lowercased(), c.port == nil, c.user == nil, c.password == nil,
+              c.path.isEmpty || c.path == "/" else { return nil }
+        let items = c.queryItems ?? []
+        if items.contains(where: { refused.contains($0.name) }) { return nil }
+        let kept = items.filter { keys.contains($0.name) && !($0.value ?? "").isEmpty }
+        var fragment: String?
+        if let f = c.fragment, !f.isEmpty {
+            guard f.range(of: #"^miras-public-login=[A-Za-z0-9_.%\-]{20,400}$"#, options: .regularExpression) != nil else { return nil }
+            fragment = f
+        }
+        if kept.isEmpty && fragment == nil { return .some(nil) }
+        c.path = "/"
+        c.queryItems = kept.isEmpty ? nil : kept
+        c.fragment = fragment
+        guard let out = c.url else { return nil }
+        return .some(out)
+    }
+}

@@ -138,7 +138,7 @@ struct MirasNextView: View {
             Spacer(minLength: 0)
             if let f = focus {
                 Text(f.running ? "الآن" : "التالي").font(.caption).foregroundStyle(.white.opacity(0.7))
-                Text(f.item.title).font(.headline).foregroundStyle(.white).lineLimit(2)
+                Text(f.item.title).font(.headline).foregroundStyle(.white).lineLimit(2).privacySensitive()
                 if let start = f.item.start, !f.running { Text(start, style: .relative).font(.caption).foregroundStyle(.white.opacity(0.8)) }
                 else if let end = f.item.end { Text("حتى \(end, style: .time)").font(.caption).foregroundStyle(.white.opacity(0.8)) }
             } else if entry.briefing != nil {
@@ -158,8 +158,8 @@ struct MirasNextView: View {
                 Spacer(minLength: 0)
                 if let f = focus {
                     Text(f.running ? "الآن" : "التالي").font(.caption).foregroundStyle(.white.opacity(0.7))
-                    Text(f.item.title).font(.title3.weight(.bold)).foregroundStyle(.white).lineLimit(2)
-                    Text([f.item.course, f.item.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                    Text(f.item.title).font(.title3.weight(.bold)).foregroundStyle(.white).lineLimit(2).privacySensitive()
+                    Text([f.item.course, f.item.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1).privacySensitive()
                 } else if entry.briefing != nil { Text("لا نشاط قريب").font(.title3.weight(.bold)).foregroundStyle(.white) }
                 else { signedOut }
             }
@@ -199,8 +199,8 @@ struct MirasLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Image(systemName: context.state.kind == "exam" ? "checklist" : "paperplane").foregroundStyle(MirasPalette.violet) }
                 DynamicIslandExpandedRegion(.trailing) { LiveClock(state: context.state).font(.title3.weight(.bold).monospacedDigit()) }
-                DynamicIslandExpandedRegion(.center) { Text(context.state.title).font(.headline).lineLimit(1) }
-                DynamicIslandExpandedRegion(.bottom) { Text([context.state.course, context.state.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
+                DynamicIslandExpandedRegion(.center) { Text(context.state.title).font(.headline).lineLimit(1).privacySensitive() }
+                DynamicIslandExpandedRegion(.bottom) { Text([context.state.course, context.state.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).privacySensitive() }
             } compactLeading: {
                 Image(systemName: "graduationcap").foregroundStyle(MirasPalette.violet)
             } compactTrailing: {
@@ -228,9 +228,14 @@ private struct LiveCard: View {
         HStack(spacing: 14) {
             Image(systemName: state.kind == "exam" ? "checklist" : "paperplane").font(.title2).foregroundStyle(MirasPalette.violet)
             VStack(alignment: .leading, spacing: 3) {
-                Text(state.title).font(.headline).foregroundStyle(.white).lineLimit(1)
-                Text([state.course, (state.start ?? .distantPast) > Date() ? "يبدأ بعد" : "ينتهي بعد"].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.white.opacity(0.75))
+                // The Lock Screen can be read without unlocking: the exam's title and course code are
+                // redacted until the device is unlocked; the kind icon and the countdown stay.
+                Text(state.title).font(.headline).foregroundStyle(.white).lineLimit(1).privacySensitive()
+                HStack(spacing: 4) {
+                    if !state.course.isEmpty { Text(state.course).privacySensitive(); Text("·") }
+                    Text((state.start ?? .distantPast) > Date() ? "يبدأ بعد" : "ينتهي بعد")
+                }
+                .font(.caption).foregroundStyle(.white.opacity(0.75))
             }
             Spacer()
             LiveClock(state: state).font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(.white)

@@ -193,7 +193,7 @@ struct MirasExamView: View {
             Spacer(minLength: 0)
             if let item = entry.item {
                 Text(heading).font(.caption2.weight(.semibold)).foregroundStyle(MirasPalette.violet)
-                Text(item.title).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(2)
+                Text(item.title).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(2).privacySensitive()
                 countdown(.caption).foregroundStyle(MirasPalette.amber)
             } else { empty }
         }
@@ -213,8 +213,8 @@ struct MirasExamView: View {
                     pager
                 }
                 if let item = entry.item {
-                    Text(item.title).font(.title3.weight(.bold)).foregroundStyle(.white).lineLimit(2)
-                    if !item.course.isEmpty { Text(item.course).font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1) }
+                    Text(item.title).font(.title3.weight(.bold)).foregroundStyle(.white).lineLimit(2).privacySensitive()
+                    if !item.course.isEmpty { Text(item.course).font(.caption).foregroundStyle(.white.opacity(0.75)).lineLimit(1).privacySensitive() }
                     Spacer(minLength: 0)
                     HStack(spacing: 4) {
                         Text(entry.running ? "ينتهي بعد" : "يبدأ بعد").font(.caption2).foregroundStyle(.white.opacity(0.7))

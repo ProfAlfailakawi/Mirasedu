@@ -1,0 +1,19 @@
+# مِراس (Miras)
+
+> منصّة عربية للاختبارات والتعلّم: يربط المعلّم مقرّره بطلبته بأكواد تفعيل، ويدير الاختبارات والمشاريع والتسليمات والتنبيهات ومتابعة التقدّم من شاشة واحدة. الواجهة عربية من اليمين إلى اليسار.
+
+An Arabic-first platform for course exams and coursework. A teacher links a course to its students with activation codes, then runs quizzes, projects, submissions, grading and alerts from one workspace. Students sign in to see their exams, projects, grades and alerts. Accounts are created by teachers and schools; there is no public catalogue of content.
+
+## Public pages
+
+- [الصفحة الرئيسية / Home](https://mirasedu.web.app/): sign-in for teachers and students.
+- [سياسة الخصوصية / Privacy policy](https://mirasedu.web.app/privacy-policy.html)
+- [شروط الاستخدام / Terms of use](https://mirasedu.web.app/terms.html)
+
+## Apps
+
+- iPhone and iPad app «مِراس» on the App Store (same account as the website).
+
+## Not for crawling
+
+- `/api/` and `/seb/` are the signed-in service and the Safe Exam Browser entry; they hold no public content.

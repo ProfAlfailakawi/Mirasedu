@@ -117,8 +117,28 @@ final class MirasCompanion {
            let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, raw.hasPrefix("miras:") {
             return open(destination: String(raw.dropFirst("miras:".count)))
         }
+        // An app link (https://mirasedu.web.app/…, see public/.well-known/apple-app-site-association).
+        if activity.activityType == NSUserActivityTypeBrowsingWeb, let page = activity.webpageURL {
+            return openAppLink(page)
+        }
         // The page continued from another device (Handoff).
         return ShellContinuity.shared.continueActivity(activity)
+    }
+
+    /// Opens an app link inside the app's own page: activation and join-code links, password-reset links and the
+    /// approval of a sign-in on a shared device. None of them needs a signed-in person, so only the page has to be up.
+    private func openAppLink(_ url: URL) -> Bool {
+        guard let target = MirasAppLink.target(url, base: MirasConfig.baseURL) else { return false }
+        guard let address = target else { return true } // The site itself: opening the app is the whole answer.
+        let literal = (try? JSONSerialization.data(withJSONObject: [address.absoluteString])).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
+        ShellModel.shared.whenPageReady {
+            // `literal` is a one-element JSON array holding the validated address. The page reads these links once,
+            // when it loads, so a change of the fragment alone is followed by a reload.
+            ShellModel.shared.bridge.webView?.evaluateJavaScript(
+                "(u => { const same = location.href.split('#')[0] === u.split('#')[0]; location.assign(u); if (same) location.reload(); })(\(literal)[0])",
+                completionHandler: nil)
+        }
+        return true
     }
 
     // MARK: Spotlight
@@ -177,3 +197,4 @@ final class MirasCompanion {
         if on, let b = MirasShared.readBriefing() { syncLive(b) }
     }
 }
+

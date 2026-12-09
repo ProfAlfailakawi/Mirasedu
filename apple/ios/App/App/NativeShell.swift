@@ -38,7 +38,11 @@ final class ShellModel: ObservableObject {
     @Published private(set) var active: String?
     /// The web dock offers quick search (admin teachers).
     @Published private(set) var canSearch = false
-    @Published var pageReady = false
+    @Published var pageReady = false {
+        didSet { if pageReady, !pendingReady.isEmpty { let queue = pendingReady; pendingReady = []; queue.forEach { $0() } } }
+    }
+    /// Work that needs the page loaded but not a signed-in person (an app link to activation or a password reset).
+    private var pendingReady: [() -> Void] = []
     @Published var request: ShellRequest?
 
     /// Title of the sidebar section: «التدريس» for a teacher, «دراستي» for a student.
@@ -149,6 +153,10 @@ final class ShellModel: ObservableObject {
 
     func whenSignedIn(_ action: @escaping () -> Void) {
         if signedIn { action() } else { pending.append(action) }
+    }
+
+    func whenPageReady(_ action: @escaping () -> Void) {
+        if pageReady { action() } else { pendingReady.append(action) }
     }
 
     func pushPlacement() {
@@ -799,12 +807,3 @@ struct ShellRailButtons: View {
     }
 }
 
-/// On iOS 26 and later: the options button stands in its own glass circle at the top of the side
-/// bar, with search and alerts in a capsule beneath it, then the tabs. Earlier systems keep one group.
-struct ShellRailSpacer: ToolbarContent {
-    var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
-        }
-    }
-}
