@@ -1,0 +1,54 @@
+/*
+ * iPhone Duo closed, student, «محاكي الاختبار النهائي»: the review page panned sideways, a red line
+ * flickered under the course bar and «ابدأ الاختبار» sat under the native «الشاشة الأصلية» pill.
+ * Causes, each guarded here:
+ *  1. The reading-progress line took scrollTop/range as a width. iOS rubber-band reports scrollTop past
+ *     the end (and below 0), so on a short page the line grew to several times the screen width and the
+ *     whole page could pan. It is now a clamped transform, shown only on pages long enough to read.
+ *  2. The active unit tab was centred with scrollIntoView, which also scrolls the page itself sideways
+ *     while a section slides in from the left (scrollable space in RTL).
+ *  3. The pill floated over the page; it now has its own room under the page.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const app = fs.readFileSync('public/encyclopedia/review/app.js', 'utf8');
+const html = fs.readFileSync('public/encyclopedia/review/index.html', 'utf8');
+
+const src = /function progFraction\(top,range,view\)\{[^\n]*?\}(?=\n)/.exec(app);
+assert.ok(src, 'progFraction is missing from the review app');
+const progFraction = new Function(`${src![0]}; return progFraction;`)() as (top: number, range: number, view: number) => number;
+
+test('reading progress never exceeds the bar, even during iOS rubber-band', () => {
+  assert.equal(progFraction(-80, 2000, 600), 0);
+  assert.equal(progFraction(2000 + 120, 2000, 600), 1);
+  assert.equal(progFraction(1000, 2000, 600), 0.5);
+});
+
+test('a page shorter than half a screen of scrolling shows no progress line (the exam intro)', () => {
+  assert.equal(progFraction(40, 40, 600), 0);
+  assert.equal(progFraction(400, 120, 600), 0);
+});
+
+test('the progress line is drawn with a transform, not a width, and the bar clips sideways', () => {
+  assert.doesNotMatch(app, /prog\.style\.width/);
+  assert.match(html, /\.prog\{[^}]*transform:scaleX\(0\)/);
+  assert.match(html, /\.bar\{[^}]*overflow-x:clip/);
+});
+
+test('switching unit tabs scrolls only the tab strip, never the page', () => {
+  assert.doesNotMatch(app, /\.scrollIntoView\(\{inline/);
+  assert.match(html, /\.wrap:has\(>\.sec\),\.wrap\.exam\{overflow-x:clip\}/);
+});
+
+test('inside the Miras frame the page does not bounce', () => {
+  assert.match(html, /\.embed,\.embed body\{overscroll-behavior:none\}/);
+});
+
+test('the native «الشاشة الأصلية» pill has its own room and never covers the page', () => {
+  const swift = fs.readFileSync('apple/ios/App/App/Screens/MirasComponents.swift', 'utf8');
+  assert.match(swift, /static var pillRoom: CGFloat/);
+  assert.match(swift, /\.padding\(\.bottom, showWeb \? Self\.pillRoom : 0\)/);
+  assert.match(swift, /ignoresSafeArea\(edges: showWeb \? ignoredEdges\.subtracting\(\.bottom\) : ignoredEdges\)/);
+});

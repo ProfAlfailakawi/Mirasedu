@@ -362,7 +362,7 @@ function route(){
  const u=U.find(x=>'u'+x.n===k)||(mm?U[mm[1]-1]:null);CU=u&&!mm?u.n:0;
  document.documentElement.style.setProperty('--u',u?u.c:'#ff5d73');
  app.innerHTML=mm?V.mind(+mm[1]):V[RT.find(n=>n===k)||"home"]();CU=0;
- scrollTo(0,0);
+ scrollTo(0,0);setProg();
  if(io)io.disconnect();
  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
  app.querySelectorAll('.reveal').forEach(el=>io.observe(el));
@@ -392,7 +392,9 @@ function go(i,first){cur=i;if(TTS&&speaking){speechSynthesis.cancel();speaking=f
  SECS.forEach((x,j)=>{x.hidden=j!==i;x.classList.toggle('show',j===i)});
  const d=app.querySelector('.done');if(d)d.hidden=i!==SECS.length-1;
  const tb=document.querySelectorAll('.tab');tb.forEach((t,j)=>t.setAttribute('aria-selected',j===i));
- tb[i]&&tb[i].scrollIntoView({inline:'center',block:'nearest',behavior:first?'auto':'smooth'});
+ // Centre the chosen tab inside its own strip only. scrollIntoView also scrolled the page itself sideways
+ // while a section slid in, so on narrow screens the whole unit page panned and stayed off by a few pixels.
+ if(tb[i]){const st=tb[i].parentElement,r=tb[i].getBoundingClientRect(),sr=st.getBoundingClientRect();st.scrollBy({left:(r.left+r.width/2)-(sr.left+sr.width/2),behavior:first?'auto':'smooth'})}
  SECS[i].querySelectorAll('.reveal,.tile,.bdg,.xp').forEach(e=>e.classList.add('in'));
  if(!first){const t=app.querySelector('.tabs');scrollTo({top:t.offsetTop-63,behavior:'smooth'})}
 }
@@ -417,7 +419,12 @@ app.addEventListener('click',e=>{
  else if(b.classList.contains('fc'))b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
  else if(b.dataset.done){const n=b.dataset.done;store['u'+n]=!store['u'+n];save();b.classList.toggle('on',!!store['u'+n]);b.textContent=store['u'+n]?'✓ راجعت هذه الوحدة':'أنهيت مراجعة هذه الوحدة'}
 });
-addEventListener('scroll',()=>{const h=document.documentElement;prog.style.width=(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+/* Reading progress under the bar. iOS rubber-band reports scrollTop below 0 and past the end,
+   which once stretched the line past 100% and made the whole page pan sideways on narrow screens
+   (iPhone Duo closed). Clamp it, draw it with a transform, and show it only on pages long enough to read. */
+function setProg(){const h=document.documentElement,range=h.scrollHeight-h.clientHeight;prog.style.transform='scaleX('+progFraction(h.scrollTop,range,h.clientHeight)+')'}
+function progFraction(top,range,view){return range>view*.5?Math.min(1,Math.max(0,top/range)):0}
+addEventListener('scroll',setProg,{passive:true});
 let sx=0,sy=0,cur=0;
 app.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
 app.addEventListener('touchend',e=>{if(!SECS.length||e.target.closest('.tl,.tabs'))return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const n=cur+(dx>0?1:-1);if(n>=0&&n<SECS.length)go(n)}},{passive:true});
