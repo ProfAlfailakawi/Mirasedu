@@ -232,6 +232,28 @@ export function forgetStashedRealTeacherSession(): void {
 }
 
 /**
+ * الخروج من العرض: تُعاد الجلسة المخبّأة مكان هوية العرض.
+ *
+ * ولا تُمحى جلسة المدرّب إلا إن كانت هويةَ عرض: لسانٌ ثانٍ فُتح أثناء العرض
+ * يُعيد الخبيئة بنفسه (discardOrphanedDemoSession) فيأخذها قبلنا، وكان الخروج
+ * هنا يجد الخبيئة فارغة فيمحو الجلسة الحقيقية التي أعادها ذلك اللسان.
+ */
+export function restoreRealTeacherSessionAfterDemo(): void {
+  try {
+    const stashed = takeStashedRealTeacherSession();
+    const teacherEmail = storedSessionEmail(MIRAS_TEACHER_SESSION_KEY);
+    const teacherIsDemo = teacherEmail !== null && isDemoIdentityEmail(teacherEmail);
+    if (stashed && (teacherIsDemo || localStorage.getItem(MIRAS_TEACHER_SESSION_KEY) === null)) {
+      localStorage.setItem(MIRAS_TEACHER_SESSION_KEY, stashed);
+    } else if (teacherIsDemo) {
+      localStorage.removeItem(MIRAS_TEACHER_SESSION_KEY);
+    }
+  } catch {
+    /* لا يمنع الخروج */
+  }
+}
+
+/**
  * جلسةُ عرضٍ بلا صندوق: تُطرح، ولا تُترك تطرق الخادم.
  *
  * جلسة المدرّب تُحفظ في `localStorage` فتبقى عبر كل تحميلٍ ونشر، بينما معرّف

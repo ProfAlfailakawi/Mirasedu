@@ -193,4 +193,30 @@ test("take: reads the new place first, then the old per-tab place, and empties b
   assert.equal(mod.takeStashedRealTeacherSession(), null);
 });
 
+test("exit demo: the stash comes back over the demo identity", async () => {
+  globalThis.localStorage = makeStorage({ miras_student_session: demoStudent, miras_pre_demo_teacher_session: realSession });
+  globalThis.sessionStorage = makeStorage({ miras_demo_session: DEMO_ID });
+  const mod = await loadModule();
+  mod.restoreRealTeacherSessionAfterDemo();
+  assert.equal(localStorage.getItem("miras_teacher_session"), realSession);
+  assert.equal(localStorage.getItem("miras_pre_demo_teacher_session"), null);
+});
+
+test("exit demo after a second tab already restored the real session keeps it", async () => {
+  /* اللسان الثاني أخذ الخبيئة وأعاد الجلسة الحقيقية؛ خروج الأول لا يمحوها. */
+  globalThis.localStorage = makeStorage({ miras_teacher_session: realSession });
+  globalThis.sessionStorage = makeStorage({ miras_demo_session: DEMO_ID });
+  const mod = await loadModule();
+  mod.restoreRealTeacherSessionAfterDemo();
+  assert.equal(localStorage.getItem("miras_teacher_session"), realSession, "محا الخروجُ من العرض جلسةً حقيقية");
+});
+
+test("exit demo with no stash removes only a demo identity", async () => {
+  globalThis.localStorage = makeStorage({ miras_teacher_session: demoSession });
+  globalThis.sessionStorage = makeStorage({ miras_demo_session: DEMO_ID });
+  const mod = await loadModule();
+  mod.restoreRealTeacherSessionAfterDemo();
+  assert.equal(localStorage.getItem("miras_teacher_session"), null);
+});
+
 console.log("\n=== DEMO — جلسة بلا صندوق ===\n  كل الفحوص مرّت");
