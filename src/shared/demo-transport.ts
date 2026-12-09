@@ -160,6 +160,99 @@ function storedSessionEmail(key: string): string | null {
   }
 }
 
+/*
+ * الجلسة الحقيقية المخبّأة أثناء «معاينة حساب الطالب».
+ *
+ * دخولُ العرض يكتب هويةَ العرض مكان جلسة المدرّب، ويخبّئ جلسته الحقيقية ليعيدها
+ * عند الخروج. وكانت تُخبّأ في `sessionStorage`، وهذا يزول بإغلاق اللسان — وفي
+ * تطبيق iPhone يزول بكل إغلاقٍ للتطبيق (WKWebView يبدأ عملية جديدة). فكان المدرّب
+ * يعاين حساب الطالب، ثم يغادر التطبيق، فيعود فيجد العرض قد طُرح (لا صندوق) وجلسته
+ * الحقيقية قد ضاعت معه: خروجٌ من حسابَي الطالب والمعلم معًا. وهذا نصّ البلاغ:
+ * «كل ما اطلع من البرنامج يسوي تسجيل خروج للطالب والمعلم».
+ *
+ * فتُخبّأ الآن في `localStorage` — حيث تعيش الجلسة الحقيقية أصلًا خارج العرض —
+ * فلا يصير شيءٌ أضعف مما كان: هي الجلسة نفسها بالحماية نفسها (ومنها قفل البصمة).
+ * إلا جلسة «جهاز عام»: قصيرة العمر عمدًا، فتبقى في `sessionStorage` كما كانت.
+ */
+function isPublicDeviceSessionValue(raw: string): boolean {
+  try {
+    return (JSON.parse(raw) as { publicDeviceSession?: unknown })?.publicDeviceSession === true;
+  } catch {
+    return false;
+  }
+}
+
+/** يخبّئ جلسة المدرّب الحقيقية قبل دخول العرض (أو يمحو أي خبيئة إن لم تكن جلسة). */
+export function stashRealTeacherSession(previous: string | null): void {
+  try {
+    localStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    if (!previous) return;
+    const email = (() => {
+      try {
+        return String((JSON.parse(previous) as { email?: unknown })?.email || "").toLowerCase();
+      } catch {
+        return "";
+      }
+    })();
+    /* هوية عرضٍ ليست جلسةً حقيقية تستحق الحفظ. */
+    if (email && isDemoIdentityEmail(email)) return;
+    if (isPublicDeviceSessionValue(previous)) {
+      sessionStorage.setItem(MIRAS_PRE_DEMO_TEACHER_SESSION, previous);
+    } else {
+      localStorage.setItem(MIRAS_PRE_DEMO_TEACHER_SESSION, previous);
+    }
+  } catch {
+    /* تخزين محجوب: لا خبيئة — والدخول إلى العرض يمضي كما كان. */
+  }
+}
+
+/** يأخذ الجلسة المخبّأة ويمحوها (يقرأ الموضع القديم أيضًا لمن دخل العرض قبل هذا الإصلاح). */
+export function takeStashedRealTeacherSession(): string | null {
+  try {
+    const stored =
+      localStorage.getItem(MIRAS_PRE_DEMO_TEACHER_SESSION) ||
+      sessionStorage.getItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    localStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    return stored || null;
+  } catch {
+    return null;
+  }
+}
+
+/** خروجٌ صريح: لا تعود جلسةٌ مخبّأة بعده أبدًا. */
+export function forgetStashedRealTeacherSession(): void {
+  try {
+    localStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+    sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+  } catch {
+    /* لا يمنع الخروج */
+  }
+}
+
+/**
+ * الخروج من العرض: تُعاد الجلسة المخبّأة مكان هوية العرض.
+ *
+ * ولا تُمحى جلسة المدرّب إلا إن كانت هويةَ عرض: لسانٌ ثانٍ فُتح أثناء العرض
+ * يُعيد الخبيئة بنفسه (discardOrphanedDemoSession) فيأخذها قبلنا، وكان الخروج
+ * هنا يجد الخبيئة فارغة فيمحو الجلسة الحقيقية التي أعادها ذلك اللسان.
+ */
+export function restoreRealTeacherSessionAfterDemo(): void {
+  try {
+    const stashed = takeStashedRealTeacherSession();
+    const teacherEmail = storedSessionEmail(MIRAS_TEACHER_SESSION_KEY);
+    const teacherIsDemo = teacherEmail !== null && isDemoIdentityEmail(teacherEmail);
+    if (stashed && (teacherIsDemo || localStorage.getItem(MIRAS_TEACHER_SESSION_KEY) === null)) {
+      localStorage.setItem(MIRAS_TEACHER_SESSION_KEY, stashed);
+    } else if (teacherIsDemo) {
+      localStorage.removeItem(MIRAS_TEACHER_SESSION_KEY);
+    }
+  } catch {
+    /* لا يمنع الخروج */
+  }
+}
+
 /**
  * جلسةُ عرضٍ بلا صندوق: تُطرح، ولا تُترك تطرق الخادم.
  *
@@ -170,15 +263,16 @@ function storedSessionEmail(key: string): string | null {
  * وتقع هذه الحال في ثلاثة مواضع على الأقل:
  *   • لسانٌ دخل العرض قبل أن يُنشر نقل الترويسة، فكُتبت الهوية ولم يُحفظ معرّف.
  *   • انقضاء مهلة الصندوق أو إعادة تشغيل الخدمة تحت زائرٍ ما زال فاتحًا.
- *   • لسانٌ يُستعاد من تاريخ المتصفح بعد إغلاقه.
+ *   • لسانٌ يُستعاد من تاريخ المتصفح بعد إغلاقه — أو تطبيق iPhone يُفتح من جديد.
  *
  * وأثرُها ليس رسالةً واحدة: كل نداء إلى `/api/teacher/*` يُردّ بـ401 لأن الخادم
  * يرفض هوية العرض خارج صندوقها، فتمتلئ الشاشة بأخطاء ولا مخرج منها إلا مسح
  * التخزين يدويًا — وهذا ما لا يفعله من يُعرض عليه المنتج.
  *
- * فتُطرح الهوية هنا قبل أن تُرسم الواجهة أو يخرج طلب، وتُعاد الجلسة الحقيقية إن
- * كانت محفوظة. والشرط دقيق: لا تُمسّ إلا جلسةٌ بريدُها بريدُ مدرّب العرض بعينه،
- * ويُقرأ من الحقل لا بالبحث في النص — فجلسة مدرّبٍ حقيقي لا تُلمس بحال.
+ * فتُطرح الهوية هنا قبل أن تُرسم الواجهة أو يخرج طلب، وتُعاد الجلسة الحقيقية
+ * المخبّأة إن وُجدت — سواءٌ كان العرض بدور المدرّب أو بدور الطالب. والشرط دقيق:
+ * لا تُمسّ إلا جلسةٌ بريدُها بريدُ هويةِ عرض، ويُقرأ من الحقل لا بالبحث في النص —
+ * فجلسة مدرّبٍ أو طالبٍ حقيقي لا تُلمس بحال، ولا تُكتب فوقها خبيئةٌ أقدم منها.
  */
 export function discardOrphanedDemoSession(): boolean {
   try {
@@ -186,8 +280,7 @@ export function discardOrphanedDemoSession(): boolean {
     let discarded = false;
 
     /* جلسة الطالب التجريبي تُطرح كذلك: صار للعرض دوران، وترْكُ هويةِ طالبٍ بلا
-       صندوق يملأ الشاشة بـ401 تماماً كهوية المدرّب. ولا جلسة سابقة تُعاد هنا:
-       الدخول إلى العرض لا يكتب فوق جلسة طالبٍ حقيقي أصلاً. */
+       صندوق يملأ الشاشة بـ401 تماماً كهوية المدرّب. */
     const studentEmail = storedSessionEmail(MIRAS_STUDENT_SESSION_KEY);
     if (studentEmail !== null && isDemoIdentityEmail(studentEmail)) {
       localStorage.removeItem(MIRAS_STUDENT_SESSION_KEY);
@@ -196,10 +289,19 @@ export function discardOrphanedDemoSession(): boolean {
 
     const teacherEmail = storedSessionEmail(MIRAS_TEACHER_SESSION_KEY);
     if (teacherEmail !== null && isDemoIdentityEmail(teacherEmail)) {
-      const previous = sessionStorage.getItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
-      if (previous) localStorage.setItem(MIRAS_TEACHER_SESSION_KEY, previous);
-      else localStorage.removeItem(MIRAS_TEACHER_SESSION_KEY);
-      sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+      localStorage.removeItem(MIRAS_TEACHER_SESSION_KEY);
+      discarded = true;
+    }
+
+    /* الخبيئة لا تُعاد إلا مكانًا خاليًا: إن كانت على الجهاز جلسةٌ حقيقية (دخولٌ
+       لاحق) فهي الأحدث، والخبيئة تُمحى ولا تُكتب فوقها. */
+    const stashed = takeStashedRealTeacherSession();
+    if (
+      stashed &&
+      localStorage.getItem(MIRAS_TEACHER_SESSION_KEY) === null &&
+      localStorage.getItem(MIRAS_STUDENT_SESSION_KEY) === null
+    ) {
+      localStorage.setItem(MIRAS_TEACHER_SESSION_KEY, stashed);
       discarded = true;
     }
 

@@ -161,6 +161,7 @@ node node_modules/.bin/tsx --test tests/retryable-workflows.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/submission-grading-selection.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/project-submission-scope.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/flows.demo-orphan.mjs || overall=1
+node node_modules/.bin/tsx --test tests/session-lock-persistence.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/flows.demo-coursework.mjs || overall=1
 node node_modules/.bin/tsx --test tests/flows.demo-screens.mjs || overall=1
 stop_server

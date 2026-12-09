@@ -106,9 +106,13 @@ import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
   allowDemoTransportOrigin,
   forgetDemoSessionId,
+  forgetStashedRealTeacherSession,
   readDemoSessionId,
   rememberDemoSessionId,
+  restoreRealTeacherSessionAfterDemo,
+  stashRealTeacherSession,
 } from "./src/shared/demo-transport";
+import { persistSessionToStorage } from "./src/shared/session-persistence";
 
 // البصمة مسار اختياري؛ لا نحمل مكتبتها مع أول شاشة لكل طالب. تُجلب مرة واحدة
 // عند استخدام البصمة فقط، فتخف حزمة البداية من دون تغيير أي سلوك أمني.
@@ -3889,8 +3893,8 @@ export default function App() {
   const [instructorMode, setInstructorMode] = useState(true);
 
   /* البيئة التجريبية: الخادم هو من يقرر إن كانت متاحة وإن كانت هذه الجلسة
-     داخلها. لا نستنتج شيئاً من المتصفح — الكعكة HttpOnly ولا يراها العميل. */
-  const MIRAS_PRE_DEMO_TEACHER_SESSION = "miras_pre_demo_teacher_session";
+     داخلها. لا نستنتج شيئاً من المتصفح — الكعكة HttpOnly ولا يراها العميل.
+     خبيئة الجلسة الحقيقية أثناء العرض في src/shared/demo-transport.ts. */
   /*
    * إظهار زرّ الدخول إلى العرض.
    *
@@ -3978,9 +3982,9 @@ export default function App() {
       }
       if (identity?.authToken) {
         try {
-          const previous = localStorage.getItem("miras_teacher_session");
-          if (previous) sessionStorage.setItem(MIRAS_PRE_DEMO_TEACHER_SESSION, previous);
-          else sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
+          // تُخبّأ في localStorage لا sessionStorage: إغلاق تطبيق iPhone يمحو
+          // الثاني، فكان المعلم يخرج من حسابه بعد كل معاينة لحساب الطالب.
+          stashRealTeacherSession(localStorage.getItem("miras_teacher_session"));
           localStorage.removeItem("miras_teacher_session");
           localStorage.removeItem("miras_student_session");
           localStorage.setItem(initialRole === "student" ? "miras_student_session" : "miras_teacher_session", JSON.stringify(identity));
@@ -3995,7 +3999,7 @@ export default function App() {
       if (demoCreated) {
         try { await fetch("/api/demo/exit", { method: "POST" }); } catch {}
         forgetDemoSessionId();
-        try { sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION); } catch {}
+        forgetStashedRealTeacherSession();
       }
       setDemoBusy(false);
     }
@@ -4069,14 +4073,7 @@ export default function App() {
        فشلُ الشبكة يُبقي الزائر بهوية العرض ويؤجّل إعادة جلسته الحقيقية. */
     forgetDemoSessionId();
     /* تُمحى جلسة العرض وتُعاد الجلسة السابقة كما كانت قبل الدخول. */
-    try {
-      const previous = sessionStorage.getItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
-      if (previous) localStorage.setItem("miras_teacher_session", previous);
-      else localStorage.removeItem("miras_teacher_session");
-      sessionStorage.removeItem(MIRAS_PRE_DEMO_TEACHER_SESSION);
-    } catch {
-      /* لا يمنع الخروج */
-    }
+    restoreRealTeacherSessionAfterDemo();
     window.location.reload();
   }, []);
   const [teacherSession, setTeacherSession] = useState<any>(() => {
@@ -9602,35 +9599,23 @@ export default function App() {
     };
   }, [currentView, studentSession?.id]);
 
+  // قفل البصمة يُفرغ الجلسة من الذاكرة فقط، ولا يمحو المحفوظة: تُفتح بالبصمة.
+  // المحو يكون بخروجٍ صريح أو برفض الخادم، وكلاهما يمحوها بنفسه صراحةً.
+  // التفصيل في src/shared/session-persistence.ts.
+  const passkeyLockedRole = passkeyUnlockRequired
+    ? readMirasPasskeyLocalLock()?.role || ""
+    : "";
   useEffect(() => {
-    if (studentSession) {
-      try {
-        localStorage.setItem(
-          "miras_student_session",
-          JSON.stringify(studentSession),
-        );
-      } catch {}
-    } else {
-      try {
-        localStorage.removeItem("miras_student_session");
-      } catch {}
-    }
-  }, [studentSession]);
+    persistSessionToStorage("student", studentSession, {
+      locked: passkeyLockedRole === "student",
+    });
+  }, [studentSession, passkeyLockedRole]);
 
   useEffect(() => {
-    if (teacherSession) {
-      try {
-        localStorage.setItem(
-          "miras_teacher_session",
-          JSON.stringify(teacherSession),
-        );
-      } catch {}
-    } else {
-      try {
-        localStorage.removeItem("miras_teacher_session");
-      } catch {}
-    }
-  }, [teacherSession]);
+    persistSessionToStorage("teacher", teacherSession, {
+      locked: passkeyLockedRole === "teacher" || passkeyLockedRole === "admin",
+    });
+  }, [teacherSession, passkeyLockedRole]);
 
   useEffect(() => {
     if (!studentSession?.id) return;
@@ -11261,6 +11246,8 @@ export default function App() {
       localStorage.removeItem("miras_teacher_session");
       sessionStorage.removeItem(MIRAS_PUBLIC_TEACHER_SESSION_KEY);
     } catch {}
+    // خروج صريح: لا تعود جلسة مخبّأة قبل معاينة حساب الطالب عند الفتح القادم.
+    forgetStashedRealTeacherSession();
     const wasStudent = !!studentSession;
     setStudentSession(null);
     setTeacherSession(null);
@@ -36307,6 +36294,19 @@ ${rows
                           </button>
                         </div>
 
+                        {/* الجلسة مقفلة لا منتهية: زرّ نصيّ واضح يفتحها، لمن لم تظهر له
+                            نافذة Face ID التلقائية (أو ألغاها) داخل تطبيق iPhone. */}
+                        {shouldShowPasskeyLockScreen && canShowLoginPasskey && !passkeyBusy && !loginCloudGateActive && (
+                          <button
+                            type="button"
+                            data-miras-passkey-unlock="true"
+                            onClick={() => loginWithPasskey()}
+                            className="miras-passkey-unlock-label text-[14px] font-black text-emerald-700 underline-offset-4 hover:underline"
+                          >
+                            افتح ببصمتك
+                          </button>
+                        )}
+
                         <div className="space-y-1 mt-2">
                           {activeLocalPasskeyLock?.userName && (
                             <p className="miras-passkey-saved-name text-[17px] font-black leading-6 text-slate-900">
@@ -37048,6 +37048,12 @@ ${rows
                   try {
                     const raw = localStorage.getItem("miras_student_session");
                     const parsed = raw ? JSON.parse(raw) : null;
+                    // الجلسة المحفوظة باقية أثناء قفل البصمة: لا تُفتح من هنا بلا بصمة.
+                    if (parsed?.id && sessionNeedsPasskeyUnlock("student", parsed)) {
+                      setPasskeyUnlockRequired(true);
+                      setCurrentView("signup");
+                      return;
+                    }
                     if (parsed?.id && parsed?.authToken) {
                       setStudentSession(parsed);
                       if (Array.isArray(parsed.enrollments))
