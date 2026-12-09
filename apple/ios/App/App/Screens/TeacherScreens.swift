@@ -59,12 +59,12 @@ struct TeacherHomeScreen: View {
                         Button { openWeb() } label: { Label("نبض الاختبار الحي ولوحات المتابعة في الويب", systemImage: "safari") }
                             .font(.footnote).buttonStyle(.bordered).tint(KitTheme.accent)
                     }
-                    .padding(KitTheme.Space.l)
+                    .padding(KitTheme.Space.l).mirasReadableWidth()
                 }
             }
             .kitBackdrop()
             .navigationTitle("الرئيسية")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar { MirasToolbar(openWeb: openWeb, refresh: { Task { await data.loadAll(force: true) } }) }
         }
         .teacherLoop()
@@ -171,13 +171,13 @@ private struct ResetLinkSheet: View {
                 } footer: { Text("الرابط صالح لساعة ولمرة واحدة، ويعمل من أي جهاز.") }
                 Section {
                     ShareLink(item: link) { Label("مشاركة الرابط", systemImage: "square.and.arrow.up") }
-                    Button { UIPasteboard.general.string = link; KitHaptics.success() } label: { Label("نسخ", systemImage: "doc.on.doc") }
+                    Button { MirasClipboard.copy(link); KitHaptics.success() } label: { Label("نسخ", systemImage: "doc.on.doc") }
                 }
             }
-            .navigationTitle("رابط جديد").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("رابط جديد").mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { dismiss() } } }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 }
 
@@ -207,13 +207,13 @@ struct TeacherCoursesScreen: View {
                             if let failure { MirasBanner(message: failure).listRowSeparator(.hidden) }
                             ForEach(list.rows, id: \.id) { s in row(s) }
                         }
-                        .listStyle(.insetGrouped).scrollContentBackground(.hidden)
+                        .mirasGroupedList().scrollContentBackground(.hidden)
                     }
                 }
             }
             .kitBackdrop()
             .navigationTitle("المقررات")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button { editing = CourseDraft() } label: { Label("مقرر جديد", systemImage: "plus") } }
                 MirasToolbar(openWeb: openWeb, refresh: { Task { await data.sectionsLoad(force: true) } })
@@ -301,7 +301,7 @@ private struct CourseForm: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("رمز المقرر", text: $draft.code).textInputAutocapitalization(.characters).autocorrectionDisabled()
+                    TextField("رمز المقرر", text: $draft.code).mirasCodeInput(asciiKeyboard: false)
                         .environment(\.layoutDirection, .leftToRight).multilineTextAlignment(.leading)
                     TextField("اسم المقرر", text: $draft.name)
                     TextField("الفصل الدراسي", text: $draft.semester)
@@ -311,13 +311,13 @@ private struct CourseForm: View {
                 }
                 if let failure { Section { MirasBanner(message: failure) } }
             }
-            .navigationTitle(draft.original == nil ? "مقرر جديد" : "تعديل المقرر").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(draft.original == nil ? "مقرر جديد" : "تعديل المقرر").mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("إلغاء") { done(false) } }
                 ToolbarItem(placement: .confirmationAction) { Button(busy ? "جارٍ الحفظ…" : "حفظ") { Task { await save() } }.disabled(busy) }
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 
     private func save() async {
@@ -418,7 +418,7 @@ struct TeacherStudentsScreen: View {
             }
             .kitBackdrop()
             .navigationTitle("الطلبة")
-            .navigationBarTitleDisplayMode(.inline)
+            .mirasInlineTitle()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Menu {
@@ -492,11 +492,11 @@ private struct StudentSheet: View {
                 if let success { Section { MirasBanner(message: success, tone: KitTheme.success, symbol: "checkmark.circle.fill") } }
                 Section { Button { openWeb() } label: { Label("التفعيل اليدوي والتعديل والحذف في الويب", systemImage: "safari") } }
             }
-            .navigationTitle(row.name.isEmpty ? row.idNumber : row.name).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(row.name.isEmpty ? row.idNumber : row.name).mirasInlineTitle()
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("إغلاق") { close() } } }
             .alert(item: $confirm) { c in Alert(title: Text(c.title), message: Text(c.message), primaryButton: .destructive(Text(c.button), action: c.action), secondaryButton: .cancel(Text("إلغاء"))) }
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .mirasSheet()
     }
 
     private func ask(suspend: Bool) {

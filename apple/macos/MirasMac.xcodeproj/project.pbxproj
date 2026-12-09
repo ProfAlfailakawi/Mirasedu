@@ -1,23 +1,372 @@
 // !$*UTF8*$!
-{ archiveVersion = 1; classes = {}; objectVersion = 60; objects = {
-1D984B772A706E4BEAA42277 = {isa = PBXBuildFile; fileRef = CF4E21686B002B9A78219CB2; };
-C3A898D5EDA1057889AA54D0 = {isa = PBXBuildFile; fileRef = ABA7D56956D0323F92B8DE62; };
-CF4E21686B002B9A78219CB2 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasMacApp.swift; sourceTree = "<group>"; };
-9B135F2808FBBE8D2240B18E = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MirasMac.entitlements; sourceTree = "<group>"; };
-ABA7D56956D0323F92B8DE62 = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
-373E1AE39BBE83534B7D3A50 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = MirasMac-Info.plist; sourceTree = "<group>"; };
-8A7426232297010D1B89F9F9 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MirasMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
-EF521308047581AC95D2A188 = {isa = PBXGroup; children = (CF4E21686B002B9A78219CB2, 9B135F2808FBBE8D2240B18E, ABA7D56956D0323F92B8DE62, 373E1AE39BBE83534B7D3A50, 8861481870D2F132B5F1AB34, ); sourceTree = "<group>"; };
-8861481870D2F132B5F1AB34 = {isa = PBXGroup; name = Products; children = (8A7426232297010D1B89F9F9, ); sourceTree = "<group>"; };
-4C97A8F5997D2D338702A9DC = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (1D984B772A706E4BEAA42277, ); runOnlyForDeploymentPostprocessing = 0; };
-26077303D40F8A57A783FB1A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-AA819734593CBE696E797036 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C3A898D5EDA1057889AA54D0, ); runOnlyForDeploymentPostprocessing = 0; };
-96E59C81A03195AA3B000B64 = {isa = PBXNativeTarget; buildConfigurationList = ED2B723D49E174C0B3D22DAE; buildPhases = (4C97A8F5997D2D338702A9DC, 26077303D40F8A57A783FB1A, AA819734593CBE696E797036, ); buildRules = (); dependencies = (); name = MirasMac; productName = MirasMac; productReference = 8A7426232297010D1B89F9F9; productType = "com.apple.product-type.application"; };
-B955CF3171F20B55550D537D = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; TargetAttributes = {96E59C81A03195AA3B000B64 = {CreatedOnToolsVersion = 27.0; }; }; }; buildConfigurationList = 79D9EBC9FCDD2BA5043A8912; compatibilityVersion = "Xcode 15.0"; developmentRegion = ar; hasScannedForEncodings = 0; knownRegions = (ar, en, Base, ); mainGroup = EF521308047581AC95D2A188; productRefGroup = 8861481870D2F132B5F1AB34; projectDirPath = ""; projectRoot = ""; targets = (96E59C81A03195AA3B000B64, ); };
-0B64A2808540D0841D2C1357 = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
-FB4E902C4F2838D57B6F7C1B = {isa = XCBuildConfiguration; buildSettings = {MACOSX_DEPLOYMENT_TARGET = 14.0; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
-7260A9EEC93FA9E3163F682E = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MirasMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.9; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras; PRODUCT_NAME = MirasMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Debug; };
-E5B4F151846F493C2B2EA1A1 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = MirasMac-Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; MARKETING_VERSION = 1.0.9; PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras; PRODUCT_NAME = MirasMac; SDKROOT = macosx; SWIFT_VERSION = 5.0; }; name = Release; };
-79D9EBC9FCDD2BA5043A8912 = {isa = XCConfigurationList; buildConfigurations = (0B64A2808540D0841D2C1357, FB4E902C4F2838D57B6F7C1B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-ED2B723D49E174C0B3D22DAE = {isa = XCConfigurationList; buildConfigurations = (7260A9EEC93FA9E3163F682E, E5B4F151846F493C2B2EA1A1, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-}; rootObject = B955CF3171F20B55550D537D; }
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+
+/* Begin PBXBuildFile section */
+		057DCCDE83BCF49342F0B899 /* MirasMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */; };
+		401EAD918F720350D9230824 /* MacShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28B9D83690AF11542A316CE5 /* MacShell.swift */; };
+		C53DDD9F5C230FAC4A5A62DD /* MacWeb.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */; };
+		8D3A16303FAA2AE025815FA5 /* MacViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2986A944B56AD6FD2EDF8D9 /* MacViews.swift */; };
+		CC8DE9691D326B2701DF202C /* MacSitePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = F40591C5BB161E03729F1C2E /* MacSitePolicy.swift */; };
+		47F693CEB81663AB9CC3A5D6 /* ShellSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3421D24F8F924D3AFB52BA91 /* ShellSelection.swift */; };
+		C666BDF474816AA2EEE566B5 /* ShellContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = EABE3E3AC8DB07A728E9704E /* ShellContract.swift */; };
+		527094E7C15D384333FBA6E8 /* KitAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB2EC830BABD141A464492E /* KitAPI.swift */; };
+		7CE3C0FB3CFD280C06417219 /* KitConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = F956C239A5E3283C66DEF221 /* KitConfig.swift */; };
+		0CB081675BD2ED3E7643F40A /* KitContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62E736136ABEB4F26DF36908 /* KitContinuity.swift */; };
+		F8E2282424ECA373ED47C403 /* KitMotion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C4FDF9728CC41E8FC5A47C /* KitMotion.swift */; };
+		C5A324B0FD83E53451065C7B /* KitSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E948975305A8DFCDE6A977B /* KitSession.swift */; };
+		5804F381F84B1A8F20EFA8C8 /* KitStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 725E31FCC032AF77AC3EB07D /* KitStates.swift */; };
+		B8670CAD7C273D5BC06E3F3E /* KitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE7961EFF8412126F3576B9F /* KitStore.swift */; };
+		DFDBEBE6C14034CAA2E72068 /* KitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B79028BC68B37092ABF9EC /* KitTheme.swift */; };
+		11C5F09669489C8F8535ED41 /* MirasComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 373FD80A67F8DA1BC7C5A548 /* MirasComponents.swift */; };
+		F18AD67AA46DCA32761D73C7 /* MirasData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D8D277CA38D14E068B2F332 /* MirasData.swift */; };
+		D81F00B84F263591DF0085D0 /* MirasNative.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97B2DA027F5A22B00DB4520E /* MirasNative.swift */; };
+		3C9F23C07B758BEF34DE53E0 /* StudentScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5736F039A133F1C72F7088 /* StudentScreens.swift */; };
+		05AEF989D44F567ADC7C13B8 /* TeacherScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = A720D8CE3C943D3148C93F39 /* TeacherScreens.swift */; };
+		2E50DFA0FE425F127E7577EB /* TeacherScreens2.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC72E9DC9A1604718E81A2E6 /* TeacherScreens2.swift */; };
+		1EB4F5F418759240743FD64F /* MirasJSON.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C337595D82230375D15A70F /* MirasJSON.swift */; };
+		0C9953A16870B29AEAE8D713 /* MirasLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C19861993A75FBFC630E65 /* MirasLogic.swift */; };
+		560D36D3E0FD14130D74CDBB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 7426521E75EBFCAACD622DA7 /* Assets.xcassets */; };
+		FB2968FC4C7990378B26FDE3 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 366CC0236E5EB7B5AC39C43D /* AppIcon.icns */; };
+		D3AB78BFE1B4E99B523C6CD5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 93FCECC2FDF670246D416F21 /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasMacApp.swift; sourceTree = "<group>"; };
+		28B9D83690AF11542A316CE5 /* MacShell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacShell.swift; sourceTree = "<group>"; };
+		A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWeb.swift; sourceTree = "<group>"; };
+		D2986A944B56AD6FD2EDF8D9 /* MacViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacViews.swift; sourceTree = "<group>"; };
+		F40591C5BB161E03729F1C2E /* MacSitePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacSitePolicy.swift; sourceTree = "<group>"; };
+		3421D24F8F924D3AFB52BA91 /* ShellSelection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellSelection.swift; sourceTree = "<group>"; };
+		EABE3E3AC8DB07A728E9704E /* ShellContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellContract.swift; sourceTree = "<group>"; };
+		CEB2EC830BABD141A464492E /* KitAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitAPI.swift; sourceTree = "<group>"; };
+		F956C239A5E3283C66DEF221 /* KitConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitConfig.swift; sourceTree = "<group>"; };
+		62E736136ABEB4F26DF36908 /* KitContinuity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitContinuity.swift; sourceTree = "<group>"; };
+		59C4FDF9728CC41E8FC5A47C /* KitMotion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitMotion.swift; sourceTree = "<group>"; };
+		7E948975305A8DFCDE6A977B /* KitSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitSession.swift; sourceTree = "<group>"; };
+		725E31FCC032AF77AC3EB07D /* KitStates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStates.swift; sourceTree = "<group>"; };
+		AE7961EFF8412126F3576B9F /* KitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitStore.swift; sourceTree = "<group>"; };
+		39B79028BC68B37092ABF9EC /* KitTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KitTheme.swift; sourceTree = "<group>"; };
+		373FD80A67F8DA1BC7C5A548 /* MirasComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasComponents.swift; sourceTree = "<group>"; };
+		7D8D277CA38D14E068B2F332 /* MirasData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasData.swift; sourceTree = "<group>"; };
+		97B2DA027F5A22B00DB4520E /* MirasNative.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasNative.swift; sourceTree = "<group>"; };
+		CB5736F039A133F1C72F7088 /* StudentScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentScreens.swift; sourceTree = "<group>"; };
+		A720D8CE3C943D3148C93F39 /* TeacherScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherScreens.swift; sourceTree = "<group>"; };
+		BC72E9DC9A1604718E81A2E6 /* TeacherScreens2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherScreens2.swift; sourceTree = "<group>"; };
+		7C337595D82230375D15A70F /* MirasJSON.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasJSON.swift; sourceTree = "<group>"; };
+		E9C19861993A75FBFC630E65 /* MirasLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasLogic.swift; sourceTree = "<group>"; };
+		7426521E75EBFCAACD622DA7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Assets.xcassets; sourceTree = "<group>"; };
+		366CC0236E5EB7B5AC39C43D /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; name = AppIcon.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		93FCECC2FDF670246D416F21 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = "../ios/App/App/PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		4AF56FDB4C0D7CE9E7537251 /* MirasMac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "MirasMac-Info.plist"; sourceTree = "<group>"; };
+		E70CBF2959BB0259A53F6E2C /* MirasMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "MirasMac.entitlements"; sourceTree = "<group>"; };
+		BEE42E66DF2495071CB745FA /* MirasMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MirasMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B09E62D008169E9C33D0D0AA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5DB1720F045ED12B2C1482A5 /* MirasMac */ = {
+			isa = PBXGroup;
+			children = (
+				FD60E1743DBA2D3F0FADBF13 /* MirasMacApp.swift */,
+				28B9D83690AF11542A316CE5 /* MacShell.swift */,
+				A9680E2C0B992C94A5B83CE5 /* MacWeb.swift */,
+				D2986A944B56AD6FD2EDF8D9 /* MacViews.swift */,
+				DB2DE39C8381A0EA830E965C /* Policy */,
+				08770E305AB86DD0E8E41F91 /* Shared (iOS app sources) */,
+				5CE572C7597A13FBFC640BD2 /* NativeKit */,
+				63A6D3FF05ED38501D1FBBD3 /* Screens */,
+				F27AA4D53C6CCEC66F38EB28 /* Logic */,
+				7426521E75EBFCAACD622DA7 /* Assets.xcassets */,
+				366CC0236E5EB7B5AC39C43D /* AppIcon.icns */,
+				93FCECC2FDF670246D416F21 /* PrivacyInfo.xcprivacy */,
+				4AF56FDB4C0D7CE9E7537251 /* MirasMac-Info.plist */,
+				E70CBF2959BB0259A53F6E2C /* MirasMac.entitlements */,
+				1C7BDA71BAB2A2B4869803FC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DB2DE39C8381A0EA830E965C /* Policy */ = {
+			isa = PBXGroup;
+			children = (
+				F40591C5BB161E03729F1C2E /* MacSitePolicy.swift */,
+				3421D24F8F924D3AFB52BA91 /* ShellSelection.swift */,
+			);
+			name = "Policy";
+			path = "Policy";
+			sourceTree = "<group>";
+		};
+		08770E305AB86DD0E8E41F91 /* Shared (iOS app sources) */ = {
+			isa = PBXGroup;
+			children = (
+				EABE3E3AC8DB07A728E9704E /* ShellContract.swift */,
+			);
+			name = "Shared (iOS app sources)";
+			path = "../ios/App/App";
+			sourceTree = "<group>";
+		};
+		5CE572C7597A13FBFC640BD2 /* NativeKit */ = {
+			isa = PBXGroup;
+			children = (
+				CEB2EC830BABD141A464492E /* KitAPI.swift */,
+				F956C239A5E3283C66DEF221 /* KitConfig.swift */,
+				62E736136ABEB4F26DF36908 /* KitContinuity.swift */,
+				59C4FDF9728CC41E8FC5A47C /* KitMotion.swift */,
+				7E948975305A8DFCDE6A977B /* KitSession.swift */,
+				725E31FCC032AF77AC3EB07D /* KitStates.swift */,
+				AE7961EFF8412126F3576B9F /* KitStore.swift */,
+				39B79028BC68B37092ABF9EC /* KitTheme.swift */,
+			);
+			name = "NativeKit";
+			path = "../ios/App/App/NativeKit";
+			sourceTree = "<group>";
+		};
+		63A6D3FF05ED38501D1FBBD3 /* Screens */ = {
+			isa = PBXGroup;
+			children = (
+				373FD80A67F8DA1BC7C5A548 /* MirasComponents.swift */,
+				7D8D277CA38D14E068B2F332 /* MirasData.swift */,
+				97B2DA027F5A22B00DB4520E /* MirasNative.swift */,
+				CB5736F039A133F1C72F7088 /* StudentScreens.swift */,
+				A720D8CE3C943D3148C93F39 /* TeacherScreens.swift */,
+				BC72E9DC9A1604718E81A2E6 /* TeacherScreens2.swift */,
+			);
+			name = "Screens";
+			path = "../ios/App/App/Screens";
+			sourceTree = "<group>";
+		};
+		F27AA4D53C6CCEC66F38EB28 /* Logic */ = {
+			isa = PBXGroup;
+			children = (
+				7C337595D82230375D15A70F /* MirasJSON.swift */,
+				E9C19861993A75FBFC630E65 /* MirasLogic.swift */,
+			);
+			name = "Logic";
+			path = "../ios/App/App/Screens/Logic";
+			sourceTree = "<group>";
+		};
+		1C7BDA71BAB2A2B4869803FC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BEE42E66DF2495071CB745FA /* MirasMac.app */,
+			);
+			name = "Products";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		64E4A61F68E6735AF7C543EA /* MirasMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AD3B50C34C876760801BA534 /* Build configuration list for PBXNativeTarget "MirasMac" */;
+			buildPhases = (
+				74571722F43EC14443CF9C0E /* Sources */,
+				B09E62D008169E9C33D0D0AA /* Frameworks */,
+				5C89C49D87E436B845A2DD82 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MirasMac;
+			productName = MirasMac;
+			productReference = BEE42E66DF2495071CB745FA /* MirasMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8CB35419C59F7C394AE1DEA4 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					64E4A61F68E6735AF7C543EA = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 40D500B62DEC90C898B8E73E /* Build configuration list for PBXProject "MirasMac" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = ar;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ar,
+				Base,
+			);
+			mainGroup = 5DB1720F045ED12B2C1482A5;
+			productRefGroup = 1C7BDA71BAB2A2B4869803FC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				64E4A61F68E6735AF7C543EA /* MirasMac */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5C89C49D87E436B845A2DD82 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				560D36D3E0FD14130D74CDBB /* Assets.xcassets in Resources */,
+				FB2968FC4C7990378B26FDE3 /* AppIcon.icns in Resources */,
+				D3AB78BFE1B4E99B523C6CD5 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		74571722F43EC14443CF9C0E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				057DCCDE83BCF49342F0B899 /* MirasMacApp.swift in Sources */,
+				401EAD918F720350D9230824 /* MacShell.swift in Sources */,
+				C53DDD9F5C230FAC4A5A62DD /* MacWeb.swift in Sources */,
+				8D3A16303FAA2AE025815FA5 /* MacViews.swift in Sources */,
+				CC8DE9691D326B2701DF202C /* MacSitePolicy.swift in Sources */,
+				47F693CEB81663AB9CC3A5D6 /* ShellSelection.swift in Sources */,
+				C666BDF474816AA2EEE566B5 /* ShellContract.swift in Sources */,
+				527094E7C15D384333FBA6E8 /* KitAPI.swift in Sources */,
+				7CE3C0FB3CFD280C06417219 /* KitConfig.swift in Sources */,
+				0CB081675BD2ED3E7643F40A /* KitContinuity.swift in Sources */,
+				F8E2282424ECA373ED47C403 /* KitMotion.swift in Sources */,
+				C5A324B0FD83E53451065C7B /* KitSession.swift in Sources */,
+				5804F381F84B1A8F20EFA8C8 /* KitStates.swift in Sources */,
+				B8670CAD7C273D5BC06E3F3E /* KitStore.swift in Sources */,
+				DFDBEBE6C14034CAA2E72068 /* KitTheme.swift in Sources */,
+				11C5F09669489C8F8535ED41 /* MirasComponents.swift in Sources */,
+				F18AD67AA46DCA32761D73C7 /* MirasData.swift in Sources */,
+				D81F00B84F263591DF0085D0 /* MirasNative.swift in Sources */,
+				3C9F23C07B758BEF34DE53E0 /* StudentScreens.swift in Sources */,
+				05AEF989D44F567ADC7C13B8 /* TeacherScreens.swift in Sources */,
+				2E50DFA0FE425F127E7577EB /* TeacherScreens2.swift in Sources */,
+				1EB4F5F418759240743FD64F /* MirasJSON.swift in Sources */,
+				0C9953A16870B29AEAE8D713 /* MirasLogic.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		36E45B83A7B241509D18C213 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E07806C03DB46107D0B4D840 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		D49D54C5AE9BF7A6CC4B0E7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "MirasMac-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras;
+				PRODUCT_NAME = MirasMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		108310F23D3DC826AFA43FF5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "MirasMac-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras;
+				PRODUCT_NAME = MirasMac;
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		40D500B62DEC90C898B8E73E /* Build configuration list for PBXProject "MirasMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				36E45B83A7B241509D18C213 /* Debug */,
+				E07806C03DB46107D0B4D840 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AD3B50C34C876760801BA534 /* Build configuration list for PBXNativeTarget "MirasMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D49D54C5AE9BF7A6CC4B0E7F /* Debug */,
+				108310F23D3DC826AFA43FF5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 8CB35419C59F7C394AE1DEA4 /* Project object */;
+}

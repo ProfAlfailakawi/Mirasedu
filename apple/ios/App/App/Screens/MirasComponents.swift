@@ -1,4 +1,9 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 // MARK: - Which web destination each native screen replaces
 
@@ -82,6 +87,7 @@ struct MirasHost<Content: View>: View {
                     .transition(KitMotion.page(reduce: reduceMotion))
             }
         }
+        .preference(key: MirasWebInFrontKey.self, value: showWeb)
         .overlay(alignment: .bottomLeading) {
             if showWeb {
                 Button { toggle(false) } label: {
@@ -105,6 +111,13 @@ struct MirasHost<Content: View>: View {
         // Back from the page: the person or what they did there (sign-in, activation, a submission) may have changed.
         if !web { Task { await MirasNative.shared.resync(); await MirasData.refreshAll() } }
     }
+}
+
+/// True while the page itself, not a native screen, is what the person sees in a destination.
+/// The Mac window reads it to aim Refresh, Find, Print and Back at the right layer; nothing reads it on iOS.
+struct MirasWebInFrontKey: PreferenceKey {
+    static var defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 /// What a destination shows: the native screen when the signed-in role has one, else the page as before.
@@ -131,6 +144,7 @@ struct MirasContent: View {
                 WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
                     .ignoresSafeArea(edges: ignoredEdges)
                     .transition(KitMotion.page(reduce: reduceMotion))
+                    .preference(key: MirasWebInFrontKey.self, value: true)
             }
         }
         .animation(KitMotion.animation(KitMotion.pageAnimation, reduce: reduceMotion), value: native.info?.role)
@@ -175,13 +189,16 @@ struct MirasToolbar: ToolbarContent {
             Menu {
                 if let refresh { Button { refresh() } label: { Label("تحديث", systemImage: "arrow.clockwise") } }
                 Button { openWeb() } label: { Label("افتح هذه الشاشة في الويب", systemImage: "safari") }
+                #if os(iOS)
                 MirasLiveToggle()
+                #endif
             } label: { Image(systemName: "ellipsis.circle") }
                 .accessibilityLabel("المزيد من الخيارات")
         }
     }
 }
 
+#if os(iOS)
 /// Stops (or turns back on) the Live Activity on the Lock Screen and in the Dynamic Island. Off means off: it
 /// stays ended until the person turns it on here again.
 struct MirasLiveToggle: View {
@@ -196,6 +213,8 @@ struct MirasLiveToggle: View {
         }
     }
 }
+
+#endif
 
 // MARK: - Small building blocks
 
@@ -396,5 +415,80 @@ struct MirasList<T: Codable, Content: View>: View {
             content(value)
                 .refreshable { await reload(true) }
         }
+    }
+}
+
+// MARK: - One source for iPhone, iPad and the Mac app
+//
+// The screens are compiled into the Mac target as they are (apple/macos). The few modifiers that
+// exist on one platform only are named once here, so a screen never needs an `#if` of its own.
+
+extension View {
+    /// A compact title in the navigation bar (iOS). A Mac window shows its title in the toolbar already.
+    @ViewBuilder func mirasInlineTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
+    }
+
+    /// A join or course code: capitals, no autocorrection, a Latin keyboard.
+    @ViewBuilder func mirasCodeInput(asciiKeyboard: Bool = true) -> some View {
+        #if os(iOS)
+        if asciiKeyboard { textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable) }
+        else { textInputAutocapitalization(.characters).autocorrectionDisabled() }
+        #else
+        autocorrectionDisabled()
+        #endif
+    }
+
+    /// A grade or a point value.
+    @ViewBuilder func mirasDecimalInput() -> some View {
+        #if os(iOS)
+        keyboardType(.decimalPad)
+        #else
+        self
+        #endif
+    }
+
+    /// A column of cards. In a wide Mac window it keeps a readable measure, centred, instead of
+    /// stretching every card across the whole window. Unchanged on iPhone and iPad.
+    @ViewBuilder func mirasReadableWidth() -> some View {
+        #if os(iOS)
+        self
+        #else
+        frame(maxWidth: 980).frame(maxWidth: .infinity)
+        #endif
+    }
+
+    @ViewBuilder func mirasGroupedList() -> some View {
+        #if os(iOS)
+        listStyle(.insetGrouped)
+        #else
+        listStyle(.inset)
+        #endif
+    }
+
+    /// The root of every sheet: Arabic reading direction, and on the Mac a real size (a Mac sheet
+    /// has none of its own, so a list inside it would collapse).
+    @ViewBuilder func mirasSheet() -> some View {
+        #if os(iOS)
+        environment(\.layoutDirection, .rightToLeft)
+        #else
+        environment(\.layoutDirection, .rightToLeft)
+            .frame(minWidth: 460, idealWidth: 520, maxWidth: 640, minHeight: 420, idealHeight: 560, maxHeight: 760)
+        #endif
+    }
+}
+
+enum MirasClipboard {
+    static func copy(_ text: String) {
+        #if canImport(UIKit)
+        UIPasteboard.general.string = text
+        #elseif canImport(AppKit)
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #endif
     }
 }
