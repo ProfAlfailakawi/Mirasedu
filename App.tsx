@@ -21185,6 +21185,8 @@ ${rows
       setErrorMsg("تعذر حفظ المرفقات لأن الخادم لم يرجع رابطًا دائمًا.");
       return;
     }
+    // نجح التسليم: فشلُ تحديث القائمة بعده لا يهتز كخطأ.
+    let exerciseSubmitted = false;
     try {
       const resp = await fetch("/api/exercises/submit", {
         method: "POST",
@@ -21198,6 +21200,7 @@ ${rows
       });
       const data = await resp.json();
       if (data.success) {
+        exerciseSubmitted = true;
         hapticSuccess();
         setSuccessMsg(
           "تم تسجيل إجابتك للتمرين مع ختم الهوية غير القابل للتطويع بنجاح.",
@@ -21248,7 +21251,7 @@ ${rows
         setErrorMsg(data.error || "تعذر تسليم النشاط.");
       }
     } catch (e) {
-      hapticError();
+      if (!exerciseSubmitted) hapticError();
       setErrorMsg("عطل في تعيين درجات التمارين");
     }
   };
@@ -25073,8 +25076,14 @@ ${rows
         options.requireServerPersist
           ? { ...updatedItem, requireServerPersist: true }
           : updatedItem,
-        // الرصد الجماعي (requireServerPersist) يهتز مرة واحدة في نهايته، لا لكل طالب.
-        { haptics: !options.requireServerPersist },
+        // يهتز عند تثبيت الدرجة فقط (onBlur يمرّر notifyStudent)، لا مع كل حرف في onChange،
+        // ولا إن لم تتغيّر الدرجة. والرصد الجماعي (requireServerPersist) يهتز مرة واحدة في نهايته.
+        {
+          haptics:
+            !!options.notifyStudent &&
+            !options.requireServerPersist &&
+            shouldAppendGradeAudit,
+        },
       );
     } else {
       setTeacherSubmissions((prev) => {
