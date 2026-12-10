@@ -13,6 +13,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.Test;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 public class AppLinkPathsTest {
@@ -41,9 +42,13 @@ public class AppLinkPathsTest {
             Element filter = (Element) filters.item(i);
             if (!"true".equals(filter.getAttributeNS(ANDROID, "autoVerify"))) continue;
             verified++;
-            NodeList data = filter.getElementsByTagName("data");
-            for (int j = 0; j < data.getLength(); j++) {
-                Element d = (Element) data.item(j);
+            // Only the filter's own <data> children: <data> inside a uri-relative-filter-group
+            // (Android 15+ query rules) is not a path the filter claims.
+            NodeList children = filter.getChildNodes();
+            for (int j = 0; j < children.getLength(); j++) {
+                if (children.item(j).getNodeType() != Node.ELEMENT_NODE) continue;
+                Element d = (Element) children.item(j);
+                if (!"data".equals(d.getLocalName())) continue;
                 for (String unsupported : new String[] {"pathPattern", "pathAdvancedPattern", "pathSuffix"}) {
                     assertFalse("AppLinkPaths does not model android:" + unsupported, d.hasAttributeNS(ANDROID, unsupported));
                 }
