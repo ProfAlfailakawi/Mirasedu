@@ -428,6 +428,9 @@ export interface Student {
   sectionCode: string;
   semester: string;
   passwordHash: string;
+  // ISO time of the last password set (activation, reset link, teacher reset). Linked Apple/Google
+  // sign-ins created before it are dead even if deleting their record failed.
+  passwordUpdatedAt?: string;
   isPaid: boolean;
   isActivated: boolean;
   activationCode?: string;

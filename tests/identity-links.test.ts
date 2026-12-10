@@ -683,3 +683,21 @@ test("origin check: cross-site browser POSTs are refused; same-origin and allowl
     }
   } finally { await h.close(); }
 });
+
+test("الطالب كالأستاذ: كل كتابة لكلمة مروره تسجّل وقتها، وربطٌ أقدم منها ساقط", async () => {
+  const { readFileSync } = await import("node:fs");
+  const server = readFileSync(new URL("../server.ts", import.meta.url), "utf8");
+  // حساب الطالب في findIdentityAccount يقرأ passwordUpdatedAt بدل الصفر الثابت.
+  const studentBlock = server.slice(server.indexOf("function findIdentityAccount("), server.indexOf("function identitySignInUser("));
+  assert.match(studentBlock, /student\.passwordUpdatedAt/);
+  assert.doesNotMatch(studentBlock.slice(studentBlock.indexOf("const student")), /credentialsChangedAtMs: 0/);
+  // كل كتابة لـpasswordHash في سجل طالب (تحديث أو إنشاء) تكتب passwordUpdatedAt بجانبها.
+  const studentWrites = [...server.matchAll(/updateStudent\([^)]*?\{[\s\S]{0,200}?passwordHash: hashPasswordSecure[\s\S]{0,120}?\}/g)];
+  assert.ok(studentWrites.length >= 2);
+  for (const m of studentWrites) assert.match(m[0], /passwordUpdatedAt/);
+  for (const marker of ['passwordHash: hashPasswordSecure(String(registrationParams?.password || ""))', 'passwordHash: hashPasswordSecure(crypto.randomBytes(9).toString("base64url"))']) {
+    const at = server.indexOf(marker);
+    assert.ok(at > 0, marker);
+    assert.match(server.slice(at, at + 200), /passwordUpdatedAt/);
+  }
+});
