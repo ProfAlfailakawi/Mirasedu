@@ -109,6 +109,7 @@ run_group tests/flows.account-deletion.mjs tests/seed-account-deletion.cjs
 node node_modules/.bin/tsx --test tests/general-code-reset.test.mjs || overall=1
 node node_modules/.bin/tsx tests/flows.arabic-text.mjs || overall=1
 node node_modules/.bin/tsx --test tests/apple-native-shell.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/native-haptics.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/exam-webview-native.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/install-banner.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/review-demo-entry.test.ts || overall=1
