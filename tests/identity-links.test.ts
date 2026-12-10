@@ -701,3 +701,21 @@ test("الطالب كالأستاذ: كل كتابة لكلمة مروره تس�
     assert.match(server.slice(at, at + 200), /passwordUpdatedAt/);
   }
 });
+
+test("دخول الطالب بأبل أو قوقل يمرّ بقفل الجهاز الصارم نفسه الذي يمرّ به الدخول بالرقم الجامعي", async () => {
+  const { readFileSync } = await import("node:fs");
+  const server = readFileSync(new URL("../server.ts", import.meta.url), "utf8");
+  // 1) الدخول المربوط يُصدر الجلسة عبر responseForPasskeyUser بنوع identity، لا بمسارٍ خاص.
+  const signIn = server.slice(server.indexOf("  signIn(req, res, ref, provider) {"), server.indexOf("  audit(req, entry) {"));
+  assert.match(signIn, /responseForPasskeyUser\(req, \{ role: ref\.role \}, user, \{\s*kind: "identity"/);
+  // 2) في responseForPasskeyUser: فرع الطالب يفحص الإيقاف ثم بصمة الجهاز بالقفل الصارم عند identity،
+  //    ويرمي خطأً إن لم يكن الجهاز مصرّحاً (لا جلسة تُصدر).
+  const fn = server.slice(server.indexOf("function responseForPasskeyUser("), server.indexOf("function responseForPasskeyUser(") + 6000);
+  const student = fn.slice(fn.indexOf("const student = user.raw"));
+  assert.match(student, /isAccessBlocked[\s\S]*?statusCode = 403[\s\S]*?throw err/);
+  assert.match(student, /validateSessionFingerprint\(\s*req,\s*student,\s*via\.kind === "identity" \? \{ strictLoginSurface: true \} : undefined,?\s*\)/);
+  assert.match(student, /if \(!sessionValidation\.isValid && !sebLoginPass\) \{[\s\S]*?throw err;\s*\}/);
+  // 3) وهو الفحص نفسه في /api/auth/login.
+  const login = server.slice(server.indexOf('app.post("/api/auth/login"'));
+  assert.match(login.slice(0, 20000), /validateSessionFingerprint\(req, student, \{\s*strictLoginSurface: true,\s*\}\)/);
+});
