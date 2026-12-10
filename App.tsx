@@ -34248,7 +34248,7 @@ ${rows
             text-overflow: ellipsis;
           }
 
-          .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-zero-name-pill span {
+          .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-zero-name-pill > span:not(.miras-zero-name-text) {
             width: .72rem;
             height: .34rem;
             border-radius: 999px;
