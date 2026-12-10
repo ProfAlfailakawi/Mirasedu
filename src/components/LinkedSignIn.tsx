@@ -30,6 +30,41 @@ import {
   unlinkIdentity,
   type IdentitySurface,
 } from "../shared/linked-sign-in-client";
+import {
+  LINKED_PROVIDERS_EVENT,
+  LINKED_PROVIDERS_STORAGE_KEY,
+  addLinkedProvider,
+  readLinkedProviders,
+  removeLinkedProvider,
+  syncLinkedProvidersFromLinks,
+  visibleSignInProviders,
+} from "../shared/linked-providers-flag";
+
+/**
+ * قراءةٌ خفيفة لقائمة الحسابات المربوطة بعد الدخول بكلمة المرور أو البصمة، لتحديث علامة الجهاز.
+ * فشلها صامت ولا يغيّر العلامة.
+ */
+export async function refreshLinkedProvidersFlag(headers: Record<string, string>) {
+  syncLinkedProvidersFromLinks(await fetchIdentityLinks(headers));
+}
+
+/** علامة هذا الجهاز، وتتبع تغيّرها (في هذا التبويب أو غيره). */
+function useLinkedProviders(): IdentityProvider[] {
+  const [linked, setLinked] = useState<IdentityProvider[]>(() => readLinkedProviders());
+  useEffect(() => {
+    const refresh = () => setLinked(readLinkedProviders());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === LINKED_PROVIDERS_STORAGE_KEY) refresh();
+    };
+    window.addEventListener(LINKED_PROVIDERS_EVENT, refresh);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(LINKED_PROVIDERS_EVENT, refresh);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+  return linked;
+}
 
 /** علامتا أبل وقوقل (شكلاهما وألوانهما كما تشترطه إرشادات كلٍّ منهما؛ لا تُلوَّنان بألوان مِراس). */
 export function AppleMark() {
@@ -77,11 +112,14 @@ export function LinkedSignInButtons({
   disabled?: boolean;
 }) {
   const surface = useSurface();
+  const linked = useLinkedProviders();
+  const anyLinked = linked.length > 0;
   const [switches, setSwitches] = useState<Switches>(OFF);
   const [busy, setBusy] = useState<IdentityProvider | null>(null);
 
   useEffect(() => {
-    if (surface === "none") return;
+    /* جهازٌ بلا حسابٍ مربوط: لا أزرار، فلا داعي لسؤال الخادم عن المزوّدين. */
+    if (surface === "none" || !anyLinked) return;
     let alive = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
     const load = (attempt: number) =>
@@ -100,7 +138,7 @@ export function LinkedSignInButtons({
       if (retry) clearTimeout(retry);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [surface]);
+  }, [surface, anyLinked]);
 
   const start = async (provider: IdentityProvider) => {
     if (busy) return;
@@ -113,14 +151,17 @@ export function LinkedSignInButtons({
         return;
       }
       const redeemed = await redeemIdentityTicket(result.ticket, headers(), result.verifier);
-      if (redeemed.ok) await onSignedIn(redeemed.data);
+      if (redeemed.ok) {
+        addLinkedProvider(provider);
+        await onSignedIn(redeemed.data);
+      }
       else onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
     } finally {
       setBusy(null);
     }
   };
 
-  const visible = IDENTITY_PROVIDERS.filter((provider) => switches[provider]);
+  const visible = visibleSignInProviders(switches, linked);
   if (surface === "none" || !visible.length) return null;
   return (
     <div className="miras-idp-signin" role="group" aria-label="الدخول بحسابٍ مربوط">
@@ -199,11 +240,15 @@ export function useIdentityReturn({
       if (stored.kind === "link") {
         if (!hasSession) return onError(identityMessage("session-ended", provider));
         const confirmed = await confirmIdentityLink(stored.ticket, headers());
+        if (confirmed.ok) addLinkedProvider(stored.provider);
         onLinkResult(identityMessage(outcomeOf(confirmed), provider), confirmed.ok);
         return;
       }
       const redeemed = await redeemIdentityTicket(stored.ticket, headers());
-      if (redeemed.ok) await onSignedIn(redeemed.data);
+      if (redeemed.ok) {
+        addLinkedProvider(stored.provider);
+        await onSignedIn(redeemed.data);
+      }
       else onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
     })();
     // يُعاد الفحص حين تجهز الجلسة (فتحها بالبصمة) فقط.
@@ -246,6 +291,8 @@ export function LinkedAccountsSheet({
   const [switches, setSwitches] = useState<Switches>(OFF);
   const [links, setLinks] = useState<LinkRow[]>([]);
   const [unavailable, setUnavailable] = useState<string>("");
+  /* حسابٌ لا يُربط (الإدارة، linkable=false في الخادم): جملةٌ واحدة بدل صفوف المزوّدين وأزرارها. */
+  const [excluded, setExcluded] = useState(false);
   const [busy, setBusy] = useState<IdentityProvider | null>(null);
   const [message, setMessage] = useState<{ text: string; ok: boolean } | null>(null);
   const [password, setPassword] = useState("");
@@ -262,6 +309,8 @@ export function LinkedAccountsSheet({
       setUnavailable(identityMessage(outcomeOf(result)));
       return;
     }
+    setExcluded(result.data?.available === false && result.data?.reason === "admin-excluded");
+    syncLinkedProvidersFromLinks(result);
     setSwitches({ apple: result.data?.providers?.apple === true, google: result.data?.providers?.google === true });
     setLinks(Array.isArray(result.data?.links) ? result.data.links : []);
     if (result.data?.available === false) {
@@ -318,6 +367,7 @@ export function LinkedAccountsSheet({
         return;
       }
       const confirmed = await confirmIdentityLink(result.ticket, headers(), result.verifier);
+      if (confirmed.ok) addLinkedProvider(provider);
       setMessage({ text: identityMessage(outcomeOf(confirmed), provider), ok: confirmed.ok });
       setPassword("");
       await load();
@@ -332,6 +382,8 @@ export function LinkedAccountsSheet({
     setMessage(null);
     try {
       const result = await unlinkIdentity(provider, headers());
+      /* أُلغي، أو لم يكن مربوطاً أصلاً (404): في الحالتين لا يبقى زرّه على هذا الجهاز. */
+      if (result.ok || result.status === 404) removeLinkedProvider(provider);
       setMessage({ text: result.ok ? identityMessage("unlinked", provider) : identityMessage(outcomeOf(result), provider), ok: result.ok });
       await load();
     } finally {
@@ -375,6 +427,8 @@ export function LinkedAccountsSheet({
           <p className="miras-idp-muted" role="status">
             جارٍ التحميل…
           </p>
+        ) : excluded ? (
+          <p className="miras-idp-muted">{identityMessage("admin-excluded")}</p>
         ) : !offered.length ? (
           <p className="miras-idp-muted">{unavailable || identityMessage("unavailable")}</p>
         ) : (

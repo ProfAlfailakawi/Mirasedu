@@ -102,7 +102,8 @@ import AccountMenu, {
   type MirasThemePref,
   type AccountMenuItem,
 } from "./src/components/AccountMenu";
-import { LinkedAccountsSheet, LinkedSignInButtons, useIdentityReturn } from "./src/components/LinkedSignIn";
+import { LinkedAccountsSheet, LinkedSignInButtons, refreshLinkedProvidersFlag, useIdentityReturn } from "./src/components/LinkedSignIn";
+import { clearLinkedProviders, isLinkExcludedSession } from "./src/shared/linked-providers-flag";
 import { publicDeviceLoginSteps, publicLoginApprovalSteps } from "./src/design/publicLoginJourney";
 import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
@@ -8411,8 +8412,9 @@ export default function App() {
         onSelect: () => void registerPasskeyForCurrentSession(),
       });
     }
-    // الربط لصاحب الحساب على جهازه: لا في الكمبيوتر العام ولا في متصفح الاختبار ولا في البيئة التجريبية.
-    if (!demoActive && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
+    // الربط لصاحب الحساب على جهازه: لا في الكمبيوتر العام ولا في متصفح الاختبار ولا في البيئة التجريبية،
+    // ولا لحساب الإدارة (الخادم يرفض ربطه: linkable=false لمن دوره admin).
+    if (!demoActive && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession() && !isLinkExcludedSession(teacherSession)) {
       items.push({
         key: "linked-sign-in",
         label: "حساب أبل أو قوقل",
@@ -11339,6 +11341,7 @@ export default function App() {
         setErrorMsg(data?.error || "تعذر تسجيل طلب الحذف حالياً.");
         return;
       }
+      clearLinkedProviders();
       await secureLogout();
       await confirmAction(
         String(
@@ -18610,6 +18613,11 @@ ${rows
       setTeacherCloudReady((prev) => { const next = { ...prev }; delete next[teacherEmail]; return next; });
       setTeacherSubmissionsReady((prev) => { const next = { ...prev }; delete next[teacherEmail]; return next; });
       setTeacherSession(teacherWithAuth);
+      // علامة «حسابٌ مربوط على هذا الجهاز» لأزرار أبل/قوقل في شاشة الدخول (الجهاز العام لا يُحفظ له شيء).
+      if (method !== "public-device")
+        void refreshLinkedProvidersFlag(
+          jsonHeaders({ auth: "teacher", session: teacherWithAuth }) as Record<string, string>,
+        );
       if (method === "passkey") {
         rememberPasskeyForSession(
           "teacher",
@@ -18671,6 +18679,10 @@ ${rows
       cloudSessionGenRef.current += 1;
       setStudentCloudReady((prev) => { const next = { ...prev }; delete next[String(studentWithAuth.id)]; return next; });
       setStudentSession(studentWithAuth);
+      if (method !== "public-device" && !data.sebSession)
+        void refreshLinkedProvidersFlag(
+          jsonHeaders({ auth: "student", session: studentWithAuth }) as Record<string, string>,
+        );
       if (Array.isArray(studentWithAuth.enrollments))
         setStudentEnrollments(studentWithAuth.enrollments);
       if (data.sebSession?.courseCode)
