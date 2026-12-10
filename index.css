@@ -16575,7 +16575,9 @@ html.miras-teacher-scroll-locked .meras-teacher-shell.teacher-calm-shell .teache
     text-overflow: ellipsis;
   }
 
-  .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-zero-name-pill span {
+  /* النقطة الخضراء القديمة فقط: اسم الأستاذ (.miras-zero-name-text) ونافذة حالة الاتصال
+     ليسا نقطة، وكان هذا المحدّد يحوّل الاسم إلى شريط أخضر يغطيه. */
+  .miras-app-teacher-root.miras-teacher-viewport-v5 .miras-zero-name-pill > span:not(.miras-zero-name-text) {
     width: .72rem;
     height: .34rem;
     border-radius: 999px;
