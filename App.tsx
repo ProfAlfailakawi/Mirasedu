@@ -102,6 +102,7 @@ import AccountMenu, {
   type MirasThemePref,
   type AccountMenuItem,
 } from "./src/components/AccountMenu";
+import { LinkedAccountsSheet, LinkedSignInButtons, useIdentityReturn } from "./src/components/LinkedSignIn";
 import { publicDeviceLoginSteps, publicLoginApprovalSteps } from "./src/design/publicLoginJourney";
 import { mirasPhoneticWordMatch } from "./src/shared/phonetic-search";
 import {
@@ -6646,6 +6647,11 @@ export default function App() {
   });
   const [passkeyBusy, setPasskeyBusy] = useState(false);
   const [passkeyStatus, setPasskeyStatus] = useState("");
+  // «حسابٌ واحد»: ورقة ربط حساب أبل/قوقل من قائمة الحساب (src/components/LinkedSignIn.tsx).
+  const [identitySheet, setIdentitySheet] = useState<{
+    role: "teacher" | "student";
+    notice: { message: string; ok: boolean } | null;
+  } | null>(null);
   const [passkeyUnlockRequired, setPasskeyUnlockRequired] = useState(() =>
     storedSessionNeedsPasskeyUnlock(),
   );
@@ -8403,6 +8409,16 @@ export default function App() {
         tone: "brand",
         busy: passkeyBusy,
         onSelect: () => void registerPasskeyForCurrentSession(),
+      });
+    }
+    // الربط لصاحب الحساب على جهازه: لا في الكمبيوتر العام ولا في متصفح الاختبار ولا في البيئة التجريبية.
+    if (!demoActive && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
+      items.push({
+        key: "linked-sign-in",
+        label: "حساب أبل أو قوقل",
+        hint: "للدخول بلمسة",
+        icon: <Link2 />,
+        onSelect: () => setIdentitySheet({ role, notice: null }),
       });
     }
     if (!isAppStandalone) {
@@ -18700,6 +18716,17 @@ ${rows
         "خطأ في بيانات الدخول. الرجاء التحقق من البيانات والمحاولة مرة أخرى.",
     );
   };
+
+  // العودة من أبل/قوقل في المتصفح: دخولٌ بتذكرة لمرة واحدة، أو تأكيد ربطٍ بجلسة صاحب الحساب.
+  useIdentityReturn({
+    headers: () => jsonHeaders({ auth: "auto" }) as Record<string, string>,
+    hasSession: !!(teacherSession || studentSession),
+    ready: !passkeyUnlockRequired,
+    onSignedIn: (data) => applyAuthResponse(data, "password"),
+    onError: (message) => setErrorMsg(message),
+    onLinkResult: (message, ok) =>
+      setIdentitySheet({ role: teacherSession ? "teacher" : "student", notice: { message, ok } }),
+  });
 
   // كل خروج من شاشة الدخول يعيدها لخطوة الرقم بدل خطوة كلمة المرور.
   useEffect(() => {
@@ -36606,6 +36633,12 @@ ${rows
                           <span className="miras-login-action-label text-[12px] font-bold text-slate-500" aria-hidden="true">الدخول بالبصمة</span>
                         </div>}
                       </div>
+                      <LinkedSignInButtons
+                        headers={() => jsonHeaders({ auth: "none" }) as Record<string, string>}
+                        disabled={loginCloudGateActive}
+                        onSignedIn={(data) => applyAuthResponse(data, "password")}
+                        onError={(message) => setErrorMsg(message)}
+                      />
                       {passkeyStatus && (
                         <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-center text-[12px] font-bold text-emerald-700">
                           {passkeyStatus}
@@ -51332,6 +51365,13 @@ ${rows
           </div>
         </div>
       )}
+      <LinkedAccountsSheet
+        open={!!identitySheet}
+        role={identitySheet?.role || "student"}
+        notice={identitySheet?.notice || null}
+        headers={() => jsonHeaders({ auth: identitySheet?.role || "auto" }) as Record<string, string>}
+        onClose={() => setIdentitySheet(null)}
+      />
       {loginRevealRole && (
         <LoginRevealOverlay
           role={loginRevealRole}

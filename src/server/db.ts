@@ -241,6 +241,8 @@ const MIRAS_CLOUD_ENTITY_KEYS: (keyof DatabaseState)[] = [
   "notificationAudit",
   "errorReports",
   "accountDeletionRequests",
+  "identityLinks",
+  "identityLinkRevocations",
 ];
 
 // ⚡ مفاتيح "وثيقة لكل كيان" (perDoc): المصفوفات الساخنة التي كان كل تعديل صغير
@@ -850,6 +852,28 @@ export interface PasskeyCredentialRecord {
   lastUsedAt?: string;
 }
 
+/**
+ * حساب أبل أو قوقل مربوطٌ بحساب مِراس قائم (src/server/identityLinks.ts).
+ * المعرّف `<provider>.<sha256(provider|sub)>`: لا معرّف خام من المزوّد ولا بريد ولا رمز.
+ */
+export interface IdentityLinkRecordState {
+  id: string;
+  provider: "google" | "apple";
+  subHash: string;
+  role: "teacher" | "student";
+  userId: string;
+  label: string;
+  linkedAt: string;
+  linkedAtMs: number;
+  lastUsedAt?: string;
+}
+
+/** علامة إسقاط الربط لحساب (`role:userId`): كل ربطٍ أقدم منها ساقط. */
+export interface IdentityLinkRevocationState {
+  id: string;
+  revokedAtMs: number;
+}
+
 export interface DatabaseState {
   lastUpdated?: number;
   students: Student[];
@@ -887,6 +911,8 @@ export interface DatabaseState {
   // سجل تشخيص إرسال الإشعارات للسوبر أدمن: حدث واحد مع عدادات التوصيل والمنع.
   notificationAudit?: any[];
   passkeyCredentials?: PasskeyCredentialRecord[];
+  identityLinks?: IdentityLinkRecordState[];
+  identityLinkRevocations?: IdentityLinkRevocationState[];
   bookMetadata?: {
     fileName: string;
     uploadDate: string;
@@ -1900,6 +1926,8 @@ export class LocalDatabase {
       notificationDispatches: (cloudData as any).notificationDispatches || {},
       notificationAudit: (cloudData as any).notificationAudit || [],
       passkeyCredentials: (cloudData as any).passkeyCredentials || [],
+      identityLinks: (cloudData as any).identityLinks || [],
+      identityLinkRevocations: (cloudData as any).identityLinkRevocations || [],
       bookMetadata: cloudData.bookMetadata,
       // كانت مفقودة من المزامنة السحابية كلياً — فحالة "مقروء" تضيع مع كل تدوير حاوية.
       notificationSeenKeys: (cloudData as any).notificationSeenKeys || {},
@@ -2039,6 +2067,8 @@ export class LocalDatabase {
           notificationDispatches: parsed.notificationDispatches || {},
           notificationAudit: parsed.notificationAudit || [],
           passkeyCredentials: parsed.passkeyCredentials || [],
+          identityLinks: parsed.identityLinks || [],
+          identityLinkRevocations: parsed.identityLinkRevocations || [],
           bookMetadata: parsed.bookMetadata,
           notificationSeenKeys: parsed.notificationSeenKeys || {},
           errorReports: parsed.errorReports || [],
@@ -2081,7 +2111,9 @@ export class LocalDatabase {
       inAppNotifications: [],
       notificationDispatches: {},
       notificationAudit: [],
-      passkeyCredentials: []
+      passkeyCredentials: [],
+      identityLinks: [],
+      identityLinkRevocations: []
     };
     // لا نكتب الحالة الفارغة على db.json عند الإقلاع. هذا الملف cache تشغيل فقط،
     // وكتابته فارغاً ثم رفعه للسحابة كان سبب مسح البيانات بعد التطوير/النشر.
@@ -3078,6 +3110,47 @@ export class LocalDatabase {
     if (changed) this.persist();
     return changed;
   }
+  // ── حسابات أبل/قوقل المربوطة (src/server/identityLinks.ts) — قراءة وكتابة متزامنتان ──
+  public getIdentityLinks(): IdentityLinkRecordState[] {
+    if (!this.data.identityLinks) this.data.identityLinks = [];
+    return this.data.identityLinks;
+  }
+  public upsertIdentityLink(record: IdentityLinkRecordState) {
+    const links = this.getIdentityLinks();
+    const idx = links.findIndex(item => item.id === record.id);
+    if (idx === -1) links.unshift({ ...record });
+    else links[idx] = { ...record };
+    this.persist();
+  }
+  public deleteIdentityLink(id: string): boolean {
+    const before = this.getIdentityLinks().length;
+    this.data.identityLinks = this.getIdentityLinks().filter(item => item.id !== id);
+    const changed = this.data.identityLinks.length !== before;
+    if (changed) this.persist();
+    return changed;
+  }
+  /** حساب أبل/قوقل لطالبٍ لم يعد موجوداً يُحذف، فلا يرثه حسابٌ يُنشأ لاحقاً بالرقم نفسه. */
+  public pruneOrphanStudentIdentityLinks(): number {
+    const links = this.data.identityLinks || [];
+    if (!links.length) return 0;
+    const alive = new Set((this.data.students || []).map((s: any) => normalizeDbStudentId(s?.id)));
+    const kept = links.filter(link => link.role !== "student" || alive.has(normalizeDbStudentId(link.userId)));
+    const removed = links.length - kept.length;
+    if (removed) this.data.identityLinks = kept;
+    return removed;
+  }
+  public getIdentityLinkRevokedAt(accountKey: string): number {
+    const row = (this.data.identityLinkRevocations || []).find(item => item.id === accountKey);
+    return Number(row?.revokedAtMs || 0);
+  }
+  public setIdentityLinkRevokedAt(accountKey: string, revokedAtMs: number) {
+    if (!this.data.identityLinkRevocations) this.data.identityLinkRevocations = [];
+    const rows = this.data.identityLinkRevocations;
+    const idx = rows.findIndex(item => item.id === accountKey);
+    if (idx === -1) rows.push({ id: accountKey, revokedAtMs });
+    else rows[idx] = { id: accountKey, revokedAtMs: Math.max(Number(rows[idx].revokedAtMs || 0), revokedAtMs) };
+    this.persist();
+  }
   public getTeacherExams(): TeacherExam[] {
     if (!this.data.teacherExams) this.data.teacherExams = [];
     return this.data.teacherExams;
@@ -3666,6 +3739,19 @@ export class LocalDatabase {
     // 3. Delete activity logs for this student
     this.data.activityLogs = this.data.activityLogs.filter(log => normalizeDbStudentId(log.studentId || "") !== nextId);
 
+    // 4. Drop linked Apple/Google sign-in: a student later re-created with the same
+    //    university number must not inherit the deleted account's linked identities.
+    const identityKey = `student:${nextId}`;
+    if (!this.data.identityLinkRevocations) this.data.identityLinkRevocations = [];
+    const revocations = this.data.identityLinkRevocations;
+    const revIdx = revocations.findIndex(item => item.id === identityKey);
+    const revokedAtMs = Math.max(Date.now(), Number(revocations[revIdx]?.revokedAtMs || 0) + 1);
+    if (revIdx === -1) revocations.push({ id: identityKey, revokedAtMs });
+    else revocations[revIdx] = { id: identityKey, revokedAtMs };
+    this.data.identityLinks = (this.data.identityLinks || []).filter(
+      link => !(link.role === "student" && normalizeDbStudentId(link.userId) === nextId),
+    );
+
     this.persist();
   }
 
@@ -3986,6 +4072,7 @@ export class LocalDatabase {
       })
       .filter(Boolean) as any;
     const removedStudents = beforeStudents - this.data.students.length;
+    if (removedStudents) this.pruneOrphanStudentIdentityLinks();
 
     const studentAndTeacherRecord = (item: any) => {
       const sid = normalizeId(item?.studentId || item?.studentIdNumber || item?.idNumber || item?.id || item?.linkedStudentId);
@@ -4058,6 +4145,7 @@ export class LocalDatabase {
     this.data.activationAttempts = [];
     this.data.notificationTokens = [];
     this.data.examSessions = [];
+    this.pruneOrphanStudentIdentityLinks();
     
     this.data.joinCodes = preservedCodes;
     
@@ -4095,6 +4183,10 @@ export class LocalDatabase {
     this.data.notificationTokens = [];
     this.data.inAppNotifications = [];
     this.data.passkeyCredentials = (this.data.passkeyCredentials || []).filter(
+      (item: any) => String(item?.role || "") === "teacher",
+    );
+    // Students are wiped, so their linked Apple/Google sign-ins go with them.
+    this.data.identityLinks = (this.data.identityLinks || []).filter(
       (item: any) => String(item?.role || "") === "teacher",
     );
     this.data.bookMetadata = undefined;

@@ -101,6 +101,18 @@ motion: {
 | `--calm-urgent` / `--calm-warn` / `--calm-ok` | `#f0788c` / `#e0a640` / `#46c79c` | الحالات |
 | `--miras-splash-from` | `#0A0A12` | شاشة الإطلاق |
 
+### ألوان مفروضة من خارج مِراس: زرّا أبل وقوقل
+
+زرّا «الدخول بحساب أبل/قوقل» وعلامتاهما (`src/components/LinkedSignIn.tsx`) بألوان تشترطها إرشادات Sign in with Apple وGoogle Identity، فلا تُعاد إلى النيلي ولا تُعدّ لون هوية ثانياً. معرّفة رموزاً في `src/design/miras-linked-sign-in.css` وحدها:
+
+| الرمز | النهار | الليل |
+|---|---|---|
+| `--miras-idp-apple-bg` / `--miras-idp-apple-ink` | `#000000` / `#FFFFFF` | `#FFFFFF` / `#000000` |
+| `--miras-idp-google-bg` / `--miras-idp-google-ink` | `#FFFFFF` / `#1F1F1F` | `#131314` / `#E3E3E3` |
+| `--miras-idp-google-line` | `#747775` | `#8E918F` |
+
+ألوان علامة قوقل الأربعة (`#EA4335` `#4285F4` `#FBBC05` `#34A853`) داخل الشكل نفسه كما تنشره قوقل.
+
 **كيف يعمل الليل:** `App.tsx` مكتوب بأصناف Tailwind فاتحة (`bg-white`، `text-slate-700`، `bg-indigo-600`…)، والليل يعيد خرائطها إلى الرموز بقواعد `[data-theme="dark"] .bg-white { … !important }` (القسم «٧» من v3، `index.css:17855` فما بعد): الأسطح البيضاء → `--miras-surface`، `slate-50` → `--miras-surface-3`، نصوص `slate-900…300` → `--miras-ink…ink-3`، و`indigo-600/700` → `--miras-brand`. نحو 770 محدِّداً من هذا النوع (615 في `index.css` و155 في `src/design`).
 
 ---
@@ -147,7 +159,7 @@ motion: {
 - **الورق:** قشرتا المعلم والطالب (`.meras-teacher-shell`، `.meras-student-shell`) خلفيتهما `--miras-surface-2` بشبكة مربّعات `--mi-grid` بحجم `--mi-grid-size: 28px`.
 - **كثافة المعلم:** `.teacher-density-compact` يضيّق `main` إلى 1180px ويصغّر الحشو والفجوات.
 - **طبقة التجاوب** في `src/design/miras-duo-layouts.css` (بعرض النافذة، ومنها وضع الطيّ).
-- **ترتيب الطبقات عقد:** 47 استيراد CSS في `src/main.tsx` (`index.css` ثم 46 طبقة)؛ لا تُدمج الملفات (انظر ٧).
+- **ترتيب الطبقات عقد:** 49 استيراد CSS في `src/main.tsx` (`index.css` ثم 48 طبقة)؛ لا تُدمج الملفات (انظر ٧).
 
 ---
 
@@ -302,7 +314,7 @@ motion: {
 | وزن غير محمّل | Tajawal محمّل 400/500/700/800/900 (`index.html:11`) | `font-weight: 600` لتسمية الشريط (`src/design/miras-calm.css:245`) و`font-semibold` (24 موضعاً في `App.tsx`) | 500 أو 700 |
 | سماكة الأيقونة | 1.75 (`src/design/miras-calm.css:20`) | `strokeWidth={2.2}` (موضع واحد في `App.tsx`) | 1.75 |
 | مقاسات تحت 12px | حدّ العائلة 12px | `text-[8.8px]`، `text-[8.5px]` في `App.tsx`، و`9px` أعلاه | 12px |
-| عدد الطبقات | `docs/DESIGN.md`: «36 ملفاً» | 48 ملف CSS في `src/design`، منها 46 مستوردة في `src/main.tsx:26-80` (`dna-motion.css` و`journey.css` غير مستوردين هناك) | 46 مستوردة (الرقم القديم متقادم) |
+| عدد الطبقات | `docs/DESIGN.md`: «36 ملفاً» | 50 ملف CSS في `src/design`، منها 48 مستوردة في `src/main.tsx` (`dna-motion.css` و`journey.css` غير مستوردين هناك) | 48 مستوردة (الرقم القديم متقادم) |
 | تعليق «تُقرأ أخيراً» | رأس v3: «تُقرأ هذه الطبقة أخيراً» (`index.css:17746`) | `index.css` هو **أول** ملف يُحمَّل، وبعده 46 طبقة | الطبقات اللاحقة تفوز عند تساوي التخصيص؛ رموز v3 نفسها لا يعيد تعريفها أحد |
 | عنصر عائم | قاعدة العائلة: لا عناصر عائمة | `.miras-dock-fab` زر بحث مرفوع فوق الشريط (`App.tsx:34521`) | جزء من شريط التنقل لا عنصر حرّ؛ موثَّق |
 | الزجاج | قاعدة العائلة: `glisse` و`--lg-*` | `backdrop-filter: blur(22px) saturate(1.3)` باليد (`App.tsx:34438`) | `glisse` (غير موجودة في `package.json`) |

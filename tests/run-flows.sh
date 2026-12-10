@@ -42,9 +42,9 @@ cp -f "$DB" "$DB_BAK" 2>/dev/null || true
 
 start_server() {
   if command -v setsid >/dev/null 2>&1; then
-    setsid env DISABLE_HMR=true MIRAS_ALLOW_LOCAL_ONLY_MODE=true MIRAS_SESSION_SECRET="flow-test-session-secret" MIRAS_JOIN_CODE_SIGNING_SECRET="flow-test-signing-secret" MIRAS_ROLLCALL_QR_SECRET="flow-test-rollcall-secret" node node_modules/.bin/tsx server.ts > /tmp/miras_flowtest_server.log 2>&1 &
+    setsid env DISABLE_HMR=true MIRAS_ALLOW_LOCAL_ONLY_MODE=true MIRAS_SESSION_SECRET="flow-test-session-secret" MIRAS_JOIN_CODE_SIGNING_SECRET="flow-test-signing-secret" MIRAS_ROLLCALL_QR_SECRET="flow-test-rollcall-secret" IDENTITY_GOOGLE_CLIENT_ID="123456789-flowtest.apps.googleusercontent.com" node node_modules/.bin/tsx server.ts > /tmp/miras_flowtest_server.log 2>&1 &
   else
-    env DISABLE_HMR=true MIRAS_ALLOW_LOCAL_ONLY_MODE=true MIRAS_SESSION_SECRET="flow-test-session-secret" MIRAS_JOIN_CODE_SIGNING_SECRET="flow-test-signing-secret" MIRAS_ROLLCALL_QR_SECRET="flow-test-rollcall-secret" node node_modules/.bin/tsx server.ts > /tmp/miras_flowtest_server.log 2>&1 &
+    env DISABLE_HMR=true MIRAS_ALLOW_LOCAL_ONLY_MODE=true MIRAS_SESSION_SECRET="flow-test-session-secret" MIRAS_JOIN_CODE_SIGNING_SECRET="flow-test-signing-secret" MIRAS_ROLLCALL_QR_SECRET="flow-test-rollcall-secret" IDENTITY_GOOGLE_CLIENT_ID="123456789-flowtest.apps.googleusercontent.com" node node_modules/.bin/tsx server.ts > /tmp/miras_flowtest_server.log 2>&1 &
   fi
   SRV_PID=$!
   for _ in $(seq 1 60); do
@@ -106,6 +106,7 @@ run_group tests/flows.login-ip-limit.mjs
 run_group tests/flows.login-identify.mjs tests/seed-login-identify.cjs
 run_group tests/flows.password-tolerance.mjs tests/seed-password-tolerance.cjs
 run_group tests/flows.account-deletion.mjs tests/seed-account-deletion.cjs
+run_group tests/flows.identity.mjs
 node node_modules/.bin/tsx --test tests/general-code-reset.test.mjs || overall=1
 node node_modules/.bin/tsx tests/flows.arabic-text.mjs || overall=1
 node node_modules/.bin/tsx --test tests/apple-native-shell.test.ts || overall=1
@@ -166,6 +167,8 @@ node node_modules/.bin/tsx --test tests/flows.demo-orphan.mjs || overall=1
 node node_modules/.bin/tsx --test tests/session-lock-persistence.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/flows.demo-coursework.mjs || overall=1
 node node_modules/.bin/tsx --test tests/flows.demo-screens.mjs || overall=1
+node node_modules/.bin/tsx --test tests/identity-links.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/linked-sign-in-client.test.ts || overall=1
 stop_server
 
 echo ""

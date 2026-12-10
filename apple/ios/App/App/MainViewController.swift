@@ -23,6 +23,8 @@ final class MainViewController: CAPBridgeViewController {
         NativeBridge.install(on: webView, host: self)
         ShellScript.install(on: webView)
         NativeBiometry.install(on: webView, origin: bridge?.config.serverURL)
+        // Apple/Google sign-in sheet for linked accounts (iOS 17.4+ only; older iOS: the page hides the buttons).
+        if #available(iOS 17.4, *) { IdentitySheetHandler.install(on: webView) }
 
         view.backgroundColor = UIColor(named: "ShellBackground") ?? .systemBackground
         webView.isOpaque = false

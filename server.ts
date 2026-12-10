@@ -54,6 +54,15 @@ import {
 } from "./src/server/db.js";
 import type { SharingRingGraph } from "./src/shared/types";
 import {
+  accountKey as identityAccountKey,
+  registerIdentityLinkRoutes,
+  revokeIdentityLinks,
+  type IdentityAccount,
+  type IdentityAccountRef,
+  type IdentityStore,
+} from "./src/server/identityLinks";
+import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
+import {
   buildAdaptiveTutorDraft,
   buildCourseUnderstandingDraft,
   buildRubricFeedbackDraft,
@@ -773,19 +782,25 @@ function credentialForVerification(saved: any): WebAuthnCredential {
   };
 }
 
-function responseForPasskeyUser(req: express.Request, saved: any, user: any) {
+// `via` يختار صياغة سجل النشاط وحدها: الحرّاس (الإيقاف، قفل الجهاز، SEB) والردّ واحدٌ
+// للدخول بالبصمة والدخول بحساب أبل أو قوقل المربوط (src/server/identityLinks.ts).
+type PasskeyLikeVia = { kind: "passkey" } | { kind: "identity"; providerName: string };
+function responseForPasskeyUser(req: express.Request, saved: any, user: any, via: PasskeyLikeVia = { kind: "passkey" }) {
+  const viaIdentity = via.kind === "identity" ? via.providerName : "";
   if (saved.role === "teacher") {
     const teacher = user.raw;
     dbInstance.addActivityLog({
       studentName: teacher.name,
       actorEmail: teacher.email,
       teacherEmail: teacher.email,
-      action: "دخول أستاذ بالبصمة",
-      details: `تم تسجيل دخول الأستاذ ${teacher.email} عبر Passkey/Face ID`,
+      action: viaIdentity ? `دخول أستاذ بحساب ${viaIdentity}` : "دخول أستاذ بالبصمة",
+      details: viaIdentity
+        ? `تم تسجيل دخول الأستاذ ${teacher.email} بحساب ${viaIdentity} المربوط`
+        : `تم تسجيل دخول الأستاذ ${teacher.email} عبر Passkey/Face ID`,
       ip: req.ip || "127.0.0.1",
       userAgent: req.headers["user-agent"] || "Unknown",
       os: "متصفح",
-      browser: "Passkey",
+      browser: viaIdentity ? `حساب ${viaIdentity}` : "Passkey",
       isViolationWarning: false,
     });
     return {
@@ -813,12 +828,17 @@ function responseForPasskeyUser(req: express.Request, saved: any, user: any) {
     throw err;
   }
   const sebLoginPass = isSebRequest(req) ? getValidSebPass(req, student) : null;
-  const sessionValidation = validateSessionFingerprint(req, student);
+  // الدخول بحساب أبل/قوقل لا يتجاوز قفل سطح الدخول للطالب: الفحص الصارم نفسه الذي يمرّ به الدخول بكلمة المرور.
+  const sessionValidation = validateSessionFingerprint(
+    req,
+    student,
+    via.kind === "identity" ? { strictLoginSurface: true } : undefined,
+  );
   if (!sessionValidation.isValid && !sebLoginPass) {
     recordDeviceLoginRejection(req, student, sessionValidation);
     notifyStudent(
       student.id,
-      "محاولة دخول بالبصمة مرفوضة",
+      viaIdentity ? `محاولة دخول بحساب ${viaIdentity} مرفوضة` : "محاولة دخول بالبصمة مرفوضة",
       sessionValidation.error || "تم رفض محاولة دخول إلى حسابك من جهاز غير مصرح به.",
       { type: "login_blocked", studentId: student.id, link: "/" },
     );
@@ -835,12 +855,14 @@ function responseForPasskeyUser(req: express.Request, saved: any, user: any) {
   dbInstance.addActivityLog({
     studentId: student.id,
     studentName: student.name,
-    action: "تسجيل دخول بالبصمة",
-    details: "تسجيل دخول ناجح عبر Passkey/Face ID مع بقاء قفل الأجهزة فعالاً",
+    action: viaIdentity ? `تسجيل دخول بحساب ${viaIdentity}` : "تسجيل دخول بالبصمة",
+    details: viaIdentity
+      ? `تسجيل دخول ناجح بحساب ${viaIdentity} المربوط مع بقاء قفل الأجهزة فعالاً`
+      : "تسجيل دخول ناجح عبر Passkey/Face ID مع بقاء قفل الأجهزة فعالاً",
     ip: req.ip || "127.0.0.1",
     userAgent: req.headers["user-agent"] || "Unknown",
     os: "مكتشف تلقائياً",
-    browser: "Passkey",
+    browser: viaIdentity ? `حساب ${viaIdentity}` : "Passkey",
     isViolationWarning: false,
   });
   const responseStudent: any = sebLoginPass
@@ -14211,6 +14233,8 @@ app.post("/api/admin/teachers/set-password", adminTeacherAccountsRateLimit, (req
   if (!updated) {
     return res.status(500).json({ error: "تعذر حفظ كلمة المرور الجديدة." });
   }
+  // كلمة مرورٍ جديدة تُسقط كل حساب أبل/قوقل مربوط (قد يكون ربطه من سرق القديمة).
+  revokeIdentityLinksFor(identityTeacherRef(teacher.email));
   clearLoginRateLimit(targetEmail);
   const actorSession = verifyMirasSessionTokenValue(readBearerToken(req), "admin self reset");
   const refreshedAuthToken =
@@ -14286,6 +14310,7 @@ app.post("/api/teacher/change-my-password", teacherCredentialRateLimit, (req, re
   if (!updated) {
     return res.status(500).json({ error: "تعذر حفظ كلمة المرور الجديدة." });
   }
+  revokeIdentityLinksFor(identityTeacherRef(teacher.email));
   dbInstance.addActivityLog({
     studentName: teacher.name,
     actorEmail,
@@ -14463,6 +14488,7 @@ app.post("/api/auth/reset-password", resetPasswordRateLimit, (req, res) => {
     return res.status(400).json({ error: "اختر كلمة مرور قوية لا تقل عن 6 خانات ولا تستخدم كلمة المرور الافتراضية." });
   }
   dbInstance.updateStudent(student.id, { passwordHash: hashPasswordSecure(newPassword) } as any);
+  revokeIdentityLinksFor(identityStudentRef(student.id));
   clearStudentLoginRateLimit(student.id);
   dbInstance.updatePasswordResetRequest(requestItem.id, {
     status: "handled",
@@ -15375,6 +15401,181 @@ app.post("/api/auth/passkey/login/finish", async (req, res) => {
   }
 });
 
+// ── «حسابٌ واحد»: الدخول بحساب أبل أو قوقل المربوط (src/server/identityLinks.ts) ──
+// لا يُنشئ حساباً: يُربط بحسابٍ قائم من قائمة حسابه، ثم يدخل بالحرّاس نفسها التي
+// يمرّ بها الدخول بالبصمة. الحساب يُعرف بمعرّف الهوية المجزّأ لا بالبريد أبداً.
+const identityTeacherRef = (email: any): IdentityAccountRef => ({
+  role: "teacher",
+  userId: String(email || "").trim().toLowerCase(),
+});
+const identityStudentRef = (id: any): IdentityAccountRef => ({
+  role: "student",
+  userId: normalizeStudentId(id),
+});
+const identityStore: IdentityStore = {
+  getLink: (id) => dbInstance.getIdentityLinks().find((row) => row.id === id),
+  linksFor: (ref) =>
+    dbInstance
+      .getIdentityLinks()
+      .filter((row) => row.role === ref.role && row.userId === ref.userId),
+  putLink: (record) => dbInstance.upsertIdentityLink(record),
+  deleteLink: (id) => dbInstance.deleteIdentityLink(id),
+  revokedAt: (ref) => dbInstance.getIdentityLinkRevokedAt(identityAccountKey(ref)),
+  markRevoked: (ref, atMs) => dbInstance.setIdentityLinkRevokedAt(identityAccountKey(ref), atMs),
+};
+function identityDemoEmail(email: any): boolean {
+  const value = String(email || "").toLowerCase();
+  return value === MIRAS_DEMO_TEACHER_EMAIL || value.endsWith(MIRAS_DEMO_EMAIL_DOMAIN);
+}
+function findIdentityAccount(ref: IdentityAccountRef): IdentityAccount | null {
+  if (!ref.userId) return null;
+  if (ref.role === "teacher") {
+    if (identityDemoEmail(ref.userId)) return null;
+    const teacher: any = dbInstance
+      .getTeachers()
+      .find((t: any) => String(t.email || "").trim().toLowerCase() === ref.userId);
+    if (!teacher) return null;
+    const changed = Date.parse(String(teacher.passwordUpdatedAt || ""));
+    return {
+      ...ref,
+      name: String(teacher.name || teacher.email || ""),
+      active: teacher.isActive !== false,
+      // حساب الإدارة بكلمة المرور والبصمة وحدهما: لا يبدأ له ربط، وأي ربطٍ قديمٍ له ساقط.
+      linkable: !isAdminEmail(teacher.email) && String(teacher.role || "") !== "admin",
+      credentialsChangedAtMs: Number.isFinite(changed) ? changed : 0,
+    };
+  }
+  const student: any = dbInstance
+    .getStudents()
+    .find((s: any) => normalizeStudentId(s.id) === ref.userId);
+  if (!student || identityDemoEmail(student.email)) return null;
+  return {
+    ...ref,
+    name: String(student.name || student.id || ""),
+    active: !student.isAccessBlocked,
+    credentialsChangedAtMs: 0,
+  };
+}
+function identitySignInUser(ref: IdentityAccountRef) {
+  const account = findIdentityAccount(ref);
+  if (!account || account.linkable === false) return null;
+  if (ref.role === "teacher") {
+    const teacher: any = dbInstance
+      .getTeachers()
+      .find((t: any) => String(t.email || "").trim().toLowerCase() === ref.userId);
+    return teacher && teacher.isActive !== false
+      ? { role: "teacher" as const, id: teacher.email, name: teacher.name, raw: teacher }
+      : null;
+  }
+  const student: any = dbInstance.getStudents().find((s: any) => normalizeStudentId(s.id) === ref.userId);
+  return student ? { role: "student" as const, id: student.id, name: student.name, raw: student } : null;
+}
+/**
+ * يُسقط كل ربط أبل/قوقل للحساب. يُنادى بعد حفظ كلمة المرور الجديدة بنجاح، فلا يرمي أبداً:
+ * فشله يُسجَّل خطأً ولا يحوّل تغييراً نجح إلى 500. للأستاذ احتياطٌ ثانٍ: كل ربطٍ أقدم من
+ * passwordUpdatedAt ساقطٌ في linkIsLive مهما بقي سجلّه.
+ */
+function revokeIdentityLinksFor(ref: IdentityAccountRef) {
+  try {
+    const removed = revokeIdentityLinks(identityStore, ref);
+    if (removed) console.log(`[identity] ${removed} linked sign-in(s) revoked after a credential change`);
+  } catch (error: any) {
+    console.error(`[identity] ERROR revoking linked sign-in after a password change (${ref.role}): ${String(error?.message || error)}`);
+  }
+}
+registerIdentityLinkRoutes(app, {
+  store: identityStore,
+  production: isProductionLikeRuntime(),
+  isDemoRequest: () => MirasDemo.isDemoRequest(),
+  sessionOf(req) {
+    const session = verifyMirasSessionToken(req);
+    if (!session) return null;
+    if (session.role === "teacher" || session.role === "admin") {
+      const email = String(session.email || session.userId || "").trim().toLowerCase();
+      if (!email || identityDemoEmail(email)) return null;
+      return {
+        ref: identityTeacherRef(email),
+        issuedAt: Number(session.issuedAt || 0),
+        publicDeviceSession: !!session.publicDeviceSession,
+        deviceMismatch: false,
+      };
+    }
+    if (session.role !== "student") return null;
+    const ref = identityStudentRef(session.userId);
+    const student = dbInstance
+      .getStudents()
+      .find((s: any) => normalizeStudentId(s.id) === ref.userId);
+    const currentDevice = getRequestDeviceToken(req);
+    const deviceMismatch =
+      !student ||
+      studentSessionInvalidatedAfterIssue(student, session) ||
+      (!!session.deviceTokenHash &&
+        (!currentDevice || hashMirasValue(currentDevice) !== session.deviceTokenHash));
+    return {
+      ref,
+      issuedAt: Number(session.issuedAt || 0),
+      publicDeviceSession: !!session.publicDeviceSession,
+      deviceMismatch,
+    };
+  },
+  findAccount: findIdentityAccount,
+  verifyPassword(ref, password) {
+    const clean = String(password || "").trim();
+    if (!clean) return false;
+    if (ref.role === "teacher") {
+      const fixed = bootstrapTeacherLoginFor(ref.userId);
+      if (fixed && verifyPasswordFlexible(fixed.passwordHash, clean)) return true;
+      const teacher: any = dbInstance
+        .getTeachers()
+        .find((t: any) => String(t.email || "").trim().toLowerCase() === ref.userId);
+      return !!teacher && verifyPasswordFlexible(teacher.passwordHash, clean);
+    }
+    const student: any = dbInstance
+      .getStudents()
+      .find((s: any) => normalizeStudentId(s.id) === ref.userId);
+    return !!student && verifyPasswordFlexible(student.passwordHash, clean);
+  },
+  signIn(req, res, ref, provider) {
+    // البحث بالمرجع المطبَّع نفسه الذي يستعمله findIdentityAccount، لا بمطابقةٍ حرفية أو بالبريد.
+    const user = identitySignInUser(ref);
+    if (!user) {
+      const err: any = new Error("الحساب المرتبط غير موجود أو موقوف.");
+      err.statusCode = 404;
+      throw err;
+    }
+    const payload: any = responseForPasskeyUser(req, { role: ref.role }, user, {
+      kind: "identity",
+      providerName: IDENTITY_PROVIDER_NAME[provider],
+    });
+    if (payload?.role === "teacher" && payload.teacher) {
+      const authToken = createTeacherAuthPayload(req, res, payload.teacher);
+      payload.authToken = authToken;
+      payload.teacher = { ...payload.teacher, authToken };
+    } else if (payload?.student) {
+      const authToken = createStudentAuthPayload(req, res, payload.student);
+      payload.authToken = authToken;
+      payload.student = { ...payload.student, authToken };
+    }
+    return payload;
+  },
+  audit(req, entry) {
+    const teacher = entry.ref?.role === "teacher" ? entry.ref.userId : undefined;
+    dbInstance.addActivityLog({
+      studentId: entry.ref?.role === "student" ? entry.ref.userId : undefined,
+      studentName: entry.name || "مجهول",
+      actorEmail: teacher,
+      teacherEmail: teacher,
+      action: entry.action,
+      details: entry.details,
+      ip: req.ip || "127.0.0.1",
+      userAgent: req.headers["user-agent"] || "Unknown",
+      os: "متصفح",
+      browser: `حساب ${IDENTITY_PROVIDER_NAME[entry.provider]}`,
+      isViolationWarning: false,
+    });
+  },
+});
+
 // دخول آمن من كمبيوتر عام — مسار مستقل للأساتذة والسوبر أدمن فقط.
 // لا يغيّر تسجيل الدخول العادي ولا يقبل أي Passkey لطالب. هاتف الأستاذ يوقّع
 // طلباً قصير العمر، ثم يُسلَّم التوكن المؤقت للكمبيوتر الذي أنشأ الطلب وحده.
@@ -16131,31 +16332,12 @@ const loginIpRateLimit: express.RequestHandler = (req, res, next) => {
   next();
 };
 
-app.post("/api/auth/login", loginIpRateLimit, (req, res) => {
-  const { idNumber, password } = req.body;
-  if (!idNumber || !password) {
-    return res
-      .status(400)
-      .json({ error: "يرجى إدخال الرقم الجامعي وكلمة المرور" });
-  }
-
-  const identity = String(idNumber).trim();
-  const loginLimit = checkLoginRateLimit(req, identity);
-  if (loginLimit.limited) {
-    res.setHeader("Retry-After", String(loginLimit.retryAfterSeconds));
-    return res
-      .status(429)
-      .json({
-        error: `محاولات دخول كثيرة. حاول بعد ${Math.ceil(loginLimit.retryAfterSeconds / 60)} دقيقة.`,
-      });
-  }
-  const cleanPassword = String(password).trim();
-  const normalizedIdentity = normalizeArabicDigits(identity).trim().toLowerCase();
-  const digitsIdentity = normalizeStudentId(identity);
-
-  // MIRAS_FIXED_TEACHER_LOGIN_PATCH
-  // Temporary Cloud Run bootstrap fallback for trusted teacher/admin accounts.
-  // Keeps passwords hashed and avoids storing plaintext credentials in code.
+// MIRAS_FIXED_TEACHER_LOGIN_PATCH
+// Temporary Cloud Run bootstrap fallback for trusted teacher/admin accounts.
+// Keeps passwords hashed and avoids storing plaintext credentials in code.
+// Shared by /api/auth/login and the password confirmation of linked sign-in, so
+// both accept exactly the same password for the same account.
+function bootstrapTeacherLoginFor(normalizedIdentity: string): any | undefined {
   const fixedTeacherLogins: Record<string, any> = {
     "ah.alfailakawi@paaet.edu.kw": {
       id: "ah.alfailakawi@paaet.edu.kw",
@@ -16181,7 +16363,32 @@ app.post("/api/auth/login", loginIpRateLimit, (req, res) => {
     .getTeachers()
     .find((t: any) => String(t.email || "").trim().toLowerCase() === normalizedIdentity);
   const bootstrapSuperseded = !!storedTeacherForIdentity?.passwordUpdatedAt;
-  const fixedTeacher = bootstrapSuperseded ? undefined : fixedTeacherLogins[normalizedIdentity];
+  return bootstrapSuperseded ? undefined : fixedTeacherLogins[normalizedIdentity];
+}
+
+app.post("/api/auth/login", loginIpRateLimit, (req, res) => {
+  const { idNumber, password } = req.body;
+  if (!idNumber || !password) {
+    return res
+      .status(400)
+      .json({ error: "يرجى إدخال الرقم الجامعي وكلمة المرور" });
+  }
+
+  const identity = String(idNumber).trim();
+  const loginLimit = checkLoginRateLimit(req, identity);
+  if (loginLimit.limited) {
+    res.setHeader("Retry-After", String(loginLimit.retryAfterSeconds));
+    return res
+      .status(429)
+      .json({
+        error: `محاولات دخول كثيرة. حاول بعد ${Math.ceil(loginLimit.retryAfterSeconds / 60)} دقيقة.`,
+      });
+  }
+  const cleanPassword = String(password).trim();
+  const normalizedIdentity = normalizeArabicDigits(identity).trim().toLowerCase();
+  const digitsIdentity = normalizeStudentId(identity);
+
+  const fixedTeacher = bootstrapTeacherLoginFor(normalizedIdentity);
   if (fixedTeacher && verifyPasswordFlexible(fixedTeacher.passwordHash, cleanPassword) && fixedTeacher.isActive) {
     recordLoginSuccess(req, identity);
     const effectiveRole = isAdminEmail(fixedTeacher.email) ? "admin" : fixedTeacher.role || "teacher";
@@ -23638,6 +23845,7 @@ app.post(
         .json({ error: "لا يوجد حساب طالب مرتبط بهذا الطلب." });
     const handledAt = new Date().toISOString();
     dbInstance.updateStudent(student.id, { passwordHash: hashPasswordSecure(newPassword) } as any);
+    revokeIdentityLinksFor(identityStudentRef(student.id));
     clearLoginRateLimit(student.id);
     clearLoginRateLimit(item.studentId);
     clearStudentLoginRateLimit(student.id);

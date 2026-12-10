@@ -362,7 +362,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/seb/')) return;
+  if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/seb/') || url.pathname.startsWith('/app-handoff/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
