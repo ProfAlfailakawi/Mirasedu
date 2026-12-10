@@ -1,0 +1,211 @@
+/*
+ * «حسابٌ واحد» — أزرار الدخول بحساب أبل/قوقل المربوط وورقة الربط (src/components/LinkedSignIn.tsx).
+ * كل لون من رموز مِراس، عدا لوني زرّي أبل وقوقل: تفرضهما إرشادات المزوّدَين (Sign in with Apple
+ * وGoogle Identity branding) فلا يُعاد تلوينهما بالنيلي. هي الرموز --miras-idp-* أدناه (DESIGN.md §٢).
+ */
+:root {
+  --miras-idp-apple-bg: #000000;
+  --miras-idp-apple-ink: #ffffff;
+  --miras-idp-google-bg: #ffffff;
+  --miras-idp-google-ink: #1f1f1f;
+  --miras-idp-google-line: #747775;
+}
+[data-theme="dark"] {
+  --miras-idp-apple-bg: #ffffff;
+  --miras-idp-apple-ink: #000000;
+  --miras-idp-google-bg: #131314;
+  --miras-idp-google-ink: #e3e3e3;
+  --miras-idp-google-line: #8e918f;
+}
+
+/* ── شاشة الدخول ── */
+/* الزرّان في صفٍّ واحد: شاشة الدخول بلا تمرير حتى على شاشة الدوو الخارجية (466×678). */
+.miras-idp-signin {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 8px;
+  margin-block-start: 14px;
+  inline-size: 100%;
+}
+.miras-idp-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-block-size: 48px;
+  padding-inline: 10px;
+  white-space: nowrap;
+  border-radius: var(--miras-r-md);
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity var(--mo-fast) var(--mo-ease), transform var(--mo-fast) var(--mo-ease);
+}
+.miras-idp-button:active:not(:disabled) { transform: scale(0.98); }
+.miras-idp-button:disabled { opacity: 0.6; cursor: default; }
+.miras-idp-button[aria-busy="true"] { opacity: 0.75; }
+.miras-idp-button:focus-visible,
+.miras-idp-action:focus-visible,
+.miras-idp-close:focus-visible {
+  outline: 2px solid var(--miras-brand);
+  outline-offset: 2px;
+}
+.miras-idp-button--apple { background: var(--miras-idp-apple-bg); color: var(--miras-idp-apple-ink); }
+.miras-idp-button--google {
+  background: var(--miras-idp-google-bg);
+  color: var(--miras-idp-google-ink);
+  border-color: var(--miras-idp-google-line);
+}
+.miras-idp-mark { inline-size: 20px; block-size: 20px; flex: none; }
+.miras-idp-signin-hint {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--miras-ink-3);
+}
+
+@media (max-height: 760px) {
+  .miras-idp-signin { margin-block-start: 10px; }
+  .miras-idp-signin-hint { display: none; }
+}
+
+/* ── ورقة الربط ── */
+.miras-idp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483001;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  padding-block-end: max(12px, env(safe-area-inset-bottom));
+  background: rgba(11, 16, 32, .32); /* نفس ستار قائمة الحساب (miras-signature.css) */
+}
+@media (min-width: 640px) {
+  .miras-idp-backdrop { align-items: center; }
+}
+.miras-idp-sheet {
+  inline-size: min(460px, 100%);
+  max-block-size: calc(100dvh - 24px - env(safe-area-inset-top));
+  overflow-y: auto;
+  padding: 18px;
+  border-radius: var(--miras-r-xl);
+  border: 1px solid var(--miras-line);
+  background: var(--miras-surface);
+  color: var(--miras-ink);
+  outline: none;
+  animation: miras-idp-rise var(--mo-slow) var(--mo-ease) both;
+}
+@keyframes miras-idp-rise {
+  from { opacity: 0; transform: translateY(var(--mo-rise, 8px)); }
+}
+.miras-idp-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.miras-idp-sheet-head h2 { margin: 0; font-family: var(--mi-naskh, inherit); font-size: 22px; font-weight: 700; }
+.miras-idp-close {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--miras-surface-3);
+  color: var(--miras-ink-2);
+  cursor: pointer;
+}
+.miras-idp-close svg { inline-size: 20px; block-size: 20px; }
+.miras-idp-lead { margin: 8px 0 14px; font-size: 14px; line-height: 1.7; color: var(--miras-ink-2); }
+.miras-idp-muted { margin: 8px 0; font-size: 13px; line-height: 1.7; color: var(--miras-ink-3); }
+.miras-idp-message {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--miras-r-md);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+.miras-idp-message.is-ok {
+  color: var(--calm-ok);
+  background: color-mix(in srgb, var(--calm-ok) 10%, var(--miras-surface));
+}
+.miras-idp-message.is-error {
+  color: var(--calm-urgent);
+  background: color-mix(in srgb, var(--calm-urgent) 10%, var(--miras-surface));
+}
+.miras-idp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.miras-idp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--miras-r-lg);
+  border: 1px solid var(--miras-line);
+  background: var(--miras-surface-2);
+}
+.miras-idp-row-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  flex: none;
+  border-radius: 999px;
+}
+.miras-idp-row-mark--apple { background: var(--miras-idp-apple-bg); color: var(--miras-idp-apple-ink); }
+.miras-idp-row-mark--google { background: var(--miras-idp-google-bg); border: 1px solid var(--miras-idp-google-line); }
+.miras-idp-row-text { display: grid; gap: 2px; min-inline-size: 0; flex: 1; }
+.miras-idp-row-text strong { font-size: 14px; font-weight: 700; }
+.miras-idp-row-text small {
+  font-size: 12px;
+  color: var(--miras-ink-3);
+  overflow-wrap: anywhere;
+}
+.miras-idp-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: var(--miras-r-md);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: none;
+}
+.miras-idp-action svg { inline-size: 18px; block-size: 18px; }
+.miras-idp-action:disabled { opacity: 0.55; cursor: default; }
+.miras-idp-action.is-brand { border: 0; background: var(--miras-brand); color: var(--miras-brand-on); }
+.miras-idp-action.is-danger {
+  border: 1px solid var(--miras-line);
+  background: var(--miras-surface);
+  color: var(--calm-urgent);
+}
+.miras-idp-password { display: grid; gap: 6px; margin-block-start: 12px; }
+.miras-idp-password label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--miras-ink-2);
+}
+.miras-idp-password label svg { inline-size: 18px; block-size: 18px; }
+.miras-idp-password input {
+  min-block-size: 46px;
+  padding-inline: 12px;
+  border-radius: var(--miras-r-md);
+  border: 1px solid var(--miras-line);
+  background: var(--miras-surface-3);
+  color: var(--miras-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.miras-idp-password input:focus-visible { outline: 2px solid var(--miras-brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .miras-idp-sheet { animation: none; }
+  .miras-idp-button { transition: none; }
+}

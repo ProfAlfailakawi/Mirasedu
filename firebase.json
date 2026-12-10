@@ -134,6 +134,13 @@
         }
       },
       {
+        "source": "/app-handoff/**",
+        "run": {
+          "serviceId": "miras-api",
+          "region": "us-central1"
+        }
+      },
+      {
         "source": "/seb/**",
         "run": {
           "serviceId": "miras-api",

@@ -76,6 +76,8 @@ import './design/miras-refresh-2026.css';
 import './design/miras-pages-polish.css';
 import './design/miras-phase1.css';
 import './design/miras-signature.css';
+// «حسابٌ واحد»: أزرار الدخول بحساب أبل/قوقل المربوط وورقة الربط — عرض فقط.
+import './design/miras-linked-sign-in.css';
 // المظهر التلقائي (الليلي افتراضيٌّ لمن جهازه داكن): سدّ ما بقي فاتحاً — آخر الطبقات، عرض فقط.
 import './design/miras-theme-auto.css';
 // «الإبهار» (Dec 9 2026): ترويسة بسطرين، دخول بلا تمرير داخلي، رسالة داخل العرض الآمن، وتوقيع «ورقة الحبر». الأخيرة دائماً.
