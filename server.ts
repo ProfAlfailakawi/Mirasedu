@@ -14487,7 +14487,10 @@ app.post("/api/auth/reset-password", resetPasswordRateLimit, (req, res) => {
   if (isWeakDefaultPassword(newPassword)) {
     return res.status(400).json({ error: "اختر كلمة مرور قوية لا تقل عن 6 خانات ولا تستخدم كلمة المرور الافتراضية." });
   }
-  dbInstance.updateStudent(student.id, { passwordHash: hashPasswordSecure(newPassword) } as any);
+  dbInstance.updateStudent(student.id, {
+    passwordHash: hashPasswordSecure(newPassword),
+    passwordUpdatedAt: new Date().toISOString(),
+  } as any);
   revokeIdentityLinksFor(identityStudentRef(student.id));
   clearStudentLoginRateLimit(student.id);
   dbInstance.updatePasswordResetRequest(requestItem.id, {
@@ -15449,11 +15452,14 @@ function findIdentityAccount(ref: IdentityAccountRef): IdentityAccount | null {
     .getStudents()
     .find((s: any) => normalizeStudentId(s.id) === ref.userId);
   if (!student || identityDemoEmail(student.email)) return null;
+  // كالأستاذ: أي ربطٍ أقدم من آخر تغيير لكلمة المرور (أو من إنشاء الحساب من جديد) ساقطٌ
+  // في linkIsLive وفي تذاكر الدخول، حتى لو فشل حذف سجلّه بعد التغيير.
+  const changed = Date.parse(String(student.passwordUpdatedAt || ""));
   return {
     ...ref,
     name: String(student.name || student.id || ""),
     active: !student.isAccessBlocked,
-    credentialsChangedAtMs: 0,
+    credentialsChangedAtMs: Number.isFinite(changed) ? changed : 0,
   };
 }
 function identitySignInUser(ref: IdentityAccountRef) {
@@ -15472,7 +15478,7 @@ function identitySignInUser(ref: IdentityAccountRef) {
 }
 /**
  * يُسقط كل ربط أبل/قوقل للحساب. يُنادى بعد حفظ كلمة المرور الجديدة بنجاح، فلا يرمي أبداً:
- * فشله يُسجَّل خطأً ولا يحوّل تغييراً نجح إلى 500. للأستاذ احتياطٌ ثانٍ: كل ربطٍ أقدم من
+ * فشله يُسجَّل خطأً ولا يحوّل تغييراً نجح إلى 500. للأستاذ والطالب احتياطٌ ثانٍ: كل ربطٍ أقدم من
  * passwordUpdatedAt ساقطٌ في linkIsLive مهما بقي سجلّه.
  */
 function revokeIdentityLinksFor(ref: IdentityAccountRef) {
@@ -20727,6 +20733,7 @@ function processStudentCourseActivation(
       studentSection: resolvedCourseCode || rosterMatch.sectionCode || allowed.sectionCode,
       semester: registrationParams?.semester || "الفصل الأول 2026",
       passwordHash: hashPasswordSecure(String(registrationParams?.password || "")),
+      passwordUpdatedAt: new Date().toISOString(),
       isPaid: true,
       activationCode: foundCode.code,
       activatedCourseCodes: [resolvedCourseCode || rosterMatch.sectionCode || allowed.sectionCode].filter(Boolean),
@@ -21076,6 +21083,7 @@ app.post("/api/teacher/device-approval/:id/approve", (req, res) => {
       studentSection: sectionCode,
       semester: (rosterMatch as any).semester || "الفصل الأول 2026",
       passwordHash: hashPasswordSecure(crypto.randomBytes(9).toString("base64url")),
+      passwordUpdatedAt: now,
       isPaid: true,
       isActivated: true,
       activationCode: joinCode.code,
@@ -23844,7 +23852,10 @@ app.post(
         .status(404)
         .json({ error: "لا يوجد حساب طالب مرتبط بهذا الطلب." });
     const handledAt = new Date().toISOString();
-    dbInstance.updateStudent(student.id, { passwordHash: hashPasswordSecure(newPassword) } as any);
+    dbInstance.updateStudent(student.id, {
+      passwordHash: hashPasswordSecure(newPassword),
+      passwordUpdatedAt: new Date().toISOString(),
+    } as any);
     revokeIdentityLinksFor(identityStudentRef(student.id));
     clearLoginRateLimit(student.id);
     clearLoginRateLimit(item.studentId);
