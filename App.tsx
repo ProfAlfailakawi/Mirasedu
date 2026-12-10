@@ -398,6 +398,7 @@ import {
   Info,
   Hash,
 } from "lucide-react";
+import { hapticError, hapticSuccess } from "./src/shared/nativeHaptics";
 
 type MirasLocalVisionMode =
   "off" | "respectful" | "low_light" | "strict" | "balanced";
@@ -17239,6 +17240,7 @@ ${rows
           } catch {}
           return next;
         });
+        hapticSuccess();
         setSuccessMsg("تمت إضافة السؤال إلى البنك بنجاح.");
         setNewQuestionText("");
         setNewQuestionAnswer("");
@@ -17252,6 +17254,7 @@ ${rows
     // فشل الحفظ في الخادم: لا ندّعي النجاح إطلاقاً. السؤال المحفوظ "محلياً" فقط
     // لا يظهر في اختبارات الطلبة (تُولَّد من الخادم)، فكانت رسالة "بنجاح" تُوهم
     // المعلم أنه حُفظ ثم يختفي عند التحديث. نُبقي مدخلاته كما هي ونطلب الإعادة.
+    hapticError();
     setErrorMsg(
       'تعذّر حفظ السؤال في الخادم — تحقّق من اتصالك ثم اضغط "إضافة" مرة أخرى. (لم يُحفَظ بعد)',
     );
@@ -17364,6 +17367,7 @@ ${rows
       });
       const d = await resp.json();
       if (!resp.ok) {
+        hapticError();
         setErrorMsg(d.error || "تعذر حفظ المقرر.");
         return;
       }
@@ -17385,6 +17389,7 @@ ${rows
       const savedCourseName = isHumanCourseLabel(savedCourseNameRaw, savedCode)
         ? savedCourseNameRaw
         : stripOwnerEmailFromCourseCode(savedCode) || "المقرر";
+      hapticSuccess();
       setSuccessMsg(
         editingSectionCode
           ? `تم تعديل المقرر (${savedCourseName}) بنجاح.`
@@ -17399,6 +17404,7 @@ ${rows
         });
       }
     } catch (e) {
+      hapticError();
       setErrorMsg("تعذر حفظ المقرر حالياً.");
     }
   };
@@ -20978,12 +20984,14 @@ ${rows
       normalExamViewportLock.active &&
       !isSafeExamBrowserSession()
     ) {
+      hapticError();
       setErrorMsg(
         "لا يمكن تسليم الاختبار أثناء قفل الشاشة. أعد الجهاز للوضع الطولي وثبّت الشاشة 3 ثوانٍ.",
       );
       return;
     }
     if (submitReason === "manual" && localVisionLock.active) {
+      hapticError();
       setErrorMsg(
         "لا يمكن تسليم الاختبار أثناء قفل رادار النزاهة. أعد وضعك أمام الكاميرا ثم حاول مرة أخرى.",
       );
@@ -21008,6 +21016,7 @@ ${rows
       activeExam &&
       isSubmissionClosedForStudent("exam", activeExam.id, studentSession.id)
     ) {
+      hapticError();
       setErrorMsg(
         "تم تسليم هذا الاختبار مسبقاً وتم قفله. لا يُفتح مرة ثانية إلا إذا ضغط المعلم زر الإرجاع.",
       );
@@ -21111,6 +21120,7 @@ ${rows
                 ? `${normalizeArabicDigits(submittedScore)}/${normalizeArabicDigits(submittedTotal)}`
                 : normalizeArabicDigits(submittedScore)
               : "";
+          hapticSuccess();
           setSuccessMsg(
             submittedGradeText
               ? `تم تسليم الاختبار. درجتك ${submittedGradeText}`
@@ -21130,6 +21140,7 @@ ${rows
           await refreshStudentLiveState(studentSession);
         } catch {}
       } else {
+        hapticError();
         setErrorMsg(
           data.error ||
             (submitReason === "time-expired"
@@ -21139,6 +21150,7 @@ ${rows
       }
     } catch (e) {
       if (submissionClosedNormally || submissionPersisted) {
+        hapticSuccess();
         setSuccessMsg(
           submitReason === "time-expired"
             ? "انتهى الوقت وتم تسليم الاختبار بما وصل إليه الطالب."
@@ -21146,6 +21158,7 @@ ${rows
         );
         return;
       }
+      hapticError();
       setErrorMsg(
         submitReason === "time-expired"
           ? "تعذر الاتصال بالخادم لتثبيت التسليم. أعد المحاولة أو أبلغ المعلم؛ لم تُقفل المحاولة محليًا."
@@ -21172,6 +21185,8 @@ ${rows
       setErrorMsg("تعذر حفظ المرفقات لأن الخادم لم يرجع رابطًا دائمًا.");
       return;
     }
+    // نجح التسليم: فشلُ تحديث القائمة بعده لا يهتز كخطأ.
+    let exerciseSubmitted = false;
     try {
       const resp = await fetch("/api/exercises/submit", {
         method: "POST",
@@ -21185,6 +21200,8 @@ ${rows
       });
       const data = await resp.json();
       if (data.success) {
+        exerciseSubmitted = true;
+        hapticSuccess();
         setSuccessMsg(
           "تم تسجيل إجابتك للتمرين مع ختم الهوية غير القابل للتطويع بنجاح.",
         );
@@ -21230,9 +21247,11 @@ ${rows
         if (detailsResp.ok)
           setStudentSubmissions(details.exerciseSubmissions || []);
       } else {
+        hapticError();
         setErrorMsg(data.error || "تعذر تسليم النشاط.");
       }
     } catch (e) {
+      if (!exerciseSubmitted) hapticError();
       setErrorMsg("عطل في تعيين درجات التمارين");
     }
   };
@@ -21281,14 +21300,17 @@ ${rows
       });
       const data = await resp.json();
       if (data.success) {
+        hapticSuccess();
         setSuccessMsg("تم تسليم ملف مخرج مشروعك الفريد بنجاح لتصنيف درجاتك.");
         setPersonalProject({ ...personalProject, status: "submitted" });
         setUploadText("");
         setUploadFileName("");
       } else {
+        hapticError();
         setErrorMsg(data.error || "تعذر تسليم المشروع.");
       }
     } catch (e) {
+      hapticError();
       setErrorMsg("خطأ مستودع الملفات بالأرقام المعينة");
     }
   };
@@ -21971,6 +21993,7 @@ ${rows
         body: JSON.stringify({ questions: geminiGeneratedQuestions }),
       });
       if (resp.ok) {
+        hapticSuccess();
         setSuccessMsg(
           "تم اعتماد ونقل الأسئلة بنجاح إلى بنك الأسئلة المتاحة للطلاب.",
         );
@@ -21979,6 +22002,7 @@ ${rows
         fetchReports();
       }
     } catch (e) {
+      hapticError();
       setErrorMsg("عطل نقل البنك");
     }
   };
@@ -22014,6 +22038,7 @@ ${rows
         body: JSON.stringify({ exercise: ex }),
       });
       if (resp.ok) {
+        hapticSuccess();
         setSuccessMsg(`تم نشر وتفعيل تمرين الأسبوع الأكاديمي: ${ex.title}`);
         setGeminiGeneratedExercises((prev) =>
           prev.filter((item) => item.id !== ex.id),
@@ -24531,7 +24556,10 @@ ${rows
     return !!latest && !isReturnedSubmissionStatus(latest.status);
   };
 
-  const saveTeacherSubmission = async (submission: any) => {
+  const saveTeacherSubmission = async (
+    submission: any,
+    feedback?: { haptics?: boolean },
+  ) => {
     const requireServerPersist =
       submission?.requireServerPersist === true ||
       submission?.__requireServerPersist === true;
@@ -24706,8 +24734,11 @@ ${rows
             : prev,
         );
       }
+      // رصد الدرجة من المعلم فقط (feedback.haptics)، لا الحفظ الخلفي.
+      if (feedback?.haptics) hapticSuccess();
       return savedSubmission;
     } catch (err: any) {
+      if (feedback?.haptics) hapticError();
       if (requireServerPersist) throw err;
       // فشل الحفظ في الخادم (درجة/تسليم) والواجهة حدّثت محليًا متفائلةً. كان
       // يُبتلع الخطأ صامتًا، فيظن المعلم أن الدرجة رُصدت ثم تختفي عند التحديث.
@@ -25045,6 +25076,14 @@ ${rows
         options.requireServerPersist
           ? { ...updatedItem, requireServerPersist: true }
           : updatedItem,
+        // يهتز عند تثبيت الدرجة فقط (onBlur يمرّر notifyStudent)، لا مع كل حرف في onChange،
+        // ولا إن لم تتغيّر الدرجة. والرصد الجماعي (requireServerPersist) يهتز مرة واحدة في نهايته.
+        {
+          haptics:
+            !!options.notifyStudent &&
+            !options.requireServerPersist &&
+            shouldAppendGradeAudit,
+        },
       );
     } else {
       setTeacherSubmissions((prev) => {
@@ -28009,6 +28048,8 @@ ${rows
       .map((result, index) => ({ result, sub: pool[index] }))
       .filter((item) => item.result.status === "rejected");
     const savedCount = pool.length - failed.length;
+    if (failed.length) hapticError();
+    else if (savedCount > 0) hapticSuccess();
     if (savedCount > 0) {
       setSuccessMsg(
         `تم تثبيت الدرجة (${normalizedGrade}) على ${savedCount} طالب/طالبة من المحددين.`,
@@ -31028,6 +31069,7 @@ ${rows
         );
         if (!updateResp.ok) {
           const errData = await updateResp.json().catch(() => ({}));
+          hapticError();
           setErrorMsg(errData.error || "فشل تعديل حساب الطالب النشط.");
           return;
         }
@@ -31081,8 +31123,10 @@ ${rows
       setEditingAllowedStudentId(null);
       setEditingAllowedStudentName("");
       setEditingAllowedStudentNumber("");
+      hapticSuccess();
       setSuccessMsg("تم تعديل بيانات الطالب بنجاح.");
     } catch (e: any) {
+      hapticError();
       setErrorMsg("فشل حفظ تعديل الطالب على السيرفر.");
     } finally {
       isRosterUpdatingRef.current = false;
@@ -32806,11 +32850,13 @@ ${rows
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) {
+          hapticError();
           setErrorMsg(data.error || "تعذر حفظ تعديل المشروع.");
           return;
         }
         await fetchTeacherProjects(activeTeacherEmail());
       } catch {
+        hapticError();
         setErrorMsg("تعذر الاتصال بالخادم لحفظ تعديل المشروع.");
         return;
       }
@@ -32830,6 +32876,7 @@ ${rows
         hasFreshUpdate: true,
         lastSeen: new Date().toISOString(),
       }));
+      hapticSuccess();
       setSuccessMsg(
         `تم تعديل المشروع ونشر التحديث فورياً للطلبة في المقرر (${displayCourseLabelForCode(activeCourseCode)}).`,
       );
@@ -32866,6 +32913,7 @@ ${rows
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
+        hapticError();
         setErrorMsg(data.error || "تعذر إنشاء المشروع.");
         return;
       }
@@ -32877,6 +32925,7 @@ ${rows
       else setTeacherProjects((prev) => [project, ...prev]);
       await fetchTeacherProjects(activeTeacherEmail());
     } catch {
+      hapticError();
       setErrorMsg("تعذر الاتصال بالخادم لإنشاء المشروع.");
       return;
     } finally {
@@ -32899,6 +32948,7 @@ ${rows
       hasFreshUpdate: true,
       lastSeen: new Date().toISOString(),
     }));
+    hapticSuccess();
     setSuccessMsg(
       `تم إنشاء المشروع ونشره فورياً للطلبة داخل المقرر (${displayCourseLabelForCode(activeCourseCode)}) دون خروج ودخول.`,
     );
@@ -33078,11 +33128,13 @@ ${rows
         });
         const data = await resp.json().catch(() => ({}));
         if (!resp.ok) {
+          hapticError();
           setErrorMsg(data.error || "تعذر حفظ تعديل الاختبار.");
           return;
         }
         await fetchTeacherExams(activeTeacherEmail());
       } catch {
+        hapticError();
         setErrorMsg("تعذر الاتصال بالخادم لحفظ تعديل الاختبار.");
         return;
       }
@@ -33109,6 +33161,7 @@ ${rows
         hasFreshUpdate: true,
         lastSeen: new Date().toISOString(),
       }));
+      hapticSuccess();
       setSuccessMsg(
         `تم تعديل الاختبار ونشر التحديث فورياً للطلبة في المقرر (${displayCourseLabelForCode(activeCourseCode)}).`,
       );
@@ -33180,6 +33233,7 @@ ${rows
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
+        hapticError();
         setErrorMsg(data.error || "تعذر إنشاء الاختبار.");
         return;
       }
@@ -33191,6 +33245,7 @@ ${rows
       else setTeacherCreatedExams((prev) => [exam, ...prev]);
       await fetchTeacherExams(activeTeacherEmail());
     } catch {
+      hapticError();
       setErrorMsg("تعذر الاتصال بالخادم لإنشاء الاختبار.");
       return;
     } finally {
@@ -33219,6 +33274,7 @@ ${rows
       hasFreshUpdate: true,
       lastSeen: new Date().toISOString(),
     }));
+    hapticSuccess();
     setSuccessMsg(
       `تم إنشاء الاختبار ونشره فورياً للطلبة داخل المقرر (${displayCourseLabelForCode(activeCourseCode)}) دون خروج ودخول.`,
     );
@@ -39668,10 +39724,12 @@ ${rows
                                             setUploadText("");
                                             setCurrentAttachments([]);
                                             setUploadFileName("");
+                                            hapticSuccess();
                                             setSuccessMsg(
                                               "تم تسليم المشروع بنجاح",
                                             );
                                           } catch (err) {
+                                            hapticError();
                                             setErrorMsg(
                                               extractApiErrorReason(
                                                 err,
