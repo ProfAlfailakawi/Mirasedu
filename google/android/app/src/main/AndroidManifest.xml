@@ -22,6 +22,30 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Android App Links: same paths as apple-app-site-association, verified by
+                 https://mirasedu.web.app/.well-known/assetlinks.json -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="mirasedu.web.app" />
+                <data android:path="/" />
+                <!-- Android 15+: Safe Exam Browser links (?seb, ?miras_seb, ?seb_token, ?seb_pass) stay in the browser -->
+                <uri-relative-filter-group android:allow="false">
+                    <data android:queryPattern=".*seb=.*" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false">
+                    <data android:queryPattern=".*miras_seb=.*" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false">
+                    <data android:queryPattern=".*seb_token=.*" />
+                </uri-relative-filter-group>
+                <uri-relative-filter-group android:allow="false">
+                    <data android:queryPattern=".*seb_pass=.*" />
+                </uri-relative-filter-group>
+            </intent-filter>
+
         </activity>
 
         <provider
