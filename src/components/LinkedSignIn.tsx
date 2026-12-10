@@ -147,26 +147,38 @@ export function LinkedSignInButtons({
 }
 
 /* ── العودة من المزوّد (المتصفح) ── */
+/**
+ * تُقرأ معاملات العودة مرةً عند أول رسم وتُمحى من العنوان. أمّا تذكرة الربط في sessionStorage
+ * فلا تُستهلك حتى تكون الجلسة جاهزة (`ready`): الأستاذ الذي يفتح جلسته بالبصمة أولاً لا يفقدها.
+ */
 export function useIdentityReturn({
   headers,
   hasSession,
+  ready,
   onSignedIn,
   onError,
   onLinkResult,
 }: {
   headers: () => Record<string, string>;
   hasSession: boolean;
+  /** الجلسة المحفوظة جاهزة للاستعمال (لا قفل بصمة ينتظر). */
+  ready: boolean;
   onSignedIn: (data: any) => void | Promise<void>;
   onError: (message: string) => void;
   onLinkResult: (message: string, ok: boolean) => void;
 }) {
-  const handled = useRef(false);
+  const pending = useRef<ReturnType<typeof parseIdentityReturn> | undefined>(undefined);
+  const done = useRef(false);
+  if (pending.current === undefined && typeof window !== "undefined") {
+    pending.current = parseIdentityReturn(window.location.search);
+    if (pending.current) stripIdentityReturn(window.location, window.history);
+  }
   useEffect(() => {
-    if (handled.current || typeof window === "undefined") return;
-    const back = parseIdentityReturn(window.location.search);
-    if (!back) return;
-    handled.current = true;
-    stripIdentityReturn(window.location, window.history);
+    const back = pending.current;
+    if (done.current || !back || typeof window === "undefined") return;
+    /* ربطٌ ينتظر جلسةً محفوظة لم تُفتح بعد (قفل البصمة): لا نلمس التذكرة. */
+    if (back.outcome === "continue" && back.kind === "link" && hasSession && !ready) return;
+    done.current = true;
     let storage: Storage | null = null;
     try {
       storage = window.sessionStorage;
@@ -187,17 +199,16 @@ export function useIdentityReturn({
       if (stored.kind === "link") {
         if (!hasSession) return onError(identityMessage("session-ended", provider));
         const confirmed = await confirmIdentityLink(stored.ticket, headers());
-        const outcome = outcomeOf(confirmed);
-        onLinkResult(identityMessage(outcome, provider), confirmed.ok);
+        onLinkResult(identityMessage(outcomeOf(confirmed), provider), confirmed.ok);
         return;
       }
       const redeemed = await redeemIdentityTicket(stored.ticket, headers());
       if (redeemed.ok) await onSignedIn(redeemed.data);
       else onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
     })();
-    // تُقرأ العودة مرة واحدة عند أول رسم؛ الجلسة محمّلة من التخزين قبل ذلك.
+    // يُعاد الفحص حين تجهز الجلسة (فتحها بالبصمة) فقط.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready, hasSession]);
 }
 
 /* ── ورقة «حساب أبل أو قوقل» في قائمة الحساب ── */

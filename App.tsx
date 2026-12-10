@@ -18721,6 +18721,7 @@ ${rows
   useIdentityReturn({
     headers: () => jsonHeaders({ auth: "auto" }) as Record<string, string>,
     hasSession: !!(teacherSession || studentSession),
+    ready: !passkeyUnlockRequired,
     onSignedIn: (data) => applyAuthResponse(data, "password"),
     onError: (message) => setErrorMsg(message),
     onLinkResult: (message, ok) =>
