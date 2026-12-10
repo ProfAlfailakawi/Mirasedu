@@ -596,3 +596,23 @@ test("no token, sub or ticket ever reaches the logs or the audit trail", async (
     assert.equal(stored.includes("secret.person@gmail.com"), false);
   } finally { await h.close(); }
 });
+
+test("admin accounts are password + passkey only: no link start, old links refused", async () => {
+  const h = await harness();
+  h.addAccount(ADMIN, "admin-pw");
+  try {
+    /* a link written before the rule (or by hand) */
+    h.store.putLink({ id: linkId("google", subjectHash("google", "admin-sub")), provider: "google", subHash: subjectHash("google", "admin-sub"), role: "teacher", userId: ADMIN.userId, label: "x", linkedAt: new Date().toISOString(), linkedAtMs: Date.now() });
+    /* the same link would sign in a linkable account… */
+    assert.equal((await signInViaWeb(h, "admin-sub")).json.redirect, "/?idp=continue&provider=google");
+    h.accounts.get(`teacher:${ADMIN.userId}`)!.linkable = false;
+    const start = await h.call("POST", "/api/auth/identity/link/start", { provider: "google" }, sessionHeader(ADMIN));
+    assert.equal(start.status, 403);
+    assert.equal(start.json.code, "admin-excluded");
+    assert.match(start.json.error, /الإدارة/);
+    const list = await h.call("GET", "/api/auth/identity/links", undefined, sessionHeader(ADMIN));
+    assert.equal(list.json.reason, "admin-excluded");
+    assert.equal(list.json.links.length, 0);
+    assert.equal((await signInViaWeb(h, "admin-sub")).json.redirect, "/?idp=not-linked&provider=google");
+  } finally { await h.close(); }
+});

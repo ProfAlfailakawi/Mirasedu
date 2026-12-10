@@ -245,7 +245,9 @@ export function LinkedAccountsSheet({
     setLinks(Array.isArray(result.data?.links) ? result.data.links : []);
     if (result.data?.available === false) {
       const reason = result.data?.reason as IdentityOutcome | undefined;
-      setUnavailable(identityMessage(reason === "public-device" || reason === "demo" ? reason : "unavailable"));
+      setUnavailable(
+        identityMessage(reason === "public-device" || reason === "demo" || reason === "admin-excluded" ? reason : "unavailable"),
+      );
     } else setUnavailable("");
   }, []);
 

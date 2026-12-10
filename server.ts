@@ -828,7 +828,12 @@ function responseForPasskeyUser(req: express.Request, saved: any, user: any, via
     throw err;
   }
   const sebLoginPass = isSebRequest(req) ? getValidSebPass(req, student) : null;
-  const sessionValidation = validateSessionFingerprint(req, student);
+  // الدخول بحساب أبل/قوقل لا يتجاوز قفل سطح الدخول للطالب: الفحص الصارم نفسه الذي يمرّ به الدخول بكلمة المرور.
+  const sessionValidation = validateSessionFingerprint(
+    req,
+    student,
+    via.kind === "identity" ? { strictLoginSurface: true } : undefined,
+  );
   if (!sessionValidation.isValid && !sebLoginPass) {
     recordDeviceLoginRejection(req, student, sessionValidation);
     notifyStudent(
@@ -15435,6 +15440,8 @@ function findIdentityAccount(ref: IdentityAccountRef): IdentityAccount | null {
       ...ref,
       name: String(teacher.name || teacher.email || ""),
       active: teacher.isActive !== false,
+      // حساب الإدارة بكلمة المرور والبصمة وحدهما: لا يبدأ له ربط، وأي ربطٍ قديمٍ له ساقط.
+      linkable: !isAdminEmail(teacher.email) && String(teacher.role || "") !== "admin",
       credentialsChangedAtMs: Number.isFinite(changed) ? changed : 0,
     };
   }
@@ -15449,14 +15456,31 @@ function findIdentityAccount(ref: IdentityAccountRef): IdentityAccount | null {
     credentialsChangedAtMs: 0,
   };
 }
-/** يُسقط كل ربط أبل/قوقل للحساب. يُنادى بعد كل تغييرٍ أو إعادة تعيينٍ لكلمة المرور. */
+function identitySignInUser(ref: IdentityAccountRef) {
+  const account = findIdentityAccount(ref);
+  if (!account || account.linkable === false) return null;
+  if (ref.role === "teacher") {
+    const teacher: any = dbInstance
+      .getTeachers()
+      .find((t: any) => String(t.email || "").trim().toLowerCase() === ref.userId);
+    return teacher && teacher.isActive !== false
+      ? { role: "teacher" as const, id: teacher.email, name: teacher.name, raw: teacher }
+      : null;
+  }
+  const student: any = dbInstance.getStudents().find((s: any) => normalizeStudentId(s.id) === ref.userId);
+  return student ? { role: "student" as const, id: student.id, name: student.name, raw: student } : null;
+}
+/**
+ * يُسقط كل ربط أبل/قوقل للحساب. يُنادى بعد حفظ كلمة المرور الجديدة بنجاح، فلا يرمي أبداً:
+ * فشله يُسجَّل خطأً ولا يحوّل تغييراً نجح إلى 500. للأستاذ احتياطٌ ثانٍ: كل ربطٍ أقدم من
+ * passwordUpdatedAt ساقطٌ في linkIsLive مهما بقي سجلّه.
+ */
 function revokeIdentityLinksFor(ref: IdentityAccountRef) {
   try {
     const removed = revokeIdentityLinks(identityStore, ref);
     if (removed) console.log(`[identity] ${removed} linked sign-in(s) revoked after a credential change`);
-  } catch (error) {
-    console.error("[identity] revoking linked sign-in failed", error);
-    throw error;
+  } catch (error: any) {
+    console.error(`[identity] ERROR revoking linked sign-in after a password change (${ref.role}): ${String(error?.message || error)}`);
   }
 }
 registerIdentityLinkRoutes(app, {
@@ -15512,7 +15536,8 @@ registerIdentityLinkRoutes(app, {
     return !!student && verifyPasswordFlexible(student.passwordHash, clean);
   },
   signIn(req, res, ref, provider) {
-    const user = findPasskeyUser(ref.role, ref.userId);
+    // البحث بالمرجع المطبَّع نفسه الذي يستعمله findIdentityAccount، لا بمطابقةٍ حرفية أو بالبريد.
+    const user = identitySignInUser(ref);
     if (!user) {
       const err: any = new Error("الحساب المرتبط غير موجود أو موقوف.");
       err.statusCode = 404;

@@ -186,6 +186,11 @@ export type IdentityAccount = IdentityAccountRef & {
   active: boolean;
   /** آخر تغييرٍ لكلمة المرور تعرفه قاعدة البيانات (ms)، أو 0. */
   credentialsChangedAtMs: number;
+  /**
+   * false: حسابٌ لا يُربط أبداً (حسابات الإدارة: كلمة المرور والبصمة وحدهما). لا يبدأ له ربط،
+   * وأي ربطٍ قديمٍ له ساقطٌ عند الدخول. الغياب = true.
+   */
+  linkable?: boolean;
 };
 
 export type IdentityLinkRecord = {
@@ -271,7 +276,7 @@ function linkIsLive(deps: IdentityDeps, link: IdentityLinkRecord | undefined): I
   if (!link) return null;
   const ref = { role: link.role, userId: link.userId };
   const account = deps.findAccount(ref);
-  if (!account) return null;
+  if (!account || account.linkable === false) return null;
   const linkedAt = Number(link.linkedAtMs || 0);
   if (linkedAt <= Number(deps.store.revokedAt(ref) || 0)) return null;
   if (linkedAt <= Number(account.credentialsChangedAtMs || 0)) return null;
@@ -508,6 +513,10 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     }
     if (!account.active) {
       refuse(res, 403, "inactive", provider);
+      return null;
+    }
+    if (account.linkable === false) {
+      refuse(res, 403, "admin-excluded", provider);
       return null;
     }
     return { session, account };
@@ -872,6 +881,8 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     if (!session || session.deviceMismatch) return refuse(res, 401, "session-ended");
     if (session.publicDeviceSession)
       return res.json({ available: false, reason: "public-device", providers: providerSwitches, links: [] });
+    if (deps.findAccount(session.ref)?.linkable === false)
+      return res.json({ available: false, reason: "admin-excluded", providers: providerSwitches, links: [] });
     const links = deps.store
       .linksFor(session.ref)
       .filter((row) => linkIsLive(deps, row))

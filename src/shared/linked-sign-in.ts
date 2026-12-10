@@ -34,6 +34,7 @@ export type IdentityOutcome =
   | "failed"
   | "unavailable"
   | "demo"
+  | "admin-excluded"
   | "too-many";
 
 export const IDENTITY_OUTCOMES: IdentityOutcome[] = [
@@ -55,6 +56,7 @@ export const IDENTITY_OUTCOMES: IdentityOutcome[] = [
   "failed",
   "unavailable",
   "demo",
+  "admin-excluded",
   "too-many",
 ];
 export const isIdentityOutcome = (value: unknown): value is IdentityOutcome =>
@@ -101,6 +103,8 @@ export function identityMessage(outcome: IdentityOutcome, provider?: IdentityPro
       return `الدخول بحساب ${name} غير متاح هنا الآن.`;
     case "demo":
       return "ربط حساب أبل أو قوقل غير متاح في البيئة التجريبية.";
+    case "admin-excluded":
+      return "حساب الإدارة يدخل بكلمة المرور أو البصمة فقط، ولا يُربط بحساب أبل أو قوقل.";
     case "too-many":
       return "محاولات كثيرة جداً. حاول بعد دقيقة.";
     case "failed":
