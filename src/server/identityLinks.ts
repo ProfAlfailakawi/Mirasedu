@@ -252,7 +252,40 @@ export type IdentityDeps = {
   providers?: ProviderSet;
   env?: Record<string, string | undefined>;
   now?: () => number;
-  limits?: Partial<Record<"start" | "callback" | "confirm" | "read", number>>;
+  /** حدود الطلبات لكل مسار (في الدقيقة لكل IP). للاختبار؛ الافتراضيات في IDENTITY_RATE_LIMITS. */
+  limits?: Partial<IdentityRateLimits>;
+};
+
+/**
+ * حدود لكل مسارٍ على حدة، في الدقيقة لكل IP. سخيّةٌ عمداً: شعبةٌ من 30–40 طالباً خلف NAT
+ * الكلية الواحد تبدو IP واحداً، فلا يصل أحدهم إلى 429 في الاستعمال العادي. الصرف (redeem)
+ * يعدّ الإخفاقات وحدها كما يفعل loginIpRateLimit. السكربتان وصفحة نهاية الورقة بلا حدّ
+ * (ثابتة لا تكلّف شيئاً). الحماية من التخمين في مكانٍ آخر: الرموز 256 بت ولمرة واحدة،
+ * وكلمة المرور 5 محاولات للحساب في الدقيقة.
+ */
+export type IdentityRateLimits = {
+  providers: number;
+  signinStart: number;
+  linkStart: number;
+  appStart: number;
+  returnPage: number;
+  complete: number;
+  redeemFailures: number;
+  linkConfirm: number;
+  links: number;
+  unlink: number;
+};
+export const IDENTITY_RATE_LIMITS: IdentityRateLimits = {
+  providers: 600,
+  signinStart: 240,
+  linkStart: 120,
+  appStart: 240,
+  returnPage: 300,
+  complete: 300,
+  redeemFailures: 60,
+  linkConfirm: 120,
+  links: 600,
+  unlink: 120,
 };
 
 /* ── أدوات ────────────────────────────────────────────────────────────────────── */
@@ -440,21 +473,39 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
   const tickets = new OnceMap<Ticket>(now);
   const wrongPassword = new Map<string, { count: number; at: number }>();
 
-  const limiter = (limit: number): RequestHandler =>
+  /* محدِّدٌ مستقل لكل مسار (مخزنٌ مستقل): ازدحام مسارٍ لا يحجب غيره. */
+  const limits: IdentityRateLimits = { ...IDENTITY_RATE_LIMITS, ...(deps.limits || {}) };
+  const limiter = (key: keyof IdentityRateLimits, options: { failuresOnly?: boolean } = {}): RequestHandler =>
     rateLimit({
       windowMs: 60_000,
-      limit,
+      limit: limits[key],
       standardHeaders: true,
       legacyHeaders: false,
+      skipSuccessfulRequests: options.failuresOnly === true,
       message: { error: identityMessage("too-many"), code: "too-many" },
     });
-  const startLimit = limiter(deps.limits?.start ?? 20);
-  const callbackLimit = limiter(deps.limits?.callback ?? 30);
-  const confirmLimit = limiter(deps.limits?.confirm ?? 10);
-  const readLimit = limiter(deps.limits?.read ?? 60);
 
   const originOf = (req: Request) =>
     identityOriginFor(requestHost(req), { production: deps.production, env: deps.env });
+  /**
+   * طلبات POST/DELETE من الصفحة نفسها فقط. المتصفح يرسل Sec-Fetch-Site وOrigin: يُقبل
+   * same-origin، أو أصلٌ في قائمة الأصول المسموحة (الرسمي وIDENTITY_EXTRA_ORIGINS، وlocalhost
+   * خارج الإنتاج). ما سواه (موقعٌ آخر يدفع المتصفح إلى الطلب) يُرفض قبل أي عمل.
+   * عميلٌ ليس متصفحاً لا يرسلهما فلا يُرفض بسببهما؛ ذاك لا يحمل كعكة أحدٍ ولا جلسته.
+   */
+  const sameOriginOnly: RequestHandler = (req, res, next) => {
+    const site = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+    const origin = String(req.headers.origin || "").trim().toLowerCase().replace(/\/$/, "");
+    const allowedOrigin = (value: string) => {
+      const match = /^(https?):\/\/([a-z0-9.-]+(?::\d{1,5})?)$/.exec(value);
+      if (!match) return false;
+      return identityOriginFor(match[2], { production: deps.production, env: deps.env }) === value;
+    };
+    const originOk = origin && origin !== "null" ? allowedOrigin(origin) : false;
+    if (origin && !originOk) return refuse(res, 403, "failed");
+    if (site && site !== "same-origin" && site !== "none" && !originOk) return refuse(res, 403, "failed");
+    next();
+  };
   const enabled = (req: Request): Record<IdentityProvider, boolean> => {
     const on = !deps.isDemoRequest() && Boolean(originOf(req));
     return { apple: on && Boolean(providers.apple), google: on && Boolean(providers.google) };
@@ -721,12 +772,12 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
   };
 
   /* ── التسجيل ── */
-  app.get("/api/auth/identity/providers", readLimit, (req: Request, res: Response) => {
+  app.get("/api/auth/identity/providers", limiter("providers"), (req: Request, res: Response) => {
     noStore(res);
     res.json(enabled(req));
   });
 
-  app.post("/api/auth/identity/signin/start", startLimit, (req: Request, res: Response) => {
+  app.post("/api/auth/identity/signin/start", sameOriginOnly, limiter("signinStart"), (req: Request, res: Response) => {
     noStore(res);
     const ctx = context(req, res);
     if (!ctx) return;
@@ -742,7 +793,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     res.json(started);
   });
 
-  app.post("/api/auth/identity/link/start", startLimit, (req: Request, res: Response) => {
+  app.post("/api/auth/identity/link/start", sameOriginOnly, limiter("linkStart"), (req: Request, res: Response) => {
     noStore(res);
     const ctx = context(req, res);
     if (!ctx) return;
@@ -784,7 +835,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
   });
 
   /* ورقة التطبيق: تبدأ تدفّق المزوّد لنيّةٍ سجّلها التطبيق للتوّ لهذا التحدّي. */
-  app.get("/api/auth/identity/app/start", startLimit, (req: Request, res: Response) => {
+  app.get("/api/auth/identity/app/start", limiter("appStart"), (req: Request, res: Response) => {
     noStore(res);
     const origin = originOf(req);
     const challenge = String(req.query.challenge || "");
@@ -801,23 +852,23 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     res.type("html").send(startPage(started.bind, started.url));
   });
 
-  app.get("/api/auth/identity/start.js", readLimit, (_req: Request, res: Response) => {
+  app.get("/api/auth/identity/start.js", (_req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-cache");
     res.type("application/javascript").send(START_SCRIPT);
   });
-  app.get("/api/auth/identity/return.js", readLimit, (_req: Request, res: Response) => {
+  app.get("/api/auth/identity/return.js", (_req: Request, res: Response) => {
     res.setHeader("Cache-Control", "no-cache");
     res.type("application/javascript").send(RETURN_SCRIPT);
   });
 
-  app.get("/api/auth/identity/:provider/return", callbackLimit, (req: Request, res: Response) => {
+  app.get("/api/auth/identity/:provider/return", limiter("returnPage"), (req: Request, res: Response) => {
     noStore(res);
     if (!isIdentityProvider(String(req.params.provider || ""))) return res.status(404).end();
     res.setHeader("Content-Security-Policy", PAGE_CSP);
     res.type("html").send(RETURN_PAGE);
   });
 
-  app.post("/api/auth/identity/:provider/complete", callbackLimit, async (req: Request, res: Response, next: NextFunction) => {
+  app.post("/api/auth/identity/:provider/complete", sameOriginOnly, limiter("complete"), async (req: Request, res: Response, next: NextFunction) => {
     noStore(res);
     if (!isIdentityProvider(String(req.params.provider || ""))) return res.status(404).end();
     try {
@@ -827,7 +878,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     }
   });
 
-  app.post("/api/auth/identity/redeem", confirmLimit, (req: Request, res: Response) => {
+  app.post("/api/auth/identity/redeem", sameOriginOnly, limiter("redeemFailures", { failuresOnly: true }), (req: Request, res: Response) => {
     noStore(res);
     if (deps.isDemoRequest()) return refuse(res, 403, "demo");
     const ticket = takeTicket(req.body, "signin");
@@ -852,7 +903,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     res.json(payload);
   });
 
-  app.post("/api/auth/identity/link/confirm", confirmLimit, (req: Request, res: Response) => {
+  app.post("/api/auth/identity/link/confirm", sameOriginOnly, limiter("linkConfirm"), (req: Request, res: Response) => {
     noStore(res);
     if (deps.isDemoRequest()) return refuse(res, 403, "demo");
     const ticket = takeTicket(req.body, "link");
@@ -873,7 +924,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     });
   });
 
-  app.get("/api/auth/identity/links", readLimit, (req: Request, res: Response) => {
+  app.get("/api/auth/identity/links", limiter("links"), (req: Request, res: Response) => {
     noStore(res);
     const providerSwitches = enabled(req);
     if (deps.isDemoRequest()) return res.json({ available: false, reason: "demo", providers: providerSwitches, links: [] });
@@ -891,7 +942,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
     res.json({ available: Boolean(originOf(req)), providers: providerSwitches, links });
   });
 
-  app.delete("/api/auth/identity/links/:provider", confirmLimit, (req: Request, res: Response) => {
+  app.delete("/api/auth/identity/links/:provider", sameOriginOnly, limiter("unlink"), (req: Request, res: Response) => {
     noStore(res);
     const provider = String(req.params.provider || "");
     if (!isIdentityProvider(provider)) return res.status(404).json({ error: "مزوّدٌ غير معروف." });
@@ -909,7 +960,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
   });
 
   /* نهاية ورقة التطبيق: الورقة تلتقط العنوان قبل أن يُحمَّل. إن فُتح في متصفحٍ عادي فصفحةٌ صامتة لا تعرض الرمز ولا تحمّل شيئاً. */
-  app.get(IDENTITY_APP_DONE_PATH, readLimit, (_req: Request, res: Response) => {
+  app.get(IDENTITY_APP_DONE_PATH, (_req: Request, res: Response) => {
     noStore(res);
     res.setHeader("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     res.type("html").send(DONE_PAGE);

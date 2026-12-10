@@ -112,7 +112,7 @@ export async function createPkcePair(): Promise<{ verifier: string; challenge: s
 
 export type IdentityHeaders = () => Record<string, string>;
 
-export type IdentityApiResult = { ok: boolean; status: number; data: any };
+export type IdentityApiResult = { ok: boolean; status: number; data: any; retryAfter?: number };
 
 async function call(method: string, path: string, headers: Record<string, string>, body?: unknown): Promise<IdentityApiResult> {
   try {
@@ -127,7 +127,8 @@ async function call(method: string, path: string, headers: Record<string, string
     try {
       data = await res.json();
     } catch {}
-    return { ok: res.ok, status: res.status, data };
+    const retryAfter = Number(res.headers.get("retry-after") || 0);
+    return { ok: res.ok, status: res.status, data, ...(retryAfter > 0 ? { retryAfter } : {}) };
   } catch {
     return { ok: false, status: 0, data: { code: "failed" } };
   }

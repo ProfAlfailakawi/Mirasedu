@@ -10,6 +10,7 @@ import type { AddressInfo } from "node:net";
 import { createHash, randomBytes } from "node:crypto";
 import { SignJWT, exportJWK, generateKeyPair, createLocalJWKSet, type JWK } from "jose";
 import {
+  IDENTITY_RATE_LIMITS,
   IDENTITY_ROUTES,
   identityOriginFor,
   linkId,
@@ -21,6 +22,7 @@ import {
   type IdentityAccount,
   type IdentityAccountRef,
   type IdentityLinkRecord,
+  type IdentityRateLimits,
   type IdentityStore,
   type ProviderSet,
   type SessionInfo,
@@ -54,7 +56,9 @@ const baseProviders = (): ProviderSet => {
 };
 
 type Harness = Awaited<ReturnType<typeof harness>>;
-async function harness(options: { demo?: boolean; production?: boolean; providers?: ProviderSet } = {}) {
+const unlimited = (): IdentityRateLimits =>
+  Object.fromEntries(Object.keys(IDENTITY_RATE_LIMITS).map((k) => [k, 100_000])) as IdentityRateLimits;
+async function harness(options: { demo?: boolean; production?: boolean; providers?: ProviderSet; limits?: Partial<IdentityRateLimits> | null; env?: Record<string, string> } = {}) {
   const links = new Map<string, IdentityLinkRecord>();
   const revoked = new Map<string, number>();
   const accounts = new Map<string, IdentityAccount>();
@@ -104,7 +108,8 @@ async function harness(options: { demo?: boolean; production?: boolean; provider
     isDemoRequest: () => options.demo === true,
     audit: (_req, entry) => void audits.push(entry),
     providers: options.providers ?? baseProviders(),
-    limits: { start: 1000, callback: 1000, confirm: 1000, read: 1000 },
+    env: options.env ?? {},
+    limits: options.limits === null ? undefined : options.limits ?? unlimited(),
   });
   const server = app.listen(0);
   await new Promise<void>((resolve) => server.once("listening", () => resolve()));
@@ -614,5 +619,67 @@ test("admin accounts are password + passkey only: no link start, old links refus
     assert.equal(list.json.reason, "admin-excluded");
     assert.equal(list.json.links.length, 0);
     assert.equal((await signInViaWeb(h, "admin-sub")).json.redirect, "/?idp=not-linked&provider=google");
+  } finally { await h.close(); }
+});
+
+test("rate limits: generous per-route defaults — a 40-student class behind one NAT never sees 429", async () => {
+  const h = await harness({ limits: null });
+  try {
+    for (const route of ["providers", "signinStart", "complete", "redeemFailures", "linkConfirm"] as const)
+      assert.ok(IDENTITY_RATE_LIMITS[route] >= 60, route);
+    const reads = await Promise.all(Array.from({ length: 40 }, () => h.call("GET", "/api/auth/identity/providers")));
+    const starts = await Promise.all(Array.from({ length: 40 }, () => h.call("POST", "/api/auth/identity/signin/start", { provider: "google" })));
+    assert.ok(reads.every((r) => r.status === 200));
+    assert.ok(starts.every((r) => r.status === 200));
+    /* static pages carry no limiter at all */
+    for (const path of ["/api/auth/identity/start.js", "/api/auth/identity/return.js", "/app-handoff/done"]) {
+      const res = await h.call("GET", path);
+      assert.equal(res.status, 200, path);
+      assert.equal(res.headers.get("ratelimit-limit") ?? res.headers.get("ratelimit"), null, path);
+    }
+  } finally { await h.close(); }
+});
+
+test("rate limits: each route has its own budget; exhausting one leaves the others open", async () => {
+  const h = await harness({ limits: { ...unlimited(), signinStart: 2 } });
+  try {
+    for (let i = 0; i < 2; i += 1) assert.equal((await h.call("POST", "/api/auth/identity/signin/start", { provider: "google" })).status, 200);
+    assert.equal((await h.call("POST", "/api/auth/identity/signin/start", { provider: "google" })).status, 429);
+    assert.equal((await h.call("GET", "/api/auth/identity/providers")).status, 200);
+    assert.equal((await h.call("POST", "/api/auth/identity/link/start", { provider: "google" })).status, 401);
+  } finally { await h.close(); }
+});
+
+test("rate limits: /redeem counts failures only", async () => {
+  const h = await harness({ limits: { ...unlimited(), redeemFailures: 3 } });
+  h.addAccount(TEACHER, "pw");
+  try {
+    await linkViaWeb(h, TEACHER, "sub-1");
+    for (let i = 0; i < 5; i += 1) {
+      const done = await signInViaWeb(h, "sub-1");
+      assert.equal((await h.call("POST", "/api/auth/identity/redeem", { ticket: done.json.ticket })).status, 200, `success ${i}`);
+    }
+    for (let i = 0; i < 3; i += 1) assert.equal((await h.call("POST", "/api/auth/identity/redeem", { ticket: "A".repeat(43) })).status, 400);
+    assert.equal((await h.call("POST", "/api/auth/identity/redeem", { ticket: "A".repeat(43) })).status, 429);
+  } finally { await h.close(); }
+});
+
+test("origin check: cross-site browser POSTs are refused; same-origin and allowlisted origins pass", async () => {
+  const h = await harness({ production: true, env: { IDENTITY_EXTRA_ORIGINS: "https://meras-320eb.firebaseapp.com" } });
+  const host = { "x-forwarded-host": "mirasedu.web.app" };
+  try {
+    const post = (headers: Record<string, string>) => h.call("POST", "/api/auth/identity/signin/start", { provider: "google" }, { ...host, ...headers });
+    assert.equal((await post({ "sec-fetch-site": "same-origin", origin: "https://mirasedu.web.app" })).status, 200);
+    assert.equal((await post({ "sec-fetch-site": "same-site", origin: "https://meras-320eb.firebaseapp.com" })).status, 200);
+    assert.equal((await post({})).status, 200); // not a browser: nothing to forge
+    assert.equal((await post({ "sec-fetch-site": "cross-site", origin: "https://evil.example" })).status, 403);
+    assert.equal((await post({ "sec-fetch-site": "cross-site" })).status, 403);
+    assert.equal((await post({ origin: "https://evil.example" })).status, 403);
+    assert.equal((await post({ origin: "http://localhost:3000" })).status, 403); // no localhost in production
+    assert.equal((await post({ origin: "null" })).status, 403);
+    for (const [method, path] of [["POST", "/api/auth/identity/google/complete"], ["POST", "/api/auth/identity/redeem"], ["POST", "/api/auth/identity/link/confirm"], ["POST", "/api/auth/identity/link/start"], ["DELETE", "/api/auth/identity/links/google"]] as const) {
+      const res = await h.call(method, path, method === "DELETE" ? undefined : {}, { ...host, "sec-fetch-site": "cross-site", origin: "https://evil.example" });
+      assert.equal(res.status, 403, `${method} ${path}`);
+    }
   } finally { await h.close(); }
 });

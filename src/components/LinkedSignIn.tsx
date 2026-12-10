@@ -83,11 +83,21 @@ export function LinkedSignInButtons({
   useEffect(() => {
     if (surface === "none") return;
     let alive = true;
-    void fetchIdentityProviders(headers()).then((result) => {
-      if (alive && result.ok) setSwitches({ apple: result.data?.apple === true, google: result.data?.google === true });
-    });
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = (attempt: number) =>
+      void fetchIdentityProviders(headers()).then((result) => {
+        if (!alive) return;
+        if (result.ok) setSwitches({ apple: result.data?.apple === true, google: result.data?.google === true });
+        /* زحامٌ عابر (429 أو انقطاع): محاولةٌ ثانية واحدة بعد مهلة، بدل إخفاء الأزرار بصمت. */
+        else if (attempt === 0 && (result.status === 429 || result.status === 0)) {
+          const wait = Number(result.retryAfter || 0) * 1000;
+          retry = setTimeout(() => load(1), Math.min(Math.max(wait, 1500), 10_000));
+        }
+      });
+    load(0);
     return () => {
       alive = false;
+      if (retry) clearTimeout(retry);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surface]);
