@@ -18,7 +18,7 @@ import {
   registerIdentityLinkRoutes,
   revokeIdentityLinks,
   subjectHash,
-  WRONG_PASSWORD_TRIES,
+  LINK_ATTEMPT_LIMIT,
   type IdentityAccount,
   type IdentityAccountRef,
   type IdentityLinkRecord,
@@ -415,9 +415,9 @@ test("wrong-password counter is checked and reserved atomically: 12 parallel tri
     const results = await Promise.all(
       Array.from({ length: 12 }, () => h.call("POST", "/api/auth/identity/link/start", { provider: "google", password: "wrong" }, staleSession(TEACHER))),
     );
-    assert.equal(h.passwordChecks, WRONG_PASSWORD_TRIES);
-    assert.equal(results.filter((r) => r.status === 403).length, WRONG_PASSWORD_TRIES);
-    assert.equal(results.filter((r) => r.status === 429).length, 12 - WRONG_PASSWORD_TRIES);
+    assert.equal(h.passwordChecks, LINK_ATTEMPT_LIMIT);
+    assert.equal(results.filter((r) => r.status === 403).length, LINK_ATTEMPT_LIMIT);
+    assert.equal(results.filter((r) => r.status === 429).length, 12 - LINK_ATTEMPT_LIMIT);
     /* حتى الكلمة الصحيحة تُرفض حتى تنقضي الدقيقة */
     const right = await h.call("POST", "/api/auth/identity/link/start", { provider: "google", password: "pw" }, staleSession(TEACHER));
     assert.equal(right.status, 429);

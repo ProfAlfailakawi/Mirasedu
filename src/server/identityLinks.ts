@@ -66,7 +66,7 @@ export const IDENTITY_FLOW_TTL_MS = 10 * 60 * 1000;
 export const IDENTITY_TICKET_TTL_MS = 2 * 60 * 1000;
 /** أستاذٌ دخل قبل أقل من هذا يربط بلا كلمة المرور. */
 export const IDENTITY_FRESH_LOGIN_MS = 10 * 60 * 1000;
-export const WRONG_PASSWORD_TRIES = 5;
+export const LINK_ATTEMPT_LIMIT = 5;
 export const WRONG_PASSWORD_WINDOW_MS = 60_000;
 /** سقف ما يُحفظ في الذاكرة من التدفقات والتذاكر: يمنع إغراق الذاكرة مهما تعدّدت العناوين. */
 const MAX_TRANSIENT = 5000;
@@ -811,7 +811,7 @@ export function registerIdentityLinkRoutes(app: Express, deps: IdentityDeps): Id
       const at = now();
       const last = wrongPassword.get(key);
       const live = last && at - last.at < WRONG_PASSWORD_WINDOW_MS ? last.count : 0;
-      if (live >= WRONG_PASSWORD_TRIES) return refuse(res, 429, "too-many");
+      if (live >= LINK_ATTEMPT_LIMIT) return refuse(res, 429, "too-many");
       wrongPassword.set(key, { count: live + 1, at });
       if (wrongPassword.size > MAX_TRANSIENT) {
         for (const [k, v] of wrongPassword) if (at - v.at >= WRONG_PASSWORD_WINDOW_MS) wrongPassword.delete(k);
