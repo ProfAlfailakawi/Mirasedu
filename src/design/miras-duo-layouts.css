@@ -664,11 +664,10 @@ summary:not(#_) {
   }
 
   /* ٧-م) الصفحات الفرعية. */
-  /* الدخول: البطاقة أضيق عند 669، فتنزل الرأسية تحت زرّي الوضع والتثبيت. */
-  @media (max-width: 819px) {
-    html body #root .meras-auth-card > div.text-center:not(#_):not(#__):not(#___) {
-      padding-top: 3.4rem !important;
-    }
+  /* الدخول: البطاقة هنا نصف صفحة (نحو ٤٠٠px) أيّاً كان عرض النافذة، فتنزل الرأسية تحت زرّي الوضع والتثبيت دائماً.
+     كان الشرط عرضَ النافذة (حتى 819px)، فغطّى منتقي المظهر شارة «مِراس» على الـDuo مفتوحاً ونصف مفتوح (951px). */
+  html body #root .meras-auth-card > div.text-center:not(#_):not(#__):not(#___) {
+    padding-top: 3.4rem !important;
   }
   /* الرسائل العائمة (خطأ/نجاح) على الصفحة اليمنى. */
   html body #root .miras-floating-toast:not(#_):not(#__):not(#___) {
