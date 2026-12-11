@@ -9,6 +9,8 @@ import {
   LINKED_PROVIDERS_STORAGE_KEY,
   addLinkedProvider,
   clearLinkedProviders,
+  flagWritesAllowed,
+  forgetIfNotLinked,
   readLinkedProviders,
   removeLinkedProvider,
   syncLinkedProvidersFromLinks,
@@ -132,4 +134,52 @@ test("non-linkable (admin) account: no link rows, one clear sentence, no menu en
   assert.match(component, /excluded \? \(\s*<p className="miras-idp-muted">\{identityMessage\("admin-excluded"\)\}<\/p>/);
   const app = readFileSync(new URL("../App.tsx", import.meta.url), "utf8");
   assert.match(app, /!isLinkExcludedSession\(teacherSession\)\) \{\s*items\.push\(\{\s*key: "linked-sign-in"/);
+});
+
+const DEVICE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", session: null };
+const SEB_UA = { userAgent: "Mozilla/5.0 (Macintosh) AppleWebKit/605.1.15 SEB/3.4 SafeExamBrowser", session: null };
+const sessionWith = (key: string, value: string) => ({ getItem: (k: string) => (k === key ? value : null) });
+
+test("SEB and public-device sessions never write the flag, whoever the caller is", () => {
+  assert.equal(flagWritesAllowed(DEVICE), true);
+  assert.equal(flagWritesAllowed(SEB_UA), false);
+  /* SEB launched without a pass: the user agent alone blocks it (data.sebSession is null there) */
+  assert.equal(flagWritesAllowed({ userAgent: "Mozilla/5.0 SafeExamBrowser", session: null }), false);
+  assert.equal(flagWritesAllowed({ userAgent: DEVICE.userAgent, session: sessionWith("mirasSebSession", "1") }), false);
+  assert.equal(
+    flagWritesAllowed({ userAgent: DEVICE.userAgent, session: sessionWith("miras_public_teacher_session_v1", "{\"email\":\"x\"}") }),
+    false,
+  );
+  for (const env of [SEB_UA, { userAgent: DEVICE.userAgent, session: sessionWith("miras_public_teacher_session_v1", "{}") }]) {
+    const storage = memoryStorage();
+    addLinkedProvider("apple", storage, env);
+    syncLinkedProvidersFromLinks({ ok: true, data: { available: true, links: [{ provider: "google" }] } }, storage, env);
+    writeLinkedProviders(["google"], storage, env);
+    assert.equal(storage.map.has(LINKED_PROVIDERS_STORAGE_KEY), false);
+    /* nor do they wipe a flag that belongs to the device's owner */
+    const owned = memoryStorage({ [LINKED_PROVIDERS_STORAGE_KEY]: '["apple"]' });
+    clearLinkedProviders(owned, env);
+    removeLinkedProvider("apple", owned, env);
+    assert.equal(owned.map.get(LINKED_PROVIDERS_STORAGE_KEY), '["apple"]');
+  }
+  /* refreshLinkedProvidersFlag checks the guard before it even calls the server */
+  const component = readFileSync(new URL("../src/components/LinkedSignIn.tsx", import.meta.url), "utf8");
+  assert.match(component, /refreshLinkedProvidersFlag\(headers: Record<string, string>\) \{\s*\/\*[^*]*\*\/\s*if \(!flagWritesAllowed\(\)\) return;/);
+});
+
+test("a dead link (not-linked) removes that provider's button", () => {
+  const storage = memoryStorage({ [LINKED_PROVIDERS_STORAGE_KEY]: '["apple","google"]' });
+  assert.equal(forgetIfNotLinked("failed", "apple", storage, DEVICE), false);
+  assert.equal(forgetIfNotLinked("not-linked", null, storage, DEVICE), false);
+  assert.deepEqual(readLinkedProviders(storage), ["apple", "google"]);
+  assert.equal(forgetIfNotLinked("not-linked", "apple", storage, DEVICE), true);
+  assert.deepEqual(visibleSignInProviders(BOTH_ON, readLinkedProviders(storage)), ["google"]);
+  forgetIfNotLinked("not-linked", "google", storage, DEVICE);
+  assert.equal(storage.map.has(LINKED_PROVIDERS_STORAGE_KEY), false);
+  /* wired in: sheet/outcome result and redeem failure on the buttons, browser return and its redeem */
+  const component = readFileSync(new URL("../src/components/LinkedSignIn.tsx", import.meta.url), "utf8");
+  assert.match(component, /forgetIfNotLinked\(result\.outcome, provider\)/);
+  assert.match(component, /forgetIfNotLinked\(outcomeOf\(redeemed\), provider\)/);
+  assert.match(component, /if \(back\.kind === "signin"\) forgetIfNotLinked\(back\.outcome, provider\)/);
+  assert.match(component, /forgetIfNotLinked\(outcomeOf\(redeemed\), stored\.provider\)/);
 });

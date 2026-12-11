@@ -36,6 +36,8 @@ import {
   addLinkedProvider,
   readLinkedProviders,
   removeLinkedProvider,
+  flagWritesAllowed,
+  forgetIfNotLinked,
   syncLinkedProvidersFromLinks,
   visibleSignInProviders,
 } from "../shared/linked-providers-flag";
@@ -45,6 +47,8 @@ import {
  * فشلها صامت ولا يغيّر العلامة.
  */
 export async function refreshLinkedProvidersFlag(headers: Record<string, string>) {
+  /* SEB أو جهازٌ عام: لا كتابة، فلا داعي للنداء أصلاً. */
+  if (!flagWritesAllowed()) return;
   syncLinkedProvidersFromLinks(await fetchIdentityLinks(headers));
 }
 
@@ -147,6 +151,7 @@ export function LinkedSignInButtons({
       const result = await startIdentityFlow("signin", provider, headers(), { surface });
       if (result.kind === "navigating") return;
       if (result.kind === "outcome") {
+        forgetIfNotLinked(result.outcome, provider);
         if (result.outcome !== "cancelled") onError(identityMessage(result.outcome, provider));
         return;
       }
@@ -154,8 +159,10 @@ export function LinkedSignInButtons({
       if (redeemed.ok) {
         addLinkedProvider(provider);
         await onSignedIn(redeemed.data);
+        return;
       }
-      else onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
+      forgetIfNotLinked(outcomeOf(redeemed), provider);
+      onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
     } finally {
       setBusy(null);
     }
@@ -228,6 +235,7 @@ export function useIdentityReturn({
     const provider = stored?.provider ?? back.provider;
     void (async () => {
       if (back.outcome !== "continue") {
+        if (back.kind === "signin") forgetIfNotLinked(back.outcome, provider);
         if (back.outcome === "cancelled") return;
         if (back.kind === "link") onLinkResult(identityMessage(back.outcome, provider), false);
         else onError(identityMessage(back.outcome, provider));
@@ -248,8 +256,10 @@ export function useIdentityReturn({
       if (redeemed.ok) {
         addLinkedProvider(stored.provider);
         await onSignedIn(redeemed.data);
+        return;
       }
-      else onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
+      forgetIfNotLinked(outcomeOf(redeemed), stored.provider);
+      onError(redeemed.data?.code === "refused" ? redeemed.data.error : identityMessage(outcomeOf(redeemed), provider));
     })();
     // يُعاد الفحص حين تجهز الجلسة (فتحها بالبصمة) فقط.
     // eslint-disable-next-line react-hooks/exhaustive-deps
