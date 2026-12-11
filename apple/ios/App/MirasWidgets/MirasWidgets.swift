@@ -9,7 +9,7 @@ struct MirasWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MirasNextWidget()
         MirasExamWidget()
-        if #available(iOS 16.1, *) { MirasLiveActivity() }
+        if #available(iOS 16.2, *) { MirasLiveActivity() }
         if #available(iOS 18.0, *) { MirasExamControlWidget() }
     }
 }
@@ -208,7 +208,7 @@ enum MirasLiveWords {
     }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 struct MirasLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MirasLiveAttributes.self) { context in
@@ -258,7 +258,7 @@ struct MirasLiveActivity: Widget {
 
 /// The countdown: to the opening before the exam opens, to the end while it runs; nothing once it is over or handed in (the
 /// words say so). The system keeps the digits counting by itself, no push is needed.
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct MirasLiveClock: View {
     let state: MirasLiveCardState
     let stale: Bool
@@ -275,7 +275,7 @@ private struct MirasLiveClock: View {
 }
 
 /// How far an exam that is running has got; a project's last six hours.
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct MirasLiveProgress: View {
     let state: MirasLiveCardState
     let reduced: Bool
@@ -291,7 +291,7 @@ private struct MirasLiveProgress: View {
 }
 
 /// The Lock Screen card and, on iOS 18, its designed small version (Apple Watch Smart Stack, CarPlay).
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct MirasLiveBody: View {
     let state: MirasLiveCardState
     let role: String
@@ -339,7 +339,7 @@ private struct MirasLiveBody: View {
 }
 
 /// iOS 17+: «افتح» (the role's exam screen) and «إخفاء» (until the next activity). Nothing else.
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 private struct MirasLiveButtons: View {
     let role: String
     let arabic: Bool
