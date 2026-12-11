@@ -104,8 +104,7 @@ gcloud iam service-accounts add-iam-policy-binding "$SA" --project="$PROJECT" \
 if [ "$ENV_SET" = 1 ]; then
   echo "The four LIVE_* variables are already set; no new revision."
   if [ "$WAITING" = 1 ] && [ "$PROMOTE" = 1 ]; then
-    gcloud run services update-traffic "$SERVICE" --project="$PROJECT" --region="$REGION" --to-revisions="$LATEST=100"
-    gcloud run services update-tags "$SERVICE" --project="$PROJECT" --region="$REGION" --update-tags="$TAG=$LATEST"
+    gcloud run services update-traffic "$SERVICE" --project="$PROJECT" --region="$REGION" --to-revisions="$LATEST=100" --update-tags="$TAG=$LATEST"
   fi
 else
   CONTAINER_FLAG=()
@@ -114,10 +113,9 @@ else
   gcloud run services update "$SERVICE" --project="$PROJECT" --region="$REGION" --no-traffic ${CONTAINER_FLAG[@]+"${CONTAINER_FLAG[@]}"} \
     --update-env-vars="^;^$(IFS=';'; echo "${WANTED[*]}")"
   NEW="$(gcloud run services describe "$SERVICE" --project="$PROJECT" --region="$REGION" --format='value(status.latestCreatedRevisionName)')"
-  echo "New revision $NEW has no traffic. Smoke-test it, then re-run with --promote (or: gcloud run services update-traffic $SERVICE --to-revisions=$NEW=100 and move the '$TAG' tag)."
+  echo "New revision $NEW has no traffic. Smoke-test it, then re-run with --promote (or: gcloud run services update-traffic $SERVICE --to-revisions=$NEW=100 --update-tags=$TAG=$NEW)."
   if [ "$PROMOTE" = 1 ]; then
-    gcloud run services update-traffic "$SERVICE" --project="$PROJECT" --region="$REGION" --to-revisions="$NEW=100"
-    gcloud run services update-tags "$SERVICE" --project="$PROJECT" --region="$REGION" --update-tags="$TAG=$NEW"
+    gcloud run services update-traffic "$SERVICE" --project="$PROJECT" --region="$REGION" --to-revisions="$NEW=100" --update-tags="$TAG=$NEW"
   fi
 fi
 echo "Done. Undo with: gcloud tasks queues delete $QUEUE --location=$REGION; gcloud iam service-accounts delete $SA; remove the four LIVE_* variables from the service."
