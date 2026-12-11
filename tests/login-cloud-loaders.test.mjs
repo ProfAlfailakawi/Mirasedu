@@ -125,7 +125,7 @@ test('student bootstrap joins a running live poll instead of reporting false and
   fetch:()=>{calls++;return reply.promise;},liveStateFailStreakRef:{current:0},setLiveConnectionTrouble:()=>{},
   setLiveSyncInfo:fn=>fn({revision:0}),setStudentSession:()=>{},setStudentEnrollments:()=>updates.push('enrollments'),
   readLocalActivatedCourseCodes:()=>[],studentCourseFilter:'all',isCourseRecentlyActivated:()=>false,
-  setTeacherCreatedExams:()=>updates.push('exams'),setTeacherProjects:()=>updates.push('projects'),isLiveRecord:()=>true};
+  setTeacherCreatedExams:()=>updates.push('exams'),setTeacherProjects:()=>updates.push('projects'),isLiveRecord:()=>true,syncMirasAndroidLive:()=>{},document:{documentElement:{lang:'ar'}}};
  const snippet=source.slice(source.indexOf('  const performStudentLiveStateRefresh = async ('),source.indexOf('\n  const loadStudentCloudData'));
  const live=await compile(snippet,'refreshStudentLiveState',context);
  const poll=live(),initial=live(context.studentSession);assert.equal(poll,initial);await turn();assert.equal(calls,1);

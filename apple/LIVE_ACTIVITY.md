@@ -56,7 +56,7 @@ or a start token), the moment a window opens, the alert, the end, and a check ab
 Registering a card books its end and heartbeat. Each task is signed with a Google OIDC token by one dedicated service account;
 the route accepts nothing else, checks the audience host and fails closed. A wake request returns 204 at once when a run is in
 progress (only one caller owns the run and waits for it, with a catch attached); runs are spaced 20 seconds per person and at
-most 40 seconds long; anything left over is booked as tasks.
+most 20 seconds long; anything left over is booked as tasks.
 
 Reads per wake (Firestore Standard): the moments come from the server's in-memory database, so none are read. A wake reads at
 most two small queries of at most eight documents (the person's cards and start tokens). An exam or project edit finds the

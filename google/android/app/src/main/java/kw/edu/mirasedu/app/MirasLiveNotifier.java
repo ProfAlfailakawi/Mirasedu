@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 
 /**
  * One ongoing, silent notification with a counting-down chronometer for the nearest exam or project. It carries the kind word
@@ -86,7 +87,15 @@ final class MirasLiveNotifier {
                 // It goes at the end; while waiting it is replaced by the page's next sync when the exam opens.
                 .setTimeoutAfter(Math.max(1000, item.endMs - nowMs))
                 .addAction(0, arabic ? "إخفاء" : "Hide", hide);
-        NotificationManagerCompat.from(c).notify(ID, b.build());
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return false;
+        }
+        try {
+            NotificationManagerCompat.from(c).notify(ID, b.build());
+        } catch (SecurityException e) {
+            return false;
+        }
         return true;
     }
 }

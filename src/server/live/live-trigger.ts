@@ -59,7 +59,7 @@ export function wakeQueue(options: {
 }) {
   const now = options.now ?? Date.now;
   const minGap = options.perUserMinMs ?? 20_000;
-  const budget = options.budgetMs ?? 40_000;
+  const budget = options.budgetMs ?? 20_000;
   const pending = new Set<string>();
   const lastRun = new Map<string, number>();
   const failures = new Map<string, number>();

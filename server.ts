@@ -9368,7 +9368,10 @@ app.use(
     createParentPath: true,
   }),
 );
-app.use(express.json({ limit: "50mb" }));
+// The unauthenticated Live Activity routes take a tiny JSON body: cap it before anything is buffered (the 50 MB parser is for the rest).
+const mirasLiveJson = express.json({ limit: "16kb" });
+const largeJson = express.json({ limit: "50mb" });
+app.use((req, res, next) => (req.path.startsWith("/api/miras-live/") ? mirasLiveJson(req, res, next) : largeJson(req, res, next)));
 // ═══ شبكة الصيد النووية — طبقة الخادم 🛰️ ═══════════════════════════════════
 // (أ) كل استجابة 5xx تصير بطاقة رادار حتى لو عولجت بأدب داخل المسار (كانت
 // غير مرئية: وسيط الأخطاء يلتقط المرميّ فقط) + الطلبات الزاحفة فوق ١٢ث.

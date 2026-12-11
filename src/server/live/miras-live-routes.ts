@@ -62,6 +62,8 @@ export function registerMirasLiveRoutes(app: Express, deps: Deps) {
   const verify = deps.verify ?? (async (idToken: string) => (await jwtVerify(idToken, jwks, { issuer: ["https://accounts.google.com", "accounts.google.com"] })).payload);
   // Applied to refused calls only: a verified wake-up must never be counted.
   const refusedLimiter = limiter(60);
+  // A ceiling on every caller of the wake route, verified or not; far above what Cloud Tasks sends from one source.
+  const wakeFloodLimiter = limiter(1000);
   const wakeAuth = liveTriggerAuth({
     serviceAccount: () => String(env().LIVE_TRIGGER_SA || ""),
     audienceHosts: () => String(env().LIVE_EVENTS_HOSTS || ""),
@@ -70,6 +72,7 @@ export function registerMirasLiveRoutes(app: Express, deps: Deps) {
   });
 
   const queue = wakeQueue({
+    budgetMs: 20_000,
     run: (user) => deps.live.reconcileUser(user),
     overflow: async (users) => {
       if (deps.overflow) return deps.overflow(users);
@@ -79,7 +82,7 @@ export function registerMirasLiveRoutes(app: Express, deps: Deps) {
 
   // A Cloud Task posts {userId}. One run is owned by whoever finds none; that request stays open (Cloud Run has CPU only
   // while a request is open). A call that finds a run in progress leaves its user for that run and answers 204 at once.
-  app.post("/api/miras-live/wake", wakeAuth as unknown as RequestHandler, small, async (req: Request, res: Response) => {
+  app.post("/api/miras-live/wake", wakeFloodLimiter, wakeAuth as unknown as RequestHandler, small, async (req: Request, res: Response) => {
     const raw = typeof req.body?.userId === "string" && req.body.userId.length <= 160 ? req.body.userId : "";
     const user = /^(student|teacher):[^\s]{1,150}$/.test(raw) ? raw : "";
     if (!user) return void res.status(204).end();

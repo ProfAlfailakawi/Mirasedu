@@ -87,9 +87,13 @@ gcloud iam service-accounts describe "$SA" --project="$PROJECT" >/dev/null 2>&1 
 gcloud run services add-iam-policy-binding "$SERVICE" --project="$PROJECT" --region="$REGION" \
   --member="serviceAccount:$SA" --role=roles/run.invoker >/dev/null
 
-gcloud tasks queues describe "$QUEUE" --project="$PROJECT" --location="$REGION" >/dev/null 2>&1 ||
+if gcloud tasks queues describe "$QUEUE" --project="$PROJECT" --location="$REGION" >/dev/null 2>&1; then
+  gcloud tasks queues update "$QUEUE" --project="$PROJECT" --location="$REGION" --max-attempts=3 \
+    --max-concurrent-dispatches=5 --max-dispatches-per-second=10
+else
   gcloud tasks queues create "$QUEUE" --project="$PROJECT" --location="$REGION" --max-attempts=3 \
-    --max-concurrent-dispatches=1 --max-dispatches-per-second=1
+    --max-concurrent-dispatches=5 --max-dispatches-per-second=10
+fi
 
 # The server books the tasks: it may add to this queue only, and sign a task as the trigger account.
 gcloud tasks queues add-iam-policy-binding "$QUEUE" --project="$PROJECT" --location="$REGION" \
