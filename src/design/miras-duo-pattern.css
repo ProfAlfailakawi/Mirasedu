@@ -522,3 +522,125 @@ html[data-device="duo"][data-shell="app"] body #root .meras-student-shell .meras
     flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; max-width: 44px !important; height: 44px !important;
   }
 }
+
+/* ── قواعد iPhone Duo v1.0 داخل التطبيق (11 Dec 2026) — عرض فقط، داخل غلاف iOS على الدوو وحده. ── */
+
+/* ق14: جولة التعريف بعرض العمود المتاح؛ لا طرف تحت الشريط الجانبي ولا تحت عمود الساعة. */
+html[data-device="duo"][data-shell="app"] body .miras-onboarding-overlay:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+  padding-right: max(12px, env(safe-area-inset-right, 0px), var(--duo-native-safe-right, 0px)) !important;
+  padding-left: max(12px, env(safe-area-inset-left, 0px), var(--duo-native-safe-left, 0px)) !important;
+}
+html[data-device="duo"][data-shell="app"] body .miras-onboarding-overlay .miras-onboarding-panel:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) { min-width: 0 !important; }
+
+/* ق14: شريط «عرض تجريبي» في سطرٍ محجوز أسفل الصفحة: الصفحة تنتهي فوقه فلا يغطي محتوى في أي موضع تمرير. */
+html[data-device="duo"][data-shell="app"] body:has(.miras-demo-notice) #root :is(.meras-teacher-shell, .meras-student-shell, .teacher-command-main):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+  bottom: 36px !important; height: auto !important; min-height: 0 !important;
+}
+html[data-device="duo"][data-shell="app"] body #root .miras-demo-notice:not(#_):not(#__):not(#___):not(#____):not(#_____) {
+  bottom: 0 !important; height: 36px; align-items: center; padding-top: 0 !important; padding-bottom: 0 !important;
+}
+
+/* الداخلية عرضاً داخل التطبيق: صفحة التفاصيل ٨٦٦ (عمود الساعة خارجها) والمفصل عند ٤٧٥٫٥ لا عند منتصفها.
+   حشوةٌ يسرى = عرض الشاشة − عرض الصفحة تجعل منتصف اللوحين على المفصل، وتساوي صفراً إن كانت الصفحة بعرض الشاشة. */
+@media screen and (orientation: landscape) and (min-width: 860px) and (max-width: 951px) and (min-height: 500px) and (max-height: 760px) {
+  html[data-device="duo"][data-shell="app"][data-native-shell="split"] body #root :is(.meras-teacher-shell, .meras-student-shell, .teacher-command-main, .miras-mobile-teacher-zero-header):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    left: calc(951px - 100vw) !important; width: auto !important; max-width: none !important; margin-inline: 0 !important;
+  }
+  html[data-device="duo"][data-shell="app"][data-native-shell="split"] body .miras-onboarding-overlay:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______):not(#________) {
+    padding-left: calc(16px + 951px - 100vw) !important; padding-right: 16px !important;
+  }
+  html[data-device="duo"][data-shell="app"][data-native-shell="split"] body #root div.fixed.inset-0.flex.justify-center:not(.text-center):has(> [class*="max-w-"]):not(#_):not(#__):not(#___):not(#____) {
+    padding-left: 492px !important;
+  }
+  /* تبويبات بنك الأسئلة كانت تعبر المفصل: على اللوح الأيسر وحده. */
+  html[data-device="duo"][data-shell="app"] body #root div:has(> .miras-questions-overview):not(#_):not(#__):not(#___):not(#____):not(#_____) {
+    width: calc(50% - 16px) !important; flex: none !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-questions-overview:not(#_):not(#__):not(#___):not(#____):not(#_____) { width: 100% !important; }
+  /* لا خانة فاضية: الترويسة بلا ورقتين مرسومتين، وبهامشٍ علوي (ق19: 16). */
+  html[data-device="duo"][data-shell="app"] body #root .miras-mobile-teacher-zero-header:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    background: var(--miras-bg, var(--miras-surface)) !important; border-color: transparent !important; box-shadow: none !important; margin-top: 16px !important;
+  }
+  /* الدخول: عمود الساعة خارج الصفحة أفقياً أصلاً، فلا يُحجز ارتفاعه أيضاً (كان يقصّ زر «متابعة»).
+     بالمتغيّر لأن الحشوة نفسها داخل @layer duo-widget. */
+  html[data-device="duo"][data-shell="app"] body #root .meras-auth-shell.miras-calm-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+    --duo-widget-clear: max(16px, env(safe-area-inset-top, 0px)) !important;
+  }
+}
+
+/* ق10: حين يعرض الغلاف شريط العنوان (data-native-bar) لا يتكرّر العنوان داخل الصفحة. */
+html[data-native-bar] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#_):not(#__):not(#___) {
+  position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important;
+}
+
+/* ── «كتاب مفتوح»: التسليمات على الداخلية عرضاً — الكشف على الصفحة اليمنى، والحلّ على اليسرى، ولا شيء يعبر المفصل. ── */
+.miras-book-empty { display: none; }
+@media screen and (orientation: landscape) and (min-width: 860px) and (max-width: 951px) and (min-height: 500px) and (max-height: 760px) {
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    position: relative !important; width: calc(50% - 16px) !important; margin-inline: 0 auto !important; padding-inline: 0 !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] .grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  /* الصفحة الواحدة لا ترسم ورقتين: البطاقات سطحٌ واحد، وصفّ البحث عمودان فوق بعض. */
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] > :is(.miras-bulk-grade-card, div[class*="rounded"]):not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    background: var(--miras-surface) !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] > .miras-phone-wave + div:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    display: block !important; width: 100% !important; margin-inline: 0 !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] > .miras-phone-wave + div > .flex:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    flex-direction: column !important; align-items: stretch !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] > .miras-phone-wave + div > .flex > div:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    width: 100% !important; flex: 0 0 auto !important; height: auto !important; min-height: 0 !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] .grid.miras-radar-grid:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______):not(#_______) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submissions-panel[data-book] :is(.miras-book-row, .miras-radar-grid button)[aria-current="true"]:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    border-color: var(--miras-brand) !important; box-shadow: inset 0 0 0 1px var(--miras-brand) !important;
+  }
+  /* الصفحة اليسرى: من حافة الشاشة إلى المفصل (٤٧٥٫٥) ناقص نصف الكعب. */
+  html[data-device="duo"][data-shell="app"] body #root .miras-book-empty {
+    position: absolute !important; top: 0 !important; right: calc(100% + 32px) !important; left: auto !important; width: 100% !important; max-width: none !important; min-width: 100% !important; height: 360px; margin: 0 !important; z-index: 5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center;
+    border: 1px dashed var(--miras-brand-line); border-radius: 20px;
+  }
+  .miras-book-empty h3 { font-size: 20px; font-weight: 800; color: var(--miras-ink); margin: 0; }
+  .miras-book-empty p { font-size: 13px; line-height: 1.9; color: var(--miras-ink-3); margin: 0; }
+  .miras-book-empty dl { display: flex; gap: 24px; margin: 8px 0 0; }
+  .miras-book-empty dt { font-size: 12px; color: var(--miras-ink-3); }
+  .miras-book-empty dd { font-size: 24px; font-weight: 800; color: var(--miras-brand); margin: 0; }
+  html[data-device="duo"][data-shell="app"] body #root .miras-submission-detail-overlay:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
+    right: auto !important; left: 0 !important; width: 459px !important;
+    border-right: 1px solid var(--miras-brand-line);
+  }
+  /* تلاشٍ هادئ عند اختيار طالب. */
+  html[data-device="duo"][data-shell="app"] body #root .miras-submission-detail-panel > * { animation: miras-book-fade var(--mo-base, 180ms) var(--mo-ease, ease-out); }
+}
+@keyframes miras-book-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-device="duo"] body #root .miras-submission-detail-panel > * { animation: none !important; }
+}
+
+/* ── «وضع الوقفة»: الجهاز نصف مفتوح والمفصل أفقي. فوق المفصل يُقرأ من بعيد، وتحته يُلمس، ولا شيء يعبره. ── */
+.miras-stand { position: fixed; inset: 0; z-index: 200600; background: var(--miras-surface-2); color: var(--miras-ink); text-align: right; }
+.miras-stand-show { position: absolute; inset-inline: 0; top: 0; height: var(--duo-fold-top); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: max(16px, env(safe-area-inset-top, 0px)) 24px 16px; overflow: hidden; }
+.miras-stand-show h2 { font-size: 24px; font-weight: 800; text-align: center; margin: 0; }
+.miras-stand-show dl { display: flex; gap: 24px; width: 100%; justify-content: center; margin: 0; }
+.miras-stand-show dl > div { flex: 1; max-width: 200px; text-align: center; }
+.miras-stand-show dd { font-size: clamp(64px, 14vw, 112px); font-weight: 900; line-height: 1.1; color: var(--miras-brand); margin: 0; }
+.miras-stand-show dl > div[data-alert] dd { color: var(--calm-urgent); }
+.miras-stand-show dt, .miras-stand-show p { font-size: 18px; font-weight: 700; color: var(--miras-ink-3); margin: 0; }
+.miras-stand-control { position: absolute; inset-inline: 0; top: var(--duo-fold-bottom); bottom: 0; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px max(12px, env(safe-area-inset-bottom, 0px)); background: var(--miras-surface); }
+.miras-stand-control [role="group"] { display: flex; gap: 12px; }
+.miras-stand-control button { flex: 1; min-height: 56px; border-radius: 14px; border: 1px solid var(--miras-brand-line); font-size: 17px; font-weight: 800; background: transparent; color: var(--miras-ink); }
+.miras-stand-control button[aria-pressed="true"] { background: var(--miras-brand); border-color: var(--miras-brand); color: var(--miras-brand-on); }
+.miras-stand-control ul { flex: 1; min-height: 0; overflow-y: auto; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; align-content: start; }
+.miras-stand-control li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 14px; background: var(--miras-surface-2); }
+.miras-stand-control li i { width: 12px; height: 12px; border-radius: 50%; flex: none; padding: 0; }
+.miras-stand-control li strong { flex: 1; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miras-stand-control li span { font-size: 14px; font-weight: 700; color: var(--miras-ink-3); }
+.miras-stand-control li.miras-stand-none { justify-content: center; font-size: 16px; font-weight: 700; color: var(--miras-ink-3); }
+.miras-stand-show h2, .miras-stand-show dd, .miras-book-empty h3, .miras-book-empty dd { font-family: "Miras Naskh", "Amiri", "Noto Naskh Arabic", "Tajawal", serif; font-weight: 700; }

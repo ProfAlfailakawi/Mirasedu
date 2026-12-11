@@ -11,6 +11,7 @@ cd "$HERE"
 APP_ID=$(python3 -c 'import json;print(json.load(open("app.config.json"))["appId"])')
 PROJ=ios/App/App.xcodeproj
 OUT="$HERE/build"
+sh "$HERE/duo-check.sh"
 mkdir -p "$OUT"
 step=${1:-preflight}
 # Optional API key: source ~/.appstoreconnect/skygate.env (never committed).

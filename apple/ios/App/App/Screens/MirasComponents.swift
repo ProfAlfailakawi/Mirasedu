@@ -176,9 +176,11 @@ struct MirasContent: View {
                     .task(id: ShellRailButtons.railMark()) { model.showRail(railOwner, mark: ShellRailButtons.railMark()) }
                     .onDisappear { model.hideRail(railOwner) }
             }
+            .duoTabLoading()
         } else {
             WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
                 .ignoresSafeArea(edges: ignoredEdges)
+                .duoTabLoading()
         }
         #else
         WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
