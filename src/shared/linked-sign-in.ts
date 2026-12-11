@@ -104,7 +104,7 @@ export function identityMessage(outcome: IdentityOutcome, provider?: IdentityPro
     case "demo":
       return "ربط حساب أبل أو قوقل غير متاح في البيئة التجريبية.";
     case "admin-excluded":
-      return "حساب الإدارة يدخل بكلمة المرور أو البصمة فقط، ولا يُربط بحساب أبل أو قوقل.";
+      return "حساب الإدارة محميّ: يدخل بكلمة المرور أو البصمة فقط، ولا يُربط بحساب أبل أو قوقل.";
     case "too-many":
       return "محاولات كثيرة جداً. حاول بعد دقيقة.";
     case "failed":
