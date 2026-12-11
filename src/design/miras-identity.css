@@ -155,9 +155,9 @@ html[data-theme] body #root .meras-auth-shell.miras-calm-auth:not(#_):not(#__):n
 html[data-theme] body #root .meras-auth-shell.miras-calm-auth .meras-auth-card:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
   position: relative;
   z-index: 2;
-  border-radius: 10px !important;
+  border-radius: var(--miras-r-lg) !important;
   border: 1px solid var(--miras-line) !important;
-  box-shadow: 0 1px 0 rgba(11, 16, 32, 0.05), 0 30px 50px -34px rgba(29, 26, 102, 0.55) !important;
+  box-shadow: var(--miras-e2) !important;
 }
 html[data-theme] body #root .meras-auth-shell.miras-calm-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) { padding-inline-start: 36%; }
 @media (max-width: 859px) {
