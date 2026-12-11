@@ -40030,7 +40030,7 @@ ${rows
                   title="الرئيسية"
                   aria-label="الرئيسية"
                   onClick={() => openTeacherDockTab("home")}
-                  className="miras-zero-action-btn"
+                  className="miras-zero-action-btn miras-teacher-home-btn"
                 >
                   <Home className="h-5 w-5" />
                 </button>
@@ -40344,8 +40344,9 @@ ${rows
                       >
                         <button
                           title="الرئيسية"
+                          aria-label="الرئيسية"
                           onClick={() => openTeacherDockTab("home")}
-                          className="student-icon-btn text-slate-700 relative bg-gradient-to-br from-white to-slate-50 border-slate-200 transition-all duration-200"
+                          className="miras-teacher-home-btn student-icon-btn text-slate-700 relative bg-gradient-to-br from-white to-slate-50 border-slate-200 transition-all duration-200"
                         >
                           <Home className="h-5 w-5" />
                         </button>

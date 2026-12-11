@@ -29,3 +29,11 @@ test('no demo entry button renders (reviewers use the reserved university number
   assert.doesNotMatch(src, /MIRAS_DEMO_ENTRY_VISIBLE/);
   assert.match(src, /data\.status === "demo"/);
 });
+
+test('inside the native shell the teacher header drops its «الرئيسية» button: the native tab/sidebar row is the one copy', () => {
+  const src = fs.readFileSync('App.tsx', 'utf8');
+  // Both teacher headers (phone and wide) tag the home button.
+  assert.equal((src.match(/onClick=\{\(\) => openTeacherDockTab\("home"\)\}\s*\n\s*className="[^"]*miras-teacher-home-btn/g) || []).length, 2);
+  const css = fs.readFileSync('index.css', 'utf8');
+  assert.match(css, /html\[data-native-shell\] \.miras-student-home-btn,\s*\nhtml\[data-native-shell\] \.miras-teacher-home-btn,/);
+});
