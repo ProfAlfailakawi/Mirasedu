@@ -69,6 +69,7 @@ import EncyclopediaEntry from "./src/features/encyclopedia/EncyclopediaEntry";
 import { EncyclopediaOffer, type EncyclopediaSection } from "./src/features/encyclopedia/TeacherEncyclopedia";
 import LoginRevealOverlay from "./src/components/LoginRevealOverlay";
 import MirasLoader from "./src/components/MirasLoader";
+import DuoStandPulse from "./src/components/DuoStandPulse";
 import AccountDeletionRequestsAdmin from "./src/components/AccountDeletionRequests";
 import { normalizeArabicIndicDigits, westernizeInputDigits } from "./src/shared/arabic-text";
 
@@ -40632,6 +40633,13 @@ ${rows
 
                   {/* لوحة النبض الحي الديناميكية للقاعة - Dynamic Live-Pulse Dashboard */}
                   {showLivePulsePanel && (
+                    <DuoStandPulse
+                      title={examDayExams.length === 1 ? examDayExams[0].title : `${examDayExams.length} اختبارات نشطة`}
+                      rows={livePulseStudentRows}
+                    />
+                  )}
+
+                  {showLivePulsePanel && (
                     <div className="miras-teacher-live-pulse-card rounded-[var(--miras-r-xl)] border border-slate-100 bg-white p-6 text-right shadow-sm space-y-4">
                       {/* Header Clickable Section */}
                       <div
@@ -41002,7 +41010,20 @@ ${rows
               {teacherTab === "submissions" && (
                 <div
                   className={`miras-submissions-panel space-y-5 p-3 sm:p-6 lg:p-8 ${submissionSubTab === "projects" && selectedSubmissionActivityId ? "pb-10 sm:pb-6" : ""}`}
+                  data-book={selectedSubmissionActivityId ? "" : undefined}
                 >
+                  {/* «كتاب مفتوح» (iPhone Duo مفتوحاً بالعرض): الكشف على صفحة والحلّ على الأخرى. هذه صفحة الانتظار، ومخفيّة في غيره. */}
+                  {selectedSubmissionActivityId && !selectedSubmissionDetail && (
+                    <section className="miras-book-empty" role="status">
+                      <FileText aria-hidden="true" className="h-8 w-8 text-indigo-400" />
+                      <h3>اختر طالباً</h3>
+                      <p>يُفتح حلّه ودرجته هنا، ويبقى الكشف أمامك.</p>
+                      <dl>
+                        <div><dt>التسليمات</dt><dd>{filteredDrilledSubmissions.length}</dd></div>
+                        <div><dt>رُصدت درجتها</dt><dd>{filteredDrilledSubmissions.filter((s: any) => !isTeacherReturnedSubmission(s) && !!(s.teacherGradeOverride || teacherVisibleGradeText(s) || isSubmissionGradeOfficiallyRecorded(s))).length}</dd></div>
+                      </dl>
+                    </section>
+                  )}
                   <span aria-hidden="true" className="miras-phone-wave miras-phone-wave--sub" />
                   <div className="rounded-[var(--miras-r-xl)] border border-white/80 bg-white/84 p-4 miras-shadow-2 backdrop-blur-xl space-y-3">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -41311,12 +41332,13 @@ ${rows
                               ))}
                             </div>
                           </div>
-                          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4 xl:grid-cols-5">
+                          <div className="miras-radar-grid grid grid-cols-1 gap-1.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4 xl:grid-cols-5">
                             {filteredDrilledSubmissions.map((sub: any) => {
                               const radar = liveRadarStateForSubmission(sub);
                               return (
                                 <button
                                   key={`radar-${sub.id}`}
+                                  aria-current={selectedSubmissionDetail?.id === sub.id ? "true" : undefined}
                                   type="button"
                                   onClick={() =>
                                     setSelectedSubmissionDetail(sub)
@@ -41536,7 +41558,8 @@ ${rows
                           {filteredDrilledSubmissions.map((sub: any) => (
                             <div
                               key={sub.id}
-                              className="rounded-2xl border border-slate-100/80 bg-white/90 px-3 py-3 shadow-sm"
+                              aria-current={selectedSubmissionDetail?.id === sub.id ? "true" : undefined}
+                              className="miras-book-row rounded-2xl border border-slate-100/80 bg-white/90 px-3 py-3 shadow-sm"
                             >
                               <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2 md:hidden">
                                 <span className="shrink-0 text-[12px] font-bold text-slate-500">الدرجة</span>

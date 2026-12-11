@@ -207,6 +207,7 @@ motion: {
 - **الجوال:** شريط المعلم سفلي؛ بخمس خانات تسميته 12px حتى 320px، وبسبع خانات `clamp(10.5px, 2.85vw, 12px)` (`index.css:18961`).
 - **المكتب:** الشريط أفقي `.teacher-nav-desktop` بتسمية 12px.
 - **iPhone Duo وكل الشاشات:** `src/design/miras-duo-layouts.css` و`miras-duo-pattern.css` (تحت `html[data-device="duo"]`).
+- **iPhone Duo — «كتاب مفتوح» و«وضع الوقفة»:** التسليمات على الداخلية عرضاً صفحتان (الكشف يميناً، والحلّ يساراً). ووضع الوقفة (`src/components/DuoStandPulse.tsx`) يعرض نبض الاختبار: أرقامه للقراءة من بعيد (24 للعنوان، 18 للتسمية، `clamp(64px,14vw,112px)` للرقم)، وأهدافه 56px. هذه المقاسات خاصة بوضع الوقفة وحده.
 - **تقليل الحركة:** `prefers-reduced-motion: reduce` يضغط كل `animation` و`transition` إلى `.01ms` (`index.css:17845`)، وحركة `motion/react` تتبع `reducedMotion="user"`.
 - **المظهر التلقائي:** `src/design/miras-theme-auto.css` يسدّ ما بقي فاتحاً لمن جهازه داكن.
 

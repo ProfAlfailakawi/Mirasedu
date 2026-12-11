@@ -113,7 +113,8 @@ import { installDockMotion } from './design/dockMotion';
     let side = l > 20 && l > r ? "left" : r > 20 ? "right" : "none";
     /* الداخلية عرضاً داخل التطبيق: قد يبلغ iOS حدوداً صفرية والساعة قائمةٌ في الركن الأعلى الأيمن، فكان عنوان الصفحة
        وقائمة المقرر تحتها. نحجز الركن دائماً (المرجع ProfAlfailakawi/schedule-kw#654). */
-    if (side === "none" && root.dataset.shell === "app" && root.dataset.device === "duo" &&
+    /* صفحة أضيق من ٩٠٠ هنا هي عمود التفاصيل في الغلاف (٨٦٦): عمود الساعة خارجها أصلاً فلا يُحجز داخلها ثانيةً. */
+    if (side === "none" && root.dataset.shell === "app" && root.dataset.device === "duo" && innerWidth > 900 &&
         matchMedia("screen and (orientation: landscape) and (min-width: 860px) and (max-width: 1000px) and (min-height: 500px) and (max-height: 760px)").matches) side = "right";
     root.dataset.widgetSide = side;
   };

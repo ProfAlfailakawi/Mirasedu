@@ -80,6 +80,7 @@ final class ShellModel: ObservableObject {
         if (dict["kind"] as? String) == "ready" {
             if !pageReady { pageReady = true }
             if !railMark.isEmpty { pushRailMark() }
+            if barShown { pushBarMark() }
             #if DEBUG
             // Debug-only, for simulator review (launch with `-MirasDemo YES`): open the isolated
             // demo sandbox as a teacher, as the sign-in screen's reviewer entry would. Not in release builds.
@@ -149,7 +150,10 @@ final class ShellModel: ObservableObject {
     func openDestination(_ id: String) {
         if id == ShellScript.accountID { run("window.__nativeShell && window.__nativeShell.account()") }
         else if id == ShellScript.searchID { openSearch() }
-        else { run("window.__nativeShell && window.__nativeShell.dock(\(Self.quote(id)))") }
+        else {
+            run("window.__nativeShell && window.__nativeShell.dock(\(Self.quote(id)))")
+            DuoTabLoading.shared.track(bridge.webView)
+        }
     }
     func openSearch() { run("window.__nativeShell && window.__nativeShell.search()") }
 
@@ -178,6 +182,15 @@ final class ShellModel: ObservableObject {
     }
     func pushRailMark() { run(ShellTabRail.markScript(railMark)) }
     private var railOwner = ShellRailMarkOwner()
+
+    /// The native title bar is above the page (html[data-native-bar]): the page drops its own title.
+    private(set) var barShown = false
+    func markBar(_ shown: Bool) {
+        guard shown != barShown else { return }
+        barShown = shown
+        pushBarMark()
+    }
+    private func pushBarMark() { run("document.documentElement.toggleAttribute('data-native-bar', \(barShown))") }
     /// A top-level web tab with this identity is on screen (its rail mark may be empty).
     func showRail(_ who: String, mark: String) { markRail(railOwner.show(who, mark: mark)) }
     /// That tab left the screen («المزيد», another tab, a native screen): its mark goes with it.
@@ -377,6 +390,7 @@ struct ShellRoot: View {
         }
         .onReceive(model.$pageReady) { ready in if ready { lift(after: 0.35) } }
         .onAppear { lift(after: 15) }   // never hold the page hostage
+        .duoTypeCap()
         .tint(Color("ShellAccent"))
         .environment(\.layoutDirection, .rightToLeft)
         .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
@@ -577,34 +591,6 @@ struct ShellRow: View {
     }
 }
 
-/// Brings the sidebar back when it has slid away. Glass, like the system chrome.
-struct SidebarButton: View {
-    let action: () -> Void
-    var body: some View {
-        Button(action: { selectionHaptic(); action() }) {
-            Image(systemName: "sidebar.right")
-                .font(.system(size: 18, weight: .semibold))
-                .frame(width: 48, height: 48)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(Color("ShellAccent"))
-        .modifier(GlassCircle())
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
-        .accessibilityLabel("القائمة")
-        .accessibilityHint("يُظهر الشريط الجانبي بكل الصفحات")
-    }
-}
-
-private struct GlassCircle: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular.interactive(), in: .circle)
-        } else {
-            content.background(.regularMaterial, in: Circle())
-        }
-    }
-}
-
 /// iPad, Mac and Duo open: a sidebar with every destination.
 struct SplitShell: View {
     @ObservedObject var model: ShellModel
@@ -646,13 +632,14 @@ struct SplitShell: View {
             // stops at it rather than run underneath.
             MirasContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: .vertical)
                 .toolbar(.hidden, for: .navigationBar)
-                .overlay(alignment: .bottom) {
-                    if visibility == .detailOnly {
-                        SidebarButton { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .all } }
-                            .padding(16)
-                            .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
-                    }
-                }
+                // Sidebar away: its button sits in a title bar above the page, never over the content.
+                .duoMenuBar(shown: visibility == .detailOnly, title: model.label(for: model.active ?? ""), open: {
+                    selectionHaptic()
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .all }
+                }, trailing: { ShellRailButtons() })
+                .onAppear { model.markBar(visibility == .detailOnly) }
+                .onChange(of: visibility) { model.markBar($0 == .detailOnly) }
+                .onDisappear { model.markBar(false) }
         }
         .navigationSplitViewStyle(.balanced)
         .background(HingeReader(sidebarWidth: $hingeSidebarWidth))
