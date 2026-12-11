@@ -170,6 +170,7 @@ node node_modules/.bin/tsx --test tests/flows.demo-screens.mjs || overall=1
 node node_modules/.bin/tsx --test tests/identity-links.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/linked-sign-in-client.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/linked-providers-flag.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/radar-summary.test.ts || overall=1
 stop_server
 
 echo ""

@@ -58,6 +58,7 @@ import {
   type ReactNode,
   type CSSProperties,
 } from "react";
+import { radarSummary } from "./src/shared/radar-summary";
 import { createPortal } from "react-dom";
 import { ActivationCeremony } from "./src/components/ActivationCeremony";
 import { GradeDistribution, useSwipeBetweenStudents, type DeskScore } from "./src/components/GradingDesk";
@@ -339,6 +340,7 @@ import {
   ChevronRight,
   ChevronDown,
   Trash2,
+  MoreHorizontal,
   Plus,
   Edit,
   ShieldAlert,
@@ -5509,7 +5511,7 @@ export default function App() {
   const [submissionSearch, setSubmissionSearch] = useState("");
   const [teacherSmartSearchQuery, setTeacherSmartSearchQuery] = useState("");
   const [teacherSmartSearchOpen, setTeacherSmartSearchOpen] = useState(false);
-  const [dockQuickMenu, setDockQuickMenu] = useState<"codes" | null>(null);
+  const [dockQuickMenu, setDockQuickMenu] = useState<"codes" | "more" | null>(null);
   // ═══ النقاط الذكية للدوك 🎯 ═══════════════════════════════════════════════
   // القاعدة: النقطة تعني شيئاً واحداً فقط — «يوجد جديد يحتاج تصرّفك ولم ترَه بعد».
   // تفتح التبويب ⇒ تُسجَّل "شوهد حتى العدد N" على الخادم ⇒ تختفي من كل أجهزتك
@@ -5678,10 +5680,8 @@ export default function App() {
     if (tab === "codes" || tab === "analytics") return true;
     return count > 0 && count > Number(dockSeenCounts[tab] ?? 0);
   };
-  const hasTeacherDockAttention = () =>
-    shouldShowDockBadge("submissions") ||
-    shouldShowDockBadge("codes") ||
-    shouldShowDockBadge("analytics");
+  const hasTeacherDockAttention = (tabs: string[] = ["submissions", "codes", "analytics"]) =>
+    tabs.some((tab) => shouldShowDockBadge(tab as typeof teacherTab));
   const dismissDockBadge = (tab: typeof teacherTab) => {
     const count = dockBadgeCountForTab(tab);
     const seenAt = Date.now();
@@ -6254,6 +6254,7 @@ export default function App() {
   }, [solutionOpenForScrollWatch]);
   const [studentNavigatorFilter, setStudentNavigatorFilter] = useState<"all" | "submitted" | "missing">("all");
   const [sectionFormOpen, setSectionFormOpen] = useState(false);
+  const [courseMenuCode, setCourseMenuCode] = useState<string | null>(null);
   const [encyclopediaSheet, setEncyclopediaSheet] = useState<{ section: EncyclopediaSection; mode: "offer" | "manage" } | null>(null);
   const sectionCourseNameInputRef = useRef<HTMLInputElement | null>(null);
   const [editingSectionCode, setEditingSectionCode] = useState<string | null>(
@@ -29287,7 +29288,7 @@ ${rows
             title="بحث سريع"
             aria-label="بحث سريع"
             onClick={() => setCmdkOpen(true)}
-            className="miras-dock-item miras-dock-fab miras-dock-search-btn"
+            className="miras-dock-item miras-dock-fab miras-dock-search-btn miras-dock-overflow"
           >
             <span className="miras-dock-fab-orb">
               <Search className="miras-dock-icon" />
@@ -29312,7 +29313,7 @@ ${rows
           label: "الأكواد",
           title: "مفاتيح الدخول",
           Icon: Key,
-          extraClass: "miras-dock-codes-btn",
+          extraClass: isAdminTeacher ? "miras-dock-codes-btn miras-dock-overflow" : "miras-dock-codes-btn",
           onClick: () => {
             endDockLongPress();
             dismissDockBadge("codes");
@@ -29338,6 +29339,7 @@ ${rows
           title: "مركز المتابعة",
           Icon: ShieldAlert,
           reveal: "teacher-reports",
+          extraClass: "miras-dock-overflow",
           onClick: () => {
             setDockQuickMenu(null);
             dismissDockBadge("analytics");
@@ -29346,6 +29348,31 @@ ${rows
           },
           badgeTone: "bg-rose-500",
         })}
+        {isAdminTeacher && (
+          <button
+            type="button"
+            title="المزيد"
+            aria-label="المزيد"
+            aria-haspopup="menu"
+            aria-expanded={dockQuickMenu === "more"}
+            aria-current={teacherTab === "codes" || teacherTab === "analytics" ? "page" : undefined}
+            onClick={() => {
+              expandTeacherDockNow();
+              setDockQuickMenu(dockQuickMenu === "more" ? null : "more");
+            }}
+            className={`miras-dock-item miras-dock-more-btn${teacherTab === "codes" || teacherTab === "analytics" ? " is-active" : ""}`}
+          >
+            <MoreHorizontal className="miras-dock-icon" />
+            <span className="miras-dock-label">المزيد</span>
+            {hasTeacherDockAttention(["codes", "analytics"]) ? (
+              <span
+                className="miras-dock-dot pointer-events-none rounded-full bg-rose-500 ring-2 ring-white"
+                style={{ position: "absolute", zIndex: 10, top: "0.3rem", insetInlineStart: "calc(50% - 1rem)", width: "0.7rem", height: "0.7rem" }}
+                aria-hidden="true"
+              />
+            ) : null}
+          </button>
+        )}
       </div>
     );
   };
@@ -29356,7 +29383,7 @@ ${rows
     if (!dockQuickMenu || typeof document === "undefined") return;
     const close = (event: PointerEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.closest?.(".miras-dock-quick-menu") || target?.closest?.(".miras-dock-codes-btn")) return;
+      if (target?.closest?.(".miras-dock-quick-menu") || target?.closest?.(".miras-dock-codes-btn") || target?.closest?.(".miras-dock-more-btn")) return;
       setDockQuickMenu(null);
     };
     document.addEventListener("pointerdown", close, true);
@@ -34741,6 +34768,19 @@ ${rows
             }
           }
 
+          /* «المزيد»: خمس خانات على الهاتف. سطح المكتب وريل iPhone Duo يبقيان كما هما. */
+          .miras-dock-v2 button.miras-dock-item.miras-dock-more-btn:not(#_),
+          .miras-dock-more-menu { display: none !important; }
+          @media (max-width: 767px) {
+            html:not([data-device="duo"]) .miras-dock-v2 button.miras-dock-item.miras-dock-overflow:not(#_):not(#__):not(#___) { display: none !important; }
+            html:not([data-device="duo"]) .miras-dock-v2 button.miras-dock-item.miras-dock-more-btn:not(#_):not(#__) { display: flex !important; }
+            html:not([data-device="duo"]) .miras-dock-more-menu { display: block !important; bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); }
+            /* لوح معتم: المحتوى لا يُقرأ من خلال الشريط */
+            .teacher-orbit-dock.teacher-nav-mobile.miras-dock-shell-v2:not(#_):not(#__) { background: var(--miras-surface, #fff) !important; }
+            /* الليلي كان يلوّن المسار بسطح أفتح فيظهر مستطيلاً داخل اللوح */
+            html[data-theme="dark"]:not([data-device="duo"]) #root .teacher-nav-mobile .miras-teacher-nav-track.miras-dock-v2:not(#_):not(#__) { background: transparent !important; }
+          }
+
           /* الشاشات الضيقة (≤400px): سبع خانات معنونة لا تتسع بمقاسات الافتراضي،
              فتُقصّ "التسليمات" ويقترب الكلام من جاره حتى 4.6px على 320px.
              نضيّق هوامش اللوح ونجعل حجم التسمية سائلاً بحيث تتسع دائماً. */
@@ -39952,6 +39992,60 @@ ${rows
             >
               {renderTeacherDockTrack()}
             </nav>
+            {dockQuickMenu === "more" && (
+              <div
+                className="miras-dock-quick-menu miras-dock-more-menu fixed left-3 z-[200600] w-[15.5rem] overflow-hidden rounded-[var(--miras-r-lg)] border border-slate-200 bg-white p-2 text-right miras-shadow-3"
+                dir="rtl"
+                role="menu"
+                aria-label="المزيد"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
+                {[
+                  {
+                    id: "codes",
+                    label: "الأكواد",
+                    Icon: Key,
+                    run: () => {
+                      dismissDockBadge("codes");
+                      openTeacherTab("codes");
+                      setTeacherCodesOpen(true);
+                      fetchJoinCodes();
+                    },
+                  },
+                  {
+                    id: "analytics",
+                    label: "المتابعة",
+                    Icon: ShieldAlert,
+                    run: () => {
+                      dismissDockBadge("analytics");
+                      openTeacherTab("analytics");
+                      fetchLogs();
+                    },
+                  },
+                  { id: "search", label: "بحث سريع", Icon: Search, run: () => setCmdkOpen(true) },
+                ].map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    role="menuitem"
+                    aria-current={teacherTab === entry.id ? "page" : undefined}
+                    onClick={() => {
+                      setDockQuickMenu(null);
+                      entry.run();
+                    }}
+                    className={`flex min-h-11 w-full items-center justify-between rounded-2xl px-3 py-2.5 text-[13px] font-bold hover:bg-indigo-50 ${teacherTab === entry.id ? "bg-indigo-50 text-indigo-700" : "text-slate-700"}`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      {entry.label}
+                      {entry.id !== "search" && hasTeacherDockAttention([entry.id]) ? (
+                        <span className="h-2 w-2 rounded-full bg-rose-500" aria-label="جديد" />
+                      ) : null}
+                    </span>
+                    <entry.Icon className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
             {dockQuickMenu === "codes" && (
               <div
                 className="miras-dock-quick-menu fixed bottom-[6.3rem] right-4 z-[80] w-[15.5rem] overflow-hidden rounded-[var(--miras-r-lg)] border border-white/80 bg-white/96 p-2 text-right miras-shadow-3 backdrop-blur-2xl sm:bottom-auto sm:right-auto sm:top-[10.5rem]"
@@ -42749,46 +42843,41 @@ ${rows
                           بنك الأسئلة والاختبارات والمشاريع
                         </h2>
                       </div>
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex w-full flex-wrap gap-2 md:w-auto">
+                        {/* نظرة عامة بأرقام حقيقية، وهي نفسها مبدّل الأقسام */}
                         <div
-                          className="flex flex-wrap rounded-[var(--miras-r-lg)] border border-slate-100 bg-slate-50/90 p-1 text-xs font-bold shadow-inner"
+                          className="miras-questions-overview grid w-full grid-cols-3 gap-2 md:w-[28rem]"
                           role="tablist"
                           aria-label="أقسام بنك الأسئلة والاختبارات والمشاريع"
                         >
-                          <button
-                            title="المشاريع"
-                            aria-label="المشاريع"
-                            role="tab"
-                            aria-selected={questionMode === "projects"}
-                            onClick={() => {
-                              setQuestionMode("projects");
-                              setProjectBuilderOpen(false);
-                              setEditingProjectId(null);
-                            }}
-                            className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5 ${questionMode === "projects" ? "bg-white text-emerald-700 shadow-sm" : "text-slate-500 hover:bg-white hover:text-slate-800"}`}
-                          >
-                            <FolderTree className="h-4 w-4" />
-                          </button>
-                          <button
-                            title="الاختبارات"
-                            aria-label="الاختبارات"
-                            role="tab"
-                            aria-selected={questionMode === "exams"}
-                            onClick={() => setQuestionMode("exams")}
-                            className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5 ${questionMode === "exams" ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:bg-white hover:text-slate-800"}`}
-                          >
-                            <FileText className="h-4 w-4" />
-                          </button>
-                          <button
-                            title="بنك الأسئلة"
-                            aria-label="بنك الأسئلة"
-                            role="tab"
-                            aria-selected={questionMode === "bank"}
-                            onClick={() => setQuestionMode("bank")}
-                            className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5 ${questionMode === "bank" ? "bg-white text-indigo-700 shadow-sm" : "text-slate-500 hover:bg-white hover:text-slate-800"}`}
-                          >
-                            <Layers className="h-4 w-4" />
-                          </button>
+                          {([
+                            { id: "projects", label: "المشاريع", title: "المشاريع", Icon: FolderTree, count: activeCourseProjects.length },
+                            { id: "exams", label: "الاختبارات", title: "الاختبارات", Icon: FileText, count: activeCourseExams.length },
+                            { id: "bank", label: "الأسئلة", title: "بنك الأسئلة", Icon: Layers, count: teacherQuestions.length },
+                          ] as const).map((entry) => (
+                            <button
+                              key={entry.id}
+                              type="button"
+                              title={entry.title}
+                              aria-label={`${entry.title}: ${entry.count}`}
+                              role="tab"
+                              aria-selected={questionMode === entry.id}
+                              onClick={() => {
+                                setQuestionMode(entry.id);
+                                if (entry.id === "projects") {
+                                  setProjectBuilderOpen(false);
+                                  setEditingProjectId(null);
+                                }
+                              }}
+                              className={`flex min-w-0 flex-col items-center gap-1 rounded-[var(--miras-r-md)] border px-2 py-2.5 transition-colors ${questionMode === entry.id ? "border-indigo-300 bg-white text-indigo-800 shadow-sm" : "border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200"}`}
+                            >
+                              <span className="inline-flex items-center gap-1.5 text-lg font-black leading-none tabular-nums">
+                                <entry.Icon className="h-4 w-4" aria-hidden="true" />
+                                <span data-miras-literal="true">{entry.count}</span>
+                              </span>
+                              <span className="text-[12px] font-bold leading-tight">{entry.label}</span>
+                            </button>
+                          ))}
                         </div>
                         <input
                           ref={questionExcelInputRef}
@@ -44352,6 +44441,23 @@ ${rows
                               className="miras-flat-input w-full bg-transparent text-xs outline-none"
                             />
                           </div>
+                          {teacherQuestions.length === 0 && !questionFormOpen && (
+                            <div className="rounded-3xl border border-dashed border-indigo-200 bg-indigo-50/40 px-5 py-8 text-center">
+                              <Layers className="mx-auto h-9 w-9 text-indigo-400" aria-hidden="true" />
+                              <p className="mt-3 text-sm font-black text-slate-800">بنك الأسئلة فارغ</p>
+                              <p className="mx-auto mt-1 max-w-sm text-[13px] font-bold leading-6 text-slate-500">
+                                من أسئلة البنك تُبنى الاختبارات. أضف أول سؤال بزر «سؤال جديد»، أو استورد ملف Excel أو Moodle XML.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => setQuestionImportOpen(true)}
+                                className="miras-btn-labeled-sm mx-auto mt-4 min-h-11 border border-indigo-200 bg-white px-4 text-indigo-700"
+                              >
+                                <Upload className="h-4 w-4" aria-hidden="true" />
+                                <span>استيراد أسئلة</span>
+                              </button>
+                            </div>
+                          )}
                           <div className="space-y-2 max-h-[560px] overflow-y-auto">
                             {teacherQuestions
                               .filter((q) => {
@@ -44738,6 +44844,51 @@ ${rows
                           className="@container bg-slate-50/80 rounded-3xl border border-slate-200 p-5 space-y-4 text-right shadow-sm hover:shadow-md transition-all"
                         >
                           <div className="flex items-center justify-end gap-3">
+                            {/* الحذف في قائمة «المزيد من الإجراءات» لا بجانب «تعديل» و«قفل»؛ التأكيد كما هو. */}
+                            <div
+                              className="miras-course-more relative me-auto"
+                              onBlur={(e) => {
+                                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setCourseMenuCode(null);
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === "Escape") setCourseMenuCode(null);
+                              }}
+                            >
+                              <button
+                                type="button"
+                                title="إجراءات أخرى"
+                                aria-label={`إجراءات أخرى للمقرر ${sec.courseName}`}
+                                aria-haspopup="menu"
+                                aria-expanded={courseMenuCode === sec.code}
+                                onClick={(e) => {
+                                  // Safari لا يمنح الزر التركيز عند النقر، فنمنحه إياه ليغلق الخروجُ القائمة.
+                                  e.currentTarget.focus();
+                                  setCourseMenuCode((open) => (open === sec.code ? null : sec.code));
+                                }}
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 hover:border-indigo-300 hover:text-indigo-700"
+                              >
+                                <MoreHorizontal className="h-5 w-5" aria-hidden="true" />
+                              </button>
+                              {courseMenuCode === sec.code && (
+                                <div
+                                  role="menu"
+                                  className="absolute right-0 top-full z-30 mt-1 w-44 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg"
+                                >
+                                  <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setCourseMenuCode(null);
+                                      void deleteSectionSafely(sec);
+                                    }}
+                                    className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-[13px] font-bold text-red-700 hover:bg-red-50"
+                                  >
+                                    <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                                    <span>حذف المقرر</span>
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                             {(() => {
                               const courseStudentCount = countActivatedCourseStudents(teacherStudents, sec.code, courseCodesMatch);
                               return (
@@ -44769,7 +44920,7 @@ ${rows
                               {sec.semester}
                             </p>
                           </div>
-                          <div className="miras-course-actions grid grid-cols-3 gap-2">
+                          <div className="miras-course-actions grid grid-cols-2 gap-2">
                             <button
                               title={sec.isOpen ? "قفل المقرر" : "فتح المقرر"}
                               aria-label={sec.isOpen ? "قفل المقرر" : "فتح المقرر"}
@@ -44792,15 +44943,6 @@ ${rows
                             >
                               <Edit className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                               <span>تعديل</span>
-                            </button>
-                            <button
-                              title="حذف"
-                              aria-label="حذف"
-                              onClick={() => deleteSectionSafely(sec)}
-                              className="miras-btn-labeled-sm border border-transparent bg-transparent text-red-700 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                              <span>حذف</span>
                             </button>
                           </div>
                           <button
@@ -51144,9 +51286,15 @@ ${rows
                             <span>المعرّف: {String(item.id || "").slice(-10)}</span>
                           </div>
                           {item.lastError && (
-                            <p className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-700">
-                              {item.lastError}
-                            </p>
+                            <div className="mt-2 rounded-xl bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-700">
+                              <p>{radarSummary(item.lastError, "server")}</p>
+                              <details className="mt-1">
+                                <summary className="cursor-pointer font-bold">التفاصيل</summary>
+                                <pre dir="ltr" className="mt-1 select-text whitespace-pre-wrap break-all text-left">
+                                  {item.lastError}
+                                </pre>
+                              </details>
+                            </div>
                           )}
                         </div>
                       </details>
@@ -51189,10 +51337,10 @@ ${rows
                       >
                         <div className="flex items-start justify-between gap-2">
                           <p
-                            dir="auto"
-                            className="min-w-0 flex-1 break-words text-[12px] font-bold leading-6 text-slate-900"
+                            dir="rtl"
+                            className="min-w-0 flex-1 text-right text-[13px] font-bold leading-6 text-slate-900"
                           >
-                            {r.message}
+                            {radarSummary(r.message, r.source)}
                           </p>
                           {Number(r.count || 1) > 1 && (
                             <span className="shrink-0 rounded-lg bg-rose-500 px-2 py-0.5 text-[12px] font-bold text-white shadow-sm">
@@ -51220,19 +51368,17 @@ ${rows
                             آخر ظهور {formatKwDateTime(r.lastSeenAt)}
                           </span>
                         </div>
-                        {r.stack && (
-                          <details className="mt-2">
-                            <summary className="cursor-pointer text-[12px] font-bold text-indigo-500 hover:text-indigo-700">
-                              تفاصيل تقنية (Stack)
-                            </summary>
-                            <pre
-                              dir="ltr"
-                              className="mt-1.5 max-h-40 overflow-auto rounded-xl bg-slate-950 p-3 text-[12px] leading-5 text-emerald-300"
-                            >
-                              {r.stack}
-                            </pre>
-                          </details>
-                        )}
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-[12px] font-bold text-indigo-500 hover:text-indigo-700">
+                            التفاصيل
+                          </summary>
+                          <pre
+                            dir="ltr"
+                            className="mt-1.5 max-h-40 select-text overflow-auto whitespace-pre-wrap break-all rounded-xl bg-slate-950 p-3 text-left text-[12px] leading-5 text-emerald-300"
+                          >
+                            {[r.message, r.url, r.stack].filter(Boolean).join("\n")}
+                          </pre>
+                        </details>
                         <div className="mt-2.5 flex items-center justify-between">
                           <span className="text-[12px] font-bold text-slate-400">
                             أول ظهور {formatKwDateTime(r.firstSeenAt)}
