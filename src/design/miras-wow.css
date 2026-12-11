@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    مِراس — طبقة «الإبهار» (Dec 9 2026). آخر طبقة تُحمَّل؛ عرضٌ فقط، لا منطق.
-   ١) الترويسة سطران: العنوان والاسم كاملين في سطر، والأيقونات في سطر تحته (طلب المالك).
+   ١) الترويسة: العنوان كامل دائماً والاسم معه؛ سطران على الدوو والأضيق من 341px، وسطر واحد على الهاتف.
    ٢) شاشة الدخول: الصفحة تتمرّر لا البطاقة (لا صندوق داخل صندوق)، فلا يُقصّ منتقي المظهر ولا أسفل البطاقة.
    ٣) الرسالة العائمة داخل العرض الآمن دائماً (الدوو المغلق كان يدفعها خارج الحافة اليسرى).
    ٤) التوقيع «ورقة الحبر»: مسطرة تدريج يُخطّ عليها حبرٌ نيلي واحد تحت بطاقة الدخول.
@@ -82,6 +82,35 @@
     min-width: 44px !important;
     max-width: 44px !important;
     height: 44px !important;
+  }
+}
+
+/* ── ١-أ) الهاتف (341–599، غير الدوو): صف واحد (Dec 11). العنوان وتحته الاسم كاملين
+   (الاسم الطويل جداً يُختصر بنقاط كما تقرره الطبقة الأخيرة أدناه)، والأيقونات بجانبهما. الأضيق من ذلك والدوو يبقيان سطرين. ── */
+@media (min-width: 341px) and (max-width: 599px) {
+  html[data-theme]:not([data-device="duo"]) body #root .miras-mobile-teacher-zero-header:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    padding: 0.45rem 0.7rem !important;
+  }
+  html[data-theme]:not([data-device="duo"]) body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+  }
+  html[data-theme]:not([data-device="duo"]) body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    align-self: flex-start !important;
+    text-align: start !important;
+    font-size: 12px !important;
+  }
+  html[data-theme]:not([data-device="duo"]) body #root .miras-mobile-teacher-zero-header .miras-zero-actions-row:not(#w1):not(#w2):not(#w3):not(#w4):not(#w5):not(#w6):not(#w7):not(#w8):not(#w9):not(#w10):not(#w11):not(#w12):not(#w13):not(#w14):not(#w15):not(#w16) {
+    flex: 0 0 auto !important;
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    gap: 0.15rem !important;
   }
 }
 
