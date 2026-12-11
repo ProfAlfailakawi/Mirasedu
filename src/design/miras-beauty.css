@@ -245,7 +245,7 @@ html[data-theme="dark"] body #root .miras-demo-bar:not(.is-open):not(#_):not(#__
 /* ───────────── ٩) الدخول على الارتفاعات القصيرة (≤٤٨٠px): مدمج وآمن التمرير ─────────────
    مطويّاً أفقياً (٦٠٠×٣٥٠) كان زرّ «متابعة» تحت حافة الشاشة. تُضغط الحشوات والعنوان،
    يُخفى وسم «مِراس» الصغير (العلامة الكبيرة في اللوح تكفي)، ويصير الصف الأعلى
-   (زرّا الوضع والتثبيت) بحجم أصغر بلا حجز ارتفاع؛ وتبقى الصفحة قابلة للتمرير. */
+   (زرّا الوضع والتثبيت) بحجم 44px ويُحجز لهما صفّ فوق العنوان كي لا يتراكبا؛ وتبقى الصفحة قابلة للتمرير. */
 @media (max-height: 480px) {
   html body #root .meras-auth-shell.miras-calm-auth:not(#_):not(#__):not(#___):not(#____):not(#_____):not(#______) {
     justify-content: flex-start !important;
@@ -275,7 +275,7 @@ html[data-theme="dark"] body #root .miras-demo-bar:not(.is-open):not(#_):not(#__
   }
   html body #root .meras-auth-card > div.text-center:not(#_):not(#__) {
     margin-bottom: 8px !important;
-    padding-top: 0 !important;
+    padding-top: 52px !important;
   }
   html body #root .meras-auth-card > div.text-center > span:not(#_):not(#__) {
     display: none !important;
