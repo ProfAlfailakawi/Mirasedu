@@ -53,7 +53,7 @@ struct HideMirasLiveActivityIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         #if !MIRAS_WIDGETS_EXTENSION && canImport(ActivityKit)
-        await MainActor.run { MirasCompanion.shared.hideLiveForNow() }
+        await MirasCompanion.shared.hideLiveForNow()
         #endif
         return .result()
     }

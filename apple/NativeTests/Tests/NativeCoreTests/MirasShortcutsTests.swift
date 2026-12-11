@@ -123,13 +123,4 @@ final class MirasShortcutsTests: XCTestCase {
         XCTAssertEqual(MirasExamControl.title(isTeacher: true), "مراقبة الاختبار")
         XCTAssertEqual(MirasExamControl.title(isTeacher: false), "اختباري القادم")
     }
-
-    func testLiveHideCoversOnlyTheHiddenItem() {
-        let a = item("exam:a", start: 0, end: 600), b = item("exam:b", start: 700, end: 900)
-        let stored = MirasLiveHide.key(title: a.title, end: a.end!)
-        XCTAssertTrue(MirasLiveHide.isHidden(a, stored: stored))
-        XCTAssertFalse(MirasLiveHide.isHidden(b, stored: stored))
-        XCTAssertFalse(MirasLiveHide.isHidden(a, stored: nil))
-        XCTAssertFalse(MirasLiveHide.isHidden(item("p", "project", start: nil, end: nil), stored: stored))
-    }
 }

@@ -3341,12 +3341,15 @@ export class LocalDatabase {
     if (idx === -1) this.data.teacherExams.unshift(exam);
     else this.data.teacherExams[idx] = { ...this.data.teacherExams[idx], ...exam };
     this.persist();
+    emitMirasLiveChange(this, "exam", exam);
   }
 
   public deleteTeacherExam(id: string) {
     if (!this.data.teacherExams) this.data.teacherExams = [];
+    const gone = this.data.teacherExams.find(e => e.id === id);
     this.data.teacherExams = this.data.teacherExams.filter(e => e.id !== id);
     this.persist();
+    if (gone) emitMirasLiveChange(this, "exam", gone);
   }
 
   public setTeacherExams(exams: TeacherExam[]) {
@@ -3360,12 +3363,15 @@ export class LocalDatabase {
     if (idx === -1) this.data.teacherProjects.unshift(project);
     else this.data.teacherProjects[idx] = { ...this.data.teacherProjects[idx], ...project };
     this.persist();
+    emitMirasLiveChange(this, "project", project);
   }
 
   public deleteTeacherProject(id: string) {
     if (!this.data.teacherProjects) this.data.teacherProjects = [];
+    const gone = this.data.teacherProjects.find(p => p.id === id);
     this.data.teacherProjects = this.data.teacherProjects.filter(p => p.id !== id);
     this.persist();
+    if (gone) emitMirasLiveChange(this, "project", gone);
   }
 
   public upsertTeacherSubmission(sub: any) {
@@ -3374,13 +3380,17 @@ export class LocalDatabase {
     if (idx === -1) this.data.teacherSubmissions.unshift(sub);
     else this.data.teacherSubmissions[idx] = { ...this.data.teacherSubmissions[idx], ...sub };
     this.persist();
+    emitMirasLiveChange(this, "submission", this.data.teacherSubmissions[idx === -1 ? 0 : idx]);
   }
 
   public removeTeacherSubmissionsFor(kind: string, activityId: string) {
     if (!this.data.teacherSubmissions) this.data.teacherSubmissions = [];
     const beforeLen = this.data.teacherSubmissions.length;
     this.data.teacherSubmissions = this.data.teacherSubmissions.filter(s => !(s.kind === kind && String(s.activityId) === String(activityId)));
-    if (this.data.teacherSubmissions.length !== beforeLen) this.persist();
+    if (this.data.teacherSubmissions.length !== beforeLen) {
+      this.persist();
+      emitMirasLiveChange(this, "submission", { kind, activityId });
+    }
   }
 
   public removeQuizSubmissionsForChapter(chapterId: string) {
@@ -4196,6 +4206,28 @@ export class LocalDatabase {
     
     this.allowEmptyDatabaseWriteOnce = true;
     this.persist();
+  }
+}
+
+/**
+ * Live Activity hooks (src/server/live). A read-only window onto Firestore for the card's own small collections, and a
+ * listener told when an exam, a project or a submission was saved or removed. The listener never throws into the save and
+ * is never waited for: a card must not make a save slower or fail.
+ */
+export type MirasLiveChange = { kind: "exam" | "project" | "submission"; record: any };
+let mirasLiveChangeListener: ((change: MirasLiveChange) => void | Promise<void>) | null = null;
+export function mirasLiveFirestore(): any | null {
+  return dbFS || null;
+}
+export function setMirasLiveChangeListener(listener: ((change: MirasLiveChange) => void | Promise<void>) | null): void {
+  mirasLiveChangeListener = listener;
+}
+function emitMirasLiveChange(owner: { isDemo: boolean }, kind: MirasLiveChange["kind"], record: any): void {
+  if (owner.isDemo || !mirasLiveChangeListener) return;
+  try {
+    Promise.resolve(mirasLiveChangeListener({ kind, record })).catch(() => undefined);
+  } catch {
+    /* a card never fails a save */
   }
 }
 

@@ -21,6 +21,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Capacitor reads the plugin list during super.onCreate, so a local plugin is registered before it.
+        registerPlugin(MirasLivePlugin.class);
         super.onCreate(savedInstanceState);
         installBiometryHint();
         if (savedInstanceState == null) openAppLink(getIntent());

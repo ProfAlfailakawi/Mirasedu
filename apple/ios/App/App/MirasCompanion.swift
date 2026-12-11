@@ -17,10 +17,7 @@ final class MirasCompanion {
     private var started = false
 
     /// «النشاط الحي على شاشة القفل». On unless the person turns it off.
-    var liveEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "miras.liveActivity") as? Bool ?? true }
-        set { UserDefaults.standard.set(newValue, forKey: "miras.liveActivity"); if !newValue { endLive() } }
-    }
+    var liveEnabled: Bool { MirasLive.enabled }
 
     func start() {
         guard !started else { return }
@@ -50,7 +47,7 @@ final class MirasCompanion {
         KitSpotlight.clear(domain: "miras")
         MirasIntentsSupport.refreshShortcutParameters()
         MirasControls.reload()
-        endLive()
+        MirasLive.forget()
         if !keepShortcuts { UIApplication.shared.shortcutItems = [] }
     }
 
@@ -65,7 +62,12 @@ final class MirasCompanion {
         indexSpotlight(briefing, role: me.role)
         // Shortcuts and Siri learn the person's own courses and upcoming items as parameter values.
         if changed { MirasIntentsSupport.refreshShortcutParameters() }
-        syncLive(briefing)
+    }
+
+    /// The exam or project moments of the signed-in person (MirasLiveBuild): the card is started, updated or ended to match.
+    func updateLive(_ moments: [MirasLiveMoment], account: String) {
+        guard let me = MirasNative.shared.info, account == me.identity else { return }
+        MirasLive.sync(moments: moments, role: me.role == .student ? "student" : "teacher")
     }
 
     // MARK: Quick actions
@@ -162,60 +164,15 @@ final class MirasCompanion {
 
     // MARK: Live Activity
 
-    #if canImport(ActivityKit)
-    private func syncLive(_ b: MirasBriefing, now: Date = Date()) {
-        guard #available(iOS 16.2, *) else { return }
-        guard liveEnabled, ActivityAuthorizationInfo().areActivitiesEnabled else { endLive(); return }
-        // Only an activity that is running, or starts within the hour.
-        let soon = b.items.first { i in
-            guard let s = i.start, let e = i.end else { return false }
-            return e > now && s <= now.addingTimeInterval(3600)
-        }
-        guard let item = soon, let end = item.end else { endLive(); return }
-        // The person pressed «إخفاء» on this one: it stays hidden until the next exam or project.
-        if MirasLiveHide.isHidden(item, stored: UserDefaults.standard.string(forKey: MirasLiveHide.defaultsKey)) { endLive(); return }
-        let state = MirasLiveAttributes.ContentState(title: item.title, course: item.course, kind: item.kind, detail: item.detail, start: item.start, end: end)
-        let content = ActivityContent(state: state, staleDate: end)
-        let all = Activity<MirasLiveAttributes>.activities
-        for gone in all where gone.activityState != .active { Task { await gone.end(nil, dismissalPolicy: .immediate) } }
-        let running = all.filter { $0.activityState == .active }
-        if let current = running.first {
-            for extra in running.dropFirst() { Task { await extra.end(nil, dismissalPolicy: .immediate) } }
-            if current.content.state != state { Task { await current.update(content) } }
-        } else {
-            _ = try? Activity.request(attributes: MirasLiveAttributes(role: b.role), content: content, pushType: nil)
-        }
-    }
-
     /// True while a Live Activity of the app is on the Lock Screen / Dynamic Island.
-    var liveRunning: Bool {
-        guard #available(iOS 16.2, *) else { return false }
-        return Activity<MirasLiveAttributes>.activities.contains { $0.activityState == .active }
-    }
+    var liveRunning: Bool { MirasLive.running }
 
-    func endLive() {
-        guard #available(iOS 16.2, *) else { return }
-        for a in Activity<MirasLiveAttributes>.activities { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-    }
+    func endLive() { MirasLive.endAll() }
 
     /// The Live Activity's «إخفاء» button (HideMirasLiveActivityIntent).
-    func hideLiveForNow() {
-        guard #available(iOS 16.2, *) else { return }
-        if let state = Activity<MirasLiveAttributes>.activities.first(where: { $0.activityState == .active })?.content.state {
-            UserDefaults.standard.set(MirasLiveHide.key(title: state.title, end: state.end), forKey: MirasLiveHide.defaultsKey)
-        }
-        endLive()
-    }
-    #else
-    private func syncLive(_ b: MirasBriefing, now: Date = Date()) {}
-    func endLive() {}
-    var liveRunning: Bool { false }
-    #endif
+    func hideLiveForNow() async { await MirasLive.hide() }
 
     /// The person's switch (see MirasLiveToggle): off ends the Live Activity at once and keeps it off; on starts it again if one is due.
-    func setLive(_ on: Bool) {
-        liveEnabled = on
-        if on, let b = MirasShared.readBriefing() { syncLive(b) }
-    }
+    func setLive(_ on: Bool) { MirasLive.setEnabled(on) }
 }
 

@@ -545,6 +545,11 @@ struct MoreView: View {
                 } footer: {
                     Text("السمة، البصمة، البيئة التجريبية وتسجيل الخروج — كما في قائمة الحساب في الموقع.")
                 }
+                Section {
+                    MirasLiveToggle()
+                } footer: {
+                    Text("عدّاد الاختبار أو المشروع على شاشة القفل والجزيرة التفاعلية. يظهر بلا عنوان ولا اسم ولا درجة.")
+                }
             }
             .navigationTitle("المزيد")
             .onAppear { if MoreHint.takeFirstAppearance() { hintVisible = true } }
@@ -615,6 +620,7 @@ struct SplitShell: View {
                 Section {
                     ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
                         .tag(Optional(ShellScript.accountID))
+                    MirasLiveToggle()
                 }
             }
             .navigationTitle("مِراس")

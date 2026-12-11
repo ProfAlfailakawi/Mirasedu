@@ -73,17 +73,11 @@ enum MirasPalette {
 }
 
 #if canImport(ActivityKit)
-/// The Live Activity: the exam or project that is running now (or about to start) for this person.
+/// The Live Activity: the exam or project that is running now (or about to start) for this person. The card carries the KIND,
+/// two moments, «handed in» and a language flag: never a title, a course, a name or a grade (MirasLiveBuild.swift).
 @available(iOS 16.1, *)
 struct MirasLiveAttributes: ActivityAttributes {
-    struct ContentState: Codable, Hashable {
-        var title: String
-        var course: String
-        var kind: String        // "exam" | "project"
-        var detail: String
-        var start: Date?
-        var end: Date
-    }
+    typealias ContentState = MirasLiveCardState
     var role: String
 }
 #endif

@@ -31,6 +31,8 @@ import {
 } from "@simplewebauthn/server";
 import {
   dbInstance,
+  mirasLiveFirestore,
+  setMirasLiveChangeListener,
   Student,
   Section,
   TextbookChapter,
@@ -61,6 +63,10 @@ import {
   type IdentityAccountRef,
   type IdentityStore,
 } from "./src/server/identityLinks";
+import { createLiveSender } from "./src/server/live/live-apns";
+import { createWakeBooker } from "./src/server/live/live-tasks";
+import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
+import { registerMirasLiveRoutes } from "./src/server/live/miras-live-routes";
 import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
 import {
   buildAdaptiveTutorDraft,
@@ -9659,6 +9665,89 @@ app.use((req, _res, next) => {
   normalizeDigitsDeep(req.query);
   normalizeDigitsDeep(req.params);
   next();
+});
+
+// ── بطاقة الاختبار/المشروع الحيّة (Live Activity) ──────────────────────────
+// تُركَّب قبل بوابات الجلسة والدوام: مهمة Cloud Tasks وجهازٌ بلا صفحة مفتوحة لا يحملان جلسة، وكلٌّ منهما
+// يُثبت نفسه بطريقته (OIDC لحساب خدمة واحد، أو مفتاح الجهاز، أو رمز البطاقة نفسه). لا تكتب في أي سجل أكاديمي،
+// ولا يظهر على شاشة القفل عنوان اختبار ولا مقرر ولا اسم (src/server/live/miras-live.ts).
+function mirasLivePerson(user: string): LivePerson {
+  if (user.startsWith("student:")) {
+    const studentId = normalizeStudentId(user.slice("student:".length));
+    const student = dbInstance.getStudents().find((s: any) => normalizeStudentId(s.id) === studentId);
+    if (!student) return null;
+    const codes = getStudentActiveCourseCodes(student);
+    const allowed = (code: any) => codes.some((c) => sectionCodeEquivalent(c, code));
+    const sections = activeSections().filter((sec: any) => codes.some((c) => sectionCodeEquivalent(c, sec.code))).map((sec: any) => String(sec.code || ""));
+    return {
+      role: "student",
+      sources: {
+        exams: activeTeacherExams().filter((exam: any) => allowed(exam.courseCode)),
+        projects: activeRuntimeTeacherProjects().filter((p: any) => allowed(p.courseCode)).map((p: any) => projectForStudentView(p, studentId)),
+        submissions: activeRuntimeTeacherSubmissions().filter((item: any) => String(item.studentId || "") === studentId && allowed(item.courseCode)),
+      },
+      courses: [...new Set([...codes, ...sections].map(String).filter(Boolean))],
+    };
+  }
+  if (user.startsWith("teacher:")) {
+    const email = user.slice("teacher:".length).toLowerCase();
+    if (!email || isAdminEmail(email)) return null;
+    const exams = teacherExamsData(email);
+    return { role: "teacher", sources: { exams, projects: [], submissions: [] }, courses: [...new Set(exams.map((e: any) => String(e.courseCode || "")).filter(Boolean))] };
+  }
+  return null;
+}
+
+function mirasLiveSessionUser(req: express.Request): string | null {
+  const session = verifyMirasSessionToken(req);
+  if (!session) return null;
+  if (session.role === "student") {
+    const id = normalizeStudentId(session.userId);
+    return id ? `student:${id}` : null;
+  }
+  if (session.role === "teacher") {
+    const email = String(session.email || session.userId || "").trim().toLowerCase();
+    return email && !isAdminEmail(email) ? `teacher:${email}` : null;
+  }
+  return null;
+}
+
+const mirasLiveSender = createLiveSender();
+const mirasLiveBook = createWakeBooker({
+  accessToken: async () => {
+    const token = await getMetadataAccessToken();
+    if (!token) throw new Error("no access token");
+    return token;
+  },
+});
+const mirasLive = createMirasLive({
+  db: () => mirasLiveFirestore(),
+  person: mirasLivePerson,
+  ready: async () => { await dbInstance.initialSyncPromise; },
+  sender: mirasLiveSender,
+  book: mirasLiveBook,
+  log: (message, detail) => console.warn(`[MirasLive] ${message}`, detail instanceof Error ? detail.message : detail ?? ""),
+});
+registerMirasLiveRoutes(app, {
+  live: mirasLive,
+  sessionUser: mirasLiveSessionUser,
+  isDemo: () => MirasDemo.isDemoRequest(),
+  ready: async () => { await dbInstance.initialSyncPromise; },
+});
+// A saved or removed exam, project or submission looks at the people it concerns, soon, without making the save wait.
+setMirasLiveChangeListener(({ kind, record }) => {
+  if (!record) return;
+  const users: string[] = [];
+  const courseCodes: string[] = [];
+  if (kind === "submission") {
+    const id = normalizeStudentId(record.studentId);
+    if (id) users.push(`student:${id}`);
+  } else {
+    if (record.courseCode) courseCodes.push(String(record.courseCode));
+    const owner = String(record.createdBy || (record.courseCode ? sectionOwnerEmail(record.courseCode) : "") || "").trim().toLowerCase();
+    if (kind === "exam" && owner && !isAdminEmail(owner)) users.push(`teacher:${owner}`);
+  }
+  return mirasLive.noteChanged({ users, courseCodes });
 });
 
 // تحويل المستندات مكلف (LibreOffice)؛ حدّ لكل عنوان IP حتى لا تُستنزف
