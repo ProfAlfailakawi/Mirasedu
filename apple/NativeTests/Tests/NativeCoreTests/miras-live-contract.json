@@ -1,0 +1,42 @@
+[
+  {
+    "name": "exam-arabic",
+    "state": {
+      "kind": "exam",
+      "opens": 818674200,
+      "end": 818677800,
+      "arabic": true,
+      "done": false
+    }
+  },
+  {
+    "name": "exam-english",
+    "state": {
+      "kind": "exam",
+      "opens": 818674200,
+      "end": 818677800,
+      "arabic": false,
+      "done": false
+    }
+  },
+  {
+    "name": "project-no-opening",
+    "state": {
+      "kind": "project",
+      "opens": null,
+      "end": 818677800,
+      "arabic": true,
+      "done": false
+    }
+  },
+  {
+    "name": "exam-done",
+    "state": {
+      "kind": "exam",
+      "opens": 818674200,
+      "end": 818677800,
+      "arabic": true,
+      "done": true
+    }
+  }
+]

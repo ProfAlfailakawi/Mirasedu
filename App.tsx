@@ -2,6 +2,7 @@ import { isAppleNativeShell } from "./src/shared/apple-native-shell";
 import { biometryWords, readBiometryKind } from "./src/shared/biometry-words";
 import { buildStudentNativeNav, publishNativeNav } from "./src/shared/apple-native-nav";
 import { openPrintOverlay } from "./src/shared/print-overlay";
+import { syncMirasAndroidLive, clearMirasAndroidLive } from "./src/native-live";
 import { cameraBlockedStatus, cameraBlockedHint, notificationsActivatedText } from "./src/shared/native-copy";
 import { isLikelyUnsupportedExamWebViewUA } from "./src/shared/exam-webview";
 import { returnedProjectDraft } from "./src/shared/returned-project-restore";
@@ -3849,6 +3850,7 @@ export default function App() {
     try {
       localStorage.removeItem("miras_student_session");
     } catch {}
+    clearMirasAndroidLive();
     setStudentSession(null);
     setStudentWorkspaceLoadError("");
     setLiveConnectionTrouble(false);
@@ -11278,6 +11280,7 @@ export default function App() {
       localStorage.removeItem("miras_teacher_session");
       sessionStorage.removeItem(MIRAS_PUBLIC_TEACHER_SESSION_KEY);
     } catch {}
+    clearMirasAndroidLive();
     // خروج صريح: لا تعود جلسة مخبّأة قبل معاينة حساب الطالب عند الفتح القادم.
     forgetStashedRealTeacherSession();
     const wasStudent = !!studentSession;
@@ -16886,6 +16889,7 @@ ${rows
       }
       if (!resp.ok) return false;
       if (!Array.isArray(d.enrollments) || !Array.isArray(d.exams) || !Array.isArray(d.projects)) return false;
+      syncMirasAndroidLive(d, document.documentElement.lang === "en" ? "en" : "ar");
       if (d.student && typeof d.student === "object") {
         setStudentSession((prev: any) => {
           const base = prev || activeStudentSession;

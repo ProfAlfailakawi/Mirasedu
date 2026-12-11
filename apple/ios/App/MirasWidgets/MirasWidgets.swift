@@ -9,7 +9,7 @@ struct MirasWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MirasNextWidget()
         MirasExamWidget()
-        if #available(iOS 16.1, *) { MirasLiveActivity() }
+        if #available(iOS 16.2, *) { MirasLiveActivity() }
         if #available(iOS 18.0, *) { MirasExamControlWidget() }
     }
 }
@@ -187,96 +187,179 @@ struct MirasNextView: View {
 // MARK: - Live Activity
 
 #if canImport(ActivityKit)
-@available(iOS 16.1, *)
+/// The words of the card, in the language the server and the app wrote them in (`arabic` rides in the state). The card names
+/// the KIND only: never an exam or project title, a course, a name or a grade.
+enum MirasLiveWords {
+    static func kind(_ s: MirasLiveCardState) -> String {
+        s.kind == "exam" ? (s.arabic ? "اختبار" : "Exam") : (s.arabic ? "مشروع" : "Project")
+    }
+    static func caption(_ s: MirasLiveCardState, now: Date) -> String {
+        if s.done { return s.arabic ? "تم التسليم" : "Handed in" }
+        if s.end <= now { return s.arabic ? "انتهى الوقت" : "Time is over" }
+        if let o = s.opens, o > now { return s.arabic ? "يبدأ بعد" : "Starts in" }
+        return s.arabic ? "ينتهي بعد" : "Ends in"
+    }
+    /// One sentence for VoiceOver; the countdown's own spoken value follows it.
+    static func spoken(_ s: MirasLiveCardState, now: Date) -> String {
+        LiveSentence.join([kind(s), caption(s, now: now)], english: !s.arabic)
+    }
+    static func symbol(_ s: MirasLiveCardState) -> String {
+        s.done ? "checkmark.circle.fill" : (s.kind == "exam" ? "checklist" : "paperplane")
+    }
+}
+
+@available(iOS 16.2, *)
 struct MirasLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: MirasLiveAttributes.self) { context in
-            LiveCard(state: context.state, role: context.attributes.role)
-                .padding(16)
-                .background(MirasPalette.field)
-                .activityBackgroundTint(MirasPalette.deep)
+            MirasLiveBody(state: context.state, role: context.attributes.role, stale: context.isStale)
                 .widgetURL(MirasLink.url(context.attributes.role == "teacher" ? "home" : "quizzes"))
         } dynamicIsland: { context in
-            DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Image(systemName: context.state.kind == "exam" ? "checklist" : "paperplane").foregroundStyle(MirasPalette.violet) }
-                DynamicIslandExpandedRegion(.trailing) { LiveClock(state: context.state).font(.title3.weight(.bold).monospacedDigit()) }
-                DynamicIslandExpandedRegion(.center) { Text(context.state.title).font(.headline).lineLimit(1).privacySensitive() }
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 8) {
-                        Text([context.state.course, context.state.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).privacySensitive()
-                        LiveButtons(role: context.attributes.role)
+            let s = context.state
+            let home = MirasLink.url(context.attributes.role == "teacher" ? "home" : "quizzes")
+            return DynamicIsland {
+                // Every region opens the role's exam screen.
+                DynamicIslandExpandedRegion(.leading) {
+                    Link(destination: home) {
+                        Image(systemName: MirasLiveWords.symbol(s)).foregroundStyle(MirasPalette.violet)
+                            .liveDirection(english: !s.arabic)
+                    }
+                    .accessibilityLabel(MirasLiveWords.kind(s))
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    Link(destination: home) {
+                        MirasLiveClock(state: s, stale: context.isStale).font(.title3.weight(.bold)).liveNumeric().liveTypeCap()
+                            .liveDirection(english: !s.arabic)
+                    }
+                    .accessibilityLabel(MirasLiveWords.spoken(s, now: Date()))
+                }
+                DynamicIslandExpandedRegion(.center) {
+                    Link(destination: home) {
+                        Text(MirasLiveWords.kind(s)).font(.headline).lineLimit(1).liveTypeCap().liveDirection(english: !s.arabic)
                     }
                 }
-            } compactLeading: {
-                Image(systemName: "graduationcap").foregroundStyle(MirasPalette.violet)
-            } compactTrailing: {
-                LiveClock(state: context.state).font(.caption.monospacedDigit()).frame(maxWidth: 52)
-            } minimal: {
-                Image(systemName: "graduationcap").foregroundStyle(MirasPalette.violet)
-            }
-        }
-    }
-}
-
-@available(iOS 16.1, *)
-private struct LiveClock: View {
-    let state: MirasLiveAttributes.ContentState
-    var body: some View {
-        if let start = state.start, start > Date() { Text(timerInterval: Date()...start, countsDown: true) }
-        else { Text(timerInterval: Date()...max(state.end, Date().addingTimeInterval(1)), countsDown: true) }
-    }
-}
-
-@available(iOS 16.1, *)
-private struct LiveCard: View {
-    let state: MirasLiveAttributes.ContentState
-    let role: String
-    var body: some View {
-        VStack(spacing: 10) {
-            row
-            LiveButtons(role: role)
-        }
-    }
-
-    private var row: some View {
-        HStack(spacing: 14) {
-            Image(systemName: state.kind == "exam" ? "checklist" : "paperplane").font(.title2).foregroundStyle(MirasPalette.violet)
-            VStack(alignment: .leading, spacing: 3) {
-                // The Lock Screen can be read without unlocking: the exam's title and course code are
-                // redacted until the device is unlocked; the kind icon and the countdown stay.
-                Text(state.title).font(.headline).foregroundStyle(.white).lineLimit(1).privacySensitive()
-                HStack(spacing: 4) {
-                    if !state.course.isEmpty { Text(state.course).privacySensitive(); Text("·") }
-                    Text((state.start ?? .distantPast) > Date() ? "يبدأ بعد" : "ينتهي بعد")
+                DynamicIslandExpandedRegion(.bottom) {
+                    MirasLiveButtons(role: context.attributes.role, arabic: s.arabic, showHide: !s.done)
+                        .liveTypeCap().liveDirection(english: !s.arabic)
                 }
-                .font(.caption).foregroundStyle(.white.opacity(0.75))
+            } compactLeading: {
+                Image(systemName: MirasLiveWords.symbol(s)).foregroundStyle(MirasPalette.violet).accessibilityHidden(true)
+            } compactTrailing: {
+                MirasLiveClock(state: s, stale: context.isStale).font(.caption).liveNumeric().frame(maxWidth: 52)
+            } minimal: {
+                Image(systemName: MirasLiveWords.symbol(s)).foregroundStyle(MirasPalette.violet).accessibilityHidden(true)
             }
-            Spacer()
-            LiveClock(state: state).font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(.white)
+            .keylineTint(MirasPalette.violet)
+            .widgetURL(MirasLink.url(context.attributes.role == "teacher" ? "home" : "quizzes"))
         }
-        .environment(\.layoutDirection, .rightToLeft)
+        .liveSmallFamily()
+    }
+}
+
+/// The countdown: to the opening before the exam opens, to the end while it runs; nothing once it is over or handed in (the
+/// words say so). The system keeps the digits counting by itself, no push is needed.
+@available(iOS 16.2, *)
+private struct MirasLiveClock: View {
+    let state: MirasLiveCardState
+    let stale: Bool
+    var body: some View {
+        let now = Date()
+        if state.done || stale || state.end <= now {
+            Image(systemName: state.done ? "checkmark" : "hourglass.bottomhalf.filled")
+        } else if let o = state.opens, o > now {
+            Text(timerInterval: now...o, countsDown: true)
+        } else {
+            Text(timerInterval: now...state.end, countsDown: true)
+        }
+    }
+}
+
+/// How far an exam that is running has got; a project's last six hours.
+@available(iOS 16.2, *)
+private struct MirasLiveProgress: View {
+    let state: MirasLiveCardState
+    let reduced: Bool
+    var body: some View {
+        let now = Date()
+        let from = state.opens ?? state.end.addingTimeInterval(-MirasLiveRules.projectWindow)
+        if !state.done, state.end > now, from <= now {
+            ProgressView(timerInterval: from...state.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }
+                .tint(LiveDim.color(MirasPalette.violet, reduced))
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The Lock Screen card and, on iOS 18, its designed small version (Apple Watch Smart Stack, CarPlay).
+@available(iOS 16.2, *)
+private struct MirasLiveBody: View {
+    let state: MirasLiveCardState
+    let role: String
+    let stale: Bool
+    @Environment(\.isLuminanceReduced) private var reduced
+
+    var body: some View {
+        let now = Date()
+        LiveFamily(small: { small(now) }, full: { full(now) })
+            .liveTypeCap()
+            .liveDirection(english: !state.arabic)
+            .liveSpoken(MirasLiveWords.spoken(state, now: now))
+    }
+
+    private func full(_ now: Date) -> some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 14) {
+                Image(systemName: MirasLiveWords.symbol(state)).font(.title2)
+                    .foregroundStyle(LiveDim.color(MirasPalette.violet, reduced))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(MirasLiveWords.kind(state)).font(.headline).foregroundStyle(.white).lineLimit(1)
+                    Text(MirasLiveWords.caption(state, now: now)).font(.caption).foregroundStyle(.white.opacity(reduced ? 0.6 : 0.75))
+                }
+                Spacer()
+                MirasLiveClock(state: state, stale: stale).font(.title2.weight(.bold)).liveNumeric().foregroundStyle(.white)
+            }
+            MirasLiveProgress(state: state, reduced: reduced)
+            MirasLiveButtons(role: role, arabic: state.arabic, showHide: !state.done)
+        }
+        .padding(16)
+        .background(LiveDim.background(MirasPalette.deep, reduced))
+        .activityBackgroundTint(LiveDim.background(MirasPalette.deep, reduced))
+    }
+
+    private func small(_ now: Date) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: MirasLiveWords.symbol(state)).foregroundStyle(MirasPalette.violet)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(MirasLiveWords.kind(state)).font(.caption.weight(.semibold)).lineLimit(1)
+                MirasLiveClock(state: state, stale: stale).font(.headline).liveNumeric()
+            }
+        }
+        .padding(8)
     }
 }
 
 /// iOS 17+: «افتح» (the role's exam screen) and «إخفاء» (until the next activity). Nothing else.
-@available(iOS 16.1, *)
-private struct LiveButtons: View {
+@available(iOS 16.2, *)
+private struct MirasLiveButtons: View {
     let role: String
+    let arabic: Bool
+    let showHide: Bool
     var body: some View {
         if #available(iOS 17.0, *) {
             HStack(spacing: 8) {
                 Link(destination: MirasLink.url(role == "teacher" ? "home" : "quizzes")) {
-                    Label("افتح", systemImage: "arrow.up.forward.app").frame(maxWidth: .infinity)
+                    Label(arabic ? "افتح" : "Open", systemImage: "arrow.up.forward.app").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).tint(MirasPalette.violet)
-                Button(intent: HideMirasLiveActivityIntent()) {
-                    Label("إخفاء", systemImage: "eye.slash").frame(maxWidth: .infinity)
+                if showHide {
+                    Button(intent: HideMirasLiveActivityIntent()) {
+                        Label(arabic ? "إخفاء" : "Hide", systemImage: "eye.slash").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).tint(.white)
                 }
-                .buttonStyle(.bordered).tint(.white)
             }
             .font(.caption.weight(.semibold))
             .labelStyle(.titleAndIcon)
-            .environment(\.layoutDirection, .rightToLeft)
         }
     }
 }

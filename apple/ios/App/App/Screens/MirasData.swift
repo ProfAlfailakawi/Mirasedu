@@ -102,6 +102,7 @@ final class StudentData: ObservableObject {
     func publishBriefing() {
         guard let me, state.value != nil else { return }
         MirasCompanion.shared.update(MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread))
+        MirasCompanion.shared.updateLive(MirasLiveBuild.studentMoments(state: stateRow, now: Date()), account: me.identity)
     }
 
     // MARK: Seen
@@ -190,5 +191,6 @@ final class TeacherData: ObservableObject {
         guard let me, let ws = workspace.value else { return }
         let name = native.info?.email ?? ""
         MirasCompanion.shared.update(MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count))
+        MirasCompanion.shared.updateLive(MirasLiveBuild.teacherMoments(exams: ws.exams, now: Date()), account: me.identity)
     }
 }

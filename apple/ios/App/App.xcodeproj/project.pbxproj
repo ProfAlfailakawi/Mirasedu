@@ -60,6 +60,15 @@
 		A0299C77AAF80886847EB3E3 /* MirasIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87FC5E37B4E748D964C2BD2 /* MirasIntents.swift */; };
 		044AE708525B649A16960378 /* MirasExamWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71EBFB733192AD5DE6D25C71 /* MirasExamWidget.swift */; };
 		42AC05EB38B13168FE72A11F /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = 9CB78E595D136BC59D51DA56 /* AppShortcuts.strings */; };
+		A17E00000000000000000015 /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
+		A17E00000000000000000016 /* LiveKitOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000002 /* LiveKitOutbox.swift */; };
+		A17E00000000000000000017 /* LiveKitCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000003 /* LiveKitCoordinator.swift */; };
+		A17E00000000000000000018 /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
+		A17E00000000000000000019 /* MirasLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000A /* MirasLiveController.swift */; };
+		A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
+		A17E0000000000000000001B /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
+		A17E0000000000000000001C /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
+		A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -140,6 +149,12 @@
 		D87FC5E37B4E748D964C2BD2 /* MirasIntents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasIntents.swift; sourceTree = "<group>"; };
 		71EBFB733192AD5DE6D25C71 /* MirasExamWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasExamWidget.swift; sourceTree = "<group>"; };
 		C774EDAC0385161DDFD96ACA /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
+		A17E00000000000000000001 /* LiveKitCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCore.swift; path = ../../LiveActivityKit/Sources/LiveKitCore.swift; sourceTree = "<group>"; };
+		A17E00000000000000000002 /* LiveKitOutbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitOutbox.swift; path = ../../LiveActivityKit/Sources/LiveKitOutbox.swift; sourceTree = "<group>"; };
+		A17E00000000000000000003 /* LiveKitCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCoordinator.swift; path = ../../LiveActivityKit/Sources/LiveKitCoordinator.swift; sourceTree = "<group>"; };
+		A17E00000000000000000004 /* LiveKitViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitViews.swift; path = ../../LiveActivityKit/Sources/LiveKitViews.swift; sourceTree = "<group>"; };
+		A17E0000000000000000000A /* MirasLiveController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveController.swift; sourceTree = "<group>"; };
+		A17E0000000000000000000B /* MirasLiveBuild.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveBuild.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -173,6 +188,7 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				A17E0000000000000000001E /* LiveActivityKit */,
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
@@ -218,6 +234,7 @@
 				EC7FF95C733CEED4F1497EF1 /* NativeKit */,
 				B561B44C1981540761E83333 /* Screens */,
 				941C3FBA3F9439608C4C677A /* MirasCompanion.swift */,
+				A17E0000000000000000000A /* MirasLiveController.swift */,
 				D87FC5E37B4E748D964C2BD2 /* MirasIntents.swift */,
 				E07217ADEE763D2937961006 /* ShellContinuity.swift */,
 				8D2D5942D552F31CDA78B35C /* ShellNotifications.swift */,
@@ -242,6 +259,7 @@
 			isa = PBXGroup;
 			children = (
 				70595B91649D7CDA8E75224E /* MirasShortcuts.swift */,
+				A17E0000000000000000000B /* MirasLiveBuild.swift */,
 				8DEB25A6DDD6B74F5D504BAD /* MirasJSON.swift */,
 				69A9042A6626245492833542 /* IdentitySheetLogic.swift */,
 				E1012ED272530798CD41888C /* MirasLogic.swift */,
@@ -295,6 +313,17 @@
 				5E9E9B54C47AE6B5F3B45AFA /* Foundation.framework */,
 			);
 			name = iOS;
+			sourceTree = "<group>";
+		};
+		A17E0000000000000000001E /* LiveActivityKit */ = {
+			isa = PBXGroup;
+			children = (
+				A17E00000000000000000001 /* LiveKitCore.swift */,
+				A17E00000000000000000002 /* LiveKitOutbox.swift */,
+				A17E00000000000000000003 /* LiveKitCoordinator.swift */,
+				A17E00000000000000000004 /* LiveKitViews.swift */,
+			);
+			name = LiveActivityKit;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -408,6 +437,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A17E00000000000000000015 /* LiveKitCore.swift in Sources */,
+				A17E00000000000000000016 /* LiveKitOutbox.swift in Sources */,
+				A17E00000000000000000017 /* LiveKitCoordinator.swift in Sources */,
+				A17E00000000000000000018 /* LiveKitViews.swift in Sources */,
+				A17E00000000000000000019 /* MirasLiveController.swift in Sources */,
+				A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */,
 				A0299C77AAF80886847EB3E3 /* MirasIntents.swift in Sources */,
 				D519B99F4B787F90849327E7 /* MirasShortcuts.swift in Sources */,
 				BED86A6F05E4EA98FF599AC8 /* OfflineBanner.swift in Sources */,
@@ -449,6 +484,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A17E0000000000000000001B /* LiveKitCore.swift in Sources */,
+				A17E0000000000000000001C /* LiveKitViews.swift in Sources */,
+				A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */,
 				044AE708525B649A16960378 /* MirasExamWidget.swift in Sources */,
 				C830E69829A6A35EA7DA638E /* MirasShortcuts.swift in Sources */,
 				96E41F6417E08EBB097334BF /* MirasWidgets.swift in Sources */,
@@ -615,7 +653,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -641,7 +679,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
@@ -668,7 +706,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = MirasWidgets/MirasWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MirasWidgets/Info.plist;
@@ -697,7 +735,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = MirasWidgets/MirasWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEVELOPMENT_TEAM = 55V8UB9X3H;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MirasWidgets/Info.plist;

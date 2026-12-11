@@ -172,14 +172,3 @@ enum MirasExamControl {
     static func title(isTeacher: Bool) -> String { isTeacher ? "مراقبة الاختبار" : "اختباري القادم" }
     static func symbol(isTeacher: Bool) -> String { isTeacher ? "eye" : "hourglass" }
 }
-
-/// «إخفاء» on the Live Activity: the person hides the activity for *this* exam or project only; the next one
-/// still shows. The key is the item's title and end, the same fields the activity itself carries.
-enum MirasLiveHide {
-    static let defaultsKey = "miras.liveHidden"
-    static func key(title: String, end: Date) -> String { "\(title)|\(Int(end.timeIntervalSince1970))" }
-    static func isHidden(_ item: MirasBriefing.Item, stored: String?) -> Bool {
-        guard let stored, let end = item.end else { return false }
-        return stored == key(title: item.title, end: end)
-    }
-}

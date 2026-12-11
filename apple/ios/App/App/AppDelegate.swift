@@ -11,6 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Override point for customization after application launch.
         if #available(iOS 17.0, *) { try? Tips.configure() }
         ShellNotifications.registerCategories()
+        // Cleans up cards left by a forced quit and receives the tokens of cards the server starts (a background launch).
+        MirasLive.start()
         return true
     }
 
