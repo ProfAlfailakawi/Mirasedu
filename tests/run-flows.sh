@@ -151,6 +151,7 @@ node node_modules/.bin/tsx --test tests/password-reset-retention.test.ts || over
 node node_modules/.bin/tsx --test tests/teacher-notification-scope.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/notification-identity.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/teacher-notification-delivery.test.mjs || overall=1
+node node_modules/.bin/tsx --test tests/push-privacy.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/teacher-notification-feed.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/course-activation-count.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/submission-display-text.test.ts || overall=1
