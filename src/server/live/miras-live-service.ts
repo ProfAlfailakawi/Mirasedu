@@ -274,7 +274,7 @@ export function createMirasLive(deps: LiveDeps) {
     if (result.gone || (result.ok && plan.event === "end")) { await doc.ref.delete(); return false; }
     if (result.ok) {
       // `alertedKey` is read only by `decideLive`; nothing else in the server reads a field this card action writes.
-      await settle(doc.ref, decision.hash, { lastPushHash: decision.hash, lastPushAt: now(), lastEnd: plan.state.end, followed: plan.follows, updatedAt: now(), ...(decision.alert ? { alertedKey: plan.follows } : {}) });
+      await settle(doc.ref, decision.hash, { lastPushHash: decision.hash, lastPushAt: now(), lastEnd: plan.state.end, lastOpened: decision.opened, followed: plan.follows, updatedAt: now(), ...(decision.alert ? { alertedKey: plan.follows } : {}) });
     } else {
       await settle(doc.ref, decision.hash, { lastPushHash: null });
       if (!result.skipped) log("Live Activity update failed", result.error);

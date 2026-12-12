@@ -107,7 +107,11 @@ enum MirasLiveBuild {
                 let ext = MirasTime.parse(p.s("myExtensionUntil"))
                 var end: Date? = close
                 if let ext, ext > (close ?? .distantPast), ext > now { end = ext }
-                if returned { end = MirasTime.deadline(p.first("dueDate", "closeDate")) }
+                if returned {
+                    end = MirasTime.deadline(p.first("dueDate", "closeDate"))
+                    // The teacher's resubmission window after a return: the card follows it while it is still running.
+                    if let until = sub.flatMap({ MirasTime.parse($0.s("returnExceptionUntil")) }), until > now, until > (end ?? .distantPast) { end = until }
+                }
                 guard let end else { continue }
                 let done = handedIn ? sub.map(doneDate) : nil
                 if let done { if done.addingTimeInterval(linger) <= now { continue } }
