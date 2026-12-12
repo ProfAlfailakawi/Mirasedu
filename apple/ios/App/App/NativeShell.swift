@@ -547,6 +547,7 @@ struct MoreView: View {
                 }
                 Section {
                     MirasLiveToggle()
+                    MirasLiveLookToggles()
                 } footer: {
                     Text("عدّاد الاختبار أو المشروع على شاشة القفل والجزيرة التفاعلية. يظهر بلا عنوان ولا اسم ولا درجة.")
                 }
@@ -621,6 +622,7 @@ struct SplitShell: View {
                     ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
                         .tag(Optional(ShellScript.accountID))
                     MirasLiveToggle()
+                    MirasLiveLookToggles()
                 }
             }
             .navigationTitle("مِراس")

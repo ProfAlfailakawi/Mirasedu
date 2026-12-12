@@ -275,11 +275,13 @@ export function nextMoment(moments: Moment[], nowMs: number): Moment | null {
 
 /**
  * The card's content state. Dates are seconds since 2001 (Swift's default `Date` coding). `kind`, `opens`, `end`, `arabic`
- * and `done` are always present; `due`, `n`, `of`, `m` and `more` only when they have a value (an older build ignores them).
+ * and `done` are always present; `due`, `n`, `of`, `m`, `more` and `doneAt` only when they have a value (an older build ignores them).
  */
 export type LiveState = {
   kind: LiveKind; opens: number | null; end: number; arabic: boolean; done: boolean;
   due?: number; n?: number; of?: number; m?: number; more?: number;
+  /** When the person handed it in (seconds since 2001), on a «handed in» state only: the app's one celebration needs the real time. */
+  doneAt?: number;
 };
 
 export const appleSeconds = (ms: number) => ms / 1000 - APPLE_EPOCH_S;
@@ -288,6 +290,7 @@ const count = (v: number | null | undefined) => (typeof v === "number" && Number
 export function liveState(moment: Moment, arabic: boolean, done = false, more = 0): LiveState {
   const state: LiveState = { kind: moment.kind, opens: moment.startMs === null ? null : appleSeconds(moment.startMs), end: appleSeconds(moment.endMs), arabic, done };
   if (moment.dueMs) state.due = appleSeconds(moment.dueMs);
+  if (done && moment.doneAtMs) state.doneAt = appleSeconds(moment.doneAtMs);
   const n = count(moment.n), of = count(moment.of), m = count(moment.m), others = count(more);
   if (n !== undefined) state.n = n;
   if (of !== undefined) state.of = of;

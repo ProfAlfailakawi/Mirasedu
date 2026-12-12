@@ -171,6 +171,18 @@ test("aps: seconds since 2001, stale at the end, start names the attributes, not
   for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME]) assert.equal(text.includes(secret), false);
 });
 
+test("a handed-in state carries the real hand-in time (for the app's one celebration) and nothing else changes", () => {
+  const handed = NOW - 20_000;
+  const done = planLive("exam:e1", [moment({ doneAtMs: handed })], true, "student", NOW)!;
+  assert.equal(done.event, "end");
+  assert.equal(done.state.done, true);
+  assert.equal(done.state.doneAt, handed / 1000 - APPLE_EPOCH_S);
+  // Never on a card that is not handed in, and never when the time is unknown: those keep the five keys they always had.
+  assert.deepEqual(Object.keys(liveState(moment(), true)).sort(), ["arabic", "done", "end", "kind", "opens"]);
+  assert.equal("doneAt" in liveState(moment({ doneAtMs: handed }), true, false), false);
+  assert.equal("doneAt" in liveState(moment(), true, true), false);
+});
+
 test("wakes: start when the window opens, alert and end of the exam, a heartbeat while a card is up; never past 29 days", () => {
   const m = moment({ startMs: NOW + 5 * H, endMs: NOW + 6 * H, showFromMs: NOW + 4 * H });
   const wakes = nextWakes([m], { hasStartToken: true, hasActivity: true, role: "student" }, NOW);
@@ -678,6 +690,7 @@ test("contract: the states the server builds match the committed file the app's 
     { name: "exam-english", state: liveState(e(), false) },
     { name: "project-no-opening", state: liveState(e({ key: "project:p1", kind: "project", startMs: null }), true) },
     { name: "exam-done", state: liveState(e(), true, true) },
+    { name: "exam-done-at", state: liveState(e({ doneAtMs: Date.parse("2026-12-11T10:12:00Z") }), true, true) },
     { name: "project-with-grace", state: liveState(e({ key: "project:p1", kind: "project", startMs: null, endMs: close, dueMs: due }), true) },
     { name: "returned-with-chip", state: liveState(e({ key: "returned:p1:1", kind: "returned", startMs: null, endMs: close }), true, false, 2) },
     { name: "extension", state: liveState(e({ key: "extension:p1:1", kind: "extension", startMs: null, endMs: close }), false) },

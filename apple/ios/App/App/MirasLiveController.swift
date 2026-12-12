@@ -57,6 +57,18 @@ enum MirasLive {
         set { defaults.set(newValue, forKey: "miras.liveActivity") }
     }
 
+    /// The two look switches of the card («الاحتفال عند التسليم» and «لمسة المواسم»): on unless the person turns them off. They live in
+    /// the app's defaults and are mirrored into the shared keychain item the widget extension reads (it cannot see the defaults).
+    static var look: MirasLiveLook {
+        MirasLiveLook(celebrationEnabled: defaults.object(forKey: "miras.liveLook.celebration") as? Bool ?? true,
+                      seasonsEnabled: defaults.object(forKey: "miras.liveLook.seasons") as? Bool ?? true)
+    }
+    static func setLook(celebration: Bool? = nil, seasons: Bool? = nil) {
+        if let celebration { defaults.set(celebration, forKey: "miras.liveLook.celebration") }
+        if let seasons { defaults.set(seasons, forKey: "miras.liveLook.seasons") }
+        MirasShared.writeLook(look)
+    }
+
     /// Where the question stands: answered by the switch (or by the question), or not asked yet. A phone that already ran the
     /// first release (it has a device id or key, or the switch's value) is a yes it gave by using the feature: it keeps its cards.
     static var permissionStatus: LivePermissionStatus {
@@ -93,6 +105,8 @@ enum MirasLive {
 
     /// From `didFinishLaunching`: cleans up after a forced quit, and receives the tokens of cards the server started.
     static func start() {
+        // The extension cannot read the defaults: write the look switches again at every launch (cheap, and a restore stays true).
+        if defaults.object(forKey: "miras.liveLook.celebration") != nil || defaults.object(forKey: "miras.liveLook.seasons") != nil { MirasShared.writeLook(look) }
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
         host.kit.start()

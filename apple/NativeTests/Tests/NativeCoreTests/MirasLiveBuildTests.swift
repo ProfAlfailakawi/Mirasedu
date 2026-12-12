@@ -124,7 +124,7 @@ final class MirasLiveBuildTests: XCTestCase {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("miras-live-contract.json")
         struct Case: Decodable { var name: String; var state: MirasLiveCardState }
         let cases = try JSONDecoder().decode([Case].self, from: Data(contentsOf: url))
-        XCTAssertEqual(cases.map(\.name), ["exam-arabic", "exam-english", "project-no-opening", "exam-done", "project-with-grace", "returned-with-chip", "extension",
+        XCTAssertEqual(cases.map(\.name), ["exam-arabic", "exam-english", "project-no-opening", "exam-done", "exam-done-at", "project-with-grace", "returned-with-chip", "extension",
                                           "teacher-exam-sitting", "teacher-handins", "teacher-grading", "teacher-grades"])
         func state(_ name: String) throws -> MirasLiveCardState { try XCTUnwrap(cases.first { $0.name == name }?.state) }
         let exam = try state("exam-arabic")
@@ -136,6 +136,10 @@ final class MirasLiveBuildTests: XCTestCase {
         XCTAssertFalse(try state("exam-english").arabic)
         XCTAssertNil(try state("project-no-opening").opens)
         XCTAssertTrue(try state("exam-done").done)
+        XCTAssertNil(try state("exam-done").doneAt)   // no hand-in time known: no celebration (the policy needs the time)
+        let doneAt = try state("exam-done-at")
+        XCTAssertTrue(doneAt.done)
+        XCTAssertEqual(doneAt.doneAt?.timeIntervalSince1970 ?? 0, ISO8601DateFormatter().date(from: "2026-12-11T10:12:00Z")!.timeIntervalSince1970, accuracy: 0.001)
         let grace = try state("project-with-grace")
         XCTAssertEqual(grace.due?.timeIntervalSince1970 ?? 0, ISO8601DateFormatter().date(from: "2026-12-11T12:00:00Z")!.timeIntervalSince1970, accuracy: 0.001)
         let returned = try state("returned-with-chip")

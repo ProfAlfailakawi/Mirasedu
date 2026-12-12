@@ -68,6 +68,12 @@
 		A17E00000000000000000035 /* LiveKitCalmState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000021 /* LiveKitCalmState.swift */; };
 		A17E00000000000000000036 /* LiveKitPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000022 /* LiveKitPatterns.swift */; };
 		A17E00000000000000000037 /* LiveKitPatternViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000023 /* LiveKitPatternViews.swift */; };
+		A17E00000000000000000040 /* LiveKitSeasons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000027 /* LiveKitSeasons.swift */; };
+		A17E00000000000000000043 /* LiveKitSeasons.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000027 /* LiveKitSeasons.swift */; };
+		A17E00000000000000000041 /* LiveKitCelebration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000028 /* LiveKitCelebration.swift */; };
+		A17E00000000000000000044 /* LiveKitCelebration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000028 /* LiveKitCelebration.swift */; };
+		A17E00000000000000000042 /* LiveKitCelebrationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000029 /* LiveKitCelebrationViews.swift */; };
+		A17E00000000000000000045 /* LiveKitCelebrationViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000029 /* LiveKitCelebrationViews.swift */; };
 		A17E00000000000000000038 /* MirasLiveCalm.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000024 /* MirasLiveCalm.swift */; };
 		A17E00000000000000000039 /* MirasLiveFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000025 /* MirasLiveFace.swift */; };
 		A17E0000000000000000003A /* MirasLiveFaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000026 /* MirasLiveFaceView.swift */; };
@@ -77,6 +83,10 @@
 		A17E00000000000000000018 /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
 		A17E00000000000000000019 /* MirasLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000A /* MirasLiveController.swift */; };
 		A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
+		A17E00000000000000000046 /* MirasLiveLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000002A /* MirasLiveLook.swift */; };
+		A17E00000000000000000047 /* MirasLiveLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000002A /* MirasLiveLook.swift */; };
+		A17E00000000000000000048 /* LiveKitPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000022 /* LiveKitPatterns.swift */; };
+		A17E00000000000000000049 /* LiveKitPatternViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000023 /* LiveKitPatternViews.swift */; };
 		A17E0000000000000000001B /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
 		A17E0000000000000000001C /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
 		A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
@@ -169,10 +179,14 @@
 		A17E00000000000000000021 /* LiveKitCalmState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCalmState.swift; path = ../../LiveActivityKit/Sources/LiveKitCalmState.swift; sourceTree = "<group>"; };
 		A17E00000000000000000022 /* LiveKitPatterns.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitPatterns.swift; path = ../../LiveActivityKit/Sources/LiveKitPatterns.swift; sourceTree = "<group>"; };
 		A17E00000000000000000023 /* LiveKitPatternViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitPatternViews.swift; path = ../../LiveActivityKit/Sources/LiveKitPatternViews.swift; sourceTree = "<group>"; };
+		A17E00000000000000000027 /* LiveKitSeasons.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitSeasons.swift; path = ../../LiveActivityKit/Sources/LiveKitSeasons.swift; sourceTree = "<group>"; };
+		A17E00000000000000000028 /* LiveKitCelebration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCelebration.swift; path = ../../LiveActivityKit/Sources/LiveKitCelebration.swift; sourceTree = "<group>"; };
+		A17E00000000000000000029 /* LiveKitCelebrationViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCelebrationViews.swift; path = ../../LiveActivityKit/Sources/LiveKitCelebrationViews.swift; sourceTree = "<group>"; };
 		A17E00000000000000000024 /* MirasLiveCalm.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveCalm.swift; sourceTree = "<group>"; };
 		A17E00000000000000000025 /* MirasLiveFace.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveFace.swift; sourceTree = "<group>"; };
 		A17E00000000000000000026 /* MirasLiveFaceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveFaceView.swift; sourceTree = "<group>"; };
 		A17E0000000000000000000B /* MirasLiveBuild.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveBuild.swift; sourceTree = "<group>"; };
+		A17E0000000000000000002A /* MirasLiveLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveLook.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -278,6 +292,7 @@
 			children = (
 				70595B91649D7CDA8E75224E /* MirasShortcuts.swift */,
 				A17E0000000000000000000B /* MirasLiveBuild.swift */,
+				A17E0000000000000000002A /* MirasLiveLook.swift */,
 				A17E00000000000000000024 /* MirasLiveCalm.swift */,
 				A17E00000000000000000025 /* MirasLiveFace.swift */,
 				8DEB25A6DDD6B74F5D504BAD /* MirasJSON.swift */,
@@ -347,6 +362,9 @@
 				A17E00000000000000000021 /* LiveKitCalmState.swift */,
 				A17E00000000000000000022 /* LiveKitPatterns.swift */,
 				A17E00000000000000000023 /* LiveKitPatternViews.swift */,
+				A17E00000000000000000027 /* LiveKitSeasons.swift */,
+				A17E00000000000000000028 /* LiveKitCelebration.swift */,
+				A17E00000000000000000029 /* LiveKitCelebrationViews.swift */,
 			);
 			name = LiveActivityKit;
 			sourceTree = "<group>";
@@ -468,8 +486,14 @@
 				A17E00000000000000000018 /* LiveKitViews.swift in Sources */,
 				A17E00000000000000000019 /* MirasLiveController.swift in Sources */,
 				A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */,
+				A17E00000000000000000046 /* MirasLiveLook.swift in Sources */,
 				A17E00000000000000000030 /* LiveKitCalm.swift in Sources */,
 				A17E00000000000000000031 /* LiveKitCalmState.swift in Sources */,
+				A17E00000000000000000048 /* LiveKitPatterns.swift in Sources */,
+				A17E00000000000000000049 /* LiveKitPatternViews.swift in Sources */,
+				A17E00000000000000000040 /* LiveKitSeasons.swift in Sources */,
+				A17E00000000000000000041 /* LiveKitCelebration.swift in Sources */,
+				A17E00000000000000000042 /* LiveKitCelebrationViews.swift in Sources */,
 				A17E00000000000000000032 /* MirasLiveCalm.swift in Sources */,
 				A17E00000000000000000033 /* MirasLiveFace.swift in Sources */,
 				A0299C77AAF80886847EB3E3 /* MirasIntents.swift in Sources */,
@@ -516,10 +540,14 @@
 				A17E0000000000000000001B /* LiveKitCore.swift in Sources */,
 				A17E0000000000000000001C /* LiveKitViews.swift in Sources */,
 				A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */,
+				A17E00000000000000000047 /* MirasLiveLook.swift in Sources */,
 				A17E00000000000000000034 /* LiveKitCalm.swift in Sources */,
 				A17E00000000000000000035 /* LiveKitCalmState.swift in Sources */,
 				A17E00000000000000000036 /* LiveKitPatterns.swift in Sources */,
 				A17E00000000000000000037 /* LiveKitPatternViews.swift in Sources */,
+				A17E00000000000000000043 /* LiveKitSeasons.swift in Sources */,
+				A17E00000000000000000044 /* LiveKitCelebration.swift in Sources */,
+				A17E00000000000000000045 /* LiveKitCelebrationViews.swift in Sources */,
 				A17E00000000000000000038 /* MirasLiveCalm.swift in Sources */,
 				A17E00000000000000000039 /* MirasLiveFace.swift in Sources */,
 				A17E0000000000000000003A /* MirasLiveFaceView.swift in Sources */,

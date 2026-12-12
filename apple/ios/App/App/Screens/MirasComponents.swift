@@ -252,6 +252,17 @@ struct MirasLiveToggle: View {
     }
 }
 
+/// The card's two small touches, both on unless switched off here: a short check when a hand-in is done («تم التسليم»), and a
+/// season's colour (رمضان). Visual only: no sound. Neither ever shows on a running exam. Placed once, with the Live Activity switch.
+struct MirasLiveLookToggles: View {
+    @AppStorage("miras.liveLook.celebration") private var celebration = true
+    @AppStorage("miras.liveLook.seasons") private var seasons = true
+    var body: some View {
+        Toggle("لمسة احتفال عند تسليم الواجب", isOn: Binding(get: { celebration }, set: { celebration = $0; MirasCompanion.shared.setLiveLook(celebration: $0) }))
+        Toggle("لمسة لونية في المواسم", isOn: Binding(get: { seasons }, set: { seasons = $0; MirasCompanion.shared.setLiveLook(seasons: $0) }))
+    }
+}
+
 #endif
 
 // MARK: - Small building blocks
