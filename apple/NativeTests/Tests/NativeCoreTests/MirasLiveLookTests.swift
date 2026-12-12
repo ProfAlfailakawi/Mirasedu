@@ -47,7 +47,8 @@ final class MirasLiveLookTests: XCTestCase {
 
     func testTheSwitchOffMeansNothing() {
         XCTAssertNil(MirasLiveLookPolicy.celebration(state: state(), look: MirasLiveLook(celebrationEnabled: false), slot: "lock", stale: false))
-        XCTAssertNotNil(MirasLiveLookPolicy.celebration(state: state(), look: MirasLiveLook(celebrationEnabled: false, seasonsEnabled: true), slot: "lock", stale: false) ?? MirasLiveLookPolicy.celebration(state: state(), look: on, slot: "lock", stale: false), "the seasons switch does not touch it")
+        XCTAssertNotNil(MirasLiveLookPolicy.celebration(state: state(), look: MirasLiveLook(celebrationEnabled: true, seasonsEnabled: false), slot: "lock", stale: false), "the seasons switch does not touch it")
+        XCTAssertEqual(MirasLiveLookPolicy.season(state: state(), look: MirasLiveLook(celebrationEnabled: false, seasonsEnabled: true), now: ramadan, timeZone: utc), .ramadan, "nor the other way round")
         XCTAssertTrue(MirasLiveLookPolicy.celebrationAvailable && MirasLiveLookPolicy.seasonsAvailable, "the hard switches ship on; reverting one line turns the feature off")
     }
 
@@ -82,6 +83,12 @@ final class MirasLiveLookTests: XCTestCase {
         XCTAssertEqual(MirasLiveLookPolicy.season(state: state("exam", done: false), look: on, now: ramadan, timeZone: utc), .none, "a running exam session")
         XCTAssertEqual(MirasLiveLookPolicy.season(state: state("exam", done: true, m: 1), look: on, now: ramadan, timeZone: utc), .none, "an integrity card")
         XCTAssertEqual(MirasLiveLookPolicy.season(state: state("exam", done: false, n: 18), look: on, now: ramadan, timeZone: utc), .none, "a teacher's exam count")
+    }
+
+    func testTeacherReturnedAndExtensionKindsNeverCarryASeasonEvenWithoutCounts() {
+        for kind in ["handins", "grading", "grades", "returned", "extension"] {
+            XCTAssertEqual(MirasLiveLookPolicy.season(state: state(kind, done: false, doneAgo: nil), look: on, now: ramadan, timeZone: utc), .none, kind)
+        }
     }
 
     func testNoSeasonOutsideRamadanOrWhenSwitchedOffAndNoInjectedWindows() {

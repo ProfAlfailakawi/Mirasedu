@@ -41,6 +41,10 @@ enum MirasLiveLookPolicy {
     /// The kinds that can reach a handed-in ending: a student's own project or exam. A teacher's cards never hand anything in.
     static let handInKinds: Set<String> = ["project", "exam"]
 
+    /// The kinds that may carry a season's touch: a student's own cards. A teacher's cards (handins, grading, grades), a returned
+    /// submission and a private extension never do, whether or not they carry counts.
+    static let seasonKinds: Set<String> = ["project", "exam"]
+
     /// A card that is a running exam session or an integrity card: it stays exactly as it is, without any celebration or season.
     static func isExamSessionOrIntegrity(_ state: MirasLiveCardState) -> Bool {
         if state.kind == "exam" && !state.done { return true }
@@ -66,7 +70,7 @@ enum MirasLiveLookPolicy {
     /// competition windows because the card carries only its own moment, not the person's calendar. `.none` on a running exam
     /// session and on an integrity card.
     static func season(state: MirasLiveCardState, look: MirasLiveLook, now: Date, timeZone: TimeZone = .current) -> LiveSeason {
-        guard seasonsAvailable, look.seasonsEnabled, !isExamSessionOrIntegrity(state) else { return .none }
+        guard seasonsAvailable, look.seasonsEnabled, seasonKinds.contains(state.kind), !isExamSessionOrIntegrity(state) else { return .none }
         return LiveSeasonCalendar.current(now: now, windows: LiveSeasonWindows(), timeZone: timeZone)
     }
 }

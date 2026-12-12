@@ -258,7 +258,7 @@ struct MirasLiveLookToggles: View {
     @AppStorage("miras.liveLook.celebration") private var celebration = true
     @AppStorage("miras.liveLook.seasons") private var seasons = true
     var body: some View {
-        Toggle("لمسة احتفال عند تسليم الواجب", isOn: Binding(get: { celebration }, set: { celebration = $0; MirasCompanion.shared.setLiveLook(celebration: $0) }))
+        Toggle("لمسة احتفال عند التسليم", isOn: Binding(get: { celebration }, set: { celebration = $0; MirasCompanion.shared.setLiveLook(celebration: $0) }))
         Toggle("لمسة لونية في المواسم", isOn: Binding(get: { seasons }, set: { seasons = $0; MirasCompanion.shared.setLiveLook(seasons: $0) }))
     }
 }
