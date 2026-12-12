@@ -91,8 +91,8 @@ final class MirasLiveNotifier {
                 .setPublicVersion(publicVersion)
                 .setContentIntent(tap)
                 .setShowWhen(true).setWhen(target).setUsesChronometer(true).setChronometerCountDown(true)
-                // It goes at the end; while waiting it is replaced by the page's next sync when the exam opens.
-                .setTimeoutAfter(Math.max(1000, item.endMs - nowMs))
+                // A waiting card expires at opening if the page cannot replace it while closed.
+                .setTimeoutAfter(MirasLiveLogic.timeoutMs(item, nowMs))
                 .addAction(0, arabic ? "إخفاء" : "Hide", hide);
         if (Build.VERSION.SDK_INT >= 33
                 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
