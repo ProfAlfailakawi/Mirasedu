@@ -66,6 +66,7 @@ import {
 import { createLiveSender } from "./src/server/live/live-apns";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
+import { withCourse } from "./src/server/live/miras-live";
 import { registerMirasLiveRoutes } from "./src/server/live/miras-live-routes";
 import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
 import {
@@ -9695,8 +9696,9 @@ function mirasLivePerson(user: string): LivePerson {
   if (user.startsWith("teacher:")) {
     const email = user.slice("teacher:".length).toLowerCase();
     if (!email || isAdminEmail(email)) return null;
-    const exams = teacherExamsData(email);
-    const projects = teacherProjectsData(email);
+    // Only records that belong to a course: one without a course code is nobody's, so it never reaches a teacher's lock screen.
+    const exams = withCourse(teacherExamsData(email));
+    const projects = withCourse(teacherProjectsData(email));
     // Counts only: how many sit, hand in or wait. The rows are the teacher's own exams' and projects' (matched by activity id)
     // and are read in memory; nothing here is written, and no name or id of a student reaches a card.
     const ownIds = new Set([...exams, ...projects].map((item: any) => String(item.id ?? "")));

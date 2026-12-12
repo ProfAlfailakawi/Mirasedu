@@ -267,6 +267,39 @@ final class MirasLiveBuildTests: XCTestCase {
         XCTAssertEqual(state.decide(worthyEvent: true, status: .notDetermined), .skip(.alreadyAsked))
     }
 
+    func testAnExistingPhoneKeepsItsCardsAndAFreshInstallIsAsked() {
+        // An update never takes the card away from a phone that already ran the first release.
+        XCTAssertEqual(MirasLiveCalm.permissionStatus(answeredYes: nil, switchValue: nil, hadFirstRelease: true), .allowed)
+        XCTAssertEqual(MirasLiveCalm.permissionStatus(answeredYes: nil, switchValue: true, hadFirstRelease: false), .allowed)
+        // Only a fresh install is undetermined, and it is then asked at the first worthy event.
+        let fresh = MirasLiveCalm.permissionStatus(answeredYes: nil, switchValue: nil, hadFirstRelease: false)
+        XCTAssertEqual(fresh, .notDetermined)
+        XCTAssertEqual(LivePermissionState().decide(worthyEvent: true, status: fresh), .ask)
+        // The person's own answer and switch always win over the footprint.
+        XCTAssertEqual(MirasLiveCalm.permissionStatus(answeredYes: false, switchValue: nil, hadFirstRelease: true), .denied)
+        XCTAssertEqual(MirasLiveCalm.permissionStatus(answeredYes: nil, switchValue: false, hadFirstRelease: true), .denied)
+    }
+
+    func testTheQuestionIsNotBurnedWhenNothingCouldShowIt() {
+        let state = LivePermissionState()
+        let missed = MirasLiveCalm.recordingAsked(state, shown: false, now: now)
+        XCTAssertNil(missed.askedAt)
+        XCTAssertEqual(missed.decide(worthyEvent: true, status: .notDetermined), .ask)
+        let shown = MirasLiveCalm.recordingAsked(state, shown: true, now: now)
+        XCTAssertEqual(shown.askedAt, now)
+        XCTAssertEqual(shown.decide(worthyEvent: true, status: .notDetermined), .skip(.alreadyAsked))
+    }
+
+    func testArabicCountedNounsAgree() {
+        XCTAssertEqual(MirasLiveFace.Words.flagged(1, arabic: true), "مخالفة واحدة")
+        XCTAssertEqual(MirasLiveFace.Words.flagged(2, arabic: true), "مخالفتان")
+        XCTAssertEqual(MirasLiveFace.Words.flagged(7, arabic: true), "7 مخالفات")
+        XCTAssertEqual(MirasLiveFace.Words.flagged(12, arabic: true), "12 مخالفة")
+        XCTAssertEqual(MirasLiveFace.Words.late(2, arabic: true), "متأخران")
+        XCTAssertEqual(MirasLiveFace.Words.late(4, arabic: true), "4 متأخرين")
+        XCTAssertEqual(MirasLiveFace.Words.late(11, arabic: true), "11 متأخرًا")
+    }
+
     func testCountersKnowOnlyTheKindsOfThisApp() {
         var m = LiveMetrics()
         for k in MirasLiveRules.kinds { XCTAssertTrue(m.record(.shown, kind: MirasLiveCalm.metricKind(k), allowed: MirasLiveCalm.metricKinds), k) }
@@ -316,8 +349,8 @@ final class MirasLiveBuildTests: XCTestCase {
 
     func testTeacherFacesSayNumbersOnly() {
         let sit = face(state("exam", end: 3600, opens: -600, n: 22, m: 2))
-        XCTAssertEqual(sit.hero, .number("22")); XCTAssertEqual(sit.flag, "2 مخالفة"); XCTAssertEqual(sit.foot?.countdownTo, now.addingTimeInterval(3600))
-        XCTAssertEqual(face(state("grading", end: 86_400, n: 12, m: 3)).flag, "3 متأخر")
+        XCTAssertEqual(sit.hero, .number("22")); XCTAssertEqual(sit.flag, "مخالفتان"); XCTAssertEqual(sit.foot?.countdownTo, now.addingTimeInterval(3600))
+        XCTAssertEqual(face(state("grading", end: 86_400, n: 12, m: 3)).flag, "3 متأخرين")
         XCTAssertEqual(face(state("grades", end: 86_400, n: 40, arabic: false)).title, "Grades not released")
         XCTAssertFalse(face(state("grading", end: 86_400, n: 12)).showHide == false)
         XCTAssertFalse(face(state("exam", end: 3600, opens: -60, done: true)).showHide, "«handed in» has nothing to hide")

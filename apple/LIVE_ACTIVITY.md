@@ -141,3 +141,12 @@ or a registration.
 * A widget only learns `isStale`, not the stale date, so a count is drawn «old» when the system says stale and is not hidden later.
 * The control centre (`LiveKitControlCenter`) is not mounted: where the Duo rail owns the controls, a second place for them was not added.
 * Extensions made to a project by editing outside this server wait for the 30-minute check.
+
+## Review round (PR 416)
+
+- A phone that already ran the first release (device id or key, or the switch value) keeps its cards; only a fresh install is asked, once, at the first decisive event. «Asked» is recorded only after the question was really shown.
+- Counts: heartbeat 10 to 20 minutes for a count card, refresh after 9 minutes, stale at 35; count-only pushes wait 3 minutes after the last push (the end, alert and phase changes never wait).
+- A recycled card ends with a 30 second dismissal delay, so the phone sees «ended» before «dismissed» and never counts a hide. Each recycle marks its ledger generation; the next one starts fresh.
+- Records without a course code never reach a teacher's card (`withCourse`).
+- Gallery: `apple/MirasLiveGallery` (`LIVE_GALLERY_DIR=<dir> heavy.sh swift test`), 24 states of the Mirasedu faces; it skips without the variable.
+- Born date: a card started by the server is dated when the app first sees it; the server recycles from its own registration time, 45 minutes inside the 8 hour limit, so a late client date cannot make the recycle late.

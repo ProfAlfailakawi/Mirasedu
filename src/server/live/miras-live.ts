@@ -23,6 +23,8 @@ export const PROJECT_WINDOW_S = 24 * 3600;
  * ended on purpose (dismissed at once) and the next one is started by the push-to-start token. The heartbeat is every
  * 30 minutes, so the recycle lands between this age and this age plus 30 minutes, still under eight hours.
  */
+/** A recycled card stays this long after its end push: the phone then sees `.ended` before `.dismissed`, which the kit never takes for a swipe. */
+export const RECYCLE_DISMISS_DELAY_S = 30;
 export const CARD_LIFE_S = 7 * 3600 + 15 * 60;
 /** A teacher's «waiting for marking» card follows a project for this long after its deadline, and ends sooner when nothing waits. */
 export const GRADING_DAYS = 7;
@@ -348,7 +350,7 @@ export function planLive(followed: string, moments: Moment[], arabic: boolean, r
     const phase = momentPhase(current, nowMs);
     // Eight hours is the system's limit: a card nearing it is ended now and the next is started by the push-to-start token.
     if (opts.cardAgeMs !== undefined && opts.cardAgeMs >= CARD_LIFE_S * 1000) {
-      return { event: "end", state, dismissAtS: nowS, follows: current.key, alert: false, recycle: true };
+      return { event: "end", state, dismissAtS: nowS + RECYCLE_DISMISS_DELAY_S, follows: current.key, alert: false, recycle: true };
     }
     return { event: "update", state, follows: current.key, alert: alertDue(current, role, nowMs), opened: current.kind === "exam" && phase === 1, phase, alertKind: current.kind };
   }
@@ -393,7 +395,7 @@ export const ALERT_TEXT = {
   en: { title: "Miras", body: "10 minutes left in the exam" },
 } as const;
 export const RETURNED_ALERT_TEXT = {
-  ar: { title: "مِراس", body: "أُرجع إليك تسليم لتعيده" },
+  ar: { title: "مِراس", body: "أُعيد إليك تسليمك لتعديله" },
   en: { title: "Miras", body: "A submission was returned to you" },
 } as const;
 
@@ -456,8 +458,10 @@ export function liveActivityAps(
 
 /** A count is only as fresh as the last push: it is drawn as old after this long without one (the heartbeat is 30 minutes). */
 export const COUNT_STALE_S = 35 * 60;
-/** The same count is told again after this long, so it is never drawn as old while the server is looking. */
-export const COUNT_REFRESH_S = 25 * 60;
+/** The same count is told again after this long (every heartbeat of a count card is later than this), so it is never drawn as old while the server is looking. */
+export const COUNT_REFRESH_S = 9 * 60;
+/** A count-only change is held back until this long after the last push (an exam in progress changes the count every few seconds). */
+export const COUNT_MIN_GAP_S = 3 * 60;
 export const COUNT_KINDS: readonly LiveKind[] = ["handins", "grading", "grades"];
 export const hasCounts = (state: LiveState) => state.n !== undefined;
 /** The stale date (seconds since 1970) to push with a state: the end, or sooner for a card that carries counts. */
@@ -474,6 +478,10 @@ export type Wake = { at: number; kind: "start" | "open" | "end" | "alert" | "che
 export const HEARTBEAT_SLOT_MS = 10 * 60 * 1000;
 /** While a card is up the server looks again about this often (an edit made elsewhere is caught here at the latest). */
 export const HEARTBEAT_EVERY_MS = 30 * 60 * 1000;
+/** A record with no course code is nobody's: it never reaches a teacher's lock screen. */
+export const withCourse = <T extends { courseCode?: unknown }>(rows: T[]): T[] => rows.filter((r) => String(r?.courseCode ?? "").trim() !== "");
+/** The heartbeat of a card that carries a count (see COUNT_STALE_S). */
+export const COUNT_HEARTBEAT_EVERY_MS = 10 * 60 * 1000;
 /** Cloud Tasks books at most 30 days ahead. */
 export const MAX_BOOK_AHEAD_MS = 29 * 24 * 3600 * 1000;
 
@@ -496,7 +504,10 @@ export function nextWakes(moments: Moment[], opts: { hasStartToken: boolean; has
       const alertAt = alertAtMs(target, opts.role);
       if (alertAt !== null) wakes.push({ at: alertAt + 2000, kind: "alert" });
     }
-    wakes.push({ at: (Math.floor((nowMs + HEARTBEAT_EVERY_MS) / HEARTBEAT_SLOT_MS) + 1) * HEARTBEAT_SLOT_MS, kind: "check" });
+    // A card that carries a count is stale after 35 minutes: its heartbeat is 10 to 20 minutes, never 30 to 40.
+    const counted = (currentMoment(moments, nowMs) ?? next)?.n != null;
+    const every = counted ? COUNT_HEARTBEAT_EVERY_MS : HEARTBEAT_EVERY_MS;
+    wakes.push({ at: (Math.floor((nowMs + every) / HEARTBEAT_SLOT_MS) + 1) * HEARTBEAT_SLOT_MS, kind: "check" });
   }
   return wakes
     .filter((w) => w.at > nowMs && w.at - nowMs <= MAX_BOOK_AHEAD_MS)

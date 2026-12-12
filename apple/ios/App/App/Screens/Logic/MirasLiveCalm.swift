@@ -59,4 +59,20 @@ enum MirasLiveCalm {
         settings.fallback.delivery(cardVisible: cardVisible, alreadyNotified: alreadyNotified,
                                    verdict: verdict(kind: kind, settings: settings, now: now, calendar: calendar))
     }
+
+    /// The state of the question. An answer wins; then the switch's own value; then a phone that already ran the first
+    /// release (device id or key) counts as allowed, so an update never takes its card away. Only a fresh install is asked.
+    static func permissionStatus(answeredYes: Bool?, switchValue: Bool?, hadFirstRelease: Bool) -> LivePermissionStatus {
+        if let yes = answeredYes { return yes ? .allowed : .denied }
+        if let on = switchValue { return on ? .allowed : .denied }
+        return hadFirstRelease ? .allowed : .notDetermined
+    }
+
+    /// «Asked» is written only when the question really reached the screen; otherwise the same state comes back and the
+    /// question is still waiting for the next worthy look.
+    static func recordingAsked(_ state: LivePermissionState, shown: Bool, now: Date) -> LivePermissionState {
+        var next = state
+        if shown { next.recordAsked(now: now) }
+        return next
+    }
 }

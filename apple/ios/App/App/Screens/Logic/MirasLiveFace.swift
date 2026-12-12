@@ -31,7 +31,7 @@ struct MirasLiveFace: Equatable {
     var caption: String?
     var hero: Hero
     var foot: Foot?
-    /// One more small badge («2 مخالفة»).
+    /// One more small badge («مخالفتان»).
     var flag: String?
     var tone: Tone
     var symbol: String
@@ -73,6 +73,23 @@ struct MirasLiveFace: Equatable {
             case "handins": return pick(arabic, "تسليمات المشروع", "Project hand-ins")
             case "grading": return pick(arabic, "بانتظار التقدير", "Waiting for marking")
             default: return pick(arabic, "الدرجات غير منشورة", "Grades not released")
+            }
+        }
+        /// Arabic counted nouns: 1 and 2 are the dual forms, 3 to 10 the plural, 11 and more the singular after the number.
+        static func flagged(_ n: Int, arabic: Bool) -> String {
+            switch n {
+            case 1: return "مخالفة واحدة"
+            case 2: return "مخالفتان"
+            case 3...10: return "\(n) مخالفات"
+            default: return "\(n) مخالفة"
+            }
+        }
+        static func late(_ n: Int, arabic: Bool) -> String {
+            switch n {
+            case 1: return "متأخر واحد"
+            case 2: return "متأخران"
+            case 3...10: return "\(n) متأخرين"
+            default: return "\(n) متأخرًا"
             }
         }
         static func symbol(_ kind: String) -> String {
@@ -125,7 +142,7 @@ struct MirasLiveFace: Equatable {
             if let n = s.n, !over, s.opens.map({ $0 <= now }) ?? true {
                 // A teacher's exam that is being sat: how many sit it, how many are flagged, and the time left.
                 let shown = display(n, freshness)
-                let flagged = s.m.flatMap { $0 > 0 && freshness == .fresh ? w(ar, "\($0) مخالفة", "\($0) flagged") : nil }
+                let flagged = s.m.flatMap { $0 > 0 && freshness == .fresh ? w(ar, Words.flagged($0, arabic: true), "\($0) flagged") : nil }
                 return face(caption: w(ar, "يختبرون الآن", "Sitting now"), hero: .number(shown), foot: .init(label: w(ar, "ينتهي بعد", "Ends in"), countdownTo: s.end),
                             flag: flagged, tone: s.m.map { $0 > 0 } == true ? .attention : .calm, progress: nil, compact: .text(shown))
             }
@@ -168,12 +185,12 @@ struct MirasLiveFace: Equatable {
                         progress: fraction.map { .count($0) }, compact: .text(display(n, freshness)))
         case "grading":
             let n = s.n ?? 0
-            let late = s.m.flatMap { $0 > 0 && freshness == .fresh ? w(ar, "\($0) متأخر", "\($0) late") : nil }
+            let late = s.m.flatMap { $0 > 0 && freshness == .fresh ? w(ar, Words.late($0, arabic: true), "\($0) late") : nil }
             return face(caption: w(ar, "تسليم ينتظر", "Awaiting you"), hero: .number(display(n, freshness)), flag: late,
                         tone: late == nil ? .calm : .attention, progress: nil, compact: .text(display(n, freshness)))
         default:
             let n = s.n ?? 0
-            return face(caption: w(ar, "تسليم مسلَّم", "Handed in"), hero: .number(display(n, freshness)), tone: .calm, progress: nil, compact: .text(display(n, freshness)))
+            return face(caption: w(ar, "تسليمات بانتظار النشر", "Awaiting release"), hero: .number(display(n, freshness)), tone: .calm, progress: nil, compact: .text(display(n, freshness)))
         }
     }
 
@@ -202,7 +219,7 @@ struct MirasLiveFace: Equatable {
             s("project", end: end), s("project", end: end, due: now.addingTimeInterval(1800)), s("project", end: end, due: past), s("project", end: past), s("project", end: end, done: true),
             s("returned", end: end), s("extension", end: end),
             s("handins", end: end, n: 18, of: 30), s("handins", end: end, n: 18), s("grading", end: end, n: 12, m: 3), s("grades", end: end, n: 40),
-        ]
+        ] + [1, 2, 5, 11].flatMap { m in [s("exam", opens: past, end: end, n: 22, m: m), s("grading", end: end, n: 20, m: m)] }
         var out: [String] = [Words.open(arabic), Words.hide(arabic)]
         for state in states {
             for staleDate in [nil, now.addingTimeInterval(-60), now.addingTimeInterval(-3 * 3600)] {

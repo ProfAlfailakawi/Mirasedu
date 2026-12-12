@@ -7,7 +7,7 @@ import http from "node:http";
 import path from "node:path";
 import express from "express";
 import {
-  ALERT_TEXT, APPLE_EPOCH_S, CARD_LIFE_S, DEVICE_KEY_TTL_MS, LINGER_S, RETURNED_ALERT_TEXT, WINDOW_MAX_S, alertAtMs, alertDue, alertVerdict, cleanAlertSettings, currentMoment, decideLive,
+  ALERT_TEXT, APPLE_EPOCH_S, CARD_LIFE_S, COUNT_MIN_GAP_S, COUNT_REFRESH_S, COUNT_STALE_S, RECYCLE_DISMISS_DELAY_S, withCourse, DEVICE_KEY_TTL_MS, LINGER_S, RETURNED_ALERT_TEXT, WINDOW_MAX_S, alertAtMs, alertDue, alertVerdict, cleanAlertSettings, currentMoment, decideLive,
   isQuietAt, liveActivityAps, liveMoments, liveState, momentPhase, nextWakes, pickMoments, planLive, staleAtSeconds, wakeTaskName, type LiveSources, type Moment,
 } from "../src/server/live/miras-live";
 import { liveClientKey, liveTriggerAuth, startOncePerDevice, triggerClaimsAllowed, wakeQueue, WindowBudget } from "../src/server/live/live-trigger";
@@ -607,7 +607,7 @@ test("scenario: offline — a count that is not refreshed is drawn old by the sy
   await h.live.reconcileUser("teacher:t@x.com");
   const first = h.pushes.at(-1)!;
   assert.equal(first.aps["stale-date"], Math.floor(NOW / 1000) + 35 * 60, "stale in 35 minutes: a phone that stays offline shows the count as old, never as current");
-  clock = NOW + 26 * 60_000;                                                         // nothing changed, but the stale date is near
+  clock = NOW + 10 * 60_000;                                                         // nothing changed, but a count is told again well before it is old
   await h.live.reconcileUser("teacher:t@x.com");
   assert.equal(h.pushes.length, 2, "the same count is told again before it goes old");
   assert.deepEqual([h.pushes[1].priority, h.pushes[1].aps.alert], [5, undefined], "silently");
@@ -863,7 +863,7 @@ test("life: a card nearing eight hours is ended on purpose and the next one is s
   await h.live.reconcileUser(STUDENT);
   const ended = h.pushes.find((p) => p.aps.event === "end")!;
   assert.ok(ended, "the old card is ended");
-  assert.equal(ended.aps["dismissal-date"], Math.floor(clock / 1000), "and gone from the Lock Screen at once, not left for the system's four hours");
+  assert.equal(ended.aps["dismissal-date"], Math.floor(clock / 1000) + RECYCLE_DISMISS_DELAY_S, "and gone from the Lock Screen within seconds, not left for the system's four hours; the phone sees «ended» first, so it is never taken for a swipe");
   const started = h.pushes.filter((p) => p.aps.event === "start");
   assert.equal(started.length, 1, "the next generation is started in the same look");
   assert.equal(started[0].aps.alert, undefined, "silently");
@@ -953,4 +953,88 @@ test("calm contract: the pick and the sound the server computes are the ones the
   const wanted = JSON.stringify({ picks: pickCases, verdicts: verdictCases }, null, 2) + "\n";
   if (process.env.UPDATE_LIVE_CONTRACT === "1") writeFileSync(file, wanted);
   assert.equal(readFileSync(file, "utf8"), wanted, "miras-live-calm-contract.json differs from the server's pick and verdicts");
+});
+
+// MARK: - Review round: counts, rate, recycle, ownership
+
+test("counts: every heartbeat of a count card comes before it is drawn old, and the refresh comes before the heartbeat", () => {
+  assert.ok(COUNT_REFRESH_S < 10 * 60, "a heartbeat is at least ten minutes away: the refresh is due by then");
+  const m = moment({ kind: "grading", n: 5, startMs: null, endMs: NOW + 6 * H, showFromMs: NOW - H });
+  for (let minute = 0; minute < 60; minute += 7) {
+    const at = NOW + minute * 60_000;
+    const beat = nextWakes([m], { hasStartToken: false, hasActivity: true, role: "teacher" }, at).find((w) => w.kind === "check")!;
+    assert.ok(beat.at - at <= 20 * 60_000, `heartbeat within 20 minutes (minute ${minute})`);
+    assert.ok(beat.at - at <= COUNT_STALE_S * 1000 - 15 * 60_000);
+  }
+});
+
+test("counts: a static teacher count is never drawn old while the server keeps looking at the booked heartbeats", async () => {
+  let clock = NOW;
+  const proj = project({ id: "p1", dueDate: "2026-12-11T14:00:00.000Z", courseCode: "C1" });
+  const h = harness({ sources: sources({ projects: [proj], submissions: [subRow("p1", "1")], enrolled: { C1: 30 } }), now: () => clock });
+  await h.live.registerActivity({ user: "teacher:t@x.com" }, reg({ follows: "handins:p1" }));
+  await h.live.reconcileUser("teacher:t@x.com");
+  let lastTold = clock;
+  for (let i = 0; i < 12; i++) {
+    const beat = nextWakes(liveMoments(h.state.sources, "teacher", clock), { hasStartToken: false, hasActivity: true, role: "teacher" }, clock).find((w) => w.kind === "check")!;
+    clock = beat.at;
+    const before = h.pushes.length;
+    await h.live.reconcileUser("teacher:t@x.com");
+    if (h.pushes.length > before) lastTold = clock;
+    assert.ok(clock - lastTold < COUNT_STALE_S * 1000, "the count is told again before it is stale");
+  }
+});
+
+test("rate: count-only changes during an exam wait a few minutes; the end does not", async () => {
+  let clock = NOW;
+  const live = (rows: any[]) => sources({ exams: [exam({ open: "2026-12-11T08:30:00.000Z", close: "2026-12-11T11:00:00.000Z" })], submissions: rows });
+  const h = harness({ sources: live([examRow("1")]), now: () => clock });
+  await h.live.registerActivity({ user: "teacher:t@x.com" }, reg({ follows: "exam:e1" }));
+  await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1);
+  h.state.sources = live([examRow("1"), examRow("2")]);
+  clock = NOW + 30_000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1, "a changed count 30 seconds later waits");
+  h.state.sources = live([examRow("1"), examRow("2"), examRow("3")]);
+  clock = NOW + 90_000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1, "and again");
+  assert.ok(h.booked.some((n) => n.includes("-check-")), "a look is booked for when the gap is over");
+  clock = NOW + COUNT_MIN_GAP_S * 1000 + 5000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 2, "one push carries the latest count");
+  assert.equal(h.pushes[1].priority, 5);
+  // An end is priority 10 and never waits for the gap, however fresh the last push was.
+  h.state.sources = sources();
+  clock += 10_000; await h.live.reconcileUser("teacher:t@x.com");
+  const last = h.pushes.at(-1)!;
+  assert.equal(h.pushes.length, 3);
+  assert.deepEqual([last.aps.event, last.priority], ["end", 10]);
+});
+
+test("recycle: the server's end of an old card is a delayed dismissal, so the phone sees «ended» and never counts a hide", () => {
+  const m = moment({ kind: "project", startMs: null, endMs: NOW + 20 * H, showFromMs: NOW - 8 * H });
+  const plan = planLive("project:" + m.key.split(":")[1], [m], true, "student", NOW, { cardAgeMs: CARD_LIFE_S * 1000 + 1000 });
+  assert.equal(plan?.recycle, true);
+  assert.equal(plan?.dismissAtS, Math.floor(NOW / 1000) + RECYCLE_DISMISS_DELAY_S);
+  assert.ok(RECYCLE_DISMISS_DELAY_S >= 10 && RECYCLE_DISMISS_DELAY_S <= 60);
+});
+
+test("recycle: three generations of one moment each start once, however long the moment runs", async () => {
+  const proj = project({ dueDate: "2026-12-12T09:00:00.000Z" });
+  let clock = NOW;
+  const h = harness({ sources: sources({ projects: [proj] }), now: () => clock });
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });
+  await h.live.registerActivity(U, reg({ follows: "project:p1", deviceId: "device-0002" }));
+  for (let g = 1; g <= 2; g++) {
+    clock += CARD_LIFE_S * 1000 + 60_000;
+    await h.live.reconcileUser(STUDENT);
+    assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, g, `generation ${g} started once`);
+    await h.live.registerActivity(U, reg({ follows: "project:p1", deviceId: "device-0002", activityId: "activity-000" + (g + 1) }));
+    await h.live.reconcileUser(STUDENT);
+    assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, g, "and not again in the same generation");
+  }
+});
+
+test("ownership: a record with no course belongs to nobody's lock screen", () => {
+  const rows = [{ id: "a", courseCode: "C1" }, { id: "b", courseCode: "" }, { id: "c" }, { id: "d", courseCode: "  " }, { id: "e", courseCode: "C2" }];
+  assert.deepEqual(withCourse(rows).map((r) => r.id), ["a", "e"]);
 });

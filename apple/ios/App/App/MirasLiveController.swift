@@ -57,11 +57,13 @@ enum MirasLive {
         set { defaults.set(newValue, forKey: "miras.liveActivity") }
     }
 
-    /// Where the question stands: answered by the switch (or by the question), or not asked yet.
+    /// Where the question stands: answered by the switch (or by the question), or not asked yet. A phone that already ran the
+    /// first release (it has a device id or key, or the switch's value) is a yes it gave by using the feature: it keeps its cards.
     static var permissionStatus: LivePermissionStatus {
-        if let yes = permission.answeredYes { return yes ? .allowed : .denied }
-        if defaults.object(forKey: "miras.liveActivity") != nil { return enabled ? .allowed : .denied }
-        return .notDetermined
+        MirasLiveCalm.permissionStatus(
+            answeredYes: permission.answeredYes,
+            switchValue: defaults.object(forKey: "miras.liveActivity") as? Bool,
+            hadFirstRelease: defaults.string(forKey: Key.device) != nil || defaults.string(forKey: Key.deviceKey) != nil)
     }
     /// Cards start only once the person said yes (or used the switch): never before the one question at the first worthy moment.
     static var mayStartCards: Bool { permissionStatus == .allowed }
@@ -155,9 +157,14 @@ enum MirasLive {
             if permissionStatus == .notDetermined {
                 let verdict = permission.decide(worthyEvent: MirasLiveCalm.worthyEvent(LivePick(primary: MirasLiveCalm.candidate(m), others: [])), status: .notDetermined)
                 if verdict == .ask { askPermission(role: role) }
+            }
+            guard mayStartCards else {
+                // Not asked, not answered yet: the card waits, but the app keeps looking and keeps its own bookkeeping.
+                born = born.filter { id, _ in live.contains { $0.id == id } }
+                saveBorn(born)
+                scheduleRefresh(now: now)
                 return
             }
-            guard mayStartCards else { return }
             let state = MirasLiveBuild.state(m, arabic: arabic, more: plan.others)
             let stale = staleDate(for: state, now: now)
             let content = ActivityContent(state: state, staleDate: stale, relevanceScore: m.kind == "exam" || m.kind == "returned" ? 90 : (m.kind == "project" || m.kind == "extension" ? 60 : 40))
@@ -230,29 +237,31 @@ enum MirasLive {
 
     // MARK: Questions (in the app, never on the Lock Screen)
 
-    private static func present(title: String, yes: String, no: String, onAnswer: @escaping (Bool) -> Void) {
+    /// True only when the alert was really put on screen (there is a foreground scene and a key window).
+    @discardableResult
+    private static func present(title: String, yes: String, no: String, onAnswer: @escaping (Bool) -> Void) -> Bool {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }),
-              var top = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return }
+              var top = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else { return false }
         while let next = top.presentedViewController { top = next }
         let alert = UIAlertController(title: title, message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: no, style: .cancel) { _ in onAnswer(false) })
         alert.addAction(UIAlertAction(title: yes, style: .default) { _ in onAnswer(true) })
         top.present(alert, animated: true)
+        return true
     }
 
     /// The one question (the kit's generic words): asked at the first moment that deserves it, once.
     private static func askPermission(role: String) {
-        var state = permission
-        guard state.askedAt == nil else { return }
-        state.recordAsked(now: Date())
-        permission = state
+        guard permission.askedAt == nil else { return }
         let q = LivePermissionCopy.question(english: english)
-        present(title: q.text, yes: q.yes, no: q.notNow) { yes in
+        // «Asked» is written only once the question is really on screen: with no foreground scene it is tried again at the next look.
+        let shown = present(title: q.text, yes: q.yes, no: q.notNow) { yes in
             var s = permission
             s.recordAnswer(yes: yes)
             permission = s
             if yes { enabled = true; sync(moments: lastMoments, role: role) }
         }
+        permission = MirasLiveCalm.recordingAsked(permission, shown: shown, now: Date())
     }
 
     /// The third time a kind is hidden, one question: stop this kind? Asked when the app is next in front.
@@ -304,7 +313,9 @@ enum MirasLive {
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
         host.kit.endAll()
-        host.kit.removeStartRegistration(extra: ["deviceId": deviceID])
+        // Only a phone that already has an id is known to the server; reading `deviceID` here would mint one and make a fresh
+        // install look like an old one.
+        if let id = defaults.string(forKey: Key.device) { host.kit.removeStartRegistration(extra: ["deviceId": id]) }
         #endif
         // What the person hid, asked and counted belongs to the person who made it.
         for key in [Key.hiddenKey, Key.lastKey, Key.deviceKey, Key.born, Key.pendingStop, Key.phase] { defaults.removeObject(forKey: key) }
