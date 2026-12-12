@@ -45,6 +45,18 @@ final class MirasLiveBuildTests: XCTestCase {
         XCTAssertEqual(ms.first?.end, ISO8601DateFormatter().date(from: "2026-12-11T12:00:00Z"))
     }
 
+    func testAReturnedProjectFollowsTheResubmissionWindowWhileItRuns() {
+        func returned(_ extra: String) -> MRow {
+            row(#"{"kind":"project","activityId":"p1","status":"معاد للطالب","updatedAt":"2026-12-11T08:00:00.000Z"\#(extra)}"#)
+        }
+        let closed = row(#"{"id":"p1","dueDate":"2026-12-11T06:00:00.000Z"}"#)
+        let running = MirasLiveBuild.moments(exams: [], projects: [closed], submissions: [returned(#","returnExceptionUntil":"2026-12-11T11:00:00.000Z""#)], student: true, now: now)
+        XCTAssertEqual(running.first?.end, ISO8601DateFormatter().date(from: "2026-12-11T11:00:00Z"))
+        XCTAssertNil(running.first?.doneAt, "a returned submission is not handed in")
+        XCTAssertTrue(MirasLiveBuild.moments(exams: [], projects: [closed], submissions: [returned(#","returnExceptionUntil":"2026-12-11T08:00:00.000Z""#)], student: true, now: now).isEmpty, "window over")
+        XCTAssertTrue(MirasLiveBuild.moments(exams: [], projects: [closed], submissions: [returned("")], student: true, now: now).isEmpty, "no window")
+    }
+
     func testWindows() {
         let e = MirasLiveBuild.moments(exams: [exam()], projects: [], submissions: [], student: true, now: now)[0]
         XCTAssertEqual(e.showFrom, e.start!.addingTimeInterval(-3600))

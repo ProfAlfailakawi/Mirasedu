@@ -45,7 +45,7 @@ export type LiveUser = string;
 
 export type LiveExam = { id?: unknown; open?: unknown; close?: unknown };
 export type LiveProject = { id?: unknown; dueDate?: unknown; closeDate?: unknown; myExtensionUntil?: unknown };
-export type LiveSubmissionRow = { kind?: unknown; activityId?: unknown; status?: unknown; returnedAt?: unknown; returnNote?: unknown; updatedAt?: unknown; submittedAt?: unknown };
+export type LiveSubmissionRow = { kind?: unknown; activityId?: unknown; status?: unknown; returnedAt?: unknown; returnNote?: unknown; updatedAt?: unknown; submittedAt?: unknown; returnExceptionUntil?: unknown };
 export type LiveSources = { exams: LiveExam[]; projects: LiveProject[]; submissions: LiveSubmissionRow[] };
 
 export type Moment = {
@@ -106,7 +106,12 @@ export function liveMoments(sources: LiveSources, role: LiveRole, nowMs: number)
       const close = liveEndMs((p as any)?.closeDate || (p as any)?.dueDate);
       const ext = parseLiveMs(p?.myExtensionUntil);
       let endMs = ext > close && ext > nowMs ? ext : close;
-      if (returned) endMs = liveEndMs((p as any)?.dueDate || (p as any)?.closeDate);
+      if (returned) {
+        endMs = liveEndMs((p as any)?.dueDate || (p as any)?.closeDate);
+        // The teacher's resubmission window after a return: the card follows it while it is still running.
+        const until = parseLiveMs(sub?.returnExceptionUntil);
+        if (until > nowMs && until > endMs) endMs = until;
+      }
       if (!endMs) continue;
       const done = handedIn ? doneAt(sub) : null;
       if (done !== null ? done + LINGER_S * 1000 <= nowMs : !keep(endMs)) continue;
@@ -139,7 +144,7 @@ export function liveState(moment: Moment, arabic: boolean, done = false): LiveSt
 
 // MARK: - What to do with one registered card
 
-export type LivePlan = { event: "update" | "end"; state: LiveState; dismissAtS?: number; follows: string; alert: boolean };
+export type LivePlan = { event: "update" | "end"; state: LiveState; dismissAtS?: number; follows: string; alert: boolean; opened?: boolean };
 
 /** How long an exam lasts for the alert's purpose (an exam with no opening time counts from the start of its window). */
 const examLengthMs = (m: Moment) => m.endMs - (m.startMs ?? m.endMs - WINDOW_MAX_S * 1000);
@@ -171,7 +176,12 @@ export function planLive(followed: string, moments: Moment[], arabic: boolean, r
     return { event: "end", state: liveState(mine, arabic, true), dismissAtS: Math.max(nowS, until), follows: followed, alert: false };
   }
   const current = currentMoment(moments, nowMs);
-  if (current) return { event: "update", state: liveState(current, arabic), follows: current.key, alert: alertDue(current, role, nowMs) };
+  if (current) {
+    const state = liveState(current, arabic);
+    // The exam has opened: the card's own words («starts in») were drawn before, so it needs one push to be drawn again.
+    const opened = state.opens !== null && (state.opens + APPLE_EPOCH_S) * 1000 <= nowMs;
+    return { event: "update", state, follows: current.key, alert: alertDue(current, role, nowMs), opened };
+  }
   if (!followed) return null;
   if (mine && mine.endMs <= nowMs) {
     // The time passed and nothing else replaced it: the card says so for a while, then goes.
@@ -182,22 +192,26 @@ export function planLive(followed: string, moments: Moment[], arabic: boolean, r
   return { event: "end", state: liveState(base, arabic), dismissAtS: nowS, follows: followed, alert: false };
 }
 
-export type PushRecord = { lastPushHash?: string | null; alertedKey?: string | null };
-export type PushDecision = { priority: 5 | 10; hash: string; alert: boolean };
+export type PushRecord = { lastPushHash?: string | null; alertedKey?: string | null; lastOpened?: boolean | null };
+export type PushDecision = { priority: 5 | 10; hash: string; alert: boolean; opened: boolean };
 
-export const stateHash = (event: string, state: LiveState, alert: boolean) => createHash("sha256").update(JSON.stringify({ event, state, alert })).digest("hex");
+/** `opened` joins the hash only when true, so a card that has not opened keeps the hash it always had. */
+export const stateHash = (event: string, state: LiveState, alert: boolean, opened = false) =>
+  createHash("sha256").update(JSON.stringify(opened ? { event, state, alert, opened } : { event, state, alert })).digest("hex");
 
 /**
  * Whether to send `plan` now. The card's own timer runs by itself and its stale date is the end, so an unchanged state is
- * never repeated. A changed time, a hand-in, an end and the ten-minute alert go at priority 10 (they matter now); nothing
+ * never repeated. A changed time, a hand-in, an end, the moment an exam opens and the ten-minute alert go at priority 10 (they matter now); nothing
  * else is ever pushed, so priority 5 only covers a changed language.
  */
 export function decideLive(record: PushRecord, plan: LivePlan, previousEnd: number | null): PushDecision | null {
   const alert = plan.alert && record.alertedKey !== plan.follows;
-  const hash = stateHash(plan.event, plan.state, alert);
+  const opened = plan.opened === true;
+  const hash = stateHash(plan.event, plan.state, alert, opened);
   if (record.lastPushHash === hash) return null;
-  const important = alert || plan.event === "end" || previousEnd === null || previousEnd !== plan.state.end || plan.state.done;
-  return { priority: important ? 10 : 5, hash, alert };
+  const justOpened = opened && !record.lastOpened;
+  const important = alert || justOpened || plan.event === "end" || previousEnd === null || previousEnd !== plan.state.end || plan.state.done;
+  return { priority: important ? 10 : 5, hash, alert, opened };
 }
 
 /** The words of the one alert: generic, no name, no title, no course. No sound is requested (nothing is spoken or played). */
@@ -233,7 +247,7 @@ export function liveActivityAps(
 
 // MARK: - Wake-ups
 
-export type Wake = { at: number; kind: "start" | "end" | "alert" | "check" };
+export type Wake = { at: number; kind: "start" | "open" | "end" | "alert" | "check" };
 
 /** The slot a heartbeat lands on: a wake booked twice in the same slot is one task. */
 export const HEARTBEAT_SLOT_MS = 10 * 60 * 1000;
@@ -253,6 +267,8 @@ export function nextWakes(moments: Moment[], opts: { hasStartToken: boolean; has
   if (opts.hasActivity) {
     const target = currentMoment(moments, nowMs) ?? next;
     if (target) {
+      // The card's «starts in» was drawn when it was pushed; one push when the exam opens makes it say «ends in».
+      if (target.startMs !== null && target.startMs > nowMs) wakes.push({ at: target.startMs + 2000, kind: "open" });
       wakes.push({ at: target.endMs + 2000, kind: "end" });
       const alertAt = alertAtMs(target, opts.role);
       if (alertAt !== null) wakes.push({ at: alertAt + 2000, kind: "alert" });

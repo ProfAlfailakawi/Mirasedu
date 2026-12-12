@@ -37,7 +37,12 @@ export function buildMirasLiveItems(state: any, nowMs: number): MirasLiveItem[] 
     const close = liveEndMs(p?.closeDate || p?.dueDate);
     const ext = parse(p?.myExtensionUntil);
     let endMs = ext > close && ext > nowMs ? ext : close;
-    if (returned) endMs = liveEndMs(p?.dueDate || p?.closeDate);
+    if (returned) {
+      endMs = liveEndMs(p?.dueDate || p?.closeDate);
+      // The teacher's resubmission window after a return: the card follows it while it is still running.
+      const until = parse((sub as any)?.returnExceptionUntil);
+      if (until > nowMs && until > endMs) endMs = until;
+    }
     if (!endMs || endMs <= nowMs) continue;
     out.push({ kind: "project", key: `project:${id}`, startsMs: null, endMs });
   }

@@ -68,6 +68,15 @@ test("projects: end is close (closeDate else dueDate), a later private extension
   ].map(([k, e, s]) => [k, e, s]) as any);
 });
 
+test("a returned project follows the teacher's resubmission window while it runs", () => {
+  const p = { id: "p1", dueDate: "2026-12-10T06:00:00Z", title: TITLE };
+  const back = (until?: string) => [{ kind: "project", activityId: "p1", status: "returned", updatedAt: "2026-12-10T08:00:00Z", ...(until ? { returnExceptionUntil: until } : {}) }];
+  const running = buildMirasLiveItems({ projects: [p], exams: [], submissions: back(new Date(NOW + 2 * H).toISOString()) }, NOW);
+  assert.deepEqual(running.map((i) => [i.key, i.endMs]), [["project:p1", NOW + 2 * H]]);
+  assert.equal(buildMirasLiveItems({ projects: [p], exams: [], submissions: back(new Date(NOW - H).toISOString()) }, NOW).length, 0, "window over");
+  assert.equal(buildMirasLiveItems({ projects: [p], exams: [], submissions: back() }, NOW).length, 0, "no window");
+});
+
 test("window math constants match the server and the phone", async () => {
   const m = await import("../src/native-live");
   assert.equal(m.EXAM_LEAD_MS, H);

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { generateKeyPairSync } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import express from "express";
@@ -60,6 +60,44 @@ test("moments: handed in says done for a while, returned does not count, project
   assert.equal(liveMoments(sources({ exams: [exam()], submissions: [sub()] }), "teacher", NOW)[0].doneAtMs, null);
 });
 
+test("moments: a returned project follows the teacher's resubmission window while it runs, and only then", () => {
+  const ret = (over: Record<string, unknown> = {}) => sub({ kind: "project", activityId: "p1", status: "معاد للطالب", ...over });
+  const closed = { dueDate: "2026-12-11T06:00:00.000Z" };
+  // Window still running: the card follows it (it was gone before: the project's own deadline had passed).
+  const until = "2026-12-11T11:00:00.000Z";
+  const [open] = liveMoments(sources({ projects: [project(closed)], submissions: [ret({ returnExceptionUntil: until })] }), "student", NOW);
+  assert.equal(open.endMs, Date.parse(until));
+  assert.equal(open.doneAtMs, null, "a returned submission is not handed in");
+  assert.equal(currentMoment([open], NOW)?.key, "project:p1");
+  // Window over, or never given: the project's own deadline, as before.
+  assert.equal(liveMoments(sources({ projects: [project(closed)], submissions: [ret({ returnExceptionUntil: "2026-12-11T08:00:00.000Z" })] }), "student", NOW).length, 0);
+  assert.equal(liveMoments(sources({ projects: [project(closed)], submissions: [ret()] }), "student", NOW).length, 0);
+  // A window that ends before the deadline never shortens it.
+  const [later] = liveMoments(sources({ projects: [project({ dueDate: "2026-12-11T13:00:00.000Z" })], submissions: [ret({ returnExceptionUntil: until })] }), "student", NOW);
+  assert.equal(later.endMs, Date.parse("2026-12-11T13:00:00.000Z"));
+});
+
+test("opening: an exam that opens gets its own wake and exactly one push, so the card stops saying «starts in»", () => {
+  const m = moment({ startMs: NOW + 30 * 60_000, endMs: NOW + 90 * 60_000, showFromMs: NOW - 30 * 60_000 });
+  const wakes = nextWakes([m], { hasStartToken: false, hasActivity: true, role: "student" }, NOW);
+  assert.ok(wakes.some((w) => w.kind === "open" && w.at === m.startMs! + 2000), "a wake at the opening time");
+  assert.equal(nextWakes([moment()], { hasStartToken: false, hasActivity: true, role: "student" }, NOW).some((w) => w.kind === "open"), false, "already open: no wake");
+  assert.equal(nextWakes([{ ...m, kind: "project", startMs: null }], { hasStartToken: false, hasActivity: true, role: "student" }, NOW).some((w) => w.kind === "open"), false, "a project has no opening");
+  assert.equal(nextWakes([m], { hasStartToken: false, hasActivity: false, role: "student" }, NOW).some((w) => w.kind === "open"), false, "nobody registered: nothing booked");
+  const before = planLive("exam:e1", [m], true, "student", NOW)!;
+  assert.equal(before.opened, false);
+  const first = decideLive({}, before, null)!;
+  const record = { lastPushHash: first.hash, lastOpened: first.opened };
+  assert.equal(decideLive(record, planLive("exam:e1", [m], true, "student", NOW + 10_000)!, before.state.end), null, "nothing changed: not repeated");
+  const after = planLive("exam:e1", [m], true, "student", m.startMs! + 2000)!;
+  assert.equal(after.opened, true);
+  const push = decideLive(record, after, before.state.end)!;
+  assert.ok(push, "the opening is pushed once although the state is the same");
+  assert.equal(push.priority, 10);
+  assert.deepEqual(after.state, before.state, "the card's fields do not change");
+  assert.equal(decideLive({ lastPushHash: push.hash, lastOpened: true }, planLive("exam:e1", [m], true, "student", m.startMs! + 600_000)!, after.state.end), null, "and not again");
+});
+
 test("moments: an exam appears an hour before it opens, a project six hours before its deadline, never over eight hours", () => {
   const [e] = liveMoments(sources({ exams: [exam()] }), "student", NOW);
   assert.equal(e.showFromMs, e.startMs! - H);
@@ -94,7 +132,7 @@ test("decide: the same state is never pushed twice; an end, a moved time and the
   const moved = planLive("exam:e1", [moment({ endMs: NOW + 70 * 60_000 })], true, "student", NOW)!;
   assert.equal(decideLive({ lastPushHash: first.hash }, moved, plan.state.end)!.priority, 10);
   const english = planLive("exam:e1", [moment()], false, "student", NOW)!;
-  assert.equal(decideLive({ lastPushHash: first.hash }, english, plan.state.end)!.priority, 5);
+  assert.equal(decideLive({ lastPushHash: first.hash, lastOpened: first.opened }, english, plan.state.end)!.priority, 5);
 });
 
 test("alert: once, ten minutes before an exam ends, student only, never for a short exam, never silent-breaking", () => {
@@ -269,6 +307,24 @@ test("register books its own wakes; an unchanged card is not pushed; a moved exa
   assert.equal(h.pushes[1].priority, 10);
   const text = JSON.stringify(h.pushes);
   for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME, "20250001"]) assert.equal(text.includes(secret), false, secret);
+});
+
+test("service: the opening is one priority-10 push, and a language change afterwards is priority 5", async () => {
+  const h = harness(); h.now = NOW + 20 * 60_000; // inside the window, 10 minutes before the exam opens at 09:30
+  await h.live.registerActivity(U, reg());
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 1, "the card is told once before it opens");
+  h.now = NOW + 31 * 60_000; // opened
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 2, "the opening is pushed although the state is the same");
+  assert.equal(h.pushes[1].priority, 10);
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 2, "and not again");
+  await h.live.registerActivity(U, reg({ arabic: false }));
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 3);
+  assert.equal(h.pushes[2].aps["content-state"].arabic, false);
+  assert.equal(h.pushes[2].priority, 5, "a language flip while open is not urgent");
 });
 
 test("an exam deleted ends the card at once; handing in says done; a dead token is dropped; a person gone ends everything", async () => {
@@ -524,7 +580,7 @@ test("routes: register and start-token need the page's session, never in the dem
 
 // MARK: - contract with the app
 
-test("contract: the states the server builds, written for the app's own decoder test", () => {
+test("contract: the states the server builds match the committed file the app's own decoder test reads", () => {
   const opens = Date.parse("2026-12-11T09:30:00Z"), ends = Date.parse("2026-12-11T10:30:00Z");
   const e = (over: Partial<Moment> = {}) => moment({ startMs: opens, endMs: ends, ...over });
   const cases = [
@@ -533,8 +589,11 @@ test("contract: the states the server builds, written for the app's own decoder 
     { name: "project-no-opening", state: liveState(e({ key: "project:p1", kind: "project", startMs: null }), true) },
     { name: "exam-done", state: liveState(e(), true, true) },
   ];
-  const dir = path.join(process.cwd(), "apple/NativeTests/Tests/NativeCoreTests");
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(path.join(dir, "miras-live-contract.json"), JSON.stringify(cases, null, 2) + "\n");
   assert.equal(cases.every((c) => Object.keys(c.state).length === 5), true);
+  const file = path.join(process.cwd(), "apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json");
+  const wanted = JSON.stringify(cases, null, 2) + "\n";
+  // Compared, never rewritten: a change to the server's states fails here until the file is changed on purpose, which then
+  // fails the app's decoder test too. `UPDATE_LIVE_CONTRACT=1` rewrites it for that deliberate change.
+  if (process.env.UPDATE_LIVE_CONTRACT === "1") writeFileSync(file, wanted);
+  assert.equal(readFileSync(file, "utf8"), wanted, "apple/NativeTests/.../miras-live-contract.json differs from the server's states");
 });

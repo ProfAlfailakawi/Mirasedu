@@ -23,11 +23,11 @@ never changes any academic record: exams, projects and submissions are only read
 | Android card | `google/android/.../MirasLive*.java`, page side `src/native-live.ts` |
 
 The state the card carries is five fields: `kind`, `opens`, `end`, `arabic`, `done`. Dates are seconds since 2001, the same
-bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json` is written by the server test
-(`tests/miras-live.test.ts`) from the server's own code and decoded by `MirasLiveBuildTests`.
+bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json` is compared by the server test
+(`tests/miras-live.test.ts`) with the server's own states (a difference fails it; `UPDATE_LIVE_CONTRACT=1` rewrites it on purpose) and decoded by `MirasLiveBuildTests`.
 
 ### What starts a card
-* The app open: the screens' own reading (student state or teacher workspace) hands `MirasLive.sync` the moments; it starts,
+* The app open: the screens' own reading (only one the network answered, never the offline copy) (student state or teacher workspace) hands `MirasLive.sync` the moments; it starts,
   updates and ends the card.
 * The app closed: the server starts it through the push-to-start token (iOS 17.2+) once per device and moment (a ledger
   document `mirasLiveStarts/<hash(device|moment)>`, written with a transaction that fails when it exists). Registering a card
@@ -37,6 +37,7 @@ bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-con
   (at most once a day) and it expires after 90 days of no use.
 
 ### What ends or changes a card
+* A project returned to the student follows the teacher's resubmission window (`returnExceptionUntil`) while it runs.
 * The person hands in: «تم التسليم» for 15 minutes, then it goes (server push and the phone's own sync). A returned submission
   does not count as handed in.
 * The time passes: «انتهى الوقت» for 15 minutes, then it goes.
@@ -52,7 +53,7 @@ bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-con
 Cloud Run gives CPU only while a request is open and the service scales to zero, so nothing polls and there is no Scheduler
 job or always-on CPU. The server books Cloud Tasks (the first million operations a month are free), each one name-deduped:
 a check when an exam, project or submission is saved (one task per ten-second slot, for the people it concerns who have a card
-or a start token), the moment a window opens, the alert, the end, and a check about every 30 minutes while a card is up.
+or a start token), the moment a window opens, the moment an exam opens (one push, so «starts in» becomes «ends in»), the alert, the end, and a check about every 30 minutes while a card is up.
 Registering a card books its end and heartbeat. Each task is signed with a Google OIDC token by one dedicated service account;
 the route accepts nothing else, checks the audience host and fails closed. A wake request returns 204 at once when a run is in
 progress (only one caller owns the run and waits for it, with a catch attached); runs are spaced 20 seconds per person and at
