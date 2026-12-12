@@ -266,7 +266,7 @@ export function createMirasLive(deps: LiveDeps) {
     if (now() - Number(record.updatedAt || 0) > REGISTRATION_TTL_MS) { await doc.ref.delete(); return false; }
     const plan = planLive(String(record.followed || ""), moments, record.arabic !== false, role, now());
     if (!plan) return true;
-    const decision = decideLive({ lastPushHash: record.lastPushHash, alertedKey: record.alertedKey }, plan, typeof record.lastEnd === "number" ? record.lastEnd : null);
+    const decision = decideLive({ lastPushHash: record.lastPushHash, alertedKey: record.alertedKey, lastOpened: record.lastOpened }, plan, typeof record.lastEnd === "number" ? record.lastEnd : null);
     // Already told the same thing; an end that was told is over for good.
     if (!decision) { if (plan.event === "end") { await doc.ref.delete(); return false; } return true; }
     if (!(await claim(doc.ref, decision.hash))) return true;

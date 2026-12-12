@@ -104,7 +104,9 @@ final class StudentData: ObservableObject {
         MirasCompanion.shared.update(MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread))
         // The card follows a reading the network just answered, never the offline copy: a copy can be older than what the server
         // already pushed to the card (handed in, moved, deleted).
+        #if os(iOS)
         if case .loaded(_, false, _) = state.state { MirasCompanion.shared.updateLive(MirasLiveBuild.studentMoments(state: stateRow, now: Date()), account: me.identity) }
+        #endif
     }
 
     // MARK: Seen
@@ -194,6 +196,8 @@ final class TeacherData: ObservableObject {
         let name = native.info?.email ?? ""
         MirasCompanion.shared.update(MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count))
         // Only a reading the network just answered: an offline copy can be older than what the server already pushed to the card.
+        #if os(iOS)
         if case .loaded(_, false, _) = workspace.state { MirasCompanion.shared.updateLive(MirasLiveBuild.teacherMoments(exams: ws.exams, now: Date()), account: me.identity) }
+        #endif
     }
 }

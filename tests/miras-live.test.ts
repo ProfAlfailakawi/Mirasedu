@@ -309,6 +309,24 @@ test("register books its own wakes; an unchanged card is not pushed; a moved exa
   for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME, "20250001"]) assert.equal(text.includes(secret), false, secret);
 });
 
+test("service: the opening is one priority-10 push, and a language change afterwards is priority 5", async () => {
+  const h = harness(); h.now = NOW + 20 * 60_000; // inside the window, 10 minutes before the exam opens at 09:30
+  await h.live.registerActivity(U, reg());
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 1, "the card is told once before it opens");
+  h.now = NOW + 31 * 60_000; // opened
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 2, "the opening is pushed although the state is the same");
+  assert.equal(h.pushes[1].priority, 10);
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 2, "and not again");
+  await h.live.registerActivity(U, reg({ arabic: false }));
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length, 3);
+  assert.equal(h.pushes[2].aps["content-state"].arabic, false);
+  assert.equal(h.pushes[2].priority, 5, "a language flip while open is not urgent");
+});
+
 test("an exam deleted ends the card at once; handing in says done; a dead token is dropped; a person gone ends everything", async () => {
   const a = harness(); a.now = NOW + 40 * 60_000;
   await a.live.registerActivity(U, reg());
