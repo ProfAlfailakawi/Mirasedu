@@ -64,6 +64,7 @@ import {
   type IdentityStore,
 } from "./src/server/identityLinks";
 import { createLiveSender } from "./src/server/live/live-apns";
+import { buildApnsPayload, buildOutgoingPush, stringifyFcmData } from "./src/server/push-privacy";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
 import { withCourse } from "./src/server/live/miras-live";
@@ -6448,19 +6449,6 @@ function absoluteHttpsPushLink(link?: string) {
   }
 }
 
-function stringifyFcmData(
-  data: Record<string, any>,
-  title: string,
-  body: string,
-) {
-  const out: Record<string, string> = {};
-  Object.entries({ ...data, title, body }).forEach(([key, value]) => {
-    if (value !== undefined && value !== null) out[key] = String(value);
-  });
-  if (!out.link) out.link = "/";
-  return out;
-}
-
 // تصنيف فشل FCM: التمييز حاسم — كان الكود يعدم التوكن على INVALID_ARGUMENT
 // أيضاً، وهو خطأ عابر شائع أثناء انتقال Service Worker على iOS PWA (كل نشر SW
 // جديد يبطل اشتراك الدفع لثوانٍ). فأعدم النشرُ المتكررُ (v58→v61) كل توكنات
@@ -6727,16 +6715,7 @@ async function sendApnsToToken(
     process.env.APNS_ENV === "sandbox"
       ? "https://api.sandbox.push.apple.com"
       : "https://api.push.apple.com";
-  const custom = stringifyFcmData(data, title, body);
-  const payload = JSON.stringify({
-    aps: {
-      alert: { title, body },
-      sound: "default",
-      category: "MIRAS_ALERT",
-      "thread-id": String(custom.courseCode || custom.type || "miras"),
-    },
-    ...custom,
-  });
+  const payload = buildApnsPayload(title, body, data);
   return new Promise((resolve) => {
     let settled = false;
     const finish = (r: { sent: boolean; reason?: string }) => {
@@ -7117,9 +7096,12 @@ function notifyUsers(
     }
     queueNotificationAudit(eventData.notificationId, {}, { queued: 1 });
     try {
+      // الدفع لا يحمل إلا نوع الحدث: الأسماء والعناوين والدرجات والأسباب تبقى في
+      // الصندوق الداخلي (خلف الدخول). notificationId أعلاه محسوب من النص الأصلي.
+      const outgoing = buildOutgoingPush(eventData, target.role);
       (String((target as any).platform || "") === "ios"
-        ? sendApnsToToken(target.token, safeTitle, safeBody, eventData)
-        : sendFcmToToken(target.token, safeTitle, safeBody, eventData))
+        ? sendApnsToToken(target.token, outgoing.title, outgoing.body, outgoing.data)
+        : sendFcmToToken(target.token, outgoing.title, outgoing.body, outgoing.data))
       .then((result) => {
         if (result.sent) {
           completeNotificationDispatch(dispatchKey);

@@ -84,6 +84,24 @@ Status: **Working (يعمل)** = wired end to end and covered by code paths in p
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) ("PR Verification") runs on every pull request to `main`: `npm ci` → `npm run lint` → `npm run test:flows` → `npm run build`.
 - Open security items and their status: [SECURITY-TODO.md](SECURITY-TODO.md). Visual QA notes: [docs/QUALITY-SCORECARD.md](docs/QUALITY-SCORECARD.md), [docs/VISUAL-POLISH-AUDIT.md](docs/VISUAL-POLISH-AUDIT.md).
 
+## Notification privacy
+
+A push reaches a lock screen, so it says only what kind of event happened. Names, exam/project titles, grades, reasons, activation codes and teacher-typed text stay in the in-app inbox (behind login); the app fetches them after opening. One choke point: `notifyUsers` in `server.ts` calls `buildOutgoingPush` (`src/server/push-privacy.ts`) per target just before APNs/FCM. `notificationId`, dedupe keys, `thread-id`, routes and the inbox copy are still computed from the original text. Push data is a whitelist of opaque ids/routes plus `pushPrivacy: "1"` (the web app then shows the full inbox copy, not the push text). Tests: `tests/push-privacy.test.ts`.
+
+| Event type (prefix) | Student sees | Teacher sees |
+|---|---|---|
+| `grade_*` | درجة جديدة / تتوفر درجة جديدة في أحد مقرراتك | تحديث الدرجات |
+| cheating, integrity, `exam_warning`, `exam_exited*`, `exam_withdrawn`, `seb_exit*`, `code_integrity` | تحديث على اختبارك | تنبيه نزاهة |
+| `exam_*` (available, reminder) | الاختبارات | الاختبارات |
+| `exercise_*` | التمارين | التمارين |
+| `project_*`, `deadline_*`, `submission_returned` | المشاريع والتسليمات | المشاريع والتسليمات |
+| `*password*` | تحديث الحساب | طلب جديد |
+| `login_blocked`, `access_*`, `course_student_*`, `course_activation_*`, `assigned_code_*`, device | تحديث الحساب | تنبيه حساب |
+| `course*`, `student_registered`, `code_used` | تحديث المقرر | تحديث المقرر |
+| anything else (incl. free course notices) | تنبيه جديد من مِراس | تنبيه جديد من مِراس |
+
+Every body ends with «افتح مِراس للاطلاع على التفاصيل» (wording varies). Mirasedu is Arabic-only, so there is no English variant.
+
 ## Deployment
 
 Both deploy workflows are **manual only** (`workflow_dispatch`); merging to `main` does not deploy anything. Run them from the GitHub Actions tab. Each one repeats the type check and flow tests before deploying.

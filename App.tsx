@@ -9150,6 +9150,8 @@ export default function App() {
         .filter((payload: any) =>
           fcmPayloadTargetsCurrentIdentity(payload, identity),
         )
+        // دفع عام النص (pushPrivacy): الجرس يأخذ نسخة الصندوق الكاملة من الخادم.
+        .filter((payload: any) => payload?.data?.pushPrivacy !== "1")
         .map((payload: any) =>
           normalizeLocalNotification({
             ...payload,
@@ -14849,12 +14851,15 @@ export default function App() {
           },
           createdAt: payload.data?.sentAt || new Date().toISOString(),
         };
-        mergeLocalNotifications(
-          [fcmNotification],
-          identity.role === "student"
-            ? notificationTargetsStudent
-            : notificationTargetsTeacher,
-        );
+        // الدفع العام لا يحمل التفاصيل (pushPrivacy): نترك الجرس لنسخة الصندوق
+        // الكاملة من الخادم بدل نسخة محلية بنص عام تحجبها.
+        if (payload.data?.pushPrivacy !== "1")
+          mergeLocalNotifications(
+            [fcmNotification],
+            identity.role === "student"
+              ? notificationTargetsStudent
+              : notificationTargetsTeacher,
+          );
         await fetchInAppNotifications();
         if (identity.role === "student") {
           announceStudentLiveSync("fcm-foreground");

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { transform } from 'esbuild';
 import { notificationRole, notificationSignature, notificationEventIdentity } from '../src/shared/notification-identity.ts';
+import { buildOutgoingPush } from '../src/server/push-privacy.ts';
 import { teacherOwnsNotification, currentPasswordResetNotification } from '../src/shared/teacher-notification-scope.ts';
 
 // Execute the actual delivery functions with an in-memory DB and fake FCM.
@@ -17,7 +18,7 @@ async function fixture(tokens=[]) {
   const sections=[{code:'111-owner@test.kw',ownerEmail:'owner@test.kw'},{code:'111-other@test.kw',ownerEmail:'other@test.kw'},{code:'222-admin@test.kw',ownerEmail:'admin@test.kw'}];
   const names=['dbInstance','crypto','sanitizePublicMessageText','normalizeStudentId','activeSections','extractEmailFromSectionCode','sectionDisplayCode','isAdminEmail','notificationRole','notificationSignature','notificationEventIdentity','shouldSuppressRoutineStudentNotification','sendFcmToToken','fcmFailureClass','setTimeout','clearTimeout'];
   const values=[db,crypto,value=>String(value||''),value=>String(value||''),()=>sections,value=>String(value||'').match(/[a-z0-9.]+@[a-z0-9.]+/i)?.[0]||'',value=>String(value||'').split('-')[0],email=>email==='admin@test.kw',notificationRole,notificationSignature,notificationEventIdentity,()=>false,async(token,title,body,data)=>{pushes.push({token,title,body,data});return {sent:true};},()=> 'transient',()=>1,()=>{}];
-  names.push('teacherOwnsNotification','currentPasswordResetNotification');values.push(teacherOwnsNotification,currentPasswordResetNotification);
+  names.push('teacherOwnsNotification','currentPasswordResetNotification','buildOutgoingPush');values.push(teacherOwnsNotification,currentPasswordResetNotification,buildOutgoingPush);
   const api=new Function(...names,code+'\nreturn {notifyTeachersForSection,rememberInAppNotification,teacherNotificationOwner};')(...values);
   return {...api,notes,pushes,requests};
 }
