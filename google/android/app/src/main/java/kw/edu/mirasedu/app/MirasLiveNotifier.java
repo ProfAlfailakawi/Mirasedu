@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.Notification;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -73,6 +74,11 @@ final class MirasLiveNotifier {
         PendingIntent tap = open == null ? null : PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         boolean waiting = MirasLiveLogic.waitingToOpen(item, nowMs);
         long target = waiting ? item.startMs : item.endMs;
+        Notification publicVersion = new NotificationCompat.Builder(c, CHANNEL)
+                .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+                .setContentTitle(arabic ? "مِراس" : "Miras")
+                .setContentText(arabic ? "لديك تحديث" : "You have an update")
+                .build();
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_menu_recent_history)
                 .setContentTitle(MirasLiveLogic.title(item, arabic))
@@ -81,7 +87,8 @@ final class MirasLiveNotifier {
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion)
                 .setContentIntent(tap)
                 .setShowWhen(true).setWhen(target).setUsesChronometer(true).setChronometerCountDown(true)
                 // It goes at the end; while waiting it is replaced by the page's next sync when the exam opens.
