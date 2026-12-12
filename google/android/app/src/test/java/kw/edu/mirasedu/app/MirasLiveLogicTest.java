@@ -54,4 +54,11 @@ public class MirasLiveLogicTest {
         assertEquals("اختبار", MirasLiveLogic.title(e, true));
         assertEquals("Project", MirasLiveLogic.title(project("project:x", NOW + H), false));
     }
+
+    @Test public void countdownExpiresAtRealBoundary() {
+        MirasLiveLogic.Item e = exam("exam:w", NOW + H / 2, NOW + 3 * H);
+        assertEquals(H / 2, MirasLiveLogic.timeoutMs(e, NOW));
+        assertEquals(2 * H, MirasLiveLogic.timeoutMs(e, NOW + H));
+        assertEquals(1L, MirasLiveLogic.timeoutMs(e, NOW + 3 * H));
+    }
 }

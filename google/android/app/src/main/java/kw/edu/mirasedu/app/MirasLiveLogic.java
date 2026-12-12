@@ -51,6 +51,12 @@ final class MirasLiveLogic {
         return "exam".equals(i.kind) && i.startMs > nowMs;
     }
 
+    /** Expire at the next true boundary, so a closed app never leaves a countdown at 0:00. */
+    static long timeoutMs(Item i, long nowMs) {
+        long boundary = waitingToOpen(i, nowMs) ? i.startMs : i.endMs;
+        return Math.max(1L, boundary - nowMs);
+    }
+
     static String title(Item i, boolean arabic) {
         if ("exam".equals(i.kind)) return arabic ? "اختبار" : "Exam";
         return arabic ? "مشروع" : "Project";
