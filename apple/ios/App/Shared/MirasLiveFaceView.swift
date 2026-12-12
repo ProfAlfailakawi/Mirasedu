@@ -22,6 +22,37 @@ enum MirasLiveTheme {
         case .muted: return theme.color(.muted)
         }
     }
+    /// The tone's colour in the way the system draws the card: itself in full colour, plain white when tinted or clear
+    /// (the kit's `LiveRenderStyle`), so nothing leans on a saturated fill. White, not the kit's `.primary`: this card's background is always dark.
+    static func color(_ tone: MirasLiveFace.Tone, _ style: LiveRenderStyle) -> Color { style.isFullColor ? color(tone) : .white }
+}
+
+/// The leading glyph of every face: the one element that celebrates. At rest it is the plain symbol; for the kit's one moment
+/// (`liveCelebrationPhase == .peak`, set only for a fresh hand-in that has not played, never under Reduce Motion) it bounces to 1.18
+/// with a soft halo, then rests. A season's small symbol sits on its corner, never beside the words.
+struct MirasLiveGlyph: View {
+    let symbol: String
+    let tint: Color
+    var font: Font = .title2
+    var season: LiveSeasonVisual? = nil
+    var reduced = false
+    @Environment(\.liveCelebrationPhase) private var phase
+    @Environment(\.liveRenderStyle) private var style
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let peak = phase == .peak
+        Image(systemName: symbol).font(font).foregroundStyle(tint)
+            .background(Circle().fill(tint.opacity(peak ? 0.30 : 0)).scaleEffect(peak ? 1.5 : 1))
+            .scaleEffect(peak ? 1.18 : 1)
+            .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.55), value: phase)
+            .overlay(alignment: .topTrailing) {
+                if let season, style.isFullColor {
+                    Image(systemName: season.symbol).font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(dim(season.dark.color, reduced)).offset(x: 7, y: -5).accessibilityHidden(true)
+                }
+            }
+    }
 }
 
 /// A countdown the system keeps ticking by itself. In the gallery (`now` given) it is a fixed text, so the picture is stable.
@@ -44,8 +75,9 @@ struct MirasLiveHero: View {
     let now: Date?
     var size: CGFloat = 30
     var reduced = false
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
-        let color = dim(MirasLiveTheme.color(face.tone), reduced)
+        let color = dim(MirasLiveTheme.color(face.tone, style), reduced)
         Group {
             switch face.hero {
             case let .countdown(to): MirasLiveClockText(to: to, now: now)
@@ -64,9 +96,10 @@ struct MirasLiveBar: View {
     let face: MirasLiveFace
     let now: Date?
     var reduced = false
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
         if let progress = face.progress {
-            let color = dim(MirasLiveTheme.color(face.tone), reduced)
+            let color = dim(MirasLiveTheme.color(face.tone, style), reduced)
             switch progress {
             case let .time(since, until, mark):
                 bar(color: color, mark: mark) {
@@ -130,7 +163,10 @@ struct MirasLiveFaceView<Accessory: View>: View {
     let face: MirasLiveFace
     let surface: LiveSurface
     var now: Date? = nil
+    /// A season's touch (the kit's `LiveSeasonVisual`), or nil. Chosen by `MirasLiveLookPolicy.season`; never on a running exam or an integrity card.
+    var season: LiveSeasonVisual? = nil
     @ViewBuilder var accessory: () -> Accessory
+    @Environment(\.liveRenderStyle) private var style
 
     var body: some View {
         let reduced = surface == .alwaysOn
@@ -149,10 +185,10 @@ struct MirasLiveFaceView<Accessory: View>: View {
     }
 
     private func full(_ reduced: Bool) -> some View {
-        let tint = dim(MirasLiveTheme.color(face.tone), reduced)
+        let tint = dim(MirasLiveTheme.color(face.tone, style), reduced)
         return VStack(spacing: 8) {
             HStack(spacing: 12) {
-                Image(systemName: face.symbol).font(.title2).foregroundStyle(tint)
+                MirasLiveGlyph(symbol: face.symbol, tint: tint, season: season, reduced: reduced)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: face.title).font(.headline).foregroundStyle(.white).lineLimit(1)
                     if let caption = face.caption { Text(verbatim: caption).font(.caption).foregroundStyle(.white.opacity(reduced ? 0.55 : 0.75)).lineLimit(1) }
@@ -184,9 +220,9 @@ struct MirasLiveFaceView<Accessory: View>: View {
     }
 
     private func small(_ reduced: Bool) -> some View {
-        let tint = dim(MirasLiveTheme.color(face.tone), reduced)
+        let tint = dim(MirasLiveTheme.color(face.tone, style), reduced)
         return HStack(spacing: 8) {
-            Image(systemName: face.symbol).foregroundStyle(tint)
+            MirasLiveGlyph(symbol: face.symbol, tint: tint, font: .body, season: season, reduced: reduced)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: face.title).font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
                 MirasLiveHero(face: face, now: now, size: 20, reduced: reduced)
@@ -199,7 +235,7 @@ struct MirasLiveFaceView<Accessory: View>: View {
     private var stand: some View {
         VStack(spacing: 14) {
             HStack(spacing: 14) {
-                Image(systemName: face.symbol).font(.system(size: 44)).foregroundStyle(MirasLiveTheme.color(face.tone))
+                MirasLiveGlyph(symbol: face.symbol, tint: MirasLiveTheme.color(face.tone, style), font: .system(size: 44), season: season)
                 Text(verbatim: face.title).font(.system(size: 40, weight: .semibold)).foregroundStyle(.white)
             }
             MirasLiveHero(face: face, now: now, size: 120)
@@ -213,15 +249,20 @@ struct MirasLiveFaceView<Accessory: View>: View {
 }
 
 extension MirasLiveFaceView where Accessory == EmptyView {
-    init(face: MirasLiveFace, surface: LiveSurface, now: Date? = nil) { self.init(face: face, surface: surface, now: now) { EmptyView() } }
+    init(face: MirasLiveFace, surface: LiveSurface, now: Date? = nil, season: LiveSeasonVisual? = nil) {
+        self.init(face: face, surface: surface, now: now, season: season) { EmptyView() }
+    }
 }
 
 // MARK: - The island's own regions (ActivityKit supplies them separately)
 
 struct MirasLiveCompactLeading: View {
     let face: MirasLiveFace
+    /// Only the expanded island's leading region passes a season; the compact island never carries one.
+    var season: LiveSeasonVisual? = nil
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
-        Image(systemName: face.symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(MirasLiveTheme.color(face.tone))
+        MirasLiveGlyph(symbol: face.symbol, tint: MirasLiveTheme.color(face.tone, style), font: .system(size: 15, weight: .semibold), season: season)
             .accessibilityHidden(true)
     }
 }
@@ -230,8 +271,9 @@ struct MirasLiveCompactLeading: View {
 struct MirasLiveCompactTrailing: View {
     let face: MirasLiveFace
     var now: Date? = nil
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
-        let color = MirasLiveTheme.color(face.tone)
+        let color = MirasLiveTheme.color(face.tone, style)
         Group {
             switch face.compact {
             case let .countdown(to): MirasLiveClockText(to: to, now: now)
@@ -247,8 +289,9 @@ struct MirasLiveCompactTrailing: View {
 
 struct MirasLiveMinimalView: View {
     let face: MirasLiveFace
+    @Environment(\.liveRenderStyle) private var style
     var body: some View {
-        Image(systemName: face.symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(MirasLiveTheme.color(face.tone))
+        Image(systemName: face.symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(MirasLiveTheme.color(face.tone, style))
             .accessibilityHidden(true)
     }
 }

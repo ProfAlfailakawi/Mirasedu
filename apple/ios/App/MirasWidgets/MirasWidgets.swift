@@ -200,40 +200,54 @@ struct MirasLiveActivity: Widget {
             let s = context.state
             let face = MirasLiveFace.make(state: s, now: Date(), stale: context.isStale)
             let home = MirasLink.url(context.attributes.role == "teacher" ? "home" : "quizzes")
+            // Phase 10: the hand-in moment and a season's touch, decided in MirasLiveLook.swift. The expanded island plays its own
+            // moment (slot "expanded"); the compact and minimal islands never celebrate and never carry a season.
+            let look = MirasShared.readLook()
+            let celebration = MirasLiveLookPolicy.celebration(state: s, look: look, slot: "expanded", stale: context.isStale)
+            let season = LiveSeasonVisual.of(MirasLiveLookPolicy.season(state: s, look: look, now: Date()))
             return DynamicIsland {
                 // Every region opens the role's screen.
                 DynamicIslandExpandedRegion(.leading) {
-                    Link(destination: home) { MirasLiveCompactLeading(face: face).font(.title3).liveDirection(english: !s.arabic) }
-                        .accessibilityLabel(face.title)
+                    LiveRenderStyleReader {
+                        Link(destination: home) { MirasLiveCompactLeading(face: face, season: season).font(.title3).liveDirection(english: !s.arabic) }
+                            .liveCelebration(celebration, store: MirasLiveLookPolicy.celebrationStore)
+                    }
+                    .accessibilityLabel(face.title)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Link(destination: home) {
-                        MirasLiveHero(face: face, now: nil, size: 22).liveNumeric().liveTypeCap().liveDirection(english: !s.arabic)
+                    LiveRenderStyleReader {
+                        Link(destination: home) {
+                            MirasLiveHero(face: face, now: nil, size: 22).liveNumeric().liveTypeCap().liveDirection(english: !s.arabic)
+                        }
                     }
                     .accessibilityLabel(face.spoken())
                 }
                 DynamicIslandExpandedRegion(.center) {
-                    Link(destination: home) {
-                        VStack(spacing: 2) {
-                            Text(face.title).font(.headline).lineLimit(1)
-                            if let chip = face.chip { MirasLiveChipView(text: chip, arabic: s.arabic) }
+                    LiveRenderStyleReader {
+                        Link(destination: home) {
+                            VStack(spacing: 2) {
+                                Text(face.title).font(.headline).lineLimit(1)
+                                if let chip = face.chip { MirasLiveChipView(text: chip, arabic: s.arabic) }
+                            }
+                            .liveTypeCap().liveDirection(english: !s.arabic)
+                        }
+                    }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    LiveRenderStyleReader {
+                        VStack(spacing: 6) {
+                            MirasLiveBar(face: face, now: nil)
+                            MirasLiveButtons(role: context.attributes.role, arabic: s.arabic, showHide: face.showHide)
                         }
                         .liveTypeCap().liveDirection(english: !s.arabic)
                     }
                 }
-                DynamicIslandExpandedRegion(.bottom) {
-                    VStack(spacing: 6) {
-                        MirasLiveBar(face: face, now: nil)
-                        MirasLiveButtons(role: context.attributes.role, arabic: s.arabic, showHide: face.showHide)
-                    }
-                    .liveTypeCap().liveDirection(english: !s.arabic)
-                }
             } compactLeading: {
-                MirasLiveCompactLeading(face: face)
+                LiveRenderStyleReader { MirasLiveCompactLeading(face: face) }
             } compactTrailing: {
-                MirasLiveCompactTrailing(face: face).liveNumeric()
+                LiveRenderStyleReader { MirasLiveCompactTrailing(face: face).liveNumeric() }
             } minimal: {
-                MirasLiveMinimalView(face: face)
+                LiveRenderStyleReader { MirasLiveMinimalView(face: face) }
             }
             .keylineTint(MirasPalette.violet)
             .widgetURL(home)
@@ -252,17 +266,25 @@ private struct MirasLiveBody: View {
 
     var body: some View {
         let face = MirasLiveFace.make(state: state, now: Date(), stale: stale)
-        LiveFamily(
-            small: { MirasLiveFaceView(face: face, surface: .small) },
-            full: {
-                MirasLiveFaceView(face: face, surface: reduced ? .alwaysOn : .lockScreen) {
-                    MirasLiveButtons(role: role, arabic: state.arabic, showHide: face.showHide)
-                }
-                .background(LiveDim.background(MirasPalette.deep, reduced))
-                .activityBackgroundTint(LiveDim.background(MirasPalette.deep, reduced))
-            })
-            .liveTypeCap()
-            .liveDirection(english: !state.arabic)
+        // Phase 10: the hand-in moment (Lock Screen slot) and a season's touch. Both are visual only and decided in MirasLiveLook.swift:
+        // never on a running exam, a count or an integrity card, never for old news, once per hand-in.
+        let look = MirasShared.readLook()
+        let celebration = MirasLiveLookPolicy.celebration(state: state, look: look, slot: "lock", stale: stale)
+        let season = LiveSeasonVisual.of(MirasLiveLookPolicy.season(state: state, look: look, now: Date()))
+        LiveRenderStyleReader {
+            LiveFamily(
+                small: { MirasLiveFaceView(face: face, surface: .small, season: season) },
+                full: {
+                    MirasLiveFaceView(face: face, surface: reduced ? .alwaysOn : .lockScreen, season: season) {
+                        MirasLiveButtons(role: role, arabic: state.arabic, showHide: face.showHide)
+                    }
+                    .background(LiveDim.background(MirasPalette.deep, reduced))
+                    .activityBackgroundTint(LiveDim.background(MirasPalette.deep, reduced))
+                    .liveCelebration(celebration, store: MirasLiveLookPolicy.celebrationStore)
+                })
+                .liveTypeCap()
+                .liveDirection(english: !state.arabic)
+        }
     }
 }
 

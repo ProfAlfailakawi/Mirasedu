@@ -40,6 +40,17 @@
     }
   },
   {
+    "name": "exam-done-at",
+    "state": {
+      "kind": "exam",
+      "opens": 818674200,
+      "end": 818677800,
+      "arabic": true,
+      "done": true,
+      "doneAt": 818676720
+    }
+  },
+  {
     "name": "project-with-grace",
     "state": {
       "kind": "project",

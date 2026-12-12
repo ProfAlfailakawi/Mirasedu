@@ -174,5 +174,8 @@ final class MirasCompanion {
 
     /// The person's switch (see MirasLiveToggle): off ends the Live Activity at once and keeps it off; on starts it again if one is due.
     func setLive(_ on: Bool) { MirasLive.setEnabled(on) }
+
+    /// The two look switches of the card (see MirasLiveLookToggles).
+    func setLiveLook(celebration: Bool? = nil, seasons: Bool? = nil) { MirasLive.setLook(celebration: celebration, seasons: seasons) }
 }
 

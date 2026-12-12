@@ -86,6 +86,8 @@ export type Moment = {
   showFromMs: number;
   /** The person handed it in (a returned submission does not count); when. */
   doneAtMs: number | null;
+  /** True when `doneAtMs` is a time the submission really carries (not the compute time): only then does the push state carry `doneAt`. */
+  doneReal?: boolean;
   /** A project's due date when it is earlier than its close (the «accepted lateness» zone runs from here to `endMs`). */
   dueMs?: number | null;
   /** Counts a teacher's card carries: how many sit the exam / handed in / wait for marking; of how many; and a second count (flagged, late). */
@@ -145,7 +147,8 @@ export function liveMoments(sources: LiveSources, role: LiveRole, nowMs: number)
   const subs = sources.submissions ?? [];
   const keep = (endMs: number) => endMs + LINGER_S * 1000 > nowMs;
   const out: Moment[] = [];
-  const doneAt = (sub: any): number => parseLiveMs(sub?.submittedAt) || parseLiveMs(sub?.updatedAt) || nowMs;
+  const realDoneAt = (sub: any): number => parseLiveMs(sub?.submittedAt) || parseLiveMs(sub?.updatedAt) || 0;
+  const doneAt = (sub: any): number => realDoneAt(sub) || nowMs;   // the fallback only keeps the card; it is never pushed as the hand-in time
   for (const e of (sources.exams ?? []).slice(0, 200)) {
     const id = String(e?.id ?? "");
     if (!SAFE_ID.test(id)) continue;
@@ -176,7 +179,7 @@ export function liveMoments(sources: LiveSources, role: LiveRole, nowMs: number)
     const handedIn = !!sub && !isReturnedSubmission(sub);
     const done = handedIn ? doneAt(sub) : null;
     if (done !== null ? done + LINGER_S * 1000 <= nowMs : !keep(endMs)) continue;
-    out.push({ key: momentKey("exam", id), kind: "exam", startMs, endMs, showFromMs: showFromMs("exam", startMs, endMs), doneAtMs: done });
+    out.push({ key: momentKey("exam", id), kind: "exam", startMs, endMs, showFromMs: showFromMs("exam", startMs, endMs), doneAtMs: done, ...(done !== null && realDoneAt(sub) ? { doneReal: true } : {}) });
   }
   if (role === "teacher") {
     for (const p of (sources.projects ?? []).slice(0, 200)) {
@@ -225,7 +228,7 @@ export function liveMoments(sources: LiveSources, role: LiveRole, nowMs: number)
     // Once the project has closed and the person has a private extension, the extension's card replaces «time is over».
     const alive = done !== null ? done + LINGER_S * 1000 > nowMs : keep(endMs);
     if (alive && !(extActive && done === null && nowMs >= endMs)) {
-      out.push({ key: momentKey("project", id), kind: "project", startMs: null, endMs, showFromMs: showFromMs("project", null, endMs), doneAtMs: done,
+      out.push({ key: momentKey("project", id), kind: "project", startMs: null, endMs, showFromMs: showFromMs("project", null, endMs), doneAtMs: done, ...(done !== null && realDoneAt(sub) ? { doneReal: true } : {}),
         dueMs: dueRaw > 0 && dueRaw < endMs ? dueRaw : null });
     }
     if (extActive && done === null) {
@@ -275,11 +278,13 @@ export function nextMoment(moments: Moment[], nowMs: number): Moment | null {
 
 /**
  * The card's content state. Dates are seconds since 2001 (Swift's default `Date` coding). `kind`, `opens`, `end`, `arabic`
- * and `done` are always present; `due`, `n`, `of`, `m` and `more` only when they have a value (an older build ignores them).
+ * and `done` are always present; `due`, `n`, `of`, `m`, `more` and `doneAt` only when they have a value (an older build ignores them).
  */
 export type LiveState = {
   kind: LiveKind; opens: number | null; end: number; arabic: boolean; done: boolean;
   due?: number; n?: number; of?: number; m?: number; more?: number;
+  /** When the person handed it in (seconds since 2001), on a «handed in» state only: the app's one celebration needs the real time. */
+  doneAt?: number;
 };
 
 export const appleSeconds = (ms: number) => ms / 1000 - APPLE_EPOCH_S;
@@ -288,6 +293,7 @@ const count = (v: number | null | undefined) => (typeof v === "number" && Number
 export function liveState(moment: Moment, arabic: boolean, done = false, more = 0): LiveState {
   const state: LiveState = { kind: moment.kind, opens: moment.startMs === null ? null : appleSeconds(moment.startMs), end: appleSeconds(moment.endMs), arabic, done };
   if (moment.dueMs) state.due = appleSeconds(moment.dueMs);
+  if (done && moment.doneReal && moment.doneAtMs) state.doneAt = appleSeconds(moment.doneAtMs);
   const n = count(moment.n), of = count(moment.of), m = count(moment.m), others = count(more);
   if (n !== undefined) state.n = n;
   if (of !== undefined) state.of = of;

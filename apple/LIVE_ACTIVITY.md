@@ -150,3 +150,12 @@ or a registration.
 - Records without a course code never reach a teacher's card (`withCourse`).
 - Gallery: `apple/MirasLiveGallery` (`LIVE_GALLERY_DIR=<dir> heavy.sh swift test`), 24 states of the Mirasedu faces; it skips without the variable.
 - Born date: a card started by the server is dated when the app first sees it; the server recycles from its own registration time, 45 minutes inside the 8 hour limit, so a late client date cannot make the recycle late.
+
+## Phase 10: the hand-in moment and the season's touch
+
+- **Celebration («تم التسليم»)**: only a student's own project or exam that reached its handed-in card (`done` with `doneAt`, the server's hand-in time), once per hand-in and per presentation (Lock Screen, expanded island), only within 90 seconds of the hand-in, never on stale data. Never on a running exam, a teacher's count, a flagged (integrity) card or any other kind. Visual only (one short check bounce, off under Reduce Motion and on the dimmed Always-On display); no sound, no speech, no score or grade on the card. Rules: `MirasLiveLook.swift` (`MirasLiveLookPolicy`), tested in `MirasLiveLookTests`.
+- **Seasons**: Ramadan only, computed on the device by the kit. No exam or competition windows are injected: the card carries only its own moment. No season on a running exam session or an integrity card.
+- **Switches**: «لمسة احتفال عند التسليم» and «لمسة لونية في المواسم», both on by default, next to the Live Activity switch (the `المزيد` list and the split-view sidebar). The app mirrors them into the shared keychain item the widget reads. Hard switches: `MirasLiveLookPolicy.celebrationAvailable` / `seasonsAvailable` (one-line revert).
+- **Server**: a handed-in state carries `doneAt` (seconds since 2001) when the hand-in time is known; older builds ignore it, and a push without it never celebrates. Deploy the server before the app build that reads it.
+- **Tinted / clear**: `LiveRenderStyleReader` wraps every region; in `accented` or `vibrant` the tone colours become white (the card's background is always dark). Best effort, unverified on a device.
+- The Mac app (MirasMac) does not reference the kit and is untouched.

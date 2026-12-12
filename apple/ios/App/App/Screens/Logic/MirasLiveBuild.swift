@@ -23,6 +23,7 @@ struct MirasLiveCardState: Codable, Hashable {
     var of: Int?              // the roster size, when known
     var m: Int?               // flagged (exam) or late attempts (grading)
     var more: Int?            // how many other moments wait behind this card: the chip «و2 غيرها»
+    var doneAt: Date? = nil   // when it was handed in (the server's time), on a «handed in» card only: the one moment may celebrate (MirasLiveLook.swift)
 }
 
 enum MirasLiveRules {
@@ -192,7 +193,8 @@ enum MirasLiveBuild {
     static func state(_ moment: MirasLiveMoment, arabic: Bool, done: Bool = false, more: Int = 0) -> MirasLiveCardState {
         MirasLiveCardState(kind: moment.kind, opens: moment.start, end: moment.end, arabic: arabic, done: done, due: moment.due,
                            n: moment.n.map { max(0, min($0, 99_999)) }, of: moment.of.map { max(0, min($0, 99_999)) },
-                           m: moment.m.map { max(0, min($0, 99_999)) }, more: more > 0 ? min(more, 99_999) : nil)
+                           m: moment.m.map { max(0, min($0, 99_999)) }, more: more > 0 ? min(more, 99_999) : nil,
+                           doneAt: done ? moment.doneAt : nil)
     }
 
     /// What the card shows when it is a state that has no moment behind it any more (the card lived on past a deleted exam).

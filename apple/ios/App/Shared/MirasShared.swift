@@ -55,7 +55,37 @@ enum MirasShared {
         }
     }
 
-    static func clear() { SecItemDelete(query() as CFDictionary) }
+    static func clear() { SecItemDelete(query() as CFDictionary) }   // the look switches are the person's own, not the account's: they stay
+
+    // MARK: The two look switches («الاحتفال» and «المواسم»)
+    // The app writes them, the Live Activity reads them (the extension cannot see the app's defaults). Absent means both on.
+
+    static let lookAccount = "live-look"
+    private static func lookQuery() -> [String: Any] {
+        var q = query()
+        q[kSecAttrAccount as String] = lookAccount
+        return q
+    }
+
+    static func readLook() -> MirasLiveLook {
+        var q = lookQuery()
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var out: AnyObject?
+        guard SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let data = out as? Data else { return MirasLiveLook() }
+        return (try? JSONDecoder().decode(MirasLiveLook.self, from: data)) ?? MirasLiveLook()
+    }
+
+    static func writeLook(_ look: MirasLiveLook) {
+        guard let data = try? JSONEncoder().encode(look) else { return }
+        let update: [String: Any] = [kSecValueData as String: data, kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        if SecItemUpdate(lookQuery() as CFDictionary, update as CFDictionary) == errSecItemNotFound {
+            var add = lookQuery()
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            SecItemAdd(add as CFDictionary, nil)
+        }
+    }
 }
 
 /// The web's own tokens (index.css `--miras-*`), not new ones.
