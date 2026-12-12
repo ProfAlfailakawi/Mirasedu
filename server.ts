@@ -66,6 +66,7 @@ import {
 import { createLiveSender } from "./src/server/live/live-apns";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
+import { withCourse } from "./src/server/live/miras-live";
 import { registerMirasLiveRoutes } from "./src/server/live/miras-live-routes";
 import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
 import {
@@ -9695,8 +9696,19 @@ function mirasLivePerson(user: string): LivePerson {
   if (user.startsWith("teacher:")) {
     const email = user.slice("teacher:".length).toLowerCase();
     if (!email || isAdminEmail(email)) return null;
-    const exams = teacherExamsData(email);
-    return { role: "teacher", sources: { exams, projects: [], submissions: [] }, courses: [...new Set(exams.map((e: any) => String(e.courseCode || "")).filter(Boolean))] };
+    // Only records that belong to a course: one without a course code is nobody's, so it never reaches a teacher's lock screen.
+    const exams = withCourse(teacherExamsData(email));
+    const projects = withCourse(teacherProjectsData(email));
+    // Counts only: how many sit, hand in or wait. The rows are the teacher's own exams' and projects' (matched by activity id)
+    // and are read in memory; nothing here is written, and no name or id of a student reaches a card.
+    const ownIds = new Set([...exams, ...projects].map((item: any) => String(item.id ?? "")));
+    const submissions = activeRuntimeTeacherSubmissions().filter((item: any) => ownIds.has(String(item.activityId ?? "")));
+    const enrolled: Record<string, number> = {};
+    for (const code of new Set(projects.map((p: any) => String(p.courseCode || "")).filter(Boolean))) {
+      enrolled[code] = dbInstance.getStudents().filter((student: any) => getStudentActiveCourseCodes(student).some((c) => sectionCodeEquivalent(c, code))).length;
+    }
+    const codes = [...exams, ...projects].map((e: any) => String(e.courseCode || "")).filter(Boolean);
+    return { role: "teacher", sources: { exams, projects, submissions, enrolled }, courses: [...new Set(codes)] };
   }
   return null;
 }
@@ -9745,6 +9757,10 @@ setMirasLiveChangeListener(({ kind, record }) => {
   if (kind === "submission") {
     const id = normalizeStudentId(record.studentId);
     if (id) users.push(`student:${id}`);
+    // The course's teacher's counts (how many sit, hand in, wait) move with it.
+    const code = String(record.courseCode || record.sectionCode || "");
+    const owner = String(code ? sectionOwnerEmail(code) : "").trim().toLowerCase();
+    if (owner && !isAdminEmail(owner)) users.push(`teacher:${owner}`);
   } else {
     if (record.courseCode) courseCodes.push(String(record.courseCode));
     const owner = String(record.createdBy || (record.courseCode ? sectionOwnerEmail(record.courseCode) : "") || "").trim().toLowerCase();

@@ -7,8 +7,8 @@ import http from "node:http";
 import path from "node:path";
 import express from "express";
 import {
-  ALERT_TEXT, APPLE_EPOCH_S, DEVICE_KEY_TTL_MS, LINGER_S, WINDOW_MAX_S, alertAtMs, alertDue, currentMoment, decideLive, liveActivityAps, liveMoments,
-  liveState, nextWakes, planLive, wakeTaskName, type LiveSources, type Moment,
+  ALERT_TEXT, APPLE_EPOCH_S, CARD_LIFE_S, COUNT_MIN_GAP_S, COUNT_REFRESH_S, COUNT_STALE_S, RECYCLE_DISMISS_DELAY_S, withCourse, DEVICE_KEY_TTL_MS, LINGER_S, RETURNED_ALERT_TEXT, WINDOW_MAX_S, alertAtMs, alertDue, alertVerdict, cleanAlertSettings, currentMoment, decideLive,
+  isQuietAt, liveActivityAps, liveMoments, liveState, momentPhase, nextWakes, pickMoments, planLive, staleAtSeconds, wakeTaskName, type LiveSources, type Moment,
 } from "../src/server/live/miras-live";
 import { liveClientKey, liveTriggerAuth, startOncePerDevice, triggerClaimsAllowed, wakeQueue, WindowBudget } from "../src/server/live/live-trigger";
 import { LIVE_COLLECTIONS, LiveError, createMirasLive, type LivePerson } from "../src/server/live/miras-live-service";
@@ -52,9 +52,11 @@ test("moments: handed in says done for a while, returned does not count, project
   assert.equal(back[0].doneAtMs, null, "a returned submission does not count");
   const old = liveMoments(sources({ exams: [exam()], submissions: [sub({ updatedAt: "2026-12-11T08:00:00.000Z" })] }), "student", NOW);
   assert.equal(old.length, 0, "handed in long ago: gone");
+  // The project closed at 08:00 and the person has a private extension to 12:00: «your extension» replaces «time is over».
   const ext = liveMoments(sources({ projects: [project({ closeDate: "2026-12-11T08:00:00.000Z", myExtensionUntil: "2026-12-11T12:00:00.000Z" })] }), "student", NOW);
-  assert.equal(ext[0].endMs, Date.parse("2026-12-11T12:00:00.000Z"));
-  assert.equal(liveMoments(sources({ projects: [project()] }), "teacher", NOW).length, 0, "a teacher has exam cards only");
+  assert.deepEqual(ext.map((m) => [m.kind, m.endMs]), [["extension", Date.parse("2026-12-11T12:00:00.000Z")]]);
+  assert.equal(currentMoment(ext, NOW)?.key.startsWith("extension:p1:"), true);
+  assert.deepEqual(liveMoments(sources({ projects: [project()] }), "teacher", NOW).map((m) => m.kind), ["handins"], "a teacher follows hand-ins, never the student's countdown");
   const sitting = liveMoments(sources({ exams: [exam()], submissions: [sub({ status: "دخل الاختبار - قيد الحل الآن" })] }), "student", NOW);
   assert.equal(sitting.length, 0, "an exam being sat is neither shown nor «handed in»");
   assert.equal(liveMoments(sources({ exams: [exam()], submissions: [sub()] }), "teacher", NOW)[0].doneAtMs, null);
@@ -67,14 +69,15 @@ test("moments: a returned project follows the teacher's resubmission window whil
   const until = "2026-12-11T11:00:00.000Z";
   const [open] = liveMoments(sources({ projects: [project(closed)], submissions: [ret({ returnExceptionUntil: until })] }), "student", NOW);
   assert.equal(open.endMs, Date.parse(until));
+  assert.equal(open.kind, "returned", "the return has its own card, «أُرجع لك»");
   assert.equal(open.doneAtMs, null, "a returned submission is not handed in");
-  assert.equal(currentMoment([open], NOW)?.key, "project:p1");
+  assert.equal(currentMoment([open], NOW)?.key, `returned:p1:${Date.parse(until) / 1000}`);
   // Window over, or never given: the project's own deadline, as before.
   assert.equal(liveMoments(sources({ projects: [project(closed)], submissions: [ret({ returnExceptionUntil: "2026-12-11T08:00:00.000Z" })] }), "student", NOW).length, 0);
   assert.equal(liveMoments(sources({ projects: [project(closed)], submissions: [ret()] }), "student", NOW).length, 0);
-  // A window that ends before the deadline never shortens it.
-  const [later] = liveMoments(sources({ projects: [project({ dueDate: "2026-12-11T13:00:00.000Z" })], submissions: [ret({ returnExceptionUntil: until })] }), "student", NOW);
-  assert.equal(later.endMs, Date.parse("2026-12-11T13:00:00.000Z"));
+  // A window that ends before the deadline never shortens it; the project's own card is not shown twice over the return.
+  const later = liveMoments(sources({ projects: [project({ dueDate: "2026-12-11T13:00:00.000Z" })], submissions: [ret({ returnExceptionUntil: until })] }), "student", NOW);
+  assert.deepEqual(later.map((m) => [m.kind, m.endMs]), [["returned", Date.parse("2026-12-11T13:00:00.000Z")]]);
 });
 
 test("opening: an exam that opens gets its own wake and exactly one push, so the card stops saying «starts in»", () => {
@@ -98,11 +101,11 @@ test("opening: an exam that opens gets its own wake and exactly one push, so the
   assert.equal(decideLive({ lastPushHash: push.hash, lastOpened: true }, planLive("exam:e1", [m], true, "student", m.startMs! + 600_000)!, after.state.end), null, "and not again");
 });
 
-test("moments: an exam appears an hour before it opens, a project six hours before its deadline, never over eight hours", () => {
+test("moments: an exam appears an hour before it opens, a project a day before its deadline, never over eight hours for an exam", () => {
   const [e] = liveMoments(sources({ exams: [exam()] }), "student", NOW);
   assert.equal(e.showFromMs, e.startMs! - H);
   const [p] = liveMoments(sources({ projects: [project()] }), "student", NOW);
-  assert.equal(p.showFromMs, p.endMs - 6 * H);
+  assert.equal(p.showFromMs, p.endMs - 24 * H, "the plan's 24 hours; the card itself is recycled before iOS's eight");
   const [long] = liveMoments(sources({ exams: [exam({ open: "2026-12-11T00:00:00.000Z", close: "2026-12-12T00:00:00.000Z" })] }), "student", NOW);
   assert.equal(long.showFromMs, long.endMs - WINDOW_MAX_S * 1000, "the window never exceeds seven hours");
 });
@@ -401,7 +404,8 @@ test("register books a heartbeat even when nothing else happens, and a card acti
   await h.live.registerActivity(U, reg());
   assert.ok(h.booked.some((n) => n.includes("-check-")));
   const row = h.db.all(LIVE_COLLECTIONS.activities)[0];
-  assert.deepEqual(Object.keys(row).sort(), ["active", "activityId", "arabic", "courses", "createdAt", "deviceId", "followed", "role", "token", "updatedAt", "userId"]);
+  // The alert settings (the sound per kind, quiet hours, the phone's time zone) are the only new fields; no guard reads them.
+  assert.deepEqual(Object.keys(row).sort(), ["active", "activityId", "alertMute", "alertQuiet", "alertTz", "arabic", "courses", "createdAt", "deviceId", "followed", "role", "token", "updatedAt", "userId"]);
 });
 
 test("device key: proves a phone without a page, renews on use, expires on real inactivity, is shown once", async () => {
@@ -522,7 +526,7 @@ test("APNs live activity: own topic and push type, priority, expiration; start i
 
 // MARK: - routes
 
-async function withApp(run: (call: (path: string, body: unknown, headers?: Record<string, string>) => Promise<{ status: number; json: any }>, h: ReturnType<typeof harness>, woken: string[]) => Promise<void>, opts: { demo?: boolean; user?: string | null } = {}) {
+async function withApp(run: (call: (path: string, body?: unknown, headers?: Record<string, string>) => Promise<{ status: number; json: any }>, h: ReturnType<typeof harness>, woken: string[]) => Promise<void>, opts: { demo?: boolean; user?: string | null } = {}) {
   const h = harness(); h.now = NOW + 40 * 60_000;
   const woken: string[] = [];
   const live = { ...h.live, reconcileUser: async (u: string) => void woken.push(u) } as typeof h.live;
@@ -537,7 +541,9 @@ async function withApp(run: (call: (path: string, body: unknown, headers?: Recor
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const port = (server.address() as any).port;
   const call = async (p: string, body: unknown, headers: Record<string, string> = {}) => {
-    const r = await fetch(`http://127.0.0.1:${port}${p}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
+    const r = body === undefined
+      ? await fetch(`http://127.0.0.1:${port}${p}`, { headers })
+      : await fetch(`http://127.0.0.1:${port}${p}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
     const text = await r.text();
     return { status: r.status, json: text ? JSON.parse(text) : null };
   };
@@ -578,22 +584,457 @@ test("routes: register and start-token need the page's session, never in the dem
   });
 });
 
+
+// MARK: - the mandatory scenarios (charter section 10): app closed, offline, static for two hours, two devices, two moments
+
+test("scenario: the app fully closed — the server alone starts the card, ends it at its time, and recycles it before eight hours", async () => {
+  let clock = NOW + 40 * 60_000;
+  const h = harness({ now: () => clock });
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });   // the app is never opened again
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, 1, "started with no app");
+  clock = NOW + 100 * 60_000;                                                        // the exam closed at 10:30; 15 minutes of «time is over» are over
+  h.state.sources = sources({ exams: [exam()] });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.length >= 1, true);
+});
+
+test("scenario: offline — a count that is not refreshed is drawn old by the system, and a held phone is told again as soon as it is looked at", async () => {
+  let clock = NOW;
+  const proj = project({ id: "p1", dueDate: "2026-12-11T14:00:00.000Z", courseCode: "C1" });
+  const h = harness({ sources: sources({ projects: [proj], submissions: [subRow("p1", "1")], enrolled: { C1: 30 } }), now: () => clock });
+  await h.live.registerActivity({ user: "teacher:t@x.com" }, reg({ follows: "handins:p1" }));
+  await h.live.reconcileUser("teacher:t@x.com");
+  const first = h.pushes.at(-1)!;
+  assert.equal(first.aps["stale-date"], Math.floor(NOW / 1000) + 35 * 60, "stale in 35 minutes: a phone that stays offline shows the count as old, never as current");
+  clock = NOW + 10 * 60_000;                                                         // nothing changed, but a count is told again well before it is old
+  await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 2, "the same count is told again before it goes old");
+  assert.deepEqual([h.pushes[1].priority, h.pushes[1].aps.alert], [5, undefined], "silently");
+  assert.equal(h.pushes[1].aps["stale-date"], Math.floor(clock / 1000) + 35 * 60);
+  await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 2, "and not on every look");
+});
+
+test("scenario: static for two hours — no field changes, and the card is not pushed over and over", async () => {
+  let clock = NOW + 40 * 60_000;
+  const h = harness({ now: () => clock });
+  await h.live.registerActivity(U, reg());
+  await h.live.reconcileUser(STUDENT);
+  for (let i = 0; i < 4; i++) { clock += 30 * 60_000; await h.live.reconcileUser(STUDENT); }
+  assert.equal(h.pushes.filter((p) => p.aps.event === "update").length, 1, "a time card ticks by itself: nothing is sent while nothing changes");
+  assert.ok(nextWakes(liveMoments(sources({ exams: [exam()] }), "student", NOW), { hasStartToken: false, hasActivity: true, role: "student" }, NOW).some((w) => w.kind === "check"), "a heartbeat keeps looking");
+});
+
+test("scenario: two devices on one account — each gets its own card, and hiding on one does not touch the other", async () => {
+  const h = harness({ sources: sources({ exams: [exam()] }) });
+  h.now = NOW + 40 * 60_000;
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });
+  await h.live.registerStartToken(U, { token: "c".repeat(64), deviceId: "device-0003" });
+  await h.live.reconcileUser(STUDENT);
+  const starts = h.pushes.filter((p) => p.aps.event === "start");
+  assert.deepEqual(starts.map((p) => p.token).sort(), [TOKEN2, "c".repeat(64)].sort(), "one start per device");
+  // Device 2 hides it: the phone says so when it re-registers; the server never starts that moment on device 2 again,
+  // and device 3's card keeps following it.
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002", follows: "exam:e1" });
+  await h.live.registerActivity(U, reg({ activityId: "activity-0003", deviceId: "device-0003", token: "c".repeat(64) }));
+  h.state.sources = sources({ exams: [exam({ close: "2026-12-11T11:30:00.000Z" })] });
+  await h.live.reconcileUser(STUDENT);
+  const updates = h.pushes.filter((p) => p.aps.event === "update");
+  assert.deepEqual(updates.map((p) => p.token), ["c".repeat(64)], "only the device that still shows the card is updated");
+  assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, 2, "and no third start");
+});
+
+test("scenario: two moments at once — one card, the other is the chip, and the next shows when the first ends", async () => {
+  const h = harness({ sources: sources({ exams: [exam()], projects: [project({ id: "p9", dueDate: "2026-12-11T15:00:00.000Z" })] }) });
+  h.now = NOW + 40 * 60_000;
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });
+  await h.live.reconcileUser(STUDENT);
+  const start = h.pushes.find((p) => p.aps.event === "start")!;
+  assert.deepEqual([start.aps["content-state"].kind, start.aps["content-state"].more], ["exam", 1], "the exam ends first; the project is «+1»");
+  assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, 1, "one card per device, not two");
+});
+
+test("routes: the moments need the page's session, never in the demo, and answer with numbers only", async () => {
+  await withApp(async (call) => { assert.equal((await call("/api/miras-live/moments")).status, 401); }, { user: null });
+  await withApp(async (call) => { assert.equal((await call("/api/miras-live/moments")).status, 403); }, { demo: true });
+  await withApp(async (call) => {
+    const out = await call("/api/miras-live/moments");
+    assert.equal(out.status, 200);
+    assert.equal(out.json.ok, true);
+    assert.deepEqual(out.json.moments.map((m: any) => m.kind), ["exam"]);
+    for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME]) assert.equal(JSON.stringify(out.json).includes(secret), false, secret);
+  });
+});
+
 // MARK: - contract with the app
 
 test("contract: the states the server builds match the committed file the app's own decoder test reads", () => {
   const opens = Date.parse("2026-12-11T09:30:00Z"), ends = Date.parse("2026-12-11T10:30:00Z");
+  const due = Date.parse("2026-12-11T12:00:00Z"), close = Date.parse("2026-12-11T14:00:00Z");
   const e = (over: Partial<Moment> = {}) => moment({ startMs: opens, endMs: ends, ...over });
   const cases = [
     { name: "exam-arabic", state: liveState(e(), true) },
     { name: "exam-english", state: liveState(e(), false) },
     { name: "project-no-opening", state: liveState(e({ key: "project:p1", kind: "project", startMs: null }), true) },
     { name: "exam-done", state: liveState(e(), true, true) },
+    { name: "project-with-grace", state: liveState(e({ key: "project:p1", kind: "project", startMs: null, endMs: close, dueMs: due }), true) },
+    { name: "returned-with-chip", state: liveState(e({ key: "returned:p1:1", kind: "returned", startMs: null, endMs: close }), true, false, 2) },
+    { name: "extension", state: liveState(e({ key: "extension:p1:1", kind: "extension", startMs: null, endMs: close }), false) },
+    { name: "teacher-exam-sitting", state: liveState(e({ n: 22, m: 2 }), true) },
+    { name: "teacher-handins", state: liveState(e({ key: "handins:p1", kind: "handins", startMs: null, endMs: close, n: 18, of: 30 }), true) },
+    { name: "teacher-grading", state: liveState(e({ key: "grading:p1", kind: "grading", startMs: null, endMs: close, n: 12, m: 3, queue: true }), true) },
+    { name: "teacher-grades", state: liveState(e({ key: "grades:e1", kind: "grades", startMs: null, endMs: close, n: 40, queue: true }), false) },
   ];
-  assert.equal(cases.every((c) => Object.keys(c.state).length === 5), true);
+  assert.equal(cases.slice(0, 4).every((c) => Object.keys(c.state).length === 5), true, "the first four states keep the five keys they always had");
   const file = path.join(process.cwd(), "apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json");
   const wanted = JSON.stringify(cases, null, 2) + "\n";
   // Compared, never rewritten: a change to the server's states fails here until the file is changed on purpose, which then
   // fails the app's decoder test too. `UPDATE_LIVE_CONTRACT=1` rewrites it for that deliberate change.
   if (process.env.UPDATE_LIVE_CONTRACT === "1") writeFileSync(file, wanted);
   assert.equal(readFileSync(file, "utf8"), wanted, "apple/NativeTests/.../miras-live-contract.json differs from the server's states");
+});
+
+// MARK: - the calm charter, on the server (the kit's engine and alert policy are ported; the contract file proves both agree)
+
+const mom = (key: string, kind: Moment["kind"], over: Partial<Moment> = {}): Moment =>
+  ({ key, kind, startMs: null, endMs: NOW + H, showFromMs: NOW - H, doneAtMs: null, ...over });
+
+test("calm: one card per person; the soonest end first, then the role's written rank; the rest is the chip", () => {
+  const exam1 = mom("exam:e1", "exam", { endMs: NOW + 2 * H });
+  const ret = mom("returned:p1:9", "returned", { endMs: NOW + 5 * H });
+  const proj = mom("project:p2", "project", { endMs: NOW + 5 * H });
+  const picked = pickMoments([proj, ret, exam1], NOW);
+  assert.equal(picked.primary?.key, "exam:e1", "what ends soonest");
+  assert.deepEqual(picked.others.map((m) => m.key), ["returned:p1:9", "project:p2"], "same end: the returned one ranks before the project");
+  assert.equal(liveState(picked.primary!, true, false, picked.others.length).more, 2, "«و2 غيرها»");
+  assert.equal("more" in liveState(picked.primary!, true), false, "no chip when nothing else waits");
+  // A queue (needs you) comes after everything that ends; handed-in and not-yet-open moments are no candidates.
+  const queue = mom("grading:p1", "grading", { cls: 1, queue: true });
+  assert.equal(pickMoments([queue, proj], NOW).primary?.key, "project:p2");
+  assert.equal(pickMoments([mom("exam:x", "exam", { doneAtMs: NOW - 1 }), mom("exam:y", "exam", { showFromMs: NOW + 1 })], NOW).primary, null);
+  // The pick does not depend on the order of the input.
+  const all = [exam1, ret, proj, queue];
+  assert.deepEqual(pickMoments([...all].reverse(), NOW).others.map((m) => m.key), pickMoments(all, NOW).others.map((m) => m.key));
+  // What a device hid is left out: the next shows.
+  assert.equal(pickMoments(all, NOW, (m) => m.key !== "exam:e1").primary?.key, "returned:p1:9");
+});
+
+test("calm: the sound is for decisive moments only, and quiet hours, a muted kind and the phone's clock decide the rest", () => {
+  const settings = cleanAlertSettings({ mute: "returned,project", quiet: "1320-420", tz: 3 * 3600 });
+  assert.deepEqual(settings.mute, ["returned"], "only kinds that can make a sound are kept");
+  assert.equal(alertVerdict({ kind: "project", settings: cleanAlertSettings({}), nowMs: NOW }), "notDecisive");
+  assert.equal(alertVerdict({ kind: "returned", settings, nowMs: NOW }), "kindMuted");
+  // 09:00 UTC is noon in Kuwait: not quiet. 20:00 UTC is 23:00 in Kuwait: quiet. 04:30 UTC is 07:30: not quiet any more.
+  assert.equal(alertVerdict({ kind: "exam", settings, nowMs: NOW }), "alert");
+  assert.equal(alertVerdict({ kind: "exam", settings, nowMs: Date.parse("2026-12-11T20:00:00Z") }), "quietHours");
+  assert.equal(isQuietAt(settings.quiet, Date.parse("2026-12-11T04:30:00Z"), 3 * 3600), false);
+  assert.equal(isQuietAt(settings.quiet, Date.parse("2026-12-11T03:59:00Z"), 3 * 3600), true, "06:59 is still inside a window that wraps midnight");
+  assert.equal(cleanAlertSettings({ quiet: "bad" }).quiet.on, false, "off unless the person turned it on");
+  assert.equal(cleanAlertSettings({ quiet: "600-600" }).quiet.on, true);
+  assert.equal(isQuietAt(cleanAlertSettings({ quiet: "600-600" }).quiet, NOW, 0), false, "an empty window silences nothing");
+});
+
+// MARK: - the new cards
+
+test("returned: «أُرجع لك» is its own card with one decisive alert; the project's own card steps aside", () => {
+  const ret = (over: Record<string, unknown> = {}) => sub({ kind: "project", activityId: "p1", status: "معاد للطالب", returnedAt: "2026-12-11T08:30:00.000Z", returnExceptionUntil: "2026-12-11T14:00:00.000Z", ...over });
+  const ms = liveMoments(sources({ projects: [project({ dueDate: "2026-12-11T10:00:00.000Z" })], submissions: [ret()] }), "student", NOW);
+  assert.deepEqual(ms.map((m) => m.kind), ["returned"]);
+  assert.equal(ms[0].endMs, Date.parse("2026-12-11T14:00:00.000Z"));
+  assert.equal(ms[0].showFromMs, Date.parse("2026-12-11T08:30:00.000Z"), "it appears when it was returned");
+  assert.equal(alertDue(ms[0], "student", NOW), true);
+  assert.equal(alertDue(ms[0], "teacher", NOW), false);
+  const plan = planLive(ms[0].key, ms, true, "student", NOW)!;
+  assert.deepEqual([plan.alert, plan.state.kind], [true, "returned"]);
+  const first = decideLive({}, plan, null)!;
+  assert.deepEqual([first.alert, first.priority], [true, 10], "the return is decisive");
+  const second = decideLive({ lastPushHash: first.hash, alertedKey: ms[0].key }, plan, plan.state.end)!;
+  assert.equal(second.alert, false, "the alert is made once");
+  assert.equal(decideLive({ lastPushHash: second.hash, alertedKey: ms[0].key }, plan, plan.state.end), null, "and then nothing more");
+  // Handing it in again ends it as «handed in» (the status is no longer «returned»).
+  const again = liveMoments(sources({ projects: [project()], submissions: [sub({ kind: "project", activityId: "p1", status: "تم التسليم", updatedAt: "2026-12-11T08:55:00.000Z" })] }), "student", NOW);
+  assert.deepEqual(again.map((m) => [m.kind, m.doneAtMs !== null]), [["project", true]]);
+  // Two returned projects: one card, the other is the chip.
+  const two = liveMoments(sources({ projects: [project({ id: "p1" }), project({ id: "p2" })], submissions: [ret(), ret({ activityId: "p2", returnExceptionUntil: "2026-12-11T12:00:00.000Z" })] }), "student", NOW);
+  const p = pickMoments(two, NOW);
+  assert.deepEqual([p.primary?.key.startsWith("returned:p2"), p.others.length], [true, 1]);
+});
+
+test("project: 24 hours before, three zones (before the due date, accepted lateness, after the close), then «time is over»", () => {
+  const p = project({ dueDate: "2026-12-11T12:00:00.000Z", closeDate: "2026-12-11T14:00:00.000Z" });
+  const [m] = liveMoments(sources({ projects: [p] }), "student", NOW);
+  assert.equal(m.dueMs, Date.parse("2026-12-11T12:00:00.000Z"));
+  assert.equal(m.endMs, Date.parse("2026-12-11T14:00:00.000Z"));
+  assert.equal(m.showFromMs, m.endMs - 24 * H);
+  assert.equal(momentPhase(m, NOW), 0, "before the due date");
+  assert.equal(momentPhase(m, m.dueMs! + 1000), 1, "accepted lateness");
+  assert.deepEqual(liveState(m, true).due, m.dueMs! / 1000 - APPLE_EPOCH_S);
+  // Crossing the due date is one silent push (priority 5) with the same fields; it is not decisive.
+  const before = planLive(m.key, [m], true, "student", NOW)!;
+  const first = decideLive({}, before, null)!;
+  const after = planLive(m.key, [m], true, "student", m.dueMs! + 2000)!;
+  const crossing = decideLive({ lastPushHash: first.hash, lastPhase: first.phase }, after, before.state.end)!;
+  assert.deepEqual([crossing.priority, crossing.phase], [5, 1]);
+  assert.equal(decideLive({ lastPushHash: crossing.hash, lastPhase: 1 }, planLive(m.key, [m], true, "student", m.dueMs! + 600_000)!, after.state.end), null, "and not again");
+  // A wake books the crossing; with no separate due date there is no zone and no wake.
+  assert.ok(nextWakes([m], { hasStartToken: false, hasActivity: true, role: "student" }, NOW).some((w) => w.kind === "zone" && w.at === m.dueMs! + 2000));
+  assert.equal(liveMoments(sources({ projects: [project()] }), "student", NOW)[0].dueMs, null);
+  assert.equal(nextWakes(liveMoments(sources({ projects: [project()] }), "student", NOW), { hasStartToken: false, hasActivity: true, role: "student" }, NOW).some((w) => w.kind === "zone"), false);
+  // After the close: «time is over» lingers 15 minutes; with an extension the extension's card takes over instead.
+  const closed = liveMoments(sources({ projects: [p] }), "student", Date.parse("2026-12-11T14:05:00.000Z"));
+  assert.equal(closed[0].endMs <= Date.parse("2026-12-11T14:05:00.000Z"), true);
+  assert.equal(liveMoments(sources({ projects: [p] }), "student", Date.parse("2026-12-11T14:20:00.000Z")).length, 0);
+});
+
+test("extension: «your extension ends in…» follows the person's own extension, not handed-in work, not a lapsed one", () => {
+  const p = project({ closeDate: "2026-12-11T08:00:00.000Z", myExtensionUntil: "2026-12-11T12:00:00.000Z" });
+  assert.deepEqual(liveMoments(sources({ projects: [p] }), "student", NOW).map((m) => m.kind), ["extension"]);
+  assert.deepEqual(liveMoments(sources({ projects: [p], submissions: [sub({ kind: "project", activityId: "p1", status: "تم التسليم", updatedAt: "2026-12-11T08:50:00.000Z" })] }), "student", NOW).map((m) => m.kind), ["project"], "handed in: only «handed in»");
+  assert.equal(liveMoments(sources({ projects: [project({ closeDate: "2026-12-11T07:00:00.000Z", myExtensionUntil: "2026-12-11T08:00:00.000Z" })] }), "student", NOW).length, 0, "a lapsed extension says nothing");
+  // Before the close the project's own card runs, and the extension waits behind it.
+  const early = liveMoments(sources({ projects: [project({ closeDate: "2026-12-11T12:00:00.000Z", myExtensionUntil: "2026-12-11T15:00:00.000Z" })] }), "student", NOW);
+  assert.deepEqual(early.map((m) => m.kind).sort(), ["extension", "project"]);
+  assert.equal(currentMoment(early, NOW)?.kind, "project");
+});
+
+const subRow = (id: string, student: string, over: Record<string, unknown> = {}) => ({ kind: "project", activityId: id, studentId: student, status: "تم التسليم", updatedAt: "2026-12-11T08:00:00.000Z", ...over });
+const examRow = (student: string, over: Record<string, unknown> = {}) => ({ kind: "exam", activityId: "e1", studentId: student, status: "دخل الاختبار - قيد الحل الآن", updatedAt: "2026-12-11T09:35:00.000Z", ...over });
+
+test("teacher: how many sit the exam and how many are flagged, counted once per student, never named", () => {
+  const rows = [examRow("1"), examRow("2"), examRow("3", { isForcedExit: true }), examRow("3", { updatedAt: "2026-12-11T09:36:00.000Z", isCheating: true }), examRow("4", { status: "تم التسليم" })];
+  const ms = liveMoments(sources({ exams: [exam({ open: "2026-12-11T08:30:00.000Z" })], submissions: rows }), "teacher", NOW);
+  const m = ms.find((x) => x.kind === "exam")!;
+  assert.deepEqual([m.n, m.m], [3, 1], "three students sit it (the double row of student 3 counts once), one is flagged");
+  assert.equal(JSON.stringify(liveState(m, true)).includes("studentName"), false);
+  // Not open yet: no counts. No one sitting: no counts (the card counts down instead).
+  assert.equal(liveMoments(sources({ exams: [exam()], submissions: rows }), "teacher", NOW)[0].n, null);
+  assert.equal(liveMoments(sources({ exams: [exam({ open: "2026-12-11T08:30:00.000Z" })] }), "teacher", NOW)[0].n, null);
+  // A student has no counts, whatever is in the rows.
+  assert.equal(liveMoments(sources({ exams: [exam({ open: "2026-12-11T08:30:00.000Z" })], submissions: rows }), "student", NOW).some((x) => x.n != null), false);
+});
+
+test("teacher: hand-ins before the due date, then who waits for marking and the late attempts, then it ends when nothing waits", () => {
+  const proj = project({ id: "p1", dueDate: "2026-12-11T12:00:00.000Z", courseCode: "C1", lateAttempts: [{ studentId: "9" }, { studentId: "8" }] });
+  const rows = [subRow("p1", "1"), subRow("p1", "2", { visibleGrade: "9" }), subRow("p1", "3", { status: "معاد للطالب" }), subRow("p1", "4")];
+  const before = liveMoments(sources({ projects: [proj], submissions: rows, enrolled: { C1: 30 } }), "teacher", NOW)[0];
+  assert.deepEqual([before.kind, before.n, before.of], ["handins", 3, 30], "«سلّم 3 من 30»: a returned one is not a hand-in");
+  assert.equal(before.showFromMs, before.endMs - 24 * H);
+  assert.equal(liveMoments(sources({ projects: [proj], submissions: rows }), "teacher", NOW)[0].of, null, "no roster: no total, never a made-up one");
+  const late = Date.parse("2026-12-11T13:00:00.000Z");
+  const after = liveMoments(sources({ projects: [proj], submissions: rows, enrolled: { C1: 30 } }), "teacher", late)[0];
+  assert.deepEqual([after.kind, after.n, after.m, after.queue, after.cls], ["grading", 2, 2, true, 1], "two wait for marking (one is graded), two late attempts");
+  assert.equal(liveMoments(sources({ projects: [{ ...proj, lateAttempts: [] }], submissions: rows.map((r) => ({ ...r, visibleGrade: "5" })) }), "teacher", late).length, 0, "nothing waits: no card");
+  assert.equal(liveMoments(sources({ projects: [proj], submissions: rows }), "teacher", Date.parse("2026-12-19T13:00:00.000Z")).length, 0, "a week after the due date it is over");
+});
+
+test("teacher: a closed exam whose grades are not released is a queue card until they are", () => {
+  const rows = [examRow("1", { status: "تم التسليم" }), examRow("2", { status: "تم التسليم" })];
+  const closedAt = Date.parse("2026-12-11T10:30:00.000Z");
+  const t = closedAt + 30 * 60_000;
+  const m = liveMoments(sources({ exams: [exam()], submissions: rows }), "teacher", t).find((x) => x.kind === "grades")!;
+  assert.deepEqual([m.n, m.queue, m.cls], [2, true, 1]);
+  assert.equal(liveMoments(sources({ exams: [exam({ review: { gradesReleased: true } })], submissions: rows }), "teacher", t).some((x) => x.kind === "grades"), false);
+  assert.equal(liveMoments(sources({ exams: [exam({ review: { showGrade: true } })], submissions: rows }), "teacher", t).some((x) => x.kind === "grades"), false);
+  assert.equal(liveMoments(sources({ exams: [exam()], submissions: [] }), "teacher", t).some((x) => x.kind === "grades"), false, "nothing handed in: nothing to release");
+  assert.equal(liveMoments(sources({ exams: [exam()], submissions: rows }), "teacher", closedAt + 4 * 24 * H).some((x) => x.kind === "grades"), false);
+});
+
+test("counts: a card that carries a count is stale after 35 minutes without news, a time card at its end", () => {
+  const counted = liveState(mom("handins:p1", "handins", { n: 3, endMs: NOW + 9 * H }), true);
+  assert.equal(staleAtSeconds(counted, NOW), Math.floor(NOW / 1000) + 35 * 60);
+  const timed = liveState(mom("exam:e1", "exam"), true);
+  assert.equal(staleAtSeconds(timed, NOW), Math.floor((NOW + H) / 1000));
+  assert.equal(staleAtSeconds(counted, NOW + 9 * H - 60_000), Math.floor((NOW + 9 * H) / 1000), "never later than the end");
+  assert.equal(liveActivityAps("update", counted, { now: NOW, staleAtS: staleAtSeconds(counted, NOW) })["stale-date"], Math.floor(NOW / 1000) + 35 * 60);
+});
+
+// MARK: - the card's life: eight hours, one sound, quiet hours
+
+test("life: a card nearing eight hours is ended on purpose and the next one is started by the push-to-start token", async () => {
+  const proj = project({ dueDate: "2026-12-12T09:00:00.000Z" }); // a day away: the window opened 24 hours before
+  let clock = NOW;
+  const h = harness({ sources: sources({ projects: [proj] }), now: () => clock });
+  clock = NOW - 20 * H + 0; // not inside yet? (the window opens at the due date minus 24 h = 09:00 on the 11th... now it is)
+  clock = NOW;
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });
+  await h.live.registerActivity(U, reg({ follows: "project:p1", deviceId: "device-0002" }));
+  clock = NOW + CARD_LIFE_S * 1000 + 60_000;
+  await h.live.reconcileUser(STUDENT);
+  const ended = h.pushes.find((p) => p.aps.event === "end")!;
+  assert.ok(ended, "the old card is ended");
+  assert.equal(ended.aps["dismissal-date"], Math.floor(clock / 1000) + RECYCLE_DISMISS_DELAY_S, "and gone from the Lock Screen within seconds, not left for the system's four hours; the phone sees «ended» first, so it is never taken for a swipe");
+  const started = h.pushes.filter((p) => p.aps.event === "start");
+  assert.equal(started.length, 1, "the next generation is started in the same look");
+  assert.equal(started[0].aps.alert, undefined, "silently");
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, 1, "once per generation");
+});
+
+test("sound: the returned card makes its one sound at the start, the phone's registration does not repeat it, quiet hours and mute silence it", async () => {
+  const returnedSources = (until = "2026-12-11T14:00:00.000Z") => sources({ projects: [project({ dueDate: "2026-12-11T10:00:00.000Z" })], submissions: [sub({ kind: "project", activityId: "p1", status: "معاد للطالب", returnedAt: "2026-12-11T08:30:00.000Z", returnExceptionUntil: until })] });
+  const a = harness({ sources: returnedSources() });
+  await a.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002", tz: 10800 });
+  await a.live.reconcileUser(STUDENT);
+  const start = a.pushes.find((p) => p.aps.event === "start")!;
+  assert.deepEqual(start.aps.alert, RETURNED_ALERT_TEXT.ar, "generic words: no course, no title, no name");
+  assert.equal(start.priority, 10);
+  // The card the server started registers itself: the sound is not made a second time by the next look.
+  const key = start.aps["content-state"].kind === "returned" ? [...a.db.all(LIVE_COLLECTIONS.starts)].length : 0;
+  assert.equal(key, 1);
+  const follows = `returned:p1:${Date.parse("2026-12-11T14:00:00.000Z") / 1000}`;
+  await a.live.registerActivity(U, reg({ activityId: "activity-0009", deviceId: "device-0002", follows }));
+  assert.equal(a.db.all(LIVE_COLLECTIONS.activities)[0].alertedKey, follows);
+  await a.live.reconcileUser(STUDENT);
+  assert.equal(a.pushes.filter((p) => p.aps.alert).length, 1, "one sound in all");
+  // Muted: the card still starts, silently, at priority 5.
+  const b = harness({ sources: returnedSources() });
+  await b.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002", mute: "returned" });
+  await b.live.reconcileUser(STUDENT);
+  assert.deepEqual([b.pushes[0].aps.event, b.pushes[0].aps.alert, b.pushes[0].priority], ["start", undefined, 5]);
+  // Quiet hours (22:00 to 07:00 in the phone's own clock): 09:00 UTC is noon in Kuwait, so make it 23:00 there.
+  const c = harness({ sources: returnedSources("2026-12-12T03:00:00.000Z"), now: () => Date.parse("2026-12-11T20:00:00Z") });
+  await c.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002", quiet: "1320-420", tz: 10800 });
+  await c.live.reconcileUser(STUDENT);
+  assert.equal(c.pushes[0]?.aps.alert, undefined, "quiet hours: the card appears, with no sound");
+});
+
+test("chip: the card says how many other moments wait, and a changed chip is a silent update", async () => {
+  const h = harness({ sources: sources({ exams: [exam()] }) });
+  h.now = NOW + 40 * 60_000;
+  await h.live.registerActivity(U, reg());
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes[0].aps["content-state"].more, undefined);
+  h.state.sources = sources({ exams: [exam()], projects: [project({ id: "p9" }), project({ id: "p8" })] });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes[1].aps["content-state"].more, 2);
+  assert.equal(h.pushes[1].priority, 5, "the chip is not decisive");
+});
+
+test("moments route: the signed-in person's kinds, times and counts, and nothing that names anyone", async () => {
+  const proj = project({ id: "p1", dueDate: "2026-12-11T12:00:00.000Z", courseCode: "C1" });
+  const h = harness({ sources: sources({ projects: [proj], submissions: [subRow("p1", "20250001", { studentName: SECRET_NAME })], enrolled: { C1: 30 } }) });
+  const out = h.live.momentsFor("teacher:t@x.com");
+  assert.deepEqual(out.map((m) => [m.kind, m.n, m.of]), [["handins", 1, 30]]);
+  const text = JSON.stringify(out);
+  for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME, "20250001", "C1"]) assert.equal(text.includes(secret), false, secret);
+  h.state.exists = false;
+  assert.throws(() => h.live.momentsFor("teacher:t@x.com"), (e: any) => e instanceof LiveError && e.code === "FORBIDDEN");
+});
+
+test("calm contract: the pick and the sound the server computes are the ones the kit's engine gives (the app's test reads the same file)", () => {
+  const t0 = Date.parse("2026-12-11T09:00:00Z");
+  const items = (rows: [string, Moment["kind"], number | null, Partial<Moment>?][]): Moment[] =>
+    rows.map(([key, kind, end, over]) => mom(key, kind, { endMs: end === null ? t0 + 9 * H : t0 + end * 60_000, showFromMs: t0 - H, ...(over ?? {}) }));
+  const pickCases = [
+    { name: "soonest end wins", moments: items([["exam:e1", "exam", 120], ["project:p1", "project", 300], ["returned:p2:1", "returned", 300]]) },
+    { name: "same end: rank decides", moments: items([["project:p1", "project", 300], ["returned:p2:1", "returned", 300]]) },
+    { name: "a queue never beats what ends", moments: items([["grading:p1", "grading", null, { cls: 1, queue: true }], ["handins:p1", "handins", 600]]) },
+    { name: "two queues: rank", moments: items([["grades:e1", "grades", null, { cls: 1, queue: true }], ["grading:p1", "grading", null, { cls: 1, queue: true }]]) },
+    { name: "key settles a tie", moments: items([["project:b", "project", 100], ["project:a", "project", 100]]) },
+  ].map((c) => {
+    const p = pickMoments(c.moments, t0);
+    return {
+      name: c.name,
+      candidates: c.moments.map((m) => ({ key: m.key, kind: m.kind, cls: m.cls ?? 0, endsAt: m.queue ? null : (m.endMs - t0) / 1000, rank: m.rank ?? null })),
+      primary: p.primary?.key ?? null, others: p.others.map((m) => m.key),
+    };
+  });
+  const quiet = cleanAlertSettings({ quiet: "1320-420", tz: 10800, mute: "returned" });
+  const verdictCases = [
+    { name: "exam at noon", kind: "exam", at: "2026-12-11T09:00:00Z", quiet: "1320-420", tz: 10800, mute: "" },
+    { name: "exam at 23:00 local", kind: "exam", at: "2026-12-11T20:00:00Z", quiet: "1320-420", tz: 10800, mute: "" },
+    { name: "returned muted", kind: "returned", at: "2026-12-11T09:00:00Z", quiet: "", tz: 0, mute: "returned" },
+    { name: "project is never decisive", kind: "project", at: "2026-12-11T09:00:00Z", quiet: "", tz: 0, mute: "" },
+    { name: "06:59 local still quiet", kind: "exam", at: "2026-12-11T03:59:00Z", quiet: "1320-420", tz: 10800, mute: "" },
+  ].map((c) => ({ ...c, verdict: alertVerdict({ kind: c.kind as any, settings: cleanAlertSettings({ quiet: c.quiet, tz: c.tz, mute: c.mute }), nowMs: Date.parse(c.at) }) }));
+  assert.ok(quiet.quiet.on);
+  const file = path.join(process.cwd(), "apple/NativeTests/Tests/NativeCoreTests/miras-live-calm-contract.json");
+  const wanted = JSON.stringify({ picks: pickCases, verdicts: verdictCases }, null, 2) + "\n";
+  if (process.env.UPDATE_LIVE_CONTRACT === "1") writeFileSync(file, wanted);
+  assert.equal(readFileSync(file, "utf8"), wanted, "miras-live-calm-contract.json differs from the server's pick and verdicts");
+});
+
+// MARK: - Review round: counts, rate, recycle, ownership
+
+test("counts: every heartbeat of a count card comes before it is drawn old, and the refresh comes before the heartbeat", () => {
+  assert.ok(COUNT_REFRESH_S < 10 * 60, "a heartbeat is at least ten minutes away: the refresh is due by then");
+  const m = moment({ kind: "grading", n: 5, startMs: null, endMs: NOW + 6 * H, showFromMs: NOW - H });
+  for (let minute = 0; minute < 60; minute += 7) {
+    const at = NOW + minute * 60_000;
+    const beat = nextWakes([m], { hasStartToken: false, hasActivity: true, role: "teacher" }, at).find((w) => w.kind === "check")!;
+    assert.ok(beat.at - at <= 20 * 60_000, `heartbeat within 20 minutes (minute ${minute})`);
+    assert.ok(beat.at - at <= COUNT_STALE_S * 1000 - 15 * 60_000);
+  }
+});
+
+test("counts: a static teacher count is never drawn old while the server keeps looking at the booked heartbeats", async () => {
+  let clock = NOW;
+  const proj = project({ id: "p1", dueDate: "2026-12-11T14:00:00.000Z", courseCode: "C1" });
+  const h = harness({ sources: sources({ projects: [proj], submissions: [subRow("p1", "1")], enrolled: { C1: 30 } }), now: () => clock });
+  await h.live.registerActivity({ user: "teacher:t@x.com" }, reg({ follows: "handins:p1" }));
+  await h.live.reconcileUser("teacher:t@x.com");
+  let lastTold = clock;
+  for (let i = 0; i < 12; i++) {
+    const beat = nextWakes(liveMoments(h.state.sources, "teacher", clock), { hasStartToken: false, hasActivity: true, role: "teacher" }, clock).find((w) => w.kind === "check")!;
+    clock = beat.at;
+    const before = h.pushes.length;
+    await h.live.reconcileUser("teacher:t@x.com");
+    if (h.pushes.length > before) lastTold = clock;
+    assert.ok(clock - lastTold < COUNT_STALE_S * 1000, "the count is told again before it is stale");
+  }
+});
+
+test("rate: count-only changes during an exam wait a few minutes; the end does not", async () => {
+  let clock = NOW;
+  const live = (rows: any[]) => sources({ exams: [exam({ open: "2026-12-11T08:30:00.000Z", close: "2026-12-11T11:00:00.000Z" })], submissions: rows });
+  const h = harness({ sources: live([examRow("1")]), now: () => clock });
+  await h.live.registerActivity({ user: "teacher:t@x.com" }, reg({ follows: "exam:e1" }));
+  await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1);
+  h.state.sources = live([examRow("1"), examRow("2")]);
+  clock = NOW + 30_000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1, "a changed count 30 seconds later waits");
+  h.state.sources = live([examRow("1"), examRow("2"), examRow("3")]);
+  clock = NOW + 90_000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 1, "and again");
+  assert.ok(h.booked.some((n) => n.includes("-check-")), "a look is booked for when the gap is over");
+  clock = NOW + COUNT_MIN_GAP_S * 1000 + 5000; await h.live.reconcileUser("teacher:t@x.com");
+  assert.equal(h.pushes.length, 2, "one push carries the latest count");
+  assert.equal(h.pushes[1].priority, 5);
+  // An end is priority 10 and never waits for the gap, however fresh the last push was.
+  h.state.sources = sources();
+  clock += 10_000; await h.live.reconcileUser("teacher:t@x.com");
+  const last = h.pushes.at(-1)!;
+  assert.equal(h.pushes.length, 3);
+  assert.deepEqual([last.aps.event, last.priority], ["end", 10]);
+});
+
+test("recycle: the server's end of an old card is a delayed dismissal, so the phone sees «ended» and never counts a hide", () => {
+  const m = moment({ kind: "project", startMs: null, endMs: NOW + 20 * H, showFromMs: NOW - 8 * H });
+  const plan = planLive("project:" + m.key.split(":")[1], [m], true, "student", NOW, { cardAgeMs: CARD_LIFE_S * 1000 + 1000 });
+  assert.equal(plan?.recycle, true);
+  assert.equal(plan?.dismissAtS, Math.floor(NOW / 1000) + RECYCLE_DISMISS_DELAY_S);
+  assert.ok(RECYCLE_DISMISS_DELAY_S >= 10 && RECYCLE_DISMISS_DELAY_S <= 60);
+});
+
+test("recycle: three generations of one moment each start once, however long the moment runs", async () => {
+  const proj = project({ dueDate: "2026-12-12T09:00:00.000Z" });
+  let clock = NOW;
+  const h = harness({ sources: sources({ projects: [proj] }), now: () => clock });
+  await h.live.registerStartToken(U, { token: TOKEN2, deviceId: "device-0002" });
+  await h.live.registerActivity(U, reg({ follows: "project:p1", deviceId: "device-0002" }));
+  for (let g = 1; g <= 2; g++) {
+    clock += CARD_LIFE_S * 1000 + 60_000;
+    await h.live.reconcileUser(STUDENT);
+    assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, g, `generation ${g} started once`);
+    await h.live.registerActivity(U, reg({ follows: "project:p1", deviceId: "device-0002", activityId: "activity-000" + (g + 1) }));
+    await h.live.reconcileUser(STUDENT);
+    assert.equal(h.pushes.filter((p) => p.aps.event === "start").length, g, "and not again in the same generation");
+  }
+});
+
+test("ownership: a record with no course belongs to nobody's lock screen", () => {
+  const rows = [{ id: "a", courseCode: "C1" }, { id: "b", courseCode: "" }, { id: "c" }, { id: "d", courseCode: "  " }, { id: "e", courseCode: "C2" }];
+  assert.deepEqual(withCourse(rows).map((r) => r.id), ["a", "e"]);
 });

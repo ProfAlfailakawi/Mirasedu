@@ -38,5 +38,84 @@
       "arabic": true,
       "done": true
     }
+  },
+  {
+    "name": "project-with-grace",
+    "state": {
+      "kind": "project",
+      "opens": null,
+      "end": 818690400,
+      "arabic": true,
+      "done": false,
+      "due": 818683200
+    }
+  },
+  {
+    "name": "returned-with-chip",
+    "state": {
+      "kind": "returned",
+      "opens": null,
+      "end": 818690400,
+      "arabic": true,
+      "done": false,
+      "more": 2
+    }
+  },
+  {
+    "name": "extension",
+    "state": {
+      "kind": "extension",
+      "opens": null,
+      "end": 818690400,
+      "arabic": false,
+      "done": false
+    }
+  },
+  {
+    "name": "teacher-exam-sitting",
+    "state": {
+      "kind": "exam",
+      "opens": 818674200,
+      "end": 818677800,
+      "arabic": true,
+      "done": false,
+      "n": 22,
+      "m": 2
+    }
+  },
+  {
+    "name": "teacher-handins",
+    "state": {
+      "kind": "handins",
+      "opens": null,
+      "end": 818690400,
+      "arabic": true,
+      "done": false,
+      "n": 18,
+      "of": 30
+    }
+  },
+  {
+    "name": "teacher-grading",
+    "state": {
+      "kind": "grading",
+      "opens": null,
+      "end": 818690400,
+      "arabic": true,
+      "done": false,
+      "n": 12,
+      "m": 3
+    }
+  },
+  {
+    "name": "teacher-grades",
+    "state": {
+      "kind": "grades",
+      "opens": null,
+      "end": 818690400,
+      "arabic": false,
+      "done": false,
+      "n": 40
+    }
   }
 ]

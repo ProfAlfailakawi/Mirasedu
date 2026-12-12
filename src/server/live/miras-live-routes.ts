@@ -146,4 +146,8 @@ export function registerMirasLiveRoutes(app: Express, deps: Deps) {
   const limit = limiter(600);
   app.post("/api/miras-live/register", limit, small, sessioned(async (user, req) => { await deps.live.registerActivity({ user }, req.body); return {}; }));
   app.post("/api/miras-live/start-token", limit, small, sessioned(async (user, req) => ({ ...(await deps.live.registerStartToken({ user }, req.body)) })));
+  // The moments the server holds for the signed-in person (kinds, times, counts and the opaque id of their own exam or project in
+  // each key; never a title, a course, a name or a student), so the open app draws the same card
+  // the server would push; teachers' counts exist only here. Read only.
+  app.get("/api/miras-live/moments", limit, sessioned(async (user) => ({ moments: deps.live.momentsFor(user) })));
 }
