@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { createPortal } from "react-dom";
 import {
   CORE_UNITS,
-  ENCYCLOPEDIA_AUTHORS,
   ENCYCLOPEDIA_LIVING_URL,
   ENCYCLOPEDIA_REVIEW_URL,
   ENCYCLOPEDIA_TITLE,
@@ -464,7 +463,6 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
                 </>
               ) : (
                 <>
-                  <p className="ency-kicker">{ENCYCLOPEDIA_AUTHORS}</p>
                   <h1>{ENCYCLOPEDIA_TITLE}</h1>
                   <div className="ency-hero-actions">
                     <button type="button" className="ency-cta" onClick={() => openUnit(resumeUnit)} style={{ ["--u" as any]: UNITS.find((item) => item.n === resumeUnit)?.color }}>

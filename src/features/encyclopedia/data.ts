@@ -5,7 +5,6 @@ import slidesData from "./slides.json";
 import videosData from "./videos.json";
 
 export const ENCYCLOPEDIA_TITLE = "موسوعة تكنولوجيا التعليم";
-export const ENCYCLOPEDIA_AUTHORS = "د. أحمد الفيلكاوي · د. عبدالعزيز العنزي";
 // صور الشرائح تُنشر مع الموقع (public/encyclopedia/slides). المقاطع أثقل من أن
 // تُحفظ في المستودع، فتبقى في حاوية مِراس الخاصة ويبثّها الخادم برمز وسائط.
 // صور الشرائح على GitHub Pages (مستودع ProfAlfailakawi/miras-encyclopedia) لأنها
