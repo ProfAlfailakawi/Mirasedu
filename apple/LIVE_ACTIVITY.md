@@ -1,9 +1,46 @@
 # Exam / project Live Activity (Miras)
 
-The card on the Lock Screen and in the Dynamic Island that counts down to an exam (from an hour before it opens) or to a
-project's deadline (its last six hours). It shows the KIND (اختبار / مشروع), a countdown, a progress bar and, once the person
-has handed in, «تم التسليم». It never shows an exam or project title, a course, a name, a grade, a score or an answer, and it
-never changes any academic record: exams, projects and submissions are only read. No sound, no speech.
+The ONE card of the app on the Lock Screen and in the Dynamic Island, chosen by the calm engine (`LiveActivityKit/CALM.md`)
+among the person's moments. It shows the KIND, a countdown or a count of people, a progress bar and, once the person has handed
+in, «تم التسليم». It never shows an exam or project title, a course, a name, a grade, a score or an answer, and it never changes
+any academic record: exams, projects and submissions are only read. Nothing payment-adjacent exists in the app's cards. No
+sound except the one decisive alert, no speech.
+
+## The cards (phase 4)
+
+| Kind | Whose | Says | Window | Sound |
+|---|---|---|---|---|
+| `exam` | student, teacher | «starts in» / «ends in» (teacher: how many sit it now, how many flagged) | an hour before it opens, up to seven hours | one, in the last ten minutes (student, exams of 20 minutes or more) |
+| `project` | student | «due in» (zone 1), «grace ends in» (zone 2, after the due date), «time is over» | the 24 hours before the close | none |
+| `returned` | student | «أُرجع لك», «resubmit within» the teacher's window (replaces the project's own card while it runs) | from the return to the end of the window | one, once, at the start |
+| `extension` | student | «your extension: ends in» (the project closed; the person's private extension is running) | from the close to the extension's end | none |
+| `handins` | teacher | «18/30 handed in» (no total when the roster is unknown), «due in» | the 24 hours before the due date | none |
+| `grading` | teacher | «waiting for marking» (n) and the late attempts (m) | from the due date for seven days, only while something waits | none |
+| `grades` | teacher | «grades not released» (n handed in) | for three days after an exam closes with grades unreleased | none |
+
+One card per person: `LivePriorityEngine` orders the moments by class (ends soonest, needs you, only follows), the earlier end,
+the role's written rank, then the key; the others are the chip «و2 غيرها». The same order is ported in
+`src/server/live/miras-live.ts` (`isBefore`, `pickMoments`) and proven equal by
+`apple/NativeTests/Tests/NativeCoreTests/miras-live-calm-contract.json` (written by the server test, read by `MirasLiveBuildTests`).
+
+Calm rules in the app (`MirasLiveController.swift`, `MirasLiveCalm.swift`): «إخفاء» or a swipe is remembered for THIS moment
+(`LiveHideMemory`, keyed by the moment's key, so a new event of the same kind shows again) and, the third time for a kind, one
+question asks whether to stop that kind (asked in the app when it is next in front, never on the Lock Screen). The one permission
+question is asked at the first decisive moment (an exam or a project given back), never at launch, once; until it is answered
+(or the switch used) the app starts no card and registers no start token. The quiet hours, the muted decisive kinds and the
+phone's clock are sent with every registration so the server keeps the same silence. Counters (shown, hidden per kind) stay on the
+phone in `LiveMetrics`, kinds `miras.<kind>`.
+
+Eight hours: iOS ends an activity after eight. A card older than seven hours and fifteen minutes is ended on purpose and the
+next generation is started in the same look (the app when open; the server through the push-to-start token when not, with its own
+ledger key per generation). Counts are told again every 25 minutes while the server is looking, and the card is stale after 35, so
+a number the phone could not refresh is drawn dimmed with «العدد قديم», never as current.
+
+Zones that change the words without changing any field (an exam that opened, a project past its due date) are one silent push
+(`phase` joins the state hash only when it is above zero).
+
+Teacher counts live on the server only. `GET /api/miras-live/moments` (the page's session, never the demo, read only) returns the
+kinds, times and counts of the signed-in person; the open app draws the same card from it.
 
 ## How it runs
 
@@ -11,9 +48,12 @@ never changes any academic record: exams, projects and submissions are only read
 |---|---|
 | Shared kit (start/update/end, tokens, retry, views) | `apple/LiveActivityKit/` (copied from Order-New-2026, `node verify.mjs`) |
 | This app's side (key, bodies, hide, requests) | `apple/ios/App/App/MirasLiveController.swift` |
-| Moments, state, words' inputs, decisions | `apple/ios/App/App/Screens/Logic/MirasLiveBuild.swift` (app + widget + tests) |
+| Moments, state, decisions | `apple/ios/App/App/Screens/Logic/MirasLiveBuild.swift` (app + widget + tests) |
+| Calm glue (candidates, sound verdict, registration fields) | `.../Logic/MirasLiveCalm.swift` |
+| What the card says (words, zones, counts, every Lock Screen string) | `.../Logic/MirasLiveFace.swift` |
+| Drawing of a face on every surface | `apple/ios/App/Shared/MirasLiveFaceView.swift` |
 | Attributes (state is `MirasLiveCardState`) | `apple/ios/App/Shared/MirasShared.swift` |
-| Views (Lock Screen, island, small family, Always-On) | `apple/ios/App/MirasWidgets/MirasWidgets.swift` |
+| Widget (regions, buttons, links) | `apple/ios/App/MirasWidgets/MirasWidgets.swift` |
 | Hide button | `HideMirasLiveActivityIntent` in `Shared/MirasControl.swift` |
 | Rules on the server (same moments, windows, wording) | `src/server/live/miras-live.ts`, `src/shared/miras-live-rules.ts` |
 | Registrations and dispatcher | `src/server/live/miras-live-service.ts` |
@@ -22,8 +62,8 @@ never changes any academic record: exams, projects and submissions are only read
 | Cloud Tasks booking / APNs | `src/server/live/live-tasks.ts`, `src/server/live/live-apns.ts` |
 | Android card | `google/android/.../MirasLive*.java`, page side `src/native-live.ts` |
 
-The state the card carries is five fields: `kind`, `opens`, `end`, `arabic`, `done`. Dates are seconds since 2001, the same
-bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json` is compared by the server test
+The state the card carries is five fields (`kind`, `opens`, `end`, `arabic`, `done`) and, only when they have a value, `due`, `n`, `of`, `m`,
+`more` (zone date, counts and the chip). Dates are seconds since 2001, the same bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-contract.json` is compared by the server test
 (`tests/miras-live.test.ts`) with the server's own states (a difference fails it; `UPDATE_LIVE_CONTRACT=1` rewrites it on purpose) and decoded by `MirasLiveBuildTests`.
 
 ### What starts a card
@@ -37,7 +77,7 @@ bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-con
   (at most once a day) and it expires after 90 days of no use.
 
 ### What ends or changes a card
-* A project returned to the student follows the teacher's resubmission window (`returnExceptionUntil`) while it runs.
+* A project returned to the student becomes its own card, «أُرجع لك», with the teacher's resubmission window (`returnExceptionUntil`) as its end.
 * The person hands in: «تم التسليم» for 15 minutes, then it goes (server push and the phone's own sync). A returned submission
   does not count as handed in.
 * The time passes: «انتهى الوقت» for 15 minutes, then it goes.
@@ -53,7 +93,7 @@ bytes the server pushes. `apple/NativeTests/Tests/NativeCoreTests/miras-live-con
 Cloud Run gives CPU only while a request is open and the service scales to zero, so nothing polls and there is no Scheduler
 job or always-on CPU. The server books Cloud Tasks (the first million operations a month are free), each one name-deduped:
 a check when an exam, project or submission is saved (one task per ten-second slot, for the people it concerns who have a card
-or a start token), the moment a window opens, the moment an exam opens (one push, so «starts in» becomes «ends in»), the alert, the end, and a check about every 30 minutes while a card is up.
+or a start token), the moment a window opens, the moment an exam opens (one push, so «starts in» becomes «ends in»), the moment a project passes its due date (one silent push), the alert, the end, and a check about every 30 minutes while a card is up.
 Registering a card books its end and heartbeat. Each task is signed with a Google OIDC token by one dedicated service account;
 the route accepts nothing else, checks the audience host and fails closed. A wake request returns 204 at once when a run is in
 progress (only one caller owns the run and waits for it, with a catch attached); runs are spaced 20 seconds per person and at
@@ -79,11 +119,14 @@ or a registration.
    on the service for the older alert push; the Live Activity push uses the same key on the topic `<bundle>.push-type.liveactivity`.
 4. Next Apple build number must exceed 2026121103 (release tooling overrides `CURRENT_PROJECT_VERSION`; the project says 10).
 5. Android: versionCode 13.
+6. Phase 4 needs no new variable, queue or index. The new route is `GET /api/miras-live/moments`. After the traffic move, a teacher's first registration
+   starts their counts. Roll back by moving traffic to the previous tagged revision: the old revision ignores the new fields and kinds (an older
+   phone decodes a newer state, and a newer phone an older one, because the new keys are optional).
 
 ## Tests
 * `node node_modules/.bin/tsx --test tests/miras-live.test.ts tests/miras-live-android.test.ts` (server rules, auth, queue, ledger,
   dispatcher on an in-memory store with a fake APNs, routes, contract file; Android's logic through the page's builder).
-* `cd apple/NativeTests && swift test` (moments, windows, decisions, the server contract decoded by the app).
+* `cd apple/NativeTests && swift test` (moments, windows, decisions, faces, the strings of the Lock Screen, the server contract and the calm contract decoded by the app). `Sources/MirasLogic` is a directory of per-file symlinks (the Logic files and the kit's Core, Calm and CalmState); a new Logic file needs its own link.
 * `cd apple/LiveActivityKit && swift test && node verify.mjs`.
 * `cd google/android && ./gradlew :app:testDebugUnitTest`.
 
@@ -93,5 +136,8 @@ or a registration.
 * An exam being sat (the proctored page wrote «قيد الحل») shows no card and is not «handed in»: the card steps aside while the
   page owns the screen, the same as the phone's own briefing.
 * The card cannot be tested end to end without a device and a real APNs key; pushes were verified against a fake sender, and the
-  views were compiled but not looked at on a device.
+  views were compiled and photographed on the Mac (gallery, `ImageRenderer`), not looked at on a device.
+* The fallback notification (`MirasLiveCalm.fallback`, rules 10 and 11) is a tested policy, not yet wired to a real notification.
+* A widget only learns `isStale`, not the stale date, so a count is drawn «old» when the system says stale and is not hidden later.
+* The control centre (`LiveKitControlCenter`) is not mounted: where the Duo rail owns the controls, a second place for them was not added.
 * Extensions made to a project by editing outside this server wait for the 30-minute check.

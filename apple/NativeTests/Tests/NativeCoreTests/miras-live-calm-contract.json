@@ -1,0 +1,174 @@
+{
+  "picks": [
+    {
+      "name": "soonest end wins",
+      "candidates": [
+        {
+          "key": "exam:e1",
+          "kind": "exam",
+          "cls": 0,
+          "endsAt": 7200,
+          "rank": null
+        },
+        {
+          "key": "project:p1",
+          "kind": "project",
+          "cls": 0,
+          "endsAt": 18000,
+          "rank": null
+        },
+        {
+          "key": "returned:p2:1",
+          "kind": "returned",
+          "cls": 0,
+          "endsAt": 18000,
+          "rank": null
+        }
+      ],
+      "primary": "exam:e1",
+      "others": [
+        "returned:p2:1",
+        "project:p1"
+      ]
+    },
+    {
+      "name": "same end: rank decides",
+      "candidates": [
+        {
+          "key": "project:p1",
+          "kind": "project",
+          "cls": 0,
+          "endsAt": 18000,
+          "rank": null
+        },
+        {
+          "key": "returned:p2:1",
+          "kind": "returned",
+          "cls": 0,
+          "endsAt": 18000,
+          "rank": null
+        }
+      ],
+      "primary": "returned:p2:1",
+      "others": [
+        "project:p1"
+      ]
+    },
+    {
+      "name": "a queue never beats what ends",
+      "candidates": [
+        {
+          "key": "grading:p1",
+          "kind": "grading",
+          "cls": 1,
+          "endsAt": null,
+          "rank": null
+        },
+        {
+          "key": "handins:p1",
+          "kind": "handins",
+          "cls": 0,
+          "endsAt": 36000,
+          "rank": null
+        }
+      ],
+      "primary": "handins:p1",
+      "others": [
+        "grading:p1"
+      ]
+    },
+    {
+      "name": "two queues: rank",
+      "candidates": [
+        {
+          "key": "grades:e1",
+          "kind": "grades",
+          "cls": 1,
+          "endsAt": null,
+          "rank": null
+        },
+        {
+          "key": "grading:p1",
+          "kind": "grading",
+          "cls": 1,
+          "endsAt": null,
+          "rank": null
+        }
+      ],
+      "primary": "grading:p1",
+      "others": [
+        "grades:e1"
+      ]
+    },
+    {
+      "name": "key settles a tie",
+      "candidates": [
+        {
+          "key": "project:b",
+          "kind": "project",
+          "cls": 0,
+          "endsAt": 6000,
+          "rank": null
+        },
+        {
+          "key": "project:a",
+          "kind": "project",
+          "cls": 0,
+          "endsAt": 6000,
+          "rank": null
+        }
+      ],
+      "primary": "project:a",
+      "others": [
+        "project:b"
+      ]
+    }
+  ],
+  "verdicts": [
+    {
+      "name": "exam at noon",
+      "kind": "exam",
+      "at": "2026-12-11T09:00:00Z",
+      "quiet": "1320-420",
+      "tz": 10800,
+      "mute": "",
+      "verdict": "alert"
+    },
+    {
+      "name": "exam at 23:00 local",
+      "kind": "exam",
+      "at": "2026-12-11T20:00:00Z",
+      "quiet": "1320-420",
+      "tz": 10800,
+      "mute": "",
+      "verdict": "quietHours"
+    },
+    {
+      "name": "returned muted",
+      "kind": "returned",
+      "at": "2026-12-11T09:00:00Z",
+      "quiet": "",
+      "tz": 0,
+      "mute": "returned",
+      "verdict": "kindMuted"
+    },
+    {
+      "name": "project is never decisive",
+      "kind": "project",
+      "at": "2026-12-11T09:00:00Z",
+      "quiet": "",
+      "tz": 0,
+      "mute": "",
+      "verdict": "notDecisive"
+    },
+    {
+      "name": "06:59 local still quiet",
+      "kind": "exam",
+      "at": "2026-12-11T03:59:00Z",
+      "quiet": "1320-420",
+      "tz": 10800,
+      "mute": "",
+      "verdict": "quietHours"
+    }
+  ]
+}
