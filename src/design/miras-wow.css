@@ -266,6 +266,11 @@ html[data-theme] body #root .meras-auth-shell .miras-ink-ruler:not(#w1):not(#w2)
 html[data-native-rail~="search"] [data-rail-dup="search"],
 html[data-native-rail~="bell"] [data-rail-dup="bell"]{display:none!important}
 
+/* The native side rail owns teacher navigation while it is visible; do not
+   leave the page's duplicate horizontal dock at the bottom of the Duo screen. */
+html[data-native-rail] body #root .miras-teacher-nav-shell,
+html[data-native-shell] body #root .miras-teacher-nav-shell{display:none!important}
+
 /* Rail bar up (iPhone Duo closed): the web view already starts below it, so the page drops its own top safe gap. */
 html[data-duo-rail="1"]{--duo-native-safe-top:0px!important}
 

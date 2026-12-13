@@ -30,12 +30,21 @@ export function detectInstallPlatform(userAgent = "", maxTouchPoints = 0): Insta
   return "desktop";
 }
 
-/** Inside either store app (iOS or Android Capacitor shell), never on the website. */
-function isAnyNativeShell(): boolean {
+/** Inside an installed native shell (Capacitor on mobile or the SwiftUI Mac app). */
+export function isAnyNativeShell(): boolean {
   if (isAppleNativeShell()) return true;
   if (typeof window === "undefined") return false;
   try {
-    return !!(window as any).Capacitor?.isNativePlatform?.();
+    const host = window as any;
+    if (host.Capacitor?.isNativePlatform?.()) return true;
+    const shell = host.__nativeShell;
+    return !!(
+      shell &&
+      typeof shell.place === "function" &&
+      typeof shell.dock === "function" &&
+      typeof shell.search === "function" &&
+      typeof shell.refresh === "function"
+    );
   } catch {
     return false;
   }

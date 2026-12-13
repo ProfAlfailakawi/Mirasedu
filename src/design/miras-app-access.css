@@ -1,0 +1,102 @@
+.miras-app-access-gate {
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top, 0px))
+    max(20px, env(safe-area-inset-right, 0px))
+    max(24px, env(safe-area-inset-bottom, 0px))
+    max(20px, env(safe-area-inset-left, 0px));
+  background: var(--miras-surface-2);
+  color: var(--miras-ink);
+  font-family: var(--font-sans, inherit);
+  text-align: center;
+}
+
+.miras-app-access-card {
+  box-sizing: border-box;
+  width: min(100%, 480px);
+  padding: clamp(24px, 6vw, 40px);
+  border: 1px solid var(--miras-line);
+  border-radius: var(--miras-r-xl);
+  background: var(--miras-surface);
+  box-shadow: var(--miras-e2);
+}
+
+.miras-app-access-card > img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  object-fit: contain;
+}
+
+.miras-app-access-brand {
+  margin: 0 0 8px;
+  color: var(--miras-brand-ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.miras-app-access-card h1 {
+  margin: 0;
+  color: var(--miras-ink);
+  font-size: clamp(24px, 1.3rem + 1vw, 30px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.miras-app-access-description {
+  margin: 12px 0 24px;
+  color: var(--miras-ink-2);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.miras-app-access-stores {
+  display: grid;
+  gap: 12px;
+}
+
+.miras-app-access-stores a {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  border: 1px solid var(--miras-brand);
+  border-radius: var(--miras-r-lg);
+  background: var(--miras-brand);
+  color: var(--miras-brand-on);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color var(--mo-fast, 120ms) var(--mo-ease, ease);
+}
+
+.miras-app-access-stores a:hover {
+  background: var(--miras-brand-hover);
+}
+
+.miras-app-access-stores a:focus-visible {
+  outline: 2px solid var(--miras-brand);
+  outline-offset: 3px;
+}
+
+.miras-app-access-footnote {
+  margin: 18px 0 0;
+  color: var(--miras-ink-3);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miras-app-access-stores a {
+    transition: none;
+  }
+}
