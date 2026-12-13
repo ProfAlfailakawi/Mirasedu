@@ -64,6 +64,9 @@ import {
   type IdentityStore,
 } from "./src/server/identityLinks";
 import { createLiveSender } from "./src/server/live/live-apns";
+import { createMirasFcmSender } from "./src/server/live/miras-live-fcm-sender";
+import { getApps } from "firebase-admin/app";
+import { getMessaging } from "firebase-admin/messaging";
 import { buildApnsPayload, buildOutgoingPush, stringifyFcmData } from "./src/server/push-privacy";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
@@ -9710,6 +9713,12 @@ function mirasLiveSessionUser(req: express.Request): string | null {
 }
 
 const mirasLiveSender = createLiveSender();
+const mirasAndroidSender = createMirasFcmSender({
+  messaging: () => {
+    const app = getApps().find((candidate) => candidate.name === "miras-server");
+    return app ? getMessaging(app) : null;
+  },
+});
 const mirasLiveBook = createWakeBooker({
   accessToken: async () => {
     const token = await getMetadataAccessToken();
@@ -9721,7 +9730,11 @@ const mirasLive = createMirasLive({
   db: () => mirasLiveFirestore(),
   person: mirasLivePerson,
   ready: async () => { await dbInstance.initialSyncPromise; },
-  sender: mirasLiveSender,
+  sender: {
+    ...mirasLiveSender,
+    configured: () => mirasLiveSender.configured() || mirasAndroidSender.configured(),
+    sendAndroidLive: (token, data, extra) => mirasAndroidSender.send(token, data, extra?.priority),
+  },
   book: mirasLiveBook,
   log: (message, detail) => console.warn(`[MirasLive] ${message}`, detail instanceof Error ? detail.message : detail ?? ""),
 });

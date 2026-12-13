@@ -118,21 +118,21 @@ or a registration.
 3. APNs: `APNS_KEY_P8`, `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_BUNDLE_ID` (and `APNS_ENV=sandbox` for developer builds) are already
    on the service for the older alert push; the Live Activity push uses the same key on the topic `<bundle>.push-type.liveactivity`.
 4. Next Apple build number must exceed 2026121103 (release tooling overrides `CURRENT_PROJECT_VERSION`; the project says 10).
-5. Android: versionCode 13.
+5. Android: versionCode 15 for the Android FCM client change.
+6. Android FCM is fail-closed until `MIRAS_ANDROID_LIVE_FCM=1` is deployed to the service. Deploy and smoke-test that server revision before distributing the Android build; rollback by setting the flag to `0` or removing it. The signed-in token route accepts student installs only; teacher Android cards remain deferred.
 6. Phase 4 needs no new variable, queue or index. The new route is `GET /api/miras-live/moments`. After the traffic move, a teacher's first registration
    starts their counts. Roll back by moving traffic to the previous tagged revision: the old revision ignores the new fields and kinds (an older
    phone decodes a newer state, and a newer phone an older one, because the new keys are optional).
 
 ## Tests
-* `node node_modules/.bin/tsx --test tests/miras-live.test.ts tests/miras-live-android.test.ts` (server rules, auth, queue, ledger,
-  dispatcher on an in-memory store with a fake APNs, routes, contract file; Android's logic through the page's builder).
+* `node node_modules/.bin/tsx --test tests/miras-live.test.ts tests/miras-live-fcm.test.ts tests/miras-live-android.test.ts` (server rules, auth, queue, ledger,
+  dispatcher on an in-memory store with fake APNs/FCM senders, data-only Android privacy projection, routes, contract file; Android's logic through the page's builder).
 * `cd apple/NativeTests && swift test` (moments, windows, decisions, faces, the strings of the Lock Screen, the server contract and the calm contract decoded by the app). `Sources/MirasLogic` is a directory of per-file symlinks (the Logic files and the kit's Core, Calm and CalmState); a new Logic file needs its own link.
 * `cd apple/LiveActivityKit && swift test && node verify.mjs`.
 * `cd google/android && ./gradlew :app:testDebugUnitTest`.
 
 ## Limits that are real
-* Android has no push-to-start: its card follows the page and is not started from the server while the app is closed. A teacher
-  has the iPhone/server card for the exams they own, and no Android card (deferred).
+* Android remote start/update/end is implemented for the student's exam/project notice. Delivery remains gated by the server flag and requires FCM configuration outside Git. A teacher has the iPhone/server card for the exams they own, and no Android card (deferred).
 * An exam being sat (the proctored page wrote «قيد الحل») shows no card and is not «handed in»: the card steps aside while the
   page owns the screen, the same as the phone's own briefing.
 * The card cannot be tested end to end without a device and a real APNs key; pushes were verified against a fake sender, and the

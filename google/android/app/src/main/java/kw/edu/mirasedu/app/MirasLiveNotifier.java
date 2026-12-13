@@ -22,7 +22,7 @@ import androidx.core.content.ContextCompat;
 final class MirasLiveNotifier {
     static final String CHANNEL = "miras_live_deadline";
     static final int ID = 7201;
-    private static final String PREFS = "miras.live", HIDDEN = "hiddenKey", ASKED = "asked";
+    private static final String PREFS = "miras.live", HIDDEN = "hiddenKey", ASKED = "asked", ACTIVE_KEY = "activeKey";
 
     private MirasLiveNotifier() {}
 
@@ -58,14 +58,29 @@ final class MirasLiveNotifier {
     }
 
     static void hide(Context c, String key) {
-        if (key != null) prefs(c).edit().putString(HIDDEN, key).apply();
+        if (key != null) prefs(c).edit().putString(HIDDEN, key).remove(ACTIVE_KEY).apply();
         cancel(c);
+    }
+
+    /** Applies a server-authored lifecycle event without waking the WebView or fetching current academic records. */
+    static void applyRemote(Context c, MirasLiveFcmState state, long nowMs) {
+        if (state == null) return;
+        SharedPreferences p = prefs(c);
+        if ("end".equals(state.action)) {
+            if (state.key.equals(p.getString(ACTIVE_KEY, ""))) {
+                cancel(c);
+                p.edit().remove(ACTIVE_KEY).apply();
+            }
+            return;
+        }
+        if (state.expiresAtMs <= nowMs) return;
+        apply(c, state.item, state.arabic, nowMs);
     }
 
     /** Shows, updates or removes the card for `item` (null: none). Returns false when the permission is missing. */
     static boolean apply(Context c, MirasLiveLogic.Item item, boolean arabic, long nowMs) {
-        if (item == null) { cancel(c); return true; }
-        if (item.key.equals(prefs(c).getString(HIDDEN, null))) { cancel(c); return true; }
+        if (item == null) { cancel(c); prefs(c).edit().remove(ACTIVE_KEY).apply(); return true; }
+        if (item.key.equals(prefs(c).getString(HIDDEN, null))) { cancel(c); prefs(c).edit().remove(ACTIVE_KEY).apply(); return true; }
         if (!canPost(c)) return false;
         channel(c);
         Intent hideIntent = new Intent(c, MirasLiveHideReceiver.class).putExtra("key", item.key);
@@ -75,12 +90,12 @@ final class MirasLiveNotifier {
         boolean waiting = MirasLiveLogic.waitingToOpen(item, nowMs);
         long target = waiting ? item.startMs : item.endMs;
         Notification publicVersion = new NotificationCompat.Builder(c, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+                .setSmallIcon(R.drawable.ic_stat_miras_live)
                 .setContentTitle(arabic ? "مِراس" : "Miras")
                 .setContentText(arabic ? "لديك تحديث" : "You have an update")
                 .build();
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+                .setSmallIcon(R.drawable.ic_stat_miras_live)
                 .setContentTitle(MirasLiveLogic.title(item, arabic))
                 .setContentText(MirasLiveLogic.line(item, nowMs, arabic))
                 .setOngoing(true)
@@ -94,12 +109,24 @@ final class MirasLiveNotifier {
                 // A waiting card expires at opening if the page cannot replace it while closed.
                 .setTimeoutAfter(MirasLiveLogic.timeoutMs(item, nowMs))
                 .addAction(0, arabic ? "إخفاء" : "Hide", hide);
+        if (Build.VERSION.SDK_INT >= 36 && NotificationManagerCompat.from(c).canPostPromotedNotifications()) {
+            long from = Math.min(MirasLiveLogic.showFrom(item), nowMs);
+            long span = Math.max(1L, item.endMs - from);
+            int progress = (int) Math.max(0L, Math.min(100L, (nowMs - from) * 100L / span));
+            NotificationCompat.ProgressStyle style = new NotificationCompat.ProgressStyle()
+                    .addProgressSegment(new NotificationCompat.ProgressStyle.Segment(100))
+                    .setProgress(progress);
+            b.setStyle(style)
+                    .setRequestPromotedOngoing(true)
+                    .setShortCriticalText("exam".equals(item.kind) ? (arabic ? "اختبار" : "Exam") : (arabic ? "مشروع" : "Project"));
+        }
         if (Build.VERSION.SDK_INT >= 33
                 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return false;
         }
         try {
             NotificationManagerCompat.from(c).notify(ID, b.build());
+            prefs(c).edit().putString(ACTIVE_KEY, item.key).apply();
         } catch (SecurityException e) {
             return false;
         }

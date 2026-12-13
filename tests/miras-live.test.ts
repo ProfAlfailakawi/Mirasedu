@@ -297,17 +297,22 @@ const STUDENT = "student:20250001";
 function harness(opts: { sources?: LiveSources; now?: () => number; book?: (name: string) => Promise<boolean> } = {}) {
   const db = fakeFirestore();
   const pushes: { token: string; aps: any; priority?: number }[] = [];
+  const androidPushes: { token: string; data: any; priority?: number }[] = [];
   const booked: string[] = [];
   const state = { sources: opts.sources ?? sources({ exams: [exam()] }), gone: new Set<string>(), exists: true };
   let clock = NOW;
   const live = createMirasLive({
     db: () => db,
     person: (user): LivePerson => (state.exists ? { role: user.startsWith("teacher:") ? "teacher" : "student", sources: state.sources, courses: [SECRET_COURSE] } : null),
-    sender: { configured: () => true, sendLiveActivity: async (token, aps, extra) => { pushes.push({ token, aps, priority: extra?.priority }); return state.gone.has(token) ? { ok: false, gone: true } : { ok: true, gone: false }; } },
+    sender: {
+      configured: () => true,
+      sendLiveActivity: async (token, aps, extra) => { pushes.push({ token, aps, priority: extra?.priority }); return state.gone.has(token) ? { ok: false, gone: true } : { ok: true, gone: false }; },
+      sendAndroidLive: async (token, data, extra) => { androidPushes.push({ token, data, priority: extra?.priority }); return state.gone.has(token) ? { ok: false, gone: true } : { ok: true }; },
+    },
     book: opts.book ?? (async (name) => { booked.push(name); return true; }),
     now: opts.now ?? (() => clock),
   });
-  return { db, live, pushes, booked, state, tick: (ms: number) => void (clock += ms), set now(v: number) { clock = v; } };
+  return { db, live, pushes, androidPushes, booked, state, tick: (ms: number) => void (clock += ms), set now(v: number) { clock = v; } };
 }
 const U = { user: STUDENT };
 const reg = (over: Record<string, unknown> = {}) => ({ activityId: "activity-0001", token: TOKEN, deviceId: "device-0001", arabic: true, follows: "exam:e1", ...over });
@@ -328,6 +333,32 @@ test("register books its own wakes; an unchanged card is not pushed; a moved exa
   assert.equal(h.pushes[1].priority, 10);
   const text = JSON.stringify(h.pushes);
   for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME, "20250001"]) assert.equal(text.includes(secret), false, secret);
+});
+
+test("Android FCM data starts, updates and ends the same student card without sending private text", async () => {
+  const h = harness(); h.now = NOW + 40 * 60_000;
+  const token = "F".repeat(120);
+  await h.live.registerStartToken(U, { fcmToken: token, deviceId: "android-device-0001", arabic: true });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.androidPushes.length, 1);
+  assert.equal(h.androidPushes[0].data.liveAction, "start");
+  h.state.sources = sources({ exams: [exam({ close: "2026-12-11T11:30:00.000Z" })] });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.androidPushes.at(-1)?.data.liveAction, "update");
+  h.now = NOW + 3 * 60 * 60_000;
+  h.state.sources = sources();
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.androidPushes.at(-1)?.data.liveAction, "end");
+  const text = JSON.stringify(h.androidPushes);
+  for (const secret of [SECRET_TITLE, SECRET_COURSE, SECRET_NAME, "20250001", "grade", "score"]) assert.equal(text.includes(secret), false, secret);
+});
+
+test("Android FCM registration is refused for teacher roles until a teacher Android card exists", async () => {
+  const h = harness();
+  await assert.rejects(
+    h.live.registerStartToken({ user: "teacher:t@x.com" }, { fcmToken: "F".repeat(120), deviceId: "android-teacher-0001" }),
+    (error: any) => error instanceof LiveError && error.code === "FORBIDDEN",
+  );
 });
 
 test("service: the opening is one priority-10 push, and a language change afterwards is priority 5", async () => {
@@ -592,6 +623,8 @@ test("routes: register and start-token need the page's session, never in the dem
     assert.equal((await call("/api/miras-live/register", reg())).status, 200);
     const start = await call("/api/miras-live/start-token", { token: TOKEN2, deviceId: "device-0002" });
     assert.equal(start.status, 200);
+    const android = await call("/api/miras-live/start-token", { fcmToken: "F".repeat(120), deviceId: "android-device-0002", arabic: true });
+    assert.equal(android.status, 200);
     const direct = await call("/api/miras-live/register-device", reg({ activityId: "activity-0002", deviceId: "device-0002", deviceKey: start.json.deviceKey }));
     assert.equal(direct.status, 200);
     assert.equal((await call("/api/miras-live/register-device", reg({ activityId: "activity-0003", deviceId: "device-0002", deviceKey: "z".repeat(48) }))).status, 401);

@@ -51,6 +51,12 @@
         <!-- «إخفاء» on the exam / project countdown notification: hides it on this device only. -->
         <receiver android:name=".MirasLiveHideReceiver" android:exported="false" />
 
+        <service android:name=".MirasLiveFcmService" android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -67,4 +73,5 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Android 13+: asked once, and only when an exam or project countdown is due to show. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 </manifest>
