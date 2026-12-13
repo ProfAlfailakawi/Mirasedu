@@ -4,16 +4,20 @@ import {MotionConfig} from 'motion/react';
 import {installAppUpdate, markUpdateReload, pageIsBusy} from './shared/app-update';
 import {discardOrphanedDemoSession, installDemoTransport} from './shared/demo-transport';
 import {installFileDrop} from './shared/file-drop';
+import NativeAppRequired from './components/NativeAppRequired';
+import {isAnyNativeShell} from './shared/install-banner';
+
+const isMirasNativeApp = isAnyNativeShell();
 
 // قبل أي طلب يخرج من هذه الصفحة — ومنها بلاغ حاجز العرض أدناه: كل نداء إلى
 // `/api/` في لسانٍ داخل البيئة التجريبية يجب أن يحمل معرّف صندوقه، وإلا خرج
 // إلى البيانات الحقيقية. التفصيل وسببه في `shared/demo-transport.ts`.
-installDemoTransport();
+if (isMirasNativeApp) installDemoTransport();
 // وجلسةُ عرضٍ بلا صندوق تُطرح قبل أن يخرج طلب: وإلا ردّ الخادم كل نداء بـ401
 // ولا مخرج للزائر إلا مسح التخزين بيده. التفصيل في `shared/demo-transport.ts`.
-discardOrphanedDemoSession();
+if (isMirasNativeApp) discardOrphanedDemoSession();
 // سحب الملفات وإفلاتها على مناطق الرفع القائمة — التفصيل في `shared/file-drop.ts`.
-installFileDrop();
+if (isMirasNativeApp) installFileDrop();
 // تشخيص ركن الودجت (iPhone Duo): لا يُحمَّل إلا مع ?duo-debug=1 — التفصيل في `shared/duo-debug.ts`.
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('duo-debug')) {
   void import('./shared/duo-debug').then(m => m.installDuoDebug()).catch(() => undefined);
@@ -82,6 +86,7 @@ import './design/miras-linked-sign-in.css';
 import './design/miras-theme-auto.css';
 // «الإبهار» (Dec 9 2026): ترويسة بسطرين، دخول بلا تمرير داخلي، رسالة داخل العرض الآمن، وتوقيع «ورقة الحبر». الأخيرة دائماً.
 import './design/miras-wow.css';
+import './design/miras-app-access.css';
 import { installDockMotion } from './design/dockMotion';
 
 /* علامات الدوو (عرض فقط): «duo» لشاشةٍ شبه مربّعة (الخارجية 466×678 والداخلية 669×951)،
@@ -104,7 +109,7 @@ import { installDockMotion } from './design/dockMotion';
     );
     root.dataset.device = duo ? "duo" : "other";
   };
-  root.dataset.shell = w.Capacitor?.isNativePlatform?.() || matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone === true ? "app" : "browser";
+  root.dataset.shell = isMirasNativeApp ? "app" : "browser";
   const probe = document.createElement("div");
   probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)";
   root.appendChild(probe);
@@ -344,7 +349,7 @@ const mountApp = () => {
     <StrictMode>
       <MirasRenderGuard>
         <MotionConfig reducedMotion="user">
-          <App />
+          {isMirasNativeApp ? <App /> : <NativeAppRequired />}
         </MotionConfig>
       </MirasRenderGuard>
     </StrictMode>,
@@ -358,12 +363,12 @@ const mountApp = () => {
 
 mountApp();
 // شريط تنقّل المعلّم الرئيسي: على الهاتف والدوو وحدهما؛ iPad وسطح المكتب كما هما.
-if (document.documentElement.dataset.device === 'duo' || matchMedia('(max-width: 743px)').matches) {
+if (isMirasNativeApp && (document.documentElement.dataset.device === 'duo' || matchMedia('(max-width: 743px)').matches)) {
   installDockMotion({ dock: '.miras-teacher-nav-track', link: '.miras-dock-item:not(.miras-dock-fab)', active: '.miras-dock-item.is-active' });
 }
 
 // التحديث الذاتي الصامت: بصمة الإصدار، منارتها، ثم التحديث والتصعيد عند اللزوم.
-installAppUpdate();
+if (isMirasNativeApp) installAppUpdate();
 
 const MIRAS_CLIENT_BUILD_VERSION = 'miras-v80-radar-compact-again-20260712';
 
@@ -383,57 +388,72 @@ const activateWaitingWorker = (worker: ServiceWorker | null | undefined) => {
 };
 
 if ('serviceWorker' in navigator) {
-  let mirasControllerReloaded = false;
-  // A first visit has no controller yet; the new worker claiming the page then
-  // fires controllerchange too. Reloading there loaded the page twice and cut
-  // the first-visit splash to a blink, so only a real update (an old worker
-  // being replaced) reloads.
-  const mirasHadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!mirasHadController || mirasControllerReloaded || isMirasSebEntry()) return;
-    mirasControllerReloaded = true;
-    try {
-      const key = `miras-sw-refresh:${MIRAS_CLIENT_BUILD_VERSION}`;
-      if (sessionStorage.getItem(key) === '1') return;
-      sessionStorage.setItem(key, '1');
-    } catch {}
-    // لا تُعاد الصفحة فوق عملٍ جارٍ (حوار مفتوح، سحب، كتابة): نؤجّل أربع ثوانٍ.
-    const reloadWhenIdle = () => {
-      if (pageIsBusy()) { window.setTimeout(reloadWhenIdle, 4000); return; }
-      markUpdateReload();
-      window.location.reload();
-    };
-    reloadWhenIdle();
-  });
-
-  window.addEventListener('load', () => {
-    if (isMirasSebEntry()) {
-      navigator.serviceWorker
-        .getRegistrations()
-        .then(registrations => Promise.all(registrations.map(registration => registration.unregister())))
-        .catch(() => undefined);
-      return;
-    }
+  if (!isMirasNativeApp) {
+    // Retire old browser PWAs so they cannot keep opening a cached web app.
     navigator.serviceWorker
-      .register(`/sw.js?v=${encodeURIComponent(MIRAS_CLIENT_BUILD_VERSION)}`)
-      .then(registration => {
-        // عامل خدمة جديد ينتظر بالفعل عند فتح التطبيق → اعرض الشريط لتفعيله بضغطة.
-        if (registration.waiting && navigator.serviceWorker.controller) {
-          activateWaitingWorker(registration.waiting);
-        }
-        try {
-          registration.addEventListener('updatefound', () => {
-            const worker = registration.installing;
-            worker?.addEventListener('statechange', () => {
-              // اكتمل تنزيل نسخة جديدة وهناك نسخة تعمل حالياً = تحديث حقيقي.
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                activateWaitingWorker(worker);
-              }
-            });
-          });
-        } catch {}
-        return registration.update();
-      })
+      .getRegistrations()
+      .then(registrations => Promise.all(registrations.map(registration => registration.unregister())))
       .catch(() => undefined);
-  });
+    if ('caches' in window) {
+      window.caches.keys()
+        .then(keys => Promise.all(keys
+          .filter(key => key.startsWith('miras-shell-') || key.startsWith('miras-static-'))
+          .map(key => window.caches.delete(key))))
+        .catch(() => undefined);
+    }
+  } else {
+    let mirasControllerReloaded = false;
+    // A first visit has no controller yet; the new worker claiming the page then
+    // fires controllerchange too. Reloading there loaded the page twice and cut
+    // the first-visit splash to a blink, so only a real update (an old worker
+    // being replaced) reloads.
+    const mirasHadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!mirasHadController || mirasControllerReloaded || isMirasSebEntry()) return;
+      mirasControllerReloaded = true;
+      try {
+        const key = `miras-sw-refresh:${MIRAS_CLIENT_BUILD_VERSION}`;
+        if (sessionStorage.getItem(key) === '1') return;
+        sessionStorage.setItem(key, '1');
+      } catch {}
+      // لا تُعاد الصفحة فوق عملٍ جارٍ (حوار مفتوح، سحب، كتابة): نؤجّل أربع ثوانٍ.
+      const reloadWhenIdle = () => {
+        if (pageIsBusy()) { window.setTimeout(reloadWhenIdle, 4000); return; }
+        markUpdateReload();
+        window.location.reload();
+      };
+      reloadWhenIdle();
+    });
+
+    window.addEventListener('load', () => {
+      if (isMirasSebEntry()) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then(registrations => Promise.all(registrations.map(registration => registration.unregister())))
+          .catch(() => undefined);
+        return;
+      }
+      navigator.serviceWorker
+        .register(`/sw.js?v=${encodeURIComponent(MIRAS_CLIENT_BUILD_VERSION)}`)
+        .then(registration => {
+          // عامل خدمة جديد ينتظر بالفعل عند فتح التطبيق → اعرض الشريط لتفعيله بضغطة.
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            activateWaitingWorker(registration.waiting);
+          }
+          try {
+            registration.addEventListener('updatefound', () => {
+              const worker = registration.installing;
+              worker?.addEventListener('statechange', () => {
+                // اكتمل تنزيل نسخة جديدة وهناك نسخة تعمل حالياً = تحديث حقيقي.
+                if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                  activateWaitingWorker(worker);
+                }
+              });
+            });
+          } catch {}
+          return registration.update();
+        })
+        .catch(() => undefined);
+    });
+  }
 }

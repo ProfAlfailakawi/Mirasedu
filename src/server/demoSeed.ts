@@ -66,6 +66,8 @@ const FAMILY = [
 const SEMESTER = "الفصل الأول 2026/2027";
 const DEMO_TEACHER_EMAIL = "demo.teacher@miras.test";
 const DEMO_TEACHER_NAME = "د. سارة الخالد";
+const DEMO_STUDENT_ID = "2026100007";
+const DEMO_STUDENT_NAME = "دانه محمد";
 
 const COURSES: ReadonlyArray<readonly [string, string, boolean]> = [
   ["ET101", "تقنيات التعليم الحديثة — شعبة A1", true],
@@ -316,8 +318,9 @@ export function createDemoDatabaseState(liveTeachers: Teacher[]): DatabaseState 
       nameShift += 1;
       name = `${pick(FIRST, index)} ${pick(FAMILY, index * 3 + nameShift)}`;
     }
-    usedStudentNames.add(name);
     const idNumber = String(2026100000 + index * 7);
+    if (idNumber === DEMO_STUDENT_ID) name = DEMO_STUDENT_NAME;
+    usedStudentNames.add(name);
     const section = pick(sections, index);
     const progress = Math.floor(random() * 101);
     students.push({
@@ -977,7 +980,6 @@ export function createDemoDatabaseState(liveTeachers: Teacher[]): DatabaseState 
    * يرتبط جهاز الزائر ارتباطاً أول، وهو المسار الطبيعي لأي طالبٍ جديد.
    * (محاولات التفعيل وأكواد البذرة أُخذ جهازها من الطالب قبل هذه النقطة.)
    */
-  const DEMO_STUDENT_ID = "2026100007";
   for (const st of students) {
     if (st.id === DEMO_STUDENT_ID) st.devices = [];
   }
