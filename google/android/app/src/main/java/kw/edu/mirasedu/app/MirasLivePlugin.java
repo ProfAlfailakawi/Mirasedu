@@ -13,6 +13,7 @@ import com.getcapacitor.annotation.PermissionCallback;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONObject;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 /**
  * The page hands this plugin the signed-in student's exams and projects as (kind, key, start, end): no titles. It keeps one
@@ -25,6 +26,21 @@ public class MirasLivePlugin extends Plugin {
     @PluginMethod
     public void sync(PluginCall call) {
         run(call, false);
+    }
+
+    /** FCM token is returned only to the signed-in WebView, which posts it to the session-bound server route. */
+    @PluginMethod
+    public void getFcmToken(PluginCall call) {
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (!task.isSuccessful() || task.getResult() == null) {
+                call.reject("FCM token unavailable");
+                return;
+            }
+            JSObject out = new JSObject();
+            out.put("token", task.getResult());
+            out.put("canPost", MirasLiveNotifier.canPost(getContext()));
+            call.resolve(out);
+        });
     }
 
     private void run(PluginCall call, boolean alreadyAsked) {

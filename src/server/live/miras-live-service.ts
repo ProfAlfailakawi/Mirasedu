@@ -16,11 +16,12 @@
  */
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
-  CARD_LIFE_S, DEFAULT_ALERT_SETTINGS, FOLLOWED, DEVICE_KEY_TTL_MS, MAX_ACTIVITIES_PER_USER, MAX_COURSES_PER_USER, MAX_START_TOKENS_PER_USER, REGISTRATION_TTL_MS,
+  CARD_LIFE_S, DEFAULT_ALERT_SETTINGS, FOLLOWED, DEVICE_KEY_TTL_MS, LINGER_S, MAX_ACTIVITIES_PER_USER, MAX_COURSES_PER_USER, MAX_START_TOKENS_PER_USER, REGISTRATION_TTL_MS,
   alertDue, alertVerdict, cleanAlertSettings, cleanRegistration, decideLive, hasCounts, stateHash, COUNT_REFRESH_S, COUNT_MIN_GAP_S, isApnsToken, isSafeId, liveActivityAps, liveMoments, liveState, nextWakes,
-  pickMoments, planLive, sha, staleAtSeconds, wakeTaskName, type AlertSettings, type LiveRole, type LiveSources, type LiveUser, type Moment, type Wake,
+  pickMoments, planLive, sha, staleAtSeconds, wakeTaskName, type AlertSettings, type LiveRole, type LiveSources, type LiveState, type LiveUser, type Moment, type Wake,
 } from "./miras-live";
 import { startOncePerDevice } from "./live-trigger";
+import { mirasLiveFcmData, validMirasFcmToken, type MirasFcmData } from "./miras-live-fcm";
 
 export const LIVE_COLLECTIONS = { activities: "mirasLiveActivities", startTokens: "mirasLiveStartTokens", starts: "mirasLiveStarts" } as const;
 /** Least time between two writes that renew a device key's «last used» mark. */
@@ -33,7 +34,17 @@ const COURSE_DEBOUNCE_MS = 60 * 1000;
 const MAX_COURSE_PEOPLE = 200;
 export const READ_CAP_NOTE = "≤ 2 queries of ≤ 8 documents per person per wake; ≤ 400 documents per exam edit, one course at most every 60 s";
 
+/** Android's student card uses the same exam/project keys as its page, folding a returned or extended project back to its project id. */
+function androidLiveKey(moment: Moment): string | null {
+  if (moment.kind === "exam") return moment.key;
+  if (moment.kind === "project" || moment.kind === "returned" || moment.kind === "extension") {
+    return `project:${moment.key.slice(moment.key.indexOf(":") + 1)}`;
+  }
+  return null;
+}
+
 export type LiveApnsResult = { ok: boolean; gone: boolean; skipped?: boolean; error?: string };
+export type LiveFcmResult = { ok: boolean; gone?: boolean; skipped?: boolean; error?: string };
 /** What the server knows about one person right now (null: no such person any more). In memory, no Firestore read. */
 export type LivePerson = { role: LiveRole; sources: LiveSources; courses: string[] } | null;
 export type LiveDeps = {
@@ -41,7 +52,11 @@ export type LiveDeps = {
   person: (user: LiveUser) => LivePerson;
   /** Resolves when the in-memory database is loaded (a wake can be the request that starts a cold instance). */
   ready?: () => Promise<void>;
-  sender: { configured: () => boolean; sendLiveActivity: (token: string, aps: Record<string, unknown>, extra?: { priority?: 5 | 10 }) => Promise<LiveApnsResult> };
+  sender: {
+    configured: () => boolean;
+    sendLiveActivity: (token: string, aps: Record<string, unknown>, extra?: { priority?: 5 | 10 }) => Promise<LiveApnsResult>;
+    sendAndroidLive?: (token: string, data: MirasFcmData, extra?: { priority?: 5 | 10 }) => Promise<LiveFcmResult>;
+  };
   /** Books a Cloud Task; true when it is booked (or already was). Absent: no wake-ups, nothing else changes. */
   book?: (name: string, atMs: number, user: LiveUser) => Promise<boolean>;
   now?: () => number;
@@ -149,9 +164,12 @@ export function createMirasLive(deps: LiveDeps) {
 
   /** Returns a device key the first time (and when it was lost), so later registrations need no page. */
   async function registerStartToken(auth: LiveAuth, body: any): Promise<{ deviceKey?: string }> {
-    if (!isApnsToken(body?.token) || !isSafeId(body?.deviceId)) throw new LiveError("INVALID");
+    const hasApns = isApnsToken(body?.token);
+    const hasAndroid = validMirasFcmToken(body?.fcmToken);
+    if ((!hasApns && !hasAndroid) || !isSafeId(body?.deviceId)) throw new LiveError("INVALID");
     const person = deps.person(auth.user);
     if (!person) throw new LiveError("FORBIDDEN");
+    if (hasAndroid && person.role !== "student") throw new LiveError("FORBIDDEN"); // Android's implemented Miras card is student-only.
     const ref = col(LIVE_COLLECTIONS.startTokens).doc(sha(body.deviceId));
     const mine = await col(LIVE_COLLECTIONS.startTokens).where("userId", "==", auth.user).limit(MAX_START_TOKENS_PER_USER + 1).get();
     if (mine.docs.filter((d: any) => d.id !== ref.id).length >= MAX_START_TOKENS_PER_USER) throw new LiveError("TOO_MANY");
@@ -162,8 +180,24 @@ export function createMirasLive(deps: LiveDeps) {
     const keepKey = current && current.userId === auth.user && presented && current.keyHash && safeEqual(String(current.keyHash), sha(presented));
     const deviceKey = keepKey ? undefined : randomBytes(24).toString("hex");
     const at = now();
+    let androidStatePatch: Record<string, unknown> = {};
+    if (hasAndroid && person.role === "student") {
+      const androidMoments = liveMoments(person.sources, person.role, at).filter((moment) => androidLiveKey(moment));
+      const activeMoment = pickMoments(androidMoments, at).primary;
+      const follows = String(body.follows ?? "").split(",").slice(0, 8);
+      const activeKey = activeMoment ? androidLiveKey(activeMoment) : null;
+      if (activeMoment && activeKey && follows.includes(activeKey)) {
+        const state = liveState(activeMoment, !(body.arabic === false || body.arabic === "false"), false, 0);
+        state.kind = activeKey.slice(0, activeKey.indexOf(":")) as LiveState["kind"];
+        androidStatePatch = { androidKey: activeKey, androidHash: stateHash("update", state, false), androidState: state };
+      } else {
+        androidStatePatch = { androidKey: null, androidHash: null, androidState: null };
+      }
+    }
     await ref.set({
-      token: String(body.token).toLowerCase(), userId: auth.user, role: person.role, deviceId: body.deviceId,
+      ...(current?.userId !== auth.user ? { token: null, fcmToken: null, androidKey: null, androidHash: null, androidState: null } : {}),
+      ...(hasApns ? { token: String(body.token).toLowerCase() } : {}),
+      ...(hasAndroid ? { fcmToken: body.fcmToken, ...androidStatePatch } : {}), userId: auth.user, role: person.role, deviceId: body.deviceId,
       arabic: !(body.arabic === false || body.arabic === "false"), courses: person.courses.slice(0, MAX_COURSES_PER_USER),
       ...settingsFields(cleanAlertSettings({ mute: body.mute, quiet: body.quiet, tz: body.tz })),
       keyHash: deviceKey ? sha(deviceKey) : current!.keyHash, updatedAt: at, usedAt: at,
@@ -183,11 +217,14 @@ export function createMirasLive(deps: LiveDeps) {
     return deviceKey ? { deviceKey } : {};
   }
 
-  async function removeStartToken(input: { deviceId: unknown; token: unknown }) {
-    if (!isSafeId(input.deviceId) || !isApnsToken(input.token)) throw new LiveError("INVALID");
+  async function removeStartToken(input: { deviceId: unknown; token?: unknown; fcmToken?: unknown }) {
+    if (!isSafeId(input.deviceId) || (!isApnsToken(input.token) && !validMirasFcmToken(input.fcmToken))) throw new LiveError("INVALID");
     const ref = col(LIVE_COLLECTIONS.startTokens).doc(sha(input.deviceId));
     const snap = await ref.get();
-    if (snap.exists && safeEqual(String(snap.data()?.token || ""), input.token.toLowerCase())) { await ref.delete(); known.delete(String(snap.data()?.userId || "")); }
+    const data = snap.exists ? snap.data() : null;
+    const matches = data && ((isApnsToken(input.token) && safeEqual(String(data.token || ""), input.token.toLowerCase()))
+      || (validMirasFcmToken(input.fcmToken) && safeEqual(String(data.fcmToken || ""), input.fcmToken)));
+    if (matches) { await ref.delete(); known.delete(String(data.userId || "")); }
   }
 
   /**
@@ -353,6 +390,7 @@ export function createMirasLive(deps: LiveDeps) {
     const ordered = (() => { const p = pickMoments(moments, now()); return p.primary ? [p.primary, ...p.others] : []; })();
     for (const doc of startDocs) {
       const device = doc.data() || {};
+      if (!isApnsToken(device.token)) continue; // Android installs are started by the data-only FCM path below.
       if (!device.token || withCard.has(String(device.deviceId))) continue;
       if (now() - Math.max(Number(device.updatedAt || 0), Number(device.usedAt || 0)) > DEVICE_KEY_TTL_MS) { await doc.ref.delete(); continue; }
       // The first moment this phone has not dealt with (it hid, or already started, the ones before it); the others are the «+N».
@@ -401,6 +439,7 @@ export function createMirasLive(deps: LiveDeps) {
     const deferred: number[] = [];
     for (const doc of reg.activities) if (await pushToCard(doc, role, moments, recycled, deferred)) alive += 1;
     if (person) await startOnDevices(reg.startTokens, reg.activities, moments, recycled);
+    if (deps.sender.sendAndroidLive) await syncAndroidTokens(reg.startTokens, moments, role);
     // Keep the course list fresh (edits find people by it); one write only when it changed.
     if (person) {
       const courses = person.courses.slice(0, MAX_COURSES_PER_USER);
@@ -413,6 +452,38 @@ export function createMirasLive(deps: LiveDeps) {
     const hasStartToken = reg.startTokens.length > 0;
     for (const wake of nextWakes(moments, { hasStartToken, hasActivity, role }, now())) await bookWake(user, wake);
     if (deferred.length) await bookWake(user, { at: Math.ceil(Math.min(...deferred) / 1000) * 1000, kind: "check" });
+  }
+
+  /** One FCM data-only card per Android install, refreshed from the same selected moment as iPhone. */
+  async function syncAndroidTokens(startDocs: any[], moments: Moment[], role: LiveRole) {
+    if (!deps.sender.sendAndroidLive || role !== "student") return;
+    const androidMoments = moments.filter((moment) => androidLiveKey(moment));
+    const picked = pickMoments(androidMoments, now());
+    for (const doc of startDocs) {
+      const record = doc.data() || {};
+      const token = record.fcmToken;
+      if (!validMirasFcmToken(token)) continue;
+      if (now() - Math.max(Number(record.updatedAt || 0), Number(record.usedAt || 0)) > DEVICE_KEY_TTL_MS) { await doc.ref.delete(); continue; }
+      const moment = picked.primary;
+      const key = (moment ? androidLiveKey(moment) : null) || String(record.androidKey || "");
+      if (!key) continue;
+      const action = moment ? (record.androidKey === key ? "update" : "start") : "end";
+      const state = moment ? liveState(moment, record.arabic !== false, false, picked.others.length) : record.androidState as LiveState | undefined;
+      if (state && moment) state.kind = key.slice(0, key.indexOf(":")) as LiveState["kind"];
+      if (!state) continue;
+      const hash = stateHash(action, state, false);
+      if (action !== "end" && record.androidHash === hash) continue;
+      const expiresAt = action === "end" ? now() + 60_000 : Math.min(now() + 90 * 60_000, (state.end + 978307200) * 1000 + LINGER_S * 1000);
+      const data = mirasLiveFcmData(action, key, state, expiresAt);
+      if (!data) continue;
+      try {
+        const result = await deps.sender.sendAndroidLive(token, data, { priority: action === "update" && record.androidHash === hash ? 5 : 10 });
+        if (result.gone) { await doc.ref.delete(); continue; }
+        if (result.ok && action === "end") { await doc.ref.set({ androidKey: null, androidHash: null, androidState: null }, { merge: true }); continue; }
+        if (result.ok) await doc.ref.set({ androidKey: key, androidHash: hash, androidState: state }, { merge: true });
+        else if (!result.skipped) log("Android Live FCM failed", result.error);
+      } catch (error) { log("Android Live FCM failed", error); }
+    }
   }
 
   /**
