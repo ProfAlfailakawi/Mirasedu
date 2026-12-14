@@ -14782,50 +14782,110 @@ app.get("/api/teacher/allowed-students", (req, res) => {
   return res.json({ success: true, allowedStudents });
 });
 
-// شاشة الدخول «الرقم الجامعي أولاً»: يكتب الطالب رقمه فقط فيُوجَّه تلقائياً،
-// فلا يختار بين «دخول» و«حساب جديد» ويخطئ. «عنده حساب» بنفس مطابقة
-// /api/auth/login، و«يحتاج تسجيلاً» بنفس مطابقة كشف التسجيل أعلاه. الاسم
-// الأول فقط للترحيب؛ الاسم الكامل يكشفه lookup-student لمن في الكشف أصلاً.
-app.get("/api/auth/identify/:id", (req, res) => {
-  setNoCache(res);
-  // رمز مراجع آبل السري (MIRAS_REVIEW_DEMO_CODE) يُعرَّف هنا فقط: الواجهة تفتح الصندوق التجريبي عند status "demo".
-  // يُفحص الرمز الخام قبل التطبيع لأن التطبيع يُسقط الحروف.
-  if (isReviewDemoEntryNumber(req.params.id)) {
-    return res.json({ success: true, status: "demo" });
-  }
-  const normalizedIdNumber = normalizeStudentId(String(req.params.id || ""));
+// شاشة الدخول «الرقم أولاً»: تعيد الاسم الأول والدور فقط. يبقى رقم الطالب
+// المدني في POST body بدلاً من URL حتى لا يظهر في سجلات الطلبات.
+const identifyLoginIdentity = (
+  rawIdentity: unknown,
+  includeCivilIds = false,
+): { httpStatus: number; body: Record<string, any> } => {
+  const normalizedIdNumber = normalizeStudentId(String(rawIdentity ?? ""));
   if (!/^\d{4,}$/.test(normalizedIdNumber)) {
-    return res.status(400).json({ success: false, error: "اكتب رقمك الجامعي بالأرقام." });
+    return {
+      httpStatus: 400,
+      body: { success: false, error: "اكتب الرقم المدني أو الجامعي بالأرقام." },
+    };
   }
   const firstName = (name: any) => String(name || "").trim().split(/\s+/)[0] || "";
+  const matches = (record: any, keys: string[]) =>
+    keys.some((key) => {
+      const value = normalizeStudentId(record?.[key]);
+      return !!value && value === normalizedIdNumber;
+    });
+  const studentKeys = includeCivilIds
+    ? ["id", "idNumber", "studentId", "civilId", "civilID", "nationalId", "nationalID"]
+    : ["id"];
   const student = dbInstance
     .getStudents()
-    .find((s) => normalizeStudentId(s.id) === normalizedIdNumber);
+    .find((record: any) => matches(record, studentKeys));
   if (student) {
-    return res.json({ success: true, status: "account", role: "student", firstName: firstName(student.name) });
+    return {
+      httpStatus: 200,
+      body: {
+        success: true,
+        status: "account",
+        role: "student",
+        firstName: firstName(student.name),
+      },
+    };
   }
-  // الأستاذ يدخل أيضاً برقم جواله (نفس أسماء الدخول البديلة في /api/auth/login)،
-  // فالأرقام ليست دائماً طالباً: يُوجَّه لكلمة المرور بلا اسم.
+  // الأستاذ يدخل أيضاً برقم جواله (نفس أسماء الدخول البديلة في /api/auth/login).
   const teacherByDigits = dbInstance.getTeachers().some((t: any) =>
     [t.email, t.id, t.phone, t.mobile, ...(Array.isArray(t.loginAliases) ? t.loginAliases : [])]
       .map((value: any) => normalizeStudentId(normalizeArabicDigits(String(value || ""))))
       .some((aliasDigits: string) => !!aliasDigits && aliasDigits === normalizedIdNumber),
   );
   if (teacherByDigits) {
-    return res.json({ success: true, status: "account", role: "teacher", firstName: "" });
+    return {
+      httpStatus: 200,
+      body: { success: true, status: "account", role: "teacher", firstName: "" },
+    };
   }
+  const allowedKeys = includeCivilIds
+    ? ["idNumber", "id", "studentId", "civilId", "civilID", "nationalId", "nationalID"]
+    : ["idNumber"];
   const allowed = dbInstance
     .getAllowedStudents()
-    .find((s) => normalizeStudentId(s.idNumber) === normalizedIdNumber);
+    .find((record: any) => matches(record, allowedKeys));
   if (allowed) {
-    return res.json({ success: true, status: "signup", role: "student", firstName: firstName(allowed.name) });
+    return {
+      httpStatus: 200,
+      body: {
+        success: true,
+        status: "signup",
+        role: "student",
+        firstName: firstName(allowed.name),
+      },
+    };
   }
-  return res.status(404).json({
-    success: false,
-    status: "missing",
-    error:
-      "الرقم الجامعي غير مدرج في كشوفات أي مقرر معتمد. يرجى التواصل مع أستاذ المادة لإضافة اسمك في كشف المقرر.",
-  });
+  return {
+    httpStatus: 404,
+    body: {
+      success: false,
+      status: "missing",
+      error:
+        "الرقم غير مدرج في كشوفات أي مقرر معتمد. يرجى التواصل مع أستاذ المادة لإضافة اسمك في الكشف.",
+    },
+  };
+};
+
+// A first-name lookup can be enumerated, so bound both the login and app-gate
+// identity checks per IP while allowing a full class to share campus Wi-Fi.
+const studentIdentityRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 500,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات كثيرة للتحقق من الأرقام. حاول مرة أخرى بعد قليل." },
+});
+
+app.get("/api/auth/identify/:id", studentIdentityRateLimit, (req, res) => {
+  setNoCache(res);
+  // رمز مراجع آبل السري (MIRAS_REVIEW_DEMO_CODE) يُعرَّف هنا فقط: الواجهة تفتح الصندوق التجريبي عند status "demo".
+  if (isReviewDemoEntryNumber(req.params.id)) {
+    return res.json({ success: true, status: "demo" });
+  }
+  const result = identifyLoginIdentity(req.params.id);
+  return res.status(result.httpStatus).json(result.body);
+});
+
+app.post("/api/auth/identify-app-access", studentIdentityRateLimit, (req, res) => {
+  setNoCache(res);
+  const identity = String(req.body?.identity || "");
+  if (isReviewDemoEntryNumber(identity)) {
+    return res.json({ success: true, status: "demo" });
+  }
+  const result = identifyLoginIdentity(identity, true);
+  return res.status(result.httpStatus).json(result.body);
 });
 
 // Lookup allowed student by university ID for signup autofill
