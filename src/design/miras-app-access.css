@@ -87,6 +87,27 @@
   outline-offset: 3px;
 }
 
+.miras-app-access-teacher-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--miras-r-lg);
+  color: var(--miras-brand-ink);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.miras-app-access-teacher-link:focus-visible {
+  outline: 2px solid var(--miras-brand);
+  outline-offset: 3px;
+}
+
 .miras-app-access-footnote {
   margin: 18px 0 0;
   color: var(--miras-ink-3);

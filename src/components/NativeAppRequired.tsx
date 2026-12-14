@@ -27,9 +27,9 @@ export default function NativeAppRequired() {
       >
         <img src="/icon-192.png" alt="مِراس" />
         <p className="miras-app-access-brand">مِراس</p>
-        <h1 id="miras-app-access-title">استخدم تطبيق مِراس</h1>
+        <h1 id="miras-app-access-title">للطالب: استخدم تطبيق مِراس</h1>
         <p className="miras-app-access-description">
-          الدخول من المتصفح غير متاح. حمّل التطبيق لمتابعة مقرراتك واختباراتك.
+          دخول الطالب من المتصفح غير متاح. حمّل التطبيق لمتابعة مقرراتك واختباراتك.
         </p>
         <nav className="miras-app-access-stores" aria-label="تحميل تطبيق مِراس">
           {stores.map(([label, url]) => (
@@ -38,6 +38,9 @@ export default function NativeAppRequired() {
             </a>
           ))}
         </nav>
+        <a className="miras-app-access-teacher-link" href="/?miras_teacher=1">
+          دخول المعلم من الويب
+        </a>
         <p className="miras-app-access-footnote">
           بعد التثبيت، افتح مِراس من التطبيق.
         </p>

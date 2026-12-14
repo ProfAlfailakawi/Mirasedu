@@ -105,6 +105,7 @@ import AccountMenu, {
   type MirasThemePref,
   type AccountMenuItem,
 } from "./src/components/AccountMenu";
+import NativeAppRequired from "./src/components/NativeAppRequired";
 import { LinkedAccountsSheet, LinkedSignInButtons, refreshLinkedProvidersFlag, useIdentityReturn } from "./src/components/LinkedSignIn";
 import { clearLinkedProviders, isLinkExcludedSession } from "./src/shared/linked-providers-flag";
 import { publicDeviceLoginSteps, publicLoginApprovalSteps } from "./src/design/publicLoginJourney";
@@ -1504,6 +1505,7 @@ const clearMirasPasskeyAutoAttempted = () => {
 
 const MIRAS_PUBLIC_TEACHER_SESSION_KEY =
   "miras_public_teacher_session_v1";
+const MIRAS_WEB_TEACHER_MODE_KEY = "miras_web_teacher_mode";
 const readMirasPublicTeacherSession = () => {
   try {
     const raw = sessionStorage.getItem(MIRAS_PUBLIC_TEACHER_SESSION_KEY);
@@ -3502,7 +3504,16 @@ async function mirasFetch(
 
 const fetch = mirasFetch;
 
-export default function App() {
+export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boolean } = {}) {
+  const hasTeacherWebDemoSession = () => {
+    if (!webTeacherOnly) return false;
+    try {
+      return sessionStorage.getItem(MIRAS_WEB_TEACHER_MODE_KEY) === "1" && !!readDemoSessionId();
+    } catch {
+      return false;
+    }
+  };
+  const [webStudentBlocked, setWebStudentBlocked] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined")
       return;
@@ -3626,6 +3637,10 @@ export default function App() {
   // Navigation & User session states
   const [studentSession, setStudentSession] = useState<any>(() => {
     try {
+      if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+        localStorage.removeItem("miras_student_session");
+        return null;
+      }
       const stored = localStorage.getItem("miras_student_session");
       const parsed = stored ? JSON.parse(stored) : null;
       return sessionNeedsPasskeyUnlock("student", parsed) || !parsed?.authToken
@@ -11281,6 +11296,7 @@ export default function App() {
       localStorage.removeItem("miras_student_session");
       localStorage.removeItem("miras_teacher_session");
       sessionStorage.removeItem(MIRAS_PUBLIC_TEACHER_SESSION_KEY);
+      sessionStorage.removeItem(MIRAS_WEB_TEACHER_MODE_KEY);
     } catch {}
     clearMirasAndroidLive();
     // خروج صريح: لا تعود جلسة مخبّأة قبل معاينة حساب الطالب عند الفتح القادم.
@@ -18577,9 +18593,19 @@ ${rows
     data: any,
     method: "password" | "passkey" | "public-device" = "password",
   ) => {
+    if (webTeacherOnly && data?.student && !hasTeacherWebDemoSession()) {
+      setWebStudentBlocked(true);
+      return;
+    }
     setPasskeyUnlockRequired(false);
     setPasskeyPasswordFallback(false);
     if (data.role === "teacher" || data.role === "admin") {
+      if (webTeacherOnly) {
+        try {
+          sessionStorage.setItem(MIRAS_WEB_TEACHER_MODE_KEY, "1");
+        } catch {}
+        setWebStudentBlocked(false);
+      }
       const teacherEmail = String(data.teacher?.email || "")
         .trim()
         .toLowerCase();
@@ -18783,7 +18809,18 @@ ${rows
       // رمز مراجع آبل السري يعرفه الخادم وحده (MIRAS_REVIEW_DEMO_CODE)؛ إن طابقه
       // يفتح الصندوق التجريبي المعزول بلا حساب ولا كشف حقيقي.
       if (resp.ok && data.status === "demo") {
+        if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+          setWebStudentBlocked(true);
+          return;
+        }
         if (!demoBusy) void enterDemo();
+        return;
+      }
+      if (
+        webTeacherOnly &&
+        (data.status === "signup" || (data.status === "account" && data.role === "student"))
+      ) {
+        setWebStudentBlocked(true);
         return;
       }
       // نص بحروف ليس رقماً جامعياً ولا الرمز: يُعامَل كاسم دخول بكلمة مرور كما كان.
@@ -33560,6 +33597,8 @@ ${rows
                       </section>
   );
 
+
+  if (webStudentBlocked) return <NativeAppRequired />;
 
   return (
     <div

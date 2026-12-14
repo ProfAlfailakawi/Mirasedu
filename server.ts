@@ -14802,7 +14802,7 @@ app.get("/api/auth/identify/:id", (req, res) => {
     .getStudents()
     .find((s) => normalizeStudentId(s.id) === normalizedIdNumber);
   if (student) {
-    return res.json({ success: true, status: "account", firstName: firstName(student.name) });
+    return res.json({ success: true, status: "account", role: "student", firstName: firstName(student.name) });
   }
   // الأستاذ يدخل أيضاً برقم جواله (نفس أسماء الدخول البديلة في /api/auth/login)،
   // فالأرقام ليست دائماً طالباً: يُوجَّه لكلمة المرور بلا اسم.
@@ -14812,13 +14812,13 @@ app.get("/api/auth/identify/:id", (req, res) => {
       .some((aliasDigits: string) => !!aliasDigits && aliasDigits === normalizedIdNumber),
   );
   if (teacherByDigits) {
-    return res.json({ success: true, status: "account", firstName: "" });
+    return res.json({ success: true, status: "account", role: "teacher", firstName: "" });
   }
   const allowed = dbInstance
     .getAllowedStudents()
     .find((s) => normalizeStudentId(s.idNumber) === normalizedIdNumber);
   if (allowed) {
-    return res.json({ success: true, status: "signup", firstName: firstName(allowed.name) });
+    return res.json({ success: true, status: "signup", role: "student", firstName: firstName(allowed.name) });
   }
   return res.status(404).json({
     success: false,
