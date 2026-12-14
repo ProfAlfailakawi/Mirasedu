@@ -14858,7 +14858,17 @@ const identifyLoginIdentity = (
   };
 };
 
-app.get("/api/auth/identify/:id", (req, res) => {
+// A first-name lookup can be enumerated, so bound both the login and app-gate
+// identity checks per IP while allowing a full class to share campus Wi-Fi.
+const studentIdentityRateLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 500,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "طلبات كثيرة للتحقق من الأرقام. حاول مرة أخرى بعد قليل." },
+});
+
+app.get("/api/auth/identify/:id", studentIdentityRateLimit, (req, res) => {
   setNoCache(res);
   // رمز مراجع آبل السري (MIRAS_REVIEW_DEMO_CODE) يُعرَّف هنا فقط: الواجهة تفتح الصندوق التجريبي عند status "demo".
   if (isReviewDemoEntryNumber(req.params.id)) {
@@ -14868,7 +14878,7 @@ app.get("/api/auth/identify/:id", (req, res) => {
   return res.status(result.httpStatus).json(result.body);
 });
 
-app.post("/api/auth/identify-app-access", (req, res) => {
+app.post("/api/auth/identify-app-access", studentIdentityRateLimit, (req, res) => {
   setNoCache(res);
   const identity = String(req.body?.identity || "");
   if (isReviewDemoEntryNumber(identity)) {
