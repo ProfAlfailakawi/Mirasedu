@@ -20,7 +20,7 @@ final class MirasWatchRouter: ObservableObject {
 
 struct OpenMirasDeadlineIntent: AppIntent {
     static let title: LocalizedStringResource = "افتح الموعد"
-    static let description = IntentDescription("Opens Miras on the watch and offers the matching screen to the iPhone.")
+    static let description = IntentDescription("Opens Miras on the watch and offers the matching screen on the paired device.")
     static let openAppWhenRun = true
 
     @MainActor
