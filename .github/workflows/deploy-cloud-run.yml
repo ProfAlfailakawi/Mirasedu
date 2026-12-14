@@ -107,6 +107,14 @@ jobs:
             --cpu-boost \
             --quiet
 
+          # The service can retain its previous 100% route after source deploy;
+          # explicitly send production traffic to the revision just built.
+          gcloud run services update-traffic "$CLOUD_RUN_SERVICE" \
+            --to-latest \
+            --project "$GCP_PROJECT_ID" \
+            --region "$GCP_REGION" \
+            --quiet
+
       - name: التحقق من الثوابت بعد النشر
         shell: bash
         run: |
@@ -136,6 +144,40 @@ jobs:
                  --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format=yaml \
                | grep -q "MIRAS_SESSION_SECRET"; then
             echo "MIRAS_SESSION_SECRET غير مضبوط على الخدمة — الحاوية ترفض الإقلاع بدونه." >&2
+            exit 1
+          fi
+          LATEST_READY="$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --format='value(status.latestReadyRevisionName)')"
+          ACTIVE_REVISION="$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" --format=json \
+            | python3 -c 'import json,sys; service=json.load(sys.stdin); print(next((route.get("revisionName", "") for route in service.get("status", {}).get("traffic", []) if route.get("percent") == 100), ""))')"
+          if [[ -z "$LATEST_READY" || "$LATEST_READY" != "$ACTIVE_REVISION" ]]; then
+            echo "آخر نسخة جاهزة ($LATEST_READY) لا تستقبل 100% من حركة الموقع ($ACTIVE_REVISION)." >&2
+            exit 1
+          fi
+
+          API_ORIGIN="$(gcloud run services describe "$CLOUD_RUN_SERVICE" \
+            --project "$GCP_PROJECT_ID" --region "$GCP_REGION" \
+            --format='value(status.url)')"
+          SMOKE_BODY="$(mktemp)"
+          trap 'rm -f "$SMOKE_BODY"' EXIT
+          SMOKE_STATUS="$(curl --silent --show-error --max-time 30 \
+            --output "$SMOKE_BODY" --write-out '%{http_code}' \
+            --request POST "$API_ORIGIN/api/auth/identify-app-access" \
+            --header 'Content-Type: application/json' \
+            --data '{"identity":"00000000"}')"
+          if [[ "$SMOKE_STATUS" != "404" ]] || ! python3 - "$SMOKE_BODY" <<'PY'
+          import json, sys
+          try:
+              result = json.load(open(sys.argv[1], encoding="utf-8"))
+          except Exception:
+              raise SystemExit(1)
+          raise SystemExit(0 if result.get("status") == "missing" else 1)
+          PY
+          then
+            echo "فشل فحص مسار التحقق بعد النشر (HTTP $SMOKE_STATUS)." >&2
+            cat "$SMOKE_BODY" >&2
             exit 1
           fi
           echo "النشر تمّ: maxScale=1 وminScale=0 وفوترة حسب الطلب وسرّ الجلسة مضبوط."
