@@ -61,6 +61,7 @@ struct MirasWristScreen: View {
                         MirasHandoffButton(route: MirasWristWire.route(for: r.role, reading: r, now: now), label: text.handoff, activityType: handoffType, offerNow: offerNow)
                     }
                 }
+                WatchKitQuietHoursLink(arabic: text.kit.arabic)
             }
             .padding(.horizontal, 2)
         }
