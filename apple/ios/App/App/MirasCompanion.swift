@@ -43,6 +43,7 @@ final class MirasCompanion {
     /// Signed out (or another account): nothing of the last person remains outside the app.
     func forget(keepShortcuts: Bool) {
         MirasShared.clear()
+        MirasWatchLink.shared.signedOut()
         WidgetCenter.shared.reloadAllTimelines()
         KitSpotlight.clear(domain: "miras")
         MirasIntentsSupport.refreshShortcutParameters()
@@ -62,6 +63,19 @@ final class MirasCompanion {
         indexSpotlight(briefing, role: me.role)
         // Shortcuts and Siri learn the person's own courses and upcoming items as parameter values.
         if changed { MirasIntentsSupport.refreshShortcutParameters() }
+    }
+
+    /// The Apple Watch's reading (WatchLink.swift). A demo sandbox never reaches the wrist: its numbers are not the person's own.
+    func updateWatch(student state: MRow, account: String, readAt: Date) {
+        guard let me = MirasNative.shared.info, account == me.identity, me.role == .student else { return }
+        if me.isDemo || UserDefaults.standard.bool(forKey: "MirasDemo") { MirasWatchLink.shared.signedOut(); return }
+        MirasWatchLink.shared.student(state: state, account: account, readAt: readAt)
+    }
+
+    func updateWatch(teacher workspace: MirasWorkspace, role: MirasRole, account: String, waiting: Int, readAt: Date) {
+        guard let me = MirasNative.shared.info, account == me.identity, me.role == role, role.isTeacher else { return }
+        if me.isDemo || UserDefaults.standard.bool(forKey: "MirasDemo") { MirasWatchLink.shared.signedOut(); return }
+        MirasWatchLink.shared.teacher(role: role.rawValue, account: account, workspace: workspace, waiting: waiting, readAt: readAt)
     }
 
     /// The exam or project moments of the signed-in person (MirasLiveBuild): the card is started, updated or ended to match.
@@ -128,6 +142,11 @@ final class MirasCompanion {
         if activity.activityType == CSSearchableItemActionType,
            let raw = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String, raw.hasPrefix("miras:") {
             return open(destination: String(raw.dropFirst("miras:".count)))
+        }
+        // «افتح على الآيفون» on the watch: a short route name, mapped to a destination the app knows (and the signed-in role may open).
+        if activity.activityType == MirasWristWire.handoffType(bundleID: Bundle.main.bundleIdentifier ?? "com.dralfailakawi.miras") {
+            if let route = activity.userInfo?[MirasWristWire.routeKey] as? String, let id = MirasWristWire.destination(forRoute: route) { return open(destination: id) }
+            return true
         }
         // An app link (https://mirasedu.web.app/…, see public/.well-known/apple-app-site-association).
         if activity.activityType == NSUserActivityTypeBrowsingWeb, let page = activity.webpageURL {
