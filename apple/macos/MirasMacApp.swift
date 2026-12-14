@@ -21,7 +21,7 @@ struct MirasMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var delegate
     @ObservedObject private var model: ShellModel
     @ObservedObject private var engine: MacWebEngine
-    @AppStorage(MirasMacApp.menuBarKey) private var showsMenuBar = true
+    @State private var showsMenuBar = UserDefaults.standard.object(forKey: "miras.menuBarStatus") as? Bool ?? true
 
     static let bundleID = "com.dralfailakawi.miras"
     static let menuBarKey = "miras.menuBarStatus"
@@ -53,7 +53,7 @@ struct MirasMacApp: App {
         .commands { MacCommands(model: model, engine: engine) }
 
         Settings {
-            MacSettings(model: model, engine: engine)
+            MacSettings(model: model, engine: engine, showsMenuBar: $showsMenuBar)
                 .environment(\.layoutDirection, .rightToLeft)
                 .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
                 .tint(KitTheme.accent)
@@ -138,7 +138,7 @@ struct MacCommands: Commands {
 struct MacSettings: View {
     @ObservedObject var model: ShellModel
     @ObservedObject var engine: MacWebEngine
-    @AppStorage(MirasMacApp.menuBarKey) private var showsMenuBar = true
+    @Binding var showsMenuBar: Bool
 
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
@@ -179,5 +179,8 @@ struct MacSettings: View {
         .formStyle(.grouped)
         .frame(width: 480)
         .fixedSize(horizontal: false, vertical: true)
+        .onChange(of: showsMenuBar) { value in
+            UserDefaults.standard.set(value, forKey: MirasMacApp.menuBarKey)
+        }
     }
 }
