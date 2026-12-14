@@ -55,66 +55,6 @@
   line-height: 1.8;
 }
 
-.miras-app-access-form {
-  display: grid;
-  gap: 10px;
-  margin: 0 0 24px;
-  text-align: right;
-}
-
-.miras-app-access-form label {
-  color: var(--miras-ink-2);
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.miras-app-access-form input {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 52px;
-  padding: 12px 14px;
-  border: 1px solid var(--miras-line);
-  border-radius: var(--miras-r-lg);
-  background: var(--miras-surface);
-  color: var(--miras-ink);
-  font: inherit;
-  text-align: left;
-}
-
-.miras-app-access-form input:focus-visible {
-  outline: 2px solid var(--miras-brand);
-  outline-offset: 2px;
-}
-
-.miras-app-access-form button {
-  min-height: 52px;
-  border: 1px solid var(--miras-brand);
-  border-radius: var(--miras-r-lg);
-  background: var(--miras-brand);
-  color: var(--miras-brand-on);
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.miras-app-access-form button:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.miras-app-access-form button:focus-visible {
-  outline: 2px solid var(--miras-brand);
-  outline-offset: 3px;
-}
-
-.miras-app-access-error {
-  margin: 0;
-  color: var(--miras-brand-ink);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.7;
-}
-
 .miras-app-access-stores {
   display: grid;
   gap: 12px;
@@ -143,27 +83,6 @@
 }
 
 .miras-app-access-stores a:focus-visible {
-  outline: 2px solid var(--miras-brand);
-  outline-offset: 3px;
-}
-
-.miras-app-access-teacher-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  margin-top: 12px;
-  padding: 8px 12px;
-  border-radius: var(--miras-r-lg);
-  color: var(--miras-brand-ink);
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.4;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.miras-app-access-teacher-link:focus-visible {
   outline: 2px solid var(--miras-brand);
   outline-offset: 3px;
 }

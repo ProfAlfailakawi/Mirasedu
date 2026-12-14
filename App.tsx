@@ -1627,9 +1627,13 @@ const sessionNeedsPasskeyUnlock = (
   }
   return true;
 };
-const storedSessionNeedsPasskeyUnlock = () => {
+const storedSessionNeedsPasskeyUnlock = (
+  preferredRole?: "student" | "teacher",
+) => {
   const lock = readMirasPasskeyLocalLock();
   if (!lock) return false;
+  const lockedRole = lock.role === "student" ? "student" : "teacher";
+  if (preferredRole && lockedRole !== preferredRole) return false;
   try {
     if (lock.role === "student") {
       const raw = localStorage.getItem("miras_student_session");
@@ -3515,6 +3519,10 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   };
   const [webStudentBlocked, setWebStudentBlocked] = useState(false);
   const [webStudentBlockedName, setWebStudentBlockedName] = useState("");
+  const showStudentAppGate = (name = "") => {
+    setWebStudentBlockedName(String(name || "").trim());
+    setWebStudentBlocked(true);
+  };
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined")
       return;
@@ -3701,6 +3709,35 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     | "payment"
   >(() => {
     try {
+      // On the teacher web entry, an old student session must never outrank
+      // the teacher session and reopen the student workspace. The native app
+      // still restores student sessions, and the teacher's isolated demo is
+      // still allowed to restore its synthetic student session.
+      if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+        if (storedSessionNeedsPasskeyUnlock("teacher")) return "signup";
+        const storedTeacher = localStorage.getItem("miras_teacher_session");
+        const teacher = storedTeacher ? JSON.parse(storedTeacher) : null;
+        if (
+          teacher?.authToken &&
+          teacher.email &&
+          teacher.role !== "student" &&
+          !sessionNeedsPasskeyUnlock(
+            teacher.role === "admin" ? "admin" : "teacher",
+            teacher,
+          )
+        ) {
+          return "teacher_workspace";
+        }
+        const publicTeacher = readMirasPublicTeacherSession();
+        if (
+          publicTeacher?.authToken &&
+          publicTeacher.email &&
+          !sessionNeedsPasskeyUnlock("teacher", publicTeacher)
+        ) {
+          return "teacher_workspace";
+        }
+        return "signup";
+      }
       if (storedSessionNeedsPasskeyUnlock()) return "signup";
       const stored = localStorage.getItem("miras_student_session");
       if (stored) {
@@ -4107,6 +4144,16 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       const stored = localStorage.getItem("miras_teacher_session");
       const parsed = stored ? JSON.parse(stored) : null;
       const publicSession = readMirasPublicTeacherSession();
+      if (
+        webTeacherOnly &&
+        !hasTeacherWebDemoSession() &&
+        (parsed?.role === "student" || !String(parsed?.email || "").includes("@"))
+      ) {
+        localStorage.removeItem("miras_teacher_session");
+        return publicSession?.authToken && publicSession.email
+          ? publicSession
+          : null;
+      }
       if (!parsed?.authToken && publicSession?.authToken) return publicSession;
       const parsedRole = parsed?.role === "admin" ? "admin" : "teacher";
       return sessionNeedsPasskeyUnlock(parsedRole, parsed) ||
@@ -5045,6 +5092,10 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     );
   };
   const openSignupWithInstallGate = () => {
+    if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+      showStudentAppGate();
+      return;
+    }
     if (shouldOfferInstallFirst()) {
       // طالب وصل بمسح QR كرت الكود: الكود محفوظ في هذا المتصفح ولن ينتقل للتطبيق.
       let scannedCode = "";
@@ -6674,7 +6725,9 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     notice: { message: string; ok: boolean } | null;
   } | null>(null);
   const [passkeyUnlockRequired, setPasskeyUnlockRequired] = useState(() =>
-    storedSessionNeedsPasskeyUnlock(),
+    storedSessionNeedsPasskeyUnlock(
+      webTeacherOnly && !hasTeacherWebDemoSession() ? "teacher" : undefined,
+    ),
   );
   const [passkeyPasswordFallback, setPasskeyPasswordFallback] = useState(false);
   const passkeyAutoAttemptRef = useRef(false);
@@ -18085,6 +18138,10 @@ ${rows
   }, []);
 
   const handleRegisterStart = async () => {
+    if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+      showStudentAppGate();
+      return;
+    }
     resetSignupActivationTransient(true);
     setErrorMsg("");
     setSuccessMsg("");
@@ -18194,6 +18251,10 @@ ${rows
   };
 
   const handleRegisterConfirm = async () => {
+    if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+      showStudentAppGate();
+      return;
+    }
     if (signupActivationInFlightRef.current) return;
     const cleanIdNumber = normalizeStudentLookup(signupForm.idNumber);
     const cleanPassword = String(signupForm.password || "").trim();
@@ -18799,11 +18860,15 @@ ${rows
     setSuccessMsg("");
     const identity = String(loginForm.idNumber || "").trim();
     if (!identity) {
-      setErrorMsg("اكتب رقمك الجامعي أولاً.");
+      setErrorMsg("اكتب الرقم الجامعي أو بريد المعلم أولاً.");
       return;
     }
-    // بريد الأستاذ لا يمر بكشف ولا تسجيل: كلمة المرور مباشرة.
-    if (/[@.]/.test(identity)) {
+    // بريد الأستاذ لا يمر بكشف ولا تسجيل: كلمة المرور مباشرة. في الويب لا
+    // تُقبل كخطوة دخول إلا الهوية التي فيها @؛ كل رقم أو كود يخص مسار الطالب.
+    if (
+      (webTeacherOnly && identity.includes("@")) ||
+      (!webTeacherOnly && /[@.]/.test(identity))
+    ) {
       setLoginGreetingName("");
       setLoginStep("password");
       return;
@@ -18834,17 +18899,15 @@ ${rows
       }
       if (
         webTeacherOnly &&
-        (data.status === "signup" ||
-          (data.status === "account" &&
-            data.role !== "teacher" &&
-            data.role !== "admin"))
+        data.role !== "teacher" &&
+        data.role !== "admin"
       ) {
         setWebStudentBlockedName(String(data.firstName || "").trim());
         setWebStudentBlocked(true);
         return;
       }
       // نص بحروف ليس رقماً جامعياً ولا الرمز: يُعامَل كاسم دخول بكلمة مرور كما كان.
-      if (/[A-Za-z]/.test(identity)) {
+      if (!webTeacherOnly && /[A-Za-z]/.test(identity)) {
         setLoginGreetingName("");
         setLoginStep("password");
         return;
@@ -18863,10 +18926,20 @@ ${rows
         setErrorMsg(data.error || "الرقم الجامعي غير مدرج في الكشف.");
         return;
       }
+      if (webTeacherOnly) {
+        setWebStudentBlockedName("");
+        setWebStudentBlocked(true);
+        return;
+      }
       // أي عطل آخر لا يقفل الدخول: نعرض كلمة المرور كما كانت الشاشة سابقاً.
       setLoginGreetingName("");
       setLoginStep("password");
     } catch {
+      if (webTeacherOnly) {
+        setWebStudentBlockedName("");
+        setWebStudentBlocked(true);
+        return;
+      }
       setLoginGreetingName("");
       setLoginStep("password");
     } finally {
@@ -20456,6 +20529,10 @@ ${rows
 
   // Join Lab via Code
   const handleJoinLab = async (courseCodeOverride?: string) => {
+    if (webTeacherOnly && !hasTeacherWebDemoSession()) {
+      showStudentAppGate();
+      return;
+    }
     setErrorMsg("");
     setSuccessMsg("");
     if (!joinCodeInput.trim()) {
@@ -33618,7 +33695,13 @@ ${rows
   );
 
 
-  if (webStudentBlocked)
+  const webStudentOnlyRoute =
+    (currentView !== "signup" && currentView !== "teacher_workspace") ||
+    (currentView === "signup" && !instructorMode && !passwordResetToken);
+  if (
+    webStudentBlocked ||
+    (webTeacherOnly && !hasTeacherWebDemoSession() && webStudentOnlyRoute)
+  )
     return <NativeAppRequired initialStudentName={webStudentBlockedName} />;
 
   return (
@@ -36571,7 +36654,7 @@ ${rows
                             htmlFor="miras-login-identity"
                             className="block text-[12px] font-bold text-slate-700"
                           >
-                            الرقم الجامعي
+                            الرقم الجامعي أو بريد المعلم
                           </label>
                           <input
                             id="miras-login-identity"
@@ -36581,7 +36664,7 @@ ${rows
                             autoCorrect="off"
                             spellCheck={false}
                             autoComplete="username"
-                            placeholder="أدخل رقمك الجامعي"
+                            placeholder="أدخل الرقم الجامعي أو بريد المعلم"
                             value={loginForm.idNumber}
                             onChange={(e) =>
                               setLoginForm({
@@ -36603,7 +36686,7 @@ ${rows
                             className="w-full bg-white/60 border border-slate-200/80 rounded-2xl px-4 py-3.5 text-sm font-sans focus:bg-white text-slate-900 shadow-sm"
                           />
                           <p className="pt-1 text-[12px] font-bold leading-5 text-slate-500">
-                            اكتب رقمك فقط، ونوجّهك للدخول أو لإنشاء حسابك.
+                            اكتب الرقم الجامعي للطالب أو البريد الإلكتروني للمعلم.
                           </p>
                         </div>
                       ) : (

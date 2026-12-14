@@ -4,40 +4,12 @@ import {MotionConfig} from 'motion/react';
 import {installAppUpdate, markUpdateReload, pageIsBusy} from './shared/app-update';
 import {discardOrphanedDemoSession, installDemoTransport} from './shared/demo-transport';
 import {installFileDrop} from './shared/file-drop';
-import NativeAppRequired from './components/NativeAppRequired';
 import {isAnyNativeShell} from './shared/install-banner';
 
 const isMirasNativeApp = isAnyNativeShell();
-const MIRAS_WEB_TEACHER_MODE_KEY = 'miras_web_teacher_mode';
-const hasStoredTeacherWebSession = () => {
-  try {
-    const stored = localStorage.getItem('miras_teacher_session');
-    const teacher = stored ? JSON.parse(stored) : null;
-    if (teacher?.authToken && (teacher.email || teacher.id)) return true;
-  } catch {}
-  try {
-    const stored = sessionStorage.getItem('miras_public_teacher_session_v1');
-    const teacher = stored ? JSON.parse(stored) : null;
-    return !!(
-      teacher?.authToken &&
-      teacher?.publicDeviceSession &&
-      Number(teacher?.publicDeviceExpiresAt || 0) > Date.now()
-    );
-  } catch {
-    return false;
-  }
-};
-const isMirasTeacherWebEntry = !isMirasNativeApp && (() => {
-  const hasTeacherSession = hasStoredTeacherWebSession();
-  try {
-    const explicitTeacherEntry = new URLSearchParams(location.search).get('miras_teacher') === '1';
-    if (hasTeacherSession) sessionStorage.setItem(MIRAS_WEB_TEACHER_MODE_KEY, '1');
-    return explicitTeacherEntry || hasTeacherSession || sessionStorage.getItem(MIRAS_WEB_TEACHER_MODE_KEY) === '1';
-  } catch {
-    return new URLSearchParams(location.search).get('miras_teacher') === '1' || hasTeacherSession;
-  }
-})();
-const isMirasAppContext = isMirasNativeApp || isMirasTeacherWebEntry;
+// The browser keeps the normal sign-in screen; student access is blocked after
+// identity lookup inside App, while teacher email sign-in remains available.
+const isMirasAppContext = true;
 
 // قبل أي طلب يخرج من هذه الصفحة — ومنها بلاغ حاجز العرض أدناه: كل نداء إلى
 // `/api/` في لسانٍ داخل البيئة التجريبية يجب أن يحمل معرّف صندوقه، وإلا خرج
@@ -379,7 +351,7 @@ const mountApp = () => {
     <StrictMode>
       <MirasRenderGuard>
         <MotionConfig reducedMotion="user">
-          {isMirasNativeApp ? <App /> : isMirasTeacherWebEntry ? <App webTeacherOnly /> : <NativeAppRequired />}
+          {isMirasNativeApp ? <App /> : <App webTeacherOnly />}
         </MotionConfig>
       </MirasRenderGuard>
     </StrictMode>,
