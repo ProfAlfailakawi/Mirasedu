@@ -103,7 +103,9 @@ final class StudentData: ObservableObject {
         guard let me, state.value != nil else { return }
         MirasCompanion.shared.update(MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread))
         // The Apple Watch gets its own reading of the same state (WatchLink.swift): only a reading the network just answered.
+        #if os(iOS)
         if case .loaded(_, false, let at?) = state.state { MirasCompanion.shared.updateWatch(student: stateRow, account: me.identity, readAt: at) }
+        #endif
         // The card follows a reading the network just answered, never the offline copy: a copy can be older than what the server
         // already pushed to the card (handed in, moved, deleted).
         #if os(iOS)
@@ -198,7 +200,9 @@ final class TeacherData: ObservableObject {
         let name = native.info?.email ?? ""
         MirasCompanion.shared.update(MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count))
         // The Apple Watch: counts and times of the same workspace (WatchLink.swift), only from a network answer.
+        #if os(iOS)
         if case .loaded(_, false, let at?) = workspace.state { MirasCompanion.shared.updateWatch(teacher: ws, role: me.role, account: me.identity, waiting: waitingForGrade.count, readAt: at) }
+        #endif
         // Only a reading the network just answered: an offline copy can be older than what the server already pushed to the card.
         #if os(iOS)
         if case .loaded(_, false, _) = workspace.state { MirasCompanion.shared.updateLive(MirasLiveBuild.teacherMoments(exams: ws.exams, now: Date()), account: me.identity) }
