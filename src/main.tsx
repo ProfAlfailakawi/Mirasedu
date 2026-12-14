@@ -8,16 +8,46 @@ import NativeAppRequired from './components/NativeAppRequired';
 import {isAnyNativeShell} from './shared/install-banner';
 
 const isMirasNativeApp = isAnyNativeShell();
+const MIRAS_WEB_TEACHER_MODE_KEY = 'miras_web_teacher_mode';
+const hasStoredTeacherWebSession = () => {
+  try {
+    const stored = localStorage.getItem('miras_teacher_session');
+    const teacher = stored ? JSON.parse(stored) : null;
+    if (teacher?.authToken && (teacher.email || teacher.id)) return true;
+  } catch {}
+  try {
+    const stored = sessionStorage.getItem('miras_public_teacher_session_v1');
+    const teacher = stored ? JSON.parse(stored) : null;
+    return !!(
+      teacher?.authToken &&
+      teacher?.publicDeviceSession &&
+      Number(teacher?.publicDeviceExpiresAt || 0) > Date.now()
+    );
+  } catch {
+    return false;
+  }
+};
+const isMirasTeacherWebEntry = !isMirasNativeApp && (() => {
+  const hasTeacherSession = hasStoredTeacherWebSession();
+  try {
+    const explicitTeacherEntry = new URLSearchParams(location.search).get('miras_teacher') === '1';
+    if (hasTeacherSession) sessionStorage.setItem(MIRAS_WEB_TEACHER_MODE_KEY, '1');
+    return explicitTeacherEntry || hasTeacherSession || sessionStorage.getItem(MIRAS_WEB_TEACHER_MODE_KEY) === '1';
+  } catch {
+    return new URLSearchParams(location.search).get('miras_teacher') === '1' || hasTeacherSession;
+  }
+})();
+const isMirasAppContext = isMirasNativeApp || isMirasTeacherWebEntry;
 
 // قبل أي طلب يخرج من هذه الصفحة — ومنها بلاغ حاجز العرض أدناه: كل نداء إلى
 // `/api/` في لسانٍ داخل البيئة التجريبية يجب أن يحمل معرّف صندوقه، وإلا خرج
 // إلى البيانات الحقيقية. التفصيل وسببه في `shared/demo-transport.ts`.
-if (isMirasNativeApp) installDemoTransport();
+if (isMirasAppContext) installDemoTransport();
 // وجلسةُ عرضٍ بلا صندوق تُطرح قبل أن يخرج طلب: وإلا ردّ الخادم كل نداء بـ401
 // ولا مخرج للزائر إلا مسح التخزين بيده. التفصيل في `shared/demo-transport.ts`.
-if (isMirasNativeApp) discardOrphanedDemoSession();
+if (isMirasAppContext) discardOrphanedDemoSession();
 // سحب الملفات وإفلاتها على مناطق الرفع القائمة — التفصيل في `shared/file-drop.ts`.
-if (isMirasNativeApp) installFileDrop();
+if (isMirasAppContext) installFileDrop();
 // تشخيص ركن الودجت (iPhone Duo): لا يُحمَّل إلا مع ?duo-debug=1 — التفصيل في `shared/duo-debug.ts`.
 if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('duo-debug')) {
   void import('./shared/duo-debug').then(m => m.installDuoDebug()).catch(() => undefined);
@@ -349,7 +379,7 @@ const mountApp = () => {
     <StrictMode>
       <MirasRenderGuard>
         <MotionConfig reducedMotion="user">
-          {isMirasNativeApp ? <App /> : <NativeAppRequired />}
+          {isMirasNativeApp ? <App /> : isMirasTeacherWebEntry ? <App webTeacherOnly /> : <NativeAppRequired />}
         </MotionConfig>
       </MirasRenderGuard>
     </StrictMode>,
@@ -363,12 +393,12 @@ const mountApp = () => {
 
 mountApp();
 // شريط تنقّل المعلّم الرئيسي: على الهاتف والدوو وحدهما؛ iPad وسطح المكتب كما هما.
-if (isMirasNativeApp && (document.documentElement.dataset.device === 'duo' || matchMedia('(max-width: 743px)').matches)) {
+if (isMirasAppContext && (document.documentElement.dataset.device === 'duo' || matchMedia('(max-width: 743px)').matches)) {
   installDockMotion({ dock: '.miras-teacher-nav-track', link: '.miras-dock-item:not(.miras-dock-fab)', active: '.miras-dock-item.is-active' });
 }
 
 // التحديث الذاتي الصامت: بصمة الإصدار، منارتها، ثم التحديث والتصعيد عند اللزوم.
-if (isMirasNativeApp) installAppUpdate();
+if (isMirasAppContext) installAppUpdate();
 
 const MIRAS_CLIENT_BUILD_VERSION = 'miras-v80-radar-compact-again-20260712';
 
@@ -388,7 +418,7 @@ const activateWaitingWorker = (worker: ServiceWorker | null | undefined) => {
 };
 
 if ('serviceWorker' in navigator) {
-  if (!isMirasNativeApp) {
+  if (!isMirasAppContext) {
     // Retire old browser PWAs so they cannot keep opening a cached web app.
     navigator.serviceWorker
       .getRegistrations()
