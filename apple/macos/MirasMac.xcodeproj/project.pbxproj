@@ -303,7 +303,7 @@
 		};
 		D49D54C5AE9BF7A6CC4B0E7F /* Debug */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -325,7 +325,7 @@
 		};
 		108310F23D3DC826AFA43FF5 /* Release */ = {
 			isa = XCBuildConfiguration;
-			buildSettings = {
+			buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = MirasMac.entitlements;
 				CODE_SIGN_STYLE = Automatic;
