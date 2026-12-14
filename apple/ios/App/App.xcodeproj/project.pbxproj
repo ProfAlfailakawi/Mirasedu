@@ -90,6 +90,49 @@
 		A17E0000000000000000001B /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
 		A17E0000000000000000001C /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
 		A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
+		A7C40B000000000000000202 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000110 /* WatchLink.swift */; };
+		A7C40B000000000000000A21 /* MirasWatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A11 /* MirasWatchWire.swift */; };
+		A7C40B000000000000000A22 /* MirasWatchText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A12 /* MirasWatchText.swift */; };
+		A7C40B000000000000000A23 /* MirasWatchLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A13 /* MirasWatchLogic.swift */; };
+		A7C40B000000000000000206 /* WatchStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000104 /* WatchStyle.swift */; };
+		A7C40B000000000000000214 /* WatchSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000114 /* WatchSample.swift */; };
+		A7C40B000000000000000207 /* MirasWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000105 /* MirasWatchApp.swift */; };
+		A7C40B000000000000000209 /* MirasWatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000107 /* MirasWatchViews.swift */; };
+		A7C40B000000000000000A52 /* MirasWatchInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A51 /* MirasWatchInbox.swift */; };
+		A7C40B000000000000000A62 /* MirasWatchIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A61 /* MirasWatchIntent.swift */; };
+		A7C40B00000000000000020A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000108 /* Assets.xcassets */; };
+		A7C40B00000000000000020B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000120 /* InfoPlist.strings */; };
+		A7C40B000000000000000A31 /* MirasWatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A11 /* MirasWatchWire.swift */; };
+		A7C40B000000000000000A32 /* MirasWatchText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A12 /* MirasWatchText.swift */; };
+		A7C40B000000000000000A33 /* MirasWatchLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A13 /* MirasWatchLogic.swift */; };
+		A7C40B00000000000000020F /* WatchStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000104 /* WatchStyle.swift */; };
+		A7C40B000000000000000215 /* WatchSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000114 /* WatchSample.swift */; };
+		A7C40B000000000000000210 /* MirasWatchWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B00000000000000010D /* MirasWatchWidgets.swift */; };
+		A7C40B000000000000000211 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000120 /* InfoPlist.strings */; };
+		A7C40B000000000000000212 /* MirasWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000111 /* MirasWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7C40B000000000000000213 /* MirasWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000112 /* MirasWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A7C40B00000000000000090C /* WatchKitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000901 /* WatchKitSnapshot.swift */; };
+		A7C40B00000000000000090D /* WatchKitLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000907 /* WatchKitLink.swift */; };
+		A7C40B00000000000000090E /* WatchKitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000901 /* WatchKitSnapshot.swift */; };
+		A7C40B00000000000000090F /* WatchKitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000902 /* WatchKitStore.swift */; };
+		A7C40B000000000000000910 /* WatchKitWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000903 /* WatchKitWords.swift */; };
+		A7C40B000000000000000911 /* WatchKitFreshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000904 /* WatchKitFreshness.swift */; };
+		A7C40B000000000000000912 /* WatchKitHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000905 /* WatchKitHaptics.swift */; };
+		A7C40B000000000000000913 /* WatchKitHapticPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000906 /* WatchKitHapticPlayer.swift */; };
+		A7C40B000000000000000914 /* WatchKitLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000907 /* WatchKitLink.swift */; };
+		A7C40B000000000000000915 /* WatchKitPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000908 /* WatchKitPatterns.swift */; };
+		A7C40B000000000000000916 /* WatchKitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000909 /* WatchKitTheme.swift */; };
+		A7C40B000000000000000917 /* WatchKitStateCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B00000000000000090A /* WatchKitStateCard.swift */; };
+		A7C40B000000000000000918 /* WatchKitPatternViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B00000000000000090B /* WatchKitPatternViews.swift */; };
+		A7C40B000000000000000919 /* WatchKitSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000901 /* WatchKitSnapshot.swift */; };
+		A7C40B00000000000000091A /* WatchKitStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000902 /* WatchKitStore.swift */; };
+		A7C40B00000000000000091B /* WatchKitWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000903 /* WatchKitWords.swift */; };
+		A7C40B00000000000000091C /* WatchKitFreshness.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000904 /* WatchKitFreshness.swift */; };
+		A7C40B00000000000000091D /* WatchKitPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000908 /* WatchKitPatterns.swift */; };
+		A7C40B00000000000000091E /* WatchKitTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000909 /* WatchKitTheme.swift */; };
+		A7C40B000000000000000990 /* WatchKitHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000905 /* WatchKitHaptics.swift */; };
+		A7C40B000000000000000A41 /* MirasWatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A11 /* MirasWatchWire.swift */; };
+		A7C40B000000000000000A72 /* MirasWatchBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A71 /* MirasWatchBuild.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -99,6 +142,20 @@
 			proxyType = 1;
 			remoteGlobalIDString = A5DB8D4D8CB1773FC1141B0D;
 			remoteInfo = MirasWidgets;
+		};
+		A7C40B000000000000000501 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C40B000000000000000401;
+			remoteInfo = MirasWatch;
+		};
+		A7C40B000000000000000502 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A7C40B000000000000000402;
+			remoteInfo = MirasWatchWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -110,6 +167,28 @@
 			dstSubfolderSpec = 13;
 			files = (
 				9C45DB73231FCB5D9CC4210B /* MirasWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000301 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				A7C40B000000000000000212 /* MirasWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000305 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A7C40B000000000000000213 /* MirasWatchWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -187,6 +266,39 @@
 		A17E00000000000000000026 /* MirasLiveFaceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveFaceView.swift; sourceTree = "<group>"; };
 		A17E0000000000000000000B /* MirasLiveBuild.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveBuild.swift; sourceTree = "<group>"; };
 		A17E0000000000000000002A /* MirasLiveLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveLook.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A11 /* MirasWatchWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchWire.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A12 /* MirasWatchText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchText.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A13 /* MirasWatchLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchLogic.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000104 /* WatchStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStyle.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000114 /* WatchSample.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSample.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000105 /* MirasWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchApp.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000107 /* MirasWatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchViews.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A51 /* MirasWatchInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchInbox.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A61 /* MirasWatchIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchIntent.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000108 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		A7C40B000000000000000109 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A7C40B00000000000000010A /* MirasWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MirasWatch.entitlements; sourceTree = "<group>"; };
+		A7C40B00000000000000010B /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A7C40B00000000000000010C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A7C40B00000000000000010D /* MirasWatchWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchWidgets.swift; sourceTree = "<group>"; };
+		A7C40B00000000000000010E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A7C40B00000000000000010F /* MirasWatchWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MirasWatchWidgets.entitlements; sourceTree = "<group>"; };
+		A7C40B000000000000000110 /* WatchLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLink.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000111 /* MirasWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MirasWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C40B000000000000000112 /* MirasWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MirasWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A7C40B000000000000000113 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		A7C40B000000000000000901 /* WatchKitSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitSnapshot.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000902 /* WatchKitStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitStore.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000903 /* WatchKitWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitWords.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000904 /* WatchKitFreshness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitFreshness.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000905 /* WatchKitHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitHaptics.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000906 /* WatchKitHapticPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitHapticPlayer.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000907 /* WatchKitLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitLink.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000908 /* WatchKitPatterns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitPatterns.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000909 /* WatchKitTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitTheme.swift; sourceTree = "<group>"; };
+		A7C40B00000000000000090A /* WatchKitStateCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitStateCard.swift; sourceTree = "<group>"; };
+		A7C40B00000000000000090B /* WatchKitPatternViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchKitPatternViews.swift; sourceTree = "<group>"; };
+		A7C40B000000000000000A71 /* MirasWatchBuild.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchBuild.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -203,6 +315,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				5FAAEF95400C557FF6C9E165 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000303 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000307 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,6 +352,8 @@
 				504EC3051FED79650016851F /* Products */,
 				F5DCD83C7B23CD2D69AF75BA /* Shared */,
 				5CD4C20B247EE99BCCEB3A74 /* MirasWidgets */,
+				A7C40B000000000000000130 /* Watch */,
+				A7C40B000000000000000921 /* WatchKit */,
 				01DFEC03D2A5CFDB3F0CA965 /* Frameworks */,
 			);
 			sourceTree = "<group>";
@@ -235,6 +363,8 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				9174E2EDEDE724C3B80FB26C /* MirasWidgets.appex */,
+				A7C40B000000000000000111 /* MirasWatch.app */,
+				A7C40B000000000000000112 /* MirasWatchWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -266,6 +396,7 @@
 				EC7FF95C733CEED4F1497EF1 /* NativeKit */,
 				B561B44C1981540761E83333 /* Screens */,
 				941C3FBA3F9439608C4C677A /* MirasCompanion.swift */,
+				A7C40B000000000000000110 /* WatchLink.swift */,
 				A17E0000000000000000000A /* MirasLiveController.swift */,
 				D87FC5E37B4E748D964C2BD2 /* MirasIntents.swift */,
 				E07217ADEE763D2937961006 /* ShellContinuity.swift */,
@@ -292,6 +423,7 @@
 			children = (
 				70595B91649D7CDA8E75224E /* MirasShortcuts.swift */,
 				A17E0000000000000000000B /* MirasLiveBuild.swift */,
+				A7C40B000000000000000A71 /* MirasWatchBuild.swift */,
 				A17E0000000000000000002A /* MirasLiveLook.swift */,
 				A17E00000000000000000024 /* MirasLiveCalm.swift */,
 				A17E00000000000000000025 /* MirasLiveFace.swift */,
@@ -369,6 +501,100 @@
 			name = LiveActivityKit;
 			sourceTree = "<group>";
 		};
+		A7C40B000000000000000130 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000113 /* README.md */,
+				A7C40B000000000000000131 /* Shared */,
+				A7C40B000000000000000132 /* Common */,
+				A7C40B000000000000000133 /* Watch App */,
+				A7C40B000000000000000134 /* Watch Widgets */,
+			);
+			name = Watch;
+			path = ../../watch;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000131 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000A11 /* MirasWatchWire.swift */,
+				A7C40B000000000000000A12 /* MirasWatchText.swift */,
+				A7C40B000000000000000A13 /* MirasWatchLogic.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000132 /* Common */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000104 /* WatchStyle.swift */,
+				A7C40B000000000000000114 /* WatchSample.swift */,
+			);
+			path = Common;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000133 /* Watch App */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000105 /* MirasWatchApp.swift */,
+				A7C40B000000000000000107 /* MirasWatchViews.swift */,
+				A7C40B000000000000000A51 /* MirasWatchInbox.swift */,
+				A7C40B000000000000000A61 /* MirasWatchIntent.swift */,
+				A7C40B000000000000000108 /* Assets.xcassets */,
+				A7C40B000000000000000120 /* InfoPlist.strings */,
+				A7C40B000000000000000109 /* Info.plist */,
+				A7C40B00000000000000010A /* MirasWatch.entitlements */,
+			);
+			name = "Watch App";
+			path = App;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000134 /* Watch Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B00000000000000010D /* MirasWatchWidgets.swift */,
+				A7C40B00000000000000010E /* Info.plist */,
+				A7C40B00000000000000010F /* MirasWatchWidgets.entitlements */,
+			);
+			name = "Watch Widgets";
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		A7C40B00000000000000091F /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000901 /* WatchKitSnapshot.swift */,
+				A7C40B000000000000000902 /* WatchKitStore.swift */,
+				A7C40B000000000000000903 /* WatchKitWords.swift */,
+				A7C40B000000000000000904 /* WatchKitFreshness.swift */,
+				A7C40B000000000000000905 /* WatchKitHaptics.swift */,
+				A7C40B000000000000000906 /* WatchKitHapticPlayer.swift */,
+				A7C40B000000000000000907 /* WatchKitLink.swift */,
+				A7C40B000000000000000908 /* WatchKitPatterns.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000920 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B000000000000000909 /* WatchKitTheme.swift */,
+				A7C40B00000000000000090A /* WatchKitStateCard.swift */,
+				A7C40B00000000000000090B /* WatchKitPatternViews.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000921 /* WatchKit */ = {
+			isa = PBXGroup;
+			children = (
+				A7C40B00000000000000091F /* Core */,
+				A7C40B000000000000000920 /* Views */,
+			);
+			name = WatchKit;
+			path = ../../WatchKit/Sources;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -380,11 +606,13 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				3052D61BB34D3C4A7B224AFF /* Embed Foundation Extensions */,
+				A7C40B000000000000000301 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				BB7CFCC85DF4FBF9C25B10E3 /* PBXTargetDependency */,
+				A7C40B000000000000000601 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -409,6 +637,42 @@
 			name = MirasWidgets;
 			productName = MirasWidgets;
 			productReference = 9174E2EDEDE724C3B80FB26C /* MirasWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A7C40B000000000000000401 /* MirasWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7C40B000000000000000701 /* Build configuration list for PBXNativeTarget "MirasWatch" */;
+			buildPhases = (
+				A7C40B000000000000000302 /* Sources */,
+				A7C40B000000000000000303 /* Frameworks */,
+				A7C40B000000000000000304 /* Resources */,
+				A7C40B000000000000000305 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A7C40B000000000000000602 /* PBXTargetDependency */,
+			);
+			name = MirasWatch;
+			productName = MirasWatch;
+			productReference = A7C40B000000000000000111 /* MirasWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A7C40B000000000000000402 /* MirasWatchWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7C40B000000000000000702 /* Build configuration list for PBXNativeTarget "MirasWatchWidgets" */;
+			buildPhases = (
+				A7C40B000000000000000306 /* Sources */,
+				A7C40B000000000000000307 /* Frameworks */,
+				A7C40B000000000000000308 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MirasWatchWidgets;
+			productName = MirasWatchWidgets;
+			productReference = A7C40B000000000000000112 /* MirasWatchWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -446,6 +710,8 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				A5DB8D4D8CB1773FC1141B0D /* MirasWidgets */,
+				A7C40B000000000000000401 /* MirasWatch */,
+				A7C40B000000000000000402 /* MirasWatchWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -470,6 +736,23 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000304 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40B00000000000000020A /* Assets.xcassets in Resources */,
+				A7C40B00000000000000020B /* InfoPlist.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000308 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40B000000000000000211 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -509,6 +792,11 @@
 				549E4E56F20B3A37C54A51C1 /* NativeBridge.swift in Sources */,
 				6CA183D59E46AD669B8E7186 /* MainViewController.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				A7C40B000000000000000202 /* WatchLink.swift in Sources */,
+				A7C40B00000000000000090C /* WatchKitSnapshot.swift in Sources */,
+				A7C40B00000000000000090D /* WatchKitLink.swift in Sources */,
+				A7C40B000000000000000A41 /* MirasWatchWire.swift in Sources */,
+				A7C40B000000000000000A72 /* MirasWatchBuild.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				AD72849706D5D5112929EA03 /* KitAPI.swift in Sources */,
 				81BA1EACDE89AD60F6BFE19C /* KitConfig.swift in Sources */,
@@ -562,6 +850,53 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A7C40B000000000000000302 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40B00000000000000090E /* WatchKitSnapshot.swift in Sources */,
+				A7C40B00000000000000090F /* WatchKitStore.swift in Sources */,
+				A7C40B000000000000000910 /* WatchKitWords.swift in Sources */,
+				A7C40B000000000000000911 /* WatchKitFreshness.swift in Sources */,
+				A7C40B000000000000000912 /* WatchKitHaptics.swift in Sources */,
+				A7C40B000000000000000913 /* WatchKitHapticPlayer.swift in Sources */,
+				A7C40B000000000000000914 /* WatchKitLink.swift in Sources */,
+				A7C40B000000000000000915 /* WatchKitPatterns.swift in Sources */,
+				A7C40B000000000000000916 /* WatchKitTheme.swift in Sources */,
+				A7C40B000000000000000917 /* WatchKitStateCard.swift in Sources */,
+				A7C40B000000000000000918 /* WatchKitPatternViews.swift in Sources */,
+				A7C40B000000000000000A21 /* MirasWatchWire.swift in Sources */,
+				A7C40B000000000000000A22 /* MirasWatchText.swift in Sources */,
+				A7C40B000000000000000A23 /* MirasWatchLogic.swift in Sources */,
+				A7C40B000000000000000206 /* WatchStyle.swift in Sources */,
+				A7C40B000000000000000214 /* WatchSample.swift in Sources */,
+				A7C40B000000000000000207 /* MirasWatchApp.swift in Sources */,
+				A7C40B000000000000000209 /* MirasWatchViews.swift in Sources */,
+				A7C40B000000000000000A52 /* MirasWatchInbox.swift in Sources */,
+				A7C40B000000000000000A62 /* MirasWatchIntent.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A7C40B000000000000000306 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7C40B000000000000000990 /* WatchKitHaptics.swift in Sources */,
+				A7C40B000000000000000919 /* WatchKitSnapshot.swift in Sources */,
+				A7C40B00000000000000091A /* WatchKitStore.swift in Sources */,
+				A7C40B00000000000000091B /* WatchKitWords.swift in Sources */,
+				A7C40B00000000000000091C /* WatchKitFreshness.swift in Sources */,
+				A7C40B00000000000000091D /* WatchKitPatterns.swift in Sources */,
+				A7C40B00000000000000091E /* WatchKitTheme.swift in Sources */,
+				A7C40B000000000000000A31 /* MirasWatchWire.swift in Sources */,
+				A7C40B000000000000000A32 /* MirasWatchText.swift in Sources */,
+				A7C40B000000000000000A33 /* MirasWatchLogic.swift in Sources */,
+				A7C40B00000000000000020F /* WatchStyle.swift in Sources */,
+				A7C40B000000000000000215 /* WatchSample.swift in Sources */,
+				A7C40B000000000000000210 /* MirasWatchWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -570,6 +905,18 @@
 			name = MirasWidgets;
 			target = A5DB8D4D8CB1773FC1141B0D /* MirasWidgets */;
 			targetProxy = C526543E65238C7762D2DB76 /* PBXContainerItemProxy */;
+		};
+		A7C40B000000000000000601 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = MirasWatch;
+			target = A7C40B000000000000000401 /* MirasWatch */;
+			targetProxy = A7C40B000000000000000501 /* PBXContainerItemProxy */;
+		};
+		A7C40B000000000000000602 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = MirasWatchWidgets;
+			target = A7C40B000000000000000402 /* MirasWatchWidgets */;
+			targetProxy = A7C40B000000000000000502 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -596,6 +943,15 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		A7C40B000000000000000120 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A7C40B00000000000000010B /* ar */,
+				A7C40B00000000000000010C /* en */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */
@@ -819,6 +1175,114 @@
 			};
 			name = Debug;
 		};
+		A7C40B000000000000000801 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ../../watch/App/MirasWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../watch/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		A7C40B000000000000000802 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ../../watch/App/MirasWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../watch/App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
+		A7C40B000000000000000803 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = ../../watch/Widgets/MirasWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../watch/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Debug;
+		};
+		A7C40B000000000000000804 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_ENTITLEMENTS = ../../watch/Widgets/MirasWatchWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 55V8UB9X3H;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ../../watch/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.4;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dralfailakawi.miras.watchkitapp.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -845,6 +1309,24 @@
 			buildConfigurations = (
 				CC2F4B91D755793291870D1A /* Release */,
 				CFB9B531ADAF7373D6EEFA91 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A7C40B000000000000000701 /* Build configuration list for PBXNativeTarget "MirasWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7C40B000000000000000801 /* Debug */,
+				A7C40B000000000000000802 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A7C40B000000000000000702 /* Build configuration list for PBXNativeTarget "MirasWatchWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7C40B000000000000000803 /* Debug */,
+				A7C40B000000000000000804 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

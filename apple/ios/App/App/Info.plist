@@ -61,6 +61,7 @@
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.dralfailakawi.miras.browsing</string>
+		<string>com.dralfailakawi.miras.watch.open</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

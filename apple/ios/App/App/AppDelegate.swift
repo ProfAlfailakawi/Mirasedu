@@ -13,6 +13,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ShellNotifications.registerCategories()
         // Cleans up cards left by a forced quit and receives the tokens of cards the server starts (a background launch).
         MirasLive.start()
+        // The Apple Watch: answers its requests and sends the reading (also in a background launch).
+        MirasWatchLink.shared.activate()
         return true
     }
 
