@@ -3514,6 +3514,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     }
   };
   const [webStudentBlocked, setWebStudentBlocked] = useState(false);
+  const [webStudentBlockedName, setWebStudentBlockedName] = useState("");
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined")
       return;
@@ -18593,7 +18594,15 @@ ${rows
     data: any,
     method: "password" | "passkey" | "public-device" = "password",
   ) => {
-    if (webTeacherOnly && data?.student && !hasTeacherWebDemoSession()) {
+    if (
+      webTeacherOnly &&
+      (data?.student || data?.role === "student") &&
+      !hasTeacherWebDemoSession()
+    ) {
+      const name = String(data?.student?.name || data?.student?.firstName || "")
+        .trim()
+        .split(/\s+/)[0];
+      setWebStudentBlockedName(name);
       setWebStudentBlocked(true);
       return;
     }
@@ -18801,10 +18810,17 @@ ${rows
     }
     setLoginIdentifyBusy(true);
     try {
-      const resp = await fetch(
-        `/api/auth/identify/${encodeURIComponent(identity)}`,
-        { cache: "no-store" },
-      );
+      const resp = webTeacherOnly
+        ? await fetch("/api/auth/identify-app-access", {
+            method: "POST",
+            headers: jsonHeaders({ auth: "none" }),
+            body: JSON.stringify({ identity }),
+            cache: "no-store",
+          })
+        : await fetch(
+            `/api/auth/identify/${encodeURIComponent(identity)}`,
+            { cache: "no-store" },
+          );
       const data = await resp.json().catch(() => ({}));
       // رمز مراجع آبل السري يعرفه الخادم وحده (MIRAS_REVIEW_DEMO_CODE)؛ إن طابقه
       // يفتح الصندوق التجريبي المعزول بلا حساب ولا كشف حقيقي.
@@ -18818,8 +18834,12 @@ ${rows
       }
       if (
         webTeacherOnly &&
-        (data.status === "signup" || (data.status === "account" && data.role === "student"))
+        (data.status === "signup" ||
+          (data.status === "account" &&
+            data.role !== "teacher" &&
+            data.role !== "admin"))
       ) {
+        setWebStudentBlockedName(String(data.firstName || "").trim());
         setWebStudentBlocked(true);
         return;
       }
@@ -33598,7 +33618,8 @@ ${rows
   );
 
 
-  if (webStudentBlocked) return <NativeAppRequired />;
+  if (webStudentBlocked)
+    return <NativeAppRequired initialStudentName={webStudentBlockedName} />;
 
   return (
     <div
