@@ -113,7 +113,9 @@ final class MirasWatchTests: XCTestCase {
 
     func testTheWireIsDeterministicSmallAndAnotherRoleIsNotReadAsOurs() throws {
         let r = everyReading()[0].1
-        XCTAssertEqual(try JSONEncoder().encode(wire(r)), try JSONEncoder().encode(wire(r)))
+        let first = try XCTUnwrap(wire(r).encoded())
+        let second = try XCTUnwrap(wire(r).encoded())
+        XCTAssertEqual(first, second)
         XCTAssertLessThanOrEqual(wire(r).items.count, MirasWristWire.limit)
         XCTAssertEqual(MirasWristRole.of("student"), .student)
         XCTAssertEqual(MirasWristRole.of("teacher"), .teacher)
