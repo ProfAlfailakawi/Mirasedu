@@ -214,7 +214,7 @@ struct MirasNav<Content: View>: View {
     }
 }
 
-/// «افتح في الويب» and refresh in every native screen's navigation bar.
+/// Refresh and Live Activity controls in every native screen's navigation bar.
 struct MirasToolbar: ToolbarContent {
     var openWeb: () -> Void
     var refresh: (() -> Void)?
@@ -222,7 +222,6 @@ struct MirasToolbar: ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
             Menu {
                 if let refresh { Button { refresh() } label: { Label("تحديث", systemImage: "arrow.clockwise") } }
-                Button { openWeb() } label: { Label("افتح هذه الشاشة في الويب", systemImage: "safari") }
                 #if os(iOS)
                 MirasLiveToggle()
                 #endif

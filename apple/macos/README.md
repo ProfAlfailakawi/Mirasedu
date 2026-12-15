@@ -13,7 +13,7 @@ A native Mac app (SwiftUI, App Sandbox) for the same product as the iPhone/iPad 
   (`MirasWebTransport`), never a second network stack and never sample data.
   Student: نظرة عامة، الاختبارات، المشاريع، التنبيهات، السجل الزمني. Teacher: المقررات، الطلبة (الرئيسية والأسئلة والتسليمات والأكواد تعرض صفحة الويب لأنها أوسع من الشاشة الأصلية).
 - **The page**, in the same window, for everything else: sign-in (password or passkey), activation, payment,
-  the proctored exam, uploads, analytics, the account menu, and «افتح هذه الشاشة في الويب» from any native screen.
+  the proctored exam, uploads, analytics, and the account menu.
 
 ## Files
 
