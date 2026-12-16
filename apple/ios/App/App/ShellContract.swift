@@ -68,7 +68,7 @@ enum ShellScript {
                 let origin = message.frameInfo.securityOrigin
                 guard origin.protocol == "https", origin.host == "mirasedu.web.app",
                       origin.port == 0 || origin.port == 443 else { return }
-                #if canImport(ActivityKit)
+                #if os(iOS) && canImport(ActivityKit)
                 if #available(iOS 16.2, *) { Task { @MainActor in await MirasUploadLive.receive(dict) } }
                 #endif
                 return
