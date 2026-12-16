@@ -125,7 +125,7 @@ struct MirasLiveFace: Equatable {
                   state: String? = nil, hide: Bool = true, symbolOverride: String? = nil) -> MirasLiveFace {
             MirasLiveFace(kind: s.kind, title: title, caption: caption, hero: hero, foot: foot, flag: flag,
                           tone: freshness == .old || freshness == .hidden ? .muted : tone, symbol: symbolOverride ?? symbol, chip: chip,
-                          old: freshness != .fresh, stateWord: state, progress: progress, compact: compact, showHide: hide, arabic: ar)
+                          old: freshness != .fresh, stateWord: state, progress: freshness == .fresh ? progress : nil, compact: compact, showHide: hide, arabic: ar)
         }
 
         if s.done {

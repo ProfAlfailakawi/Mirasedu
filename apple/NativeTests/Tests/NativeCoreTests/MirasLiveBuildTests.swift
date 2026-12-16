@@ -342,6 +342,8 @@ final class MirasLiveBuildTests: XCTestCase {
         let old = face(s, stale: now.addingTimeInterval(-60))
         XCTAssertEqual(old.hero, .number("18/30")); XCTAssertTrue(old.old); XCTAssertEqual(old.tone, .muted)
         XCTAssertTrue(old.spoken().contains("العدد قديم"))
+        XCTAssertNil(old.progress, "an old count must not present a current progress bar")
+        XCTAssertNotNil(face(s, stale: now.addingTimeInterval(60)).progress)
         let gone = face(s, stale: now.addingTimeInterval(-3600))
         XCTAssertEqual(gone.hero, .number("—"), "a number that old is not shown at all")
         XCTAssertEqual(gone.compact, .text("—"))

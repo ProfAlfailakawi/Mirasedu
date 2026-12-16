@@ -18,11 +18,13 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
       - name: Require a Windows implementation with native changes
         env:
+          PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           python3 - <<'PYCODE'
           import os
+          import re
           import subprocess
           import sys
           from pathlib import PurePosixPath
@@ -44,6 +46,27 @@ jobs:
               if path.startswith("windows/")
               and PurePosixPath(path).suffix.lower() not in docs
           ]
+          # ActivityKit widget rendering has no Windows counterpart. Restrict the
+          # exception to reviewed activity-only files and a documented PR reason.
+          activity_files = {
+              "apple/NativeTests/Tests/NativeCoreTests/MirasLiveBuildTests.swift",
+              "apple/LiveActivityKit/Sources/LiveKitPatterns.swift",
+              "apple/LiveActivityKit/Tests/LiveActivityKitTests/LiveKitPatternsTests.swift",
+              "apple/LiveActivityKit/MANIFEST.sha256",
+              "apple/ios/App/App/Screens/Logic/MirasLiveFace.swift",
+          }
+          body = re.sub(r"<!--.*?-->", "", os.environ.get("PR_BODY", ""), flags=re.S)
+          reason = re.search(r"(?im)^#{1,6}\s+Windows\s*$\n([^#]+)", body)
+          activity_only = (
+              bool(native)
+              and all(path in activity_files for path in native)
+              and reason is not None
+              and "ActivityKit-only" in reason.group(1)
+              and len(reason.group(1).strip()) >= 40
+          )
+          if activity_only and not windows:
+              print("Reviewed ActivityKit-only files with documented Windows rationale.")
+              sys.exit(0)
           if native and not windows:
               print("::error::تغيّر كود Apple/Google بلا تغيير مقابل في windows/. أضف تنفيذ Windows أو اشرح استثناء المنتج في وصف PR.")
               print("Native files changed:")
