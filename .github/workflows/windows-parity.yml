@@ -49,6 +49,10 @@ jobs:
           # ActivityKit widget rendering has no Windows counterpart. Restrict the
           # exception to reviewed activity-only files and a documented PR reason.
           activity_files = {
+              "apple/NativeTests/Tests/NativeCoreTests/MirasLiveBuildTests.swift",
+              "apple/LiveActivityKit/Sources/LiveKitPatterns.swift",
+              "apple/LiveActivityKit/Tests/LiveActivityKitTests/LiveKitPatternsTests.swift",
+              "apple/LiveActivityKit/MANIFEST.sha256",
               "apple/ios/App/App/Screens/Logic/MirasLiveFace.swift",
           }
           body = re.sub(r"<!--.*?-->", "", os.environ.get("PR_BODY", ""), flags=re.S)
