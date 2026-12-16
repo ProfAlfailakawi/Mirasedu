@@ -153,3 +153,34 @@ export function clearMirasAndroidLive() {
     }).catch(() => {});
   }
 }
+
+
+/** Report only measured bytes from the active upload. File names and account data stay on the page. */
+export function createMirasUploadLive(size: number) {
+  const id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID() : "";
+  let lastAt = 0;
+  let lastPercent = -1;
+  let ended = false;
+  function send(phase: "uploading" | "securing" | "done" | "failed", loaded: number) {
+    if (!id || !Number.isFinite(size) || size < 1024 * 1024 || ended || typeof window === "undefined" || !Number.isFinite(loaded)) return;
+    const percent = Math.max(0, Math.min(100, Math.floor(loaded / size * 100)));
+    const now = Date.now();
+    if (phase === "uploading" && (percent === lastPercent || now - lastAt < 3000)) return;
+    lastAt = now;
+    lastPercent = percent;
+    if (phase === "done" || phase === "failed") ended = true;
+    const message = { kind: "upload-progress", id, phase, percent, locale: navigator.language.startsWith("en") ? "en" : "ar" };
+    try {
+      const shell = (window as any).webkit?.messageHandlers?.nativeShell;
+      if (shell) shell.postMessage(message);
+      else {
+        const cap = (window as any).Capacitor;
+        if (cap?.getPlatform?.() === "android") quiet(() => cap.Plugins?.MirasLive?.upload?.(message));
+      }
+    } catch { /* Native activity is optional. */ }
+  }
+  return {
+    progress(loaded: number) { send(loaded >= size ? "securing" : "uploading", loaded); },
+    finish(ok: boolean) { send(ok ? "done" : "failed", ok ? size : 0); },
+  };
+}

@@ -88,8 +88,8 @@ final class MirasCompanion {
 
     private static func titles(_ role: MirasRole) -> [(String, String, String)] {
         role == .student
-            ? [("overview", "نظرة عامة", "house"), ("quizzes", "الاختبارات", "checklist"), ("projects", "المشاريع", "paperplane"), ("alerts", "التنبيهات", "bell")]
-            : [("home", "الرئيسية", "house"), ("submissions", "التسليمات", "tray.full"), ("students", "الطلبة", "person.2"), ("codes", "الأكواد", "ticket")]
+            ? [("quizzes", "الاختبارات", "checklist"), ("projects", "المشاريع", "folder"), ("overview", "نظرة عامة", "house"), ("alerts", "التنبيهات", "bell")]
+            : [("submissions", "التسليمات", "tray.full"), ("students", "الطلبة", "person.2"), ("codes", "الأكواد", "ticket"), ("home", "الرئيسية", "house")]
     }
 
     func installShortcuts(for role: MirasRole) {

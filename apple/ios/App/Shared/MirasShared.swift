@@ -111,3 +111,15 @@ struct MirasLiveAttributes: ActivityAttributes {
     var role: String
 }
 #endif
+
+#if canImport(ActivityKit)
+/// A local file transfer only. No file name, project identifier or account information is included.
+@available(iOS 16.2, *)
+struct MirasUploadAttributes: ActivityAttributes {
+    struct ContentState: Codable, Hashable {
+        var phase: String
+        var percent: Int
+    }
+    var id: String
+}
+#endif

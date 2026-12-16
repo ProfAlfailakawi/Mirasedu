@@ -16,6 +16,16 @@ public class MirasLiveLogicTest {
     private static MirasLiveLogic.Item exam(String key, long start, long end) { return new MirasLiveLogic.Item("exam", key, start, end); }
     private static MirasLiveLogic.Item project(String key, long end) { return new MirasLiveLogic.Item("project", key, 0, end); }
 
+    @Test public void uploadAcceptsOnlyTheTrustedHttpsOrigin() {
+        assertTrue(MirasLiveLogic.trustedUploadOrigin("https://mirasedu.web.app/projects"));
+        assertTrue(MirasLiveLogic.trustedUploadOrigin("https://mirasedu.web.app:443/"));
+        assertFalse(MirasLiveLogic.trustedUploadOrigin("http://mirasedu.web.app/"));
+        assertFalse(MirasLiveLogic.trustedUploadOrigin("https://mirasedu.web.app.evil.example/"));
+        assertFalse(MirasLiveLogic.trustedUploadOrigin("https://mirasedu.web.app@evil.example/"));
+        assertFalse(MirasLiveLogic.trustedUploadOrigin("https://mirasedu.web.app:444/"));
+        assertFalse(MirasLiveLogic.trustedUploadOrigin(null));
+    }
+
     @Test public void examShowsAnHourBeforeOpeningButNeverMoreThanSevenHoursBeforeClose() {
         MirasLiveLogic.Item e = exam("exam:a", NOW + 2 * H, NOW + 4 * H);
         assertEquals(NOW + H, MirasLiveLogic.showFrom(e));

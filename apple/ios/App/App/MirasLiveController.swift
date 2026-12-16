@@ -110,8 +110,29 @@ enum MirasLive {
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
         host.kit.start()
+        Task { @MainActor in
+            for activity in Activity<MirasUploadAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
         #endif
     }
+
+    /// A user-started upload may temporarily replace a student's ordinary project card.
+    static func pauseProjectForUpload() async -> Bool {
+        guard #available(iOS 16.2, *) else { return false }
+        let cards = host.kit.activities.filter { $0.activityState == .active || $0.activityState == .stale }
+        guard cards.allSatisfy({ $0.attributes.role == "student" && ["project", "returned", "extension"].contains($0.content.state.kind) }) else { return false }
+        for card in cards {
+            let unregistering = host.kit.end(card)
+            await card.end(nil, dismissalPolicy: .immediate)
+            await unregistering?.value
+        }
+        return true
+    }
+
+    /// Reconcile the ordinary academic card after a local attachment transfer ends.
+    static func resumeAfterUpload() { sync(moments: lastMoments, role: lastRole) }
 
     /// True while a card of the app is on the Lock Screen / Dynamic Island.
     static var running: Bool {
@@ -139,6 +160,7 @@ enum MirasLive {
         guard #available(iOS 16.2, *) else { return }
         let kit = host.kit
         guard enabled, kit.enabled else { kit.endAll(); return }
+        guard !MirasUploadLive.isActive else { return }
         var hide = hideMemory
         hide.prune(now: now)
         let settings = calmSettings
@@ -296,6 +318,7 @@ enum MirasLive {
     static func endAll() {
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
+        Task { @MainActor in await MirasUploadLive.stop() }
         host.kit.endAll()
         #endif
     }
@@ -313,6 +336,7 @@ enum MirasLive {
             sync(moments: lastMoments, role: lastRole)
             host.kit.refreshStartRegistration()
         } else {
+            Task { @MainActor in await MirasUploadLive.stop() }
             host.kit.endAll()
             host.kit.removeStartRegistration(extra: ["deviceId": deviceID])
         }
@@ -326,6 +350,7 @@ enum MirasLive {
         refreshTask?.cancel()
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
+        Task { @MainActor in await MirasUploadLive.stop() }
         host.kit.endAll()
         // Only a phone that already has an id is known to the server; reading `deviceID` here would mint one and make a fresh
         // install look like an old one.
@@ -479,6 +504,63 @@ enum MirasLiveSend {
         let session = await MainActor.run { MirasNative.shared.session.urlSession }
         guard let (data, response) = try? await session.data(for: request) else { return (nil, nil) }
         return ((response as? HTTPURLResponse)?.statusCode, data)
+    }
+}
+#endif
+
+#if canImport(ActivityKit)
+/// A short-lived, local activity for a file being attached. A saved attachment is never described as a submitted project.
+@available(iOS 16.2, *)
+@MainActor
+enum MirasUploadLive {
+    private static var current: Activity<MirasUploadAttributes>?
+    private static var expiry: Task<Void, Never>?
+    private static var startingID: String?
+    static var isActive: Bool { current != nil || startingID != nil }
+
+    static func receive(_ body: [String: Any]) async {
+        guard #available(iOS 16.2, *),
+              let rawID = body["id"] as? String, UUID(uuidString: rawID) != nil,
+              let phase = body["phase"] as? String, ["uploading", "securing", "done", "failed"].contains(phase),
+              let percent = body["percent"] as? Int, (0...100).contains(percent) else { return }
+        if phase == "done" || phase == "failed" {
+            if startingID == rawID { startingID = nil }
+            if current?.attributes.id == rawID { await stop(); MirasLive.resumeAfterUpload() }
+            return
+        }
+        guard MirasLive.enabled, MirasLive.mayStartCards, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        if let old = current, old.attributes.id != rawID { await stop() }
+        let content = ActivityContent(state: MirasUploadAttributes.ContentState(phase: phase, percent: percent),
+                                      staleDate: Date().addingTimeInterval(120))
+        if let active = current {
+            await active.update(content)
+        } else {
+            guard startingID == nil else { return }
+            startingID = rawID
+            let mayReplace = await MirasLive.pauseProjectForUpload()
+            guard startingID == rawID else { MirasLive.resumeAfterUpload(); return }
+            startingID = nil
+            guard mayReplace, MirasLive.enabled else { return }
+            current = try? Activity.request(attributes: MirasUploadAttributes(id: rawID), content: content, pushType: nil)
+            if current == nil { MirasLive.resumeAfterUpload(); return }
+        }
+        expiry?.cancel()
+        expiry = Task {
+            try? await Task.sleep(nanoseconds: 120_000_000_000)
+            guard !Task.isCancelled, current?.attributes.id == rawID else { return }
+            await stop()
+            MirasLive.resumeAfterUpload()
+        }
+    }
+
+    static func stop() async {
+        guard #available(iOS 16.2, *) else { return }
+        startingID = nil
+        expiry?.cancel()
+        expiry = nil
+        let old = current
+        current = nil
+        if let old { await old.end(nil, dismissalPolicy: .immediate) }
     }
 }
 #endif

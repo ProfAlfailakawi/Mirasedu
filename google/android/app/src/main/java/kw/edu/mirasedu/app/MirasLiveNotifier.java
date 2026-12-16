@@ -22,6 +22,9 @@ import androidx.core.content.ContextCompat;
 final class MirasLiveNotifier {
     static final String CHANNEL = "miras_live_deadline";
     static final int ID = 7201;
+    private static final int UPLOAD_ID = 7202;
+    private static String uploadId;
+    private static long uploadUntil;
     private static final String PREFS = "miras.live", HIDDEN = "hiddenKey", ASKED = "asked", ACTIVE_KEY = "activeKey";
 
     private MirasLiveNotifier() {}
@@ -53,6 +56,7 @@ final class MirasLiveNotifier {
     /** Another person or signed out: nothing of the last one stays. */
     static void clear(Context c) {
         cancel(c);
+        cancelUpload(c);
         boolean asked = asked(c);
         prefs(c).edit().clear().putBoolean(ASKED, asked).apply();
     }
@@ -60,6 +64,44 @@ final class MirasLiveNotifier {
     static void hide(Context c, String key) {
         if (key != null) prefs(c).edit().putString(HIDDEN, key).remove(ACTIVE_KEY).apply();
         cancel(c);
+    }
+
+    static void cancelUpload(Context c) {
+        NotificationManagerCompat.from(c).cancel(UPLOAD_ID);
+        uploadId = null;
+        uploadUntil = 0;
+    }
+
+    /** A measured, local attachment transfer. Never includes file or account information. */
+    static void upload(Context c, String id, String phase, int percent, boolean arabic) {
+        if (id == null || !id.matches("[0-9a-fA-F-]{36}") || percent < 0 || percent > 100) return;
+        if ("done".equals(phase) || "failed".equals(phase)) {
+            if (id.equals(uploadId)) cancelUpload(c);
+            return;
+        }
+        if (!"uploading".equals(phase) && !"securing".equals(phase)) return;
+        String active = prefs(c).getString(ACTIVE_KEY, null);
+        if (!canPost(c) || (active != null && active.startsWith("exam:"))) return;
+        if (active != null) {
+            cancel(c);
+            prefs(c).edit().remove(ACTIVE_KEY).apply();
+        }
+        channel(c);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_miras_live)
+                .setContentTitle("securing".equals(phase) ? (arabic ? "جارٍ تأكيد الملف" : "Confirming file") : (arabic ? "جارٍ رفع الملف" : "Uploading file"))
+                .setContentText("uploading".equals(phase) ? percent + "%" : "")
+                .setOngoing(true).setSilent(true).setOnlyAlertOnce(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setTimeoutAfter(120000);
+        if ("uploading".equals(phase)) b.setProgress(100, percent, false);
+        else b.setProgress(0, 0, true);
+        Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (open != null) b.setContentIntent(PendingIntent.getActivity(c, 2, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        b.setPublicVersion(new NotificationCompat.Builder(c, CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_miras_live).setContentTitle(arabic ? "مِراس" : "Miras")
+                .setContentText(arabic ? "لديك تحديث" : "You have an update").build());
+        try { NotificationManagerCompat.from(c).notify(UPLOAD_ID, b.build()); uploadId = id; uploadUntil = System.currentTimeMillis() + 120000; }
+        catch (SecurityException ignored) {}
     }
 
     /** Applies a server-authored lifecycle event without waking the WebView or fetching current academic records. */
@@ -79,6 +121,10 @@ final class MirasLiveNotifier {
 
     /** Shows, updates or removes the card for `item` (null: none). Returns false when the permission is missing. */
     static boolean apply(Context c, MirasLiveLogic.Item item, boolean arabic, long nowMs) {
+        if (uploadId != null) {
+            if (nowMs < uploadUntil && (item == null || !"exam".equals(item.kind))) return true;
+            cancelUpload(c);
+        }
         if (item == null) { cancel(c); prefs(c).edit().remove(ACTIVE_KEY).apply(); return true; }
         if (item.key.equals(prefs(c).getString(HIDDEN, null))) { cancel(c); prefs(c).edit().remove(ACTIVE_KEY).apply(); return true; }
         if (!canPost(c)) return false;
