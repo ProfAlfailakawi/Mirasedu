@@ -78,9 +78,17 @@ public class MirasLivePlugin extends Plugin {
 
     @PluginMethod
     public void upload(PluginCall call) {
-        MirasLiveNotifier.upload(getContext(), call.getString("id"), call.getString("phase"),
-                call.getInt("percent", -1), !"en".equals(call.getString("locale", "ar")));
-        call.resolve();
+        if (getActivity() == null) { call.reject("WebView unavailable"); return; }
+        getActivity().runOnUiThread(() -> {
+            if (getBridge() == null || getBridge().getWebView() == null
+                    || !MirasLiveLogic.trustedUploadOrigin(getBridge().getWebView().getUrl())) {
+                call.reject("Untrusted origin");
+                return;
+            }
+            MirasLiveNotifier.upload(getContext(), call.getString("id"), call.getString("phase"),
+                    call.getInt("percent", -1), !"en".equals(call.getString("locale", "ar")));
+            call.resolve();
+        });
     }
 
     @PluginMethod

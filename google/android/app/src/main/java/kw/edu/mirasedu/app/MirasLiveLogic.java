@@ -13,6 +13,18 @@ final class MirasLiveLogic {
     static final long WINDOW_MAX_MS = 7L * 3600_000L;
     static final long PROJECT_WINDOW_MS = 6L * 3600_000L;
 
+    /** Accept only the HTTPS origin used by the app's live WebView. */
+    static boolean trustedUploadOrigin(String url) {
+        if (url == null) return false;
+        try {
+            java.net.URI uri = new java.net.URI(url);
+            return "https".equalsIgnoreCase(uri.getScheme())
+                    && "mirasedu.web.app".equalsIgnoreCase(uri.getHost())
+                    && uri.getRawUserInfo() == null
+                    && (uri.getPort() == -1 || uri.getPort() == 443);
+        } catch (java.net.URISyntaxException ignored) { return false; }
+    }
+
     private MirasLiveLogic() {}
 
     static final class Item {

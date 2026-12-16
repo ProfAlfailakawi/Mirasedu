@@ -55,6 +55,8 @@ jobs:
               "apple/ios/App/Shared/MirasShared.swift",
               "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLiveNotifier.java",
               "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLivePlugin.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLiveLogic.java",
+              "google/android/app/src/test/java/kw/edu/mirasedu/app/MirasLiveLogicTest.java",
               "apple/NativeTests/Tests/NativeCoreTests/MirasLiveBuildTests.swift",
               "apple/LiveActivityKit/Sources/LiveKitPatterns.swift",
               "apple/LiveActivityKit/Tests/LiveActivityKitTests/LiveKitPatternsTests.swift",
