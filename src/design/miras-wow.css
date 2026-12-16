@@ -347,3 +347,80 @@ html[data-duo-rail="1"]{--duo-native-safe-top:0px!important}
   html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-text:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17),
   html[data-theme] body #root .meras-topbar .miras-student-name:not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17) { letter-spacing: -0.02em !important; }
 }
+
+/* ضوء الورقة والزجاج — طبقة عرض لقشرتي المعلم والطالب. */
+html[data-theme] body #root .meras-teacher-shell:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_),
+html[data-theme] body #root .meras-student-shell:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  font-family: var(--font-sans, Tajawal, sans-serif) !important;
+  background-color: var(--miras-surface-2) !important;
+  background-image: radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--miras-brand) 8%, transparent), transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' opacity='.012' filter='url(%23n)'/%3E%3C/svg%3E") !important;
+  background-size: auto, 180px 180px !important;
+  background-repeat: no-repeat, repeat !important;
+}
+html[data-theme] body #root :is(.miras-teacher-nav-shell, .meras-topbar):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: color-mix(in srgb, var(--miras-surface) 78%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--miras-brand) 20%, var(--miras-surface)) !important;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--miras-brand) 9%, transparent),
+    0 12px 32px color-mix(in srgb, var(--miras-brand) 12%, transparent), inset 0 1px 0 color-mix(in srgb, white 45%, transparent) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.25) !important;
+  backdrop-filter: blur(22px) saturate(1.25) !important;
+}
+html[data-theme] body #root :is(.miras-metric-card, .miras-global-course-switcher select):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: var(--miras-surface) !important;
+  border-color: var(--miras-line) !important;
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--miras-brand) 5%, transparent), 0 9px 22px color-mix(in srgb, var(--miras-brand) 8%, transparent) !important;
+}
+html[data-theme] body #root .miras-metric-card > span[aria-hidden="true"].absolute:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { display: none !important; }
+html[data-theme] body #root :is(.miras-metric-value, .miras-metric-of, .miras-metric-value *):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  font-family: var(--font-sans, Tajawal, sans-serif) !important;
+  letter-spacing: normal !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme] body #root .miras-metric-card:nth-child(3):has(.miras-metric-ring):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--miras-brand) 8%, var(--miras-surface)), var(--miras-surface) 70%) !important;
+}
+html[data-theme] body #root .miras-metric-ring-fill:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { stroke: var(--miras-brand) !important; }
+html[data-theme] body #root .miras-teacher-nav-track[data-dm-ready] > .dm-ind:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--miras-brand) 25%, var(--miras-surface)), color-mix(in srgb, var(--miras-brand) 12%, var(--miras-surface))) !important;
+  border: 1px solid color-mix(in srgb, var(--miras-brand) 28%, var(--miras-surface)) !important;
+  box-shadow: inset 0 1px 2px color-mix(in srgb, white 45%, transparent), 0 3px 9px color-mix(in srgb, var(--miras-brand) 14%, transparent) !important;
+}
+html[data-theme] body #root .miras-teacher-nav-track .miras-dock-item:focus-visible:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  outline: 2px solid var(--miras-brand) !important; outline-offset: 2px !important;
+}
+@media (min-width: 1100px) {
+  html:not([data-device="duo"]) body #root .miras-teacher-home-panel .grid:has(> .miras-metric-card):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+  }
+  html:not([data-device="duo"]) body #root .miras-teacher-home-panel .grid > .miras-metric-card:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: span 4 !important; }
+  html:not([data-device="duo"]) body #root .miras-teacher-home-panel .grid > .miras-metric-card:nth-child(-n+2):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: span 3 !important; }
+  html:not([data-device="duo"]) body #root .miras-teacher-home-panel .grid > .miras-metric-card:nth-child(3):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { grid-column: span 6 !important; }
+}
+@media (max-width: 639px) {
+  html:not([data-device="duo"]) body #root .teacher-nav-mobile.teacher-orbit-dock:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    position: fixed !important; inset-inline: 0 !important; bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    width: max-content !important; max-width: calc(100% - 16px) !important; margin-inline: auto !important;
+    padding: 5px !important; border-radius: 999px !important;
+  }
+  html:not([data-device="duo"]) body #root .teacher-nav-mobile .miras-teacher-nav-track:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    width: auto !important; max-width: 100% !important; gap: 2px !important; padding: 0 !important;
+    background: transparent !important; box-shadow: none !important;
+  }
+  html:not([data-device="duo"]) body #root .teacher-nav-mobile .miras-dock-item:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    min-width: 44px !important; min-height: 44px !important; border-radius: 999px !important;
+  }
+  html:not([data-device="duo"]) body #root .teacher-nav-mobile .miras-dock-item:not(.is-active) .miras-dock-label:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important;
+  }
+  html:not([data-device="duo"]) body #root .meras-teacher-shell:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important; }
+  html:not([data-device="duo"]) body #root .teacher-nav-mobile:has(.dm-kb):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { opacity: 0 !important; pointer-events: none !important; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-theme] body #root :is(.miras-teacher-nav-shell, .meras-topbar):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+    background: var(--miras-surface) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] body #root .miras-teacher-nav-track > .dm-ind:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { transition: none !important; animation: none !important; }
+}
