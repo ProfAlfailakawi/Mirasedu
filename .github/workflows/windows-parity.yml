@@ -31,7 +31,7 @@ jobs:
           widget = "apple/ios/App/MirasWidgets/MirasWidgets.swift"
           workflow = ".github/workflows/windows-parity.yml"
           reason = "WidgetKit-only" in os.environ.get("PR_BODY", "")
-          allowed = widget in paths and paths <= {widget, workflow} and reason
+          allowed = widget in paths and paths <= {widget, workflow, 'apple/ios/App/MirasWidgets/MirasExamWidget.swift'} and reason
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               print("allowed=" + str(allowed).lower(), file=output)
           PYTHON

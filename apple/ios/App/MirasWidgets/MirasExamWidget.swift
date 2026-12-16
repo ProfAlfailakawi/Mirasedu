@@ -93,6 +93,7 @@ struct MirasExamWidget: Widget {
         .configurationDisplayName("امتحاني القادم")
         .description("عدّ تنازلي لامتحانك القادم، وتصفّح ما بعده من الشاشة الرئيسية.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
+        .accountCarPlayPolicy()
         .examContentMargins()
     }
 }
