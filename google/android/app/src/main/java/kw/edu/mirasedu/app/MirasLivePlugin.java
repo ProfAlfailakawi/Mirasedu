@@ -77,6 +77,13 @@ public class MirasLivePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void upload(PluginCall call) {
+        MirasLiveNotifier.upload(getContext(), call.getString("id"), call.getString("phase"),
+                call.getInt("percent", -1), !"en".equals(call.getString("locale", "ar")));
+        call.resolve();
+    }
+
+    @PluginMethod
     public void clear(PluginCall call) {
         MirasLiveNotifier.clear(getContext());
         call.resolve();
