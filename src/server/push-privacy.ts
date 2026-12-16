@@ -40,7 +40,12 @@ const RULES: Rule[] = [
     teacher: t("تحديث الدرجات", "لديك تحديث جديد في الدرجات. افتح مِراس للاطلاع عليه."),
   },
   {
-    match: /cheat|integrity|exam_warning|exam_exited|exam_withdrawn|seb_exit|code_integrity/i,
+    match: /^code_integrity$/i,
+    student: t("تحديث الحساب", "يوجد تحديث على حسابك. افتح مِراس للاطلاع على التفاصيل."),
+    teacher: t("تنبيه أكواد الانضمام", "لديك تنبيه جديد على أكواد الانضمام. افتح مِراس لمراجعته."),
+  },
+  {
+    match: /exam_cheating|exam_integrity|exam_warning|exam_exited|exam_withdrawn|seb_exit/i,
     student: t("تحديث على اختبارك", "يوجد تحديث على اختبارك. افتح مِراس للاطلاع على التفاصيل."),
     teacher: t("تنبيه نزاهة", "لديك تنبيه نزاهة جديد في الاختبارات. افتح مِراس لمراجعته."),
   },

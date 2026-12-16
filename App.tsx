@@ -10413,8 +10413,10 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       normalExamIntegrityLoggedKeysRef.current.add(logKey);
       fetch(`/api/students/${studentSession.id}/log-violation`, {
         method: "POST",
-        headers: jsonHeaders({ auth: "student" }),
+        headers: examLockHeaders(),
         body: JSON.stringify({
+          examId: String(selectedChapterQuiz),
+          examSessionId: examServerSessionIdRef.current,
           action: "تنبيه نزاهة داخل الاختبار",
           details: `${activeExam.title || "اختبار"} — ${reason} — النافذة ${signal.viewport} / الشاشة ${signal.screen}`,
         }),
@@ -10432,8 +10434,10 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       normalExamIntegrityLoggedKeysRef.current.add(logKey);
       fetch(`/api/students/${studentSession.id}/log-violation`, {
         method: "POST",
-        headers: jsonHeaders({ auth: "student" }),
+        headers: examLockHeaders(),
         body: JSON.stringify({
+          examId: String(selectedChapterQuiz),
+          examSessionId: examServerSessionIdRef.current,
           action: "تنبيه نزاهة داخل الاختبار",
           details: `${activeExam.title || "اختبار"} — ${reason}`,
         }),
@@ -21542,7 +21546,7 @@ ${rows
 
     if (!correct) {
       setErrorMsg(
-        "فشل التحقيق لمعلومات الهوية المكتوبة. تم إبلاغ الأستاذ بوجود نشاط مشبوه بالمتصفح.",
+        "تعذّر التحقق من معلومات الهوية المكتوبة. أعد المحاولة.",
       );
       fetch(`/api/students/${studentSession.id}/log-violation`, {
         method: "POST",
