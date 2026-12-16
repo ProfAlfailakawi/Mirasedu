@@ -68,6 +68,7 @@ import { createMirasFcmSender } from "./src/server/live/miras-live-fcm-sender";
 import { getApps } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
 import { buildApnsPayload, buildOutgoingPush, stringifyFcmData } from "./src/server/push-privacy";
+import { isActiveExamWarning } from "./src/server/exam-warning-scope";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
 import { withCourse } from "./src/server/live/miras-live";
@@ -16941,6 +16942,31 @@ app.post("/api/students/:id/log-violation", (req, res) => {
   if (!student) return res.status(404).json({ error: "الطالب غير كائن" });
 
   const { details, action } = req.body;
+  // Older clients also use this endpoint for account checks. Those checks do
+  // not establish that the student opened an exam.
+  if (action === "فشل التحقق المعرفي") {
+    dbInstance.addActivityLog({
+      studentId: student.id,
+      studentName: student.name,
+      action,
+      details: details || "فشل التحقق المعرفي",
+      ip: req.ip || "127.0.0.1",
+      userAgent: req.headers["user-agent"] || "Unknown",
+      os: "نظام التحقق",
+      browser: "منصة مِراس",
+      isViolationWarning: false,
+    });
+    return res.json({ success: true, notified: false });
+  }
+  const examId = String(req.body?.examId || "").trim();
+  const sessionId = requestExamSessionId(req);
+  const exam = examId
+    ? activeTeacherExams().find((item: any) => String(item.id) === examId)
+    : null;
+  const session = exam && sessionId ? activeExamSessionFor(student.id, examId) : null;
+  if (!exam || !isActiveExamWarning(student.id, examId, sessionId, exam, session)) {
+    return res.json({ success: true, notified: false });
+  }
 
   dbInstance.addActivityLog({
     studentId: student.id,
@@ -16958,10 +16984,10 @@ app.post("/api/students/:id/log-violation", (req, res) => {
   // سابقاً كانت تُسجَّل في السجل فقط ولا تصل جرس المعلم. كلمة "نزاهة" في العنوان تمرّ
   // فلتر الإشعارات الحرجة، ومفتاح log-violation مُحصَّن ضد التكرار من جهة العميل.
   notifyTeachersForSection(
-    student.sectionCode,
+    String(exam.courseCode || student.sectionCode),
     String(action || "تنبيه نزاهة داخل الاختبار"),
     `${student.name}: ${String(details || "تنبيه نزاهة أثناء الاختبار")}`,
-    { type: "exam_warning", studentId: student.id, link: "/" },
+    { type: "exam_warning", studentId: student.id, examId, link: "/" },
   );
 
   return res.json({ success: true });
@@ -17178,6 +17204,9 @@ app.post("/api/exam-lock/release", (req, res) => {
 app.post("/api/exam-integrity/pulse", (req, res) => {
   const subject = resolveExamLockSubject(req, res);
   if (!subject) return;
+  const session = activeExamSessionFor(subject.student.id, subject.exam.id);
+  if (!isActiveExamWarning(subject.student.id, subject.exam.id, requestExamSessionId(req), subject.exam, session))
+    return res.status(409).json({ error: "لا توجد جلسة اختبار نشطة لهذا التنبيه." });
   const body = (req.body || {}) as any;
   const pulseType = String(body.pulseType || "local_vision").slice(0, 80);
   const label = sanitizePublicMessageText(String(body.label || "نبضة رادار النزاهة"));

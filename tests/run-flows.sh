@@ -152,6 +152,7 @@ node node_modules/.bin/tsx --test tests/teacher-notification-scope.test.ts || ov
 node node_modules/.bin/tsx --test tests/notification-identity.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/teacher-notification-delivery.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/push-privacy.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/exam-warning-scope.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/teacher-notification-feed.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/course-activation-count.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/submission-display-text.test.ts || overall=1
