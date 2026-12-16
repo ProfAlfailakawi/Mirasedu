@@ -86,8 +86,8 @@ function attach(dock: HTMLElement, o: DockMotionOptions) {
   };
 
   /** يضع المؤشّر تحت الزرّ النشط؛ animate=false يضعه فورًا. */
-  const place = (animate: boolean) => {
-    const act = dock.querySelector<HTMLElement>(o.active);
+  const place = (animate: boolean, preview?: HTMLElement | null) => {
+    const act = preview && dock.contains(preview) ? preview : dock.querySelector<HTMLElement>(o.active);
     if (!act || !visible(dock)) {
       ind.style.opacity = "0";
       indBox = null;
@@ -192,6 +192,25 @@ function attach(dock: HTMLElement, o: DockMotionOptions) {
   }, { passive: true });
   for (const ev of ["pointerup", "pointercancel", "pointerleave", "lostpointercapture"]) dock.addEventListener(ev, release, { passive: true });
   addEventListener("blur", release);
+
+  // معاينة العدسة بالفأرة أو لوحة المفاتيح، ثم عودتها للوجهة النشطة.
+  let preview: HTMLElement | null = null;
+  const showPreview = (next: HTMLElement | null) => {
+    if (next === preview) return;
+    preview = next;
+    place(true, next);
+  };
+  dock.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse" || !matchMedia("(hover: hover)").matches) return;
+    const next = (e.target as Element).closest<HTMLElement>(o.link);
+    if (next && dock.contains(next)) showPreview(next);
+  });
+  dock.addEventListener("pointerleave", () => showPreview(null));
+  dock.addEventListener("focusin", (e) => {
+    const next = (e.target as Element).closest<HTMLElement>(o.link);
+    if (next && next.matches(":focus-visible")) showPreview(next);
+  });
+  dock.addEventListener("focusout", () => showPreview(null));
 
   // ── الوجهة النشطة: المؤشّر يتبع تغيّر الصنف بعد قبول التنقّل، والنقرات المتتابعة تستقرّ على آخرها. ──
   let raf = 0;
