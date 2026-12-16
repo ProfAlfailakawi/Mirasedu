@@ -9,7 +9,7 @@ struct MirasWidgetsBundle: WidgetBundle {
     var body: some Widget {
         MirasNextWidget()
         MirasExamWidget()
-        if #available(iOS 16.2, *) { MirasLiveActivity() }
+        if #available(iOS 16.2, *) { MirasLiveActivity(); MirasUploadActivity() }
         if #available(iOS 18.0, *) { MirasExamControlWidget() }
     }
 }
@@ -311,6 +311,66 @@ private struct MirasLiveButtons: View {
             }
             .font(.caption.weight(.semibold))
             .labelStyle(.titleAndIcon)
+        }
+    }
+}
+#endif
+
+#if canImport(ActivityKit)
+@available(iOS 16.2, *)
+private struct MirasUploadActivity: Widget {
+    private var arabic: Bool { Locale.preferredLanguages.first?.hasPrefix("en") != true }
+    private func label(_ phase: String, stale: Bool) -> String {
+        if stale { return arabic ? "افتح التطبيق للتحديث" : "Open to refresh" }
+        if phase == "securing" { return arabic ? "جارٍ تأكيد الملف" : "Confirming file" }
+        return arabic ? "جارٍ رفع الملف" : "Uploading file"
+    }
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: MirasUploadAttributes.self) { context in
+            let s = context.state
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: "arrow.up.doc")
+                    Text(label(s.phase, stale: context.isStale)).font(.headline)
+                    Spacer()
+                    if !context.isStale && s.phase == "uploading" {
+                        Text("\(s.percent)%").font(.title3.monospacedDigit())
+                    }
+                }
+                if !context.isStale && s.phase == "uploading" {
+                    ProgressView(value: Double(s.percent), total: 100).tint(MirasPalette.violet)
+                }
+            }
+            .foregroundStyle(.white).padding()
+            .environment(\.layoutDirection, arabic ? .rightToLeft : .leftToRight)
+            .activityBackgroundTint(MirasPalette.deep)
+            .widgetURL(MirasLink.url("projects"))
+        } dynamicIsland: { context in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Image(systemName: "arrow.up.doc") }
+                DynamicIslandExpandedRegion(.trailing) {
+                    if !context.isStale && context.state.phase == "uploading" {
+                        Text("\(context.state.percent)%").monospacedDigit()
+                    }
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack {
+                        Text(label(context.state.phase, stale: context.isStale)).font(.headline)
+                        if !context.isStale && context.state.phase == "uploading" {
+                            ProgressView(value: Double(context.state.percent), total: 100).tint(MirasPalette.violet)
+                        }
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "arrow.up.doc")
+            } compactTrailing: {
+                if !context.isStale && context.state.phase == "uploading" {
+                    Text("\(context.state.percent)%").monospacedDigit()
+                } else { Image(systemName: "ellipsis") }
+            } minimal: {
+                Image(systemName: "arrow.up.doc")
+            }
+            .widgetURL(MirasLink.url("projects"))
         }
     }
 }

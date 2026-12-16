@@ -49,12 +49,28 @@ jobs:
           # ActivityKit widget rendering has no Windows counterpart. Restrict the
           # exception to reviewed activity-only files and a documented PR reason.
           activity_files = {
+              "apple/ios/App/App/MirasLiveController.swift",
+              "apple/ios/App/App/ShellContract.swift",
+              "apple/ios/App/MirasWidgets/MirasWidgets.swift",
+              "apple/ios/App/Shared/MirasShared.swift",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLiveNotifier.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLivePlugin.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLiveLogic.java",
+              "google/android/app/src/test/java/kw/edu/mirasedu/app/MirasLiveLogicTest.java",
               "apple/NativeTests/Tests/NativeCoreTests/MirasLiveBuildTests.swift",
               "apple/LiveActivityKit/Sources/LiveKitPatterns.swift",
               "apple/LiveActivityKit/Tests/LiveActivityKitTests/LiveKitPatternsTests.swift",
               "apple/LiveActivityKit/MANIFEST.sha256",
               "apple/ios/App/App/Screens/Logic/MirasLiveFace.swift",
           }
+          # The Android store version may advance with an activity-only release.
+          gradle = "google/android/app/build.gradle"
+          if gradle in native:
+              def gradle_without_versions(revision):
+                  source = subprocess.check_output(["git", "show", f"{revision}:{gradle}"], text=True)
+                  return re.sub(r'(?m)^\s*version(?:Code|Name)\s+[^\n]+', "", source)
+              if gradle_without_versions(base) == gradle_without_versions(head):
+                  activity_files.add(gradle)
           body = re.sub(r"<!--.*?-->", "", os.environ.get("PR_BODY", ""), flags=re.S)
           reason = re.search(r"(?im)^#{1,6}\s+Windows\s*$\n([^#]+)", body)
           activity_only = (

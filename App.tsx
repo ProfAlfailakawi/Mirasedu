@@ -2,7 +2,7 @@ import { isAppleNativeShell } from "./src/shared/apple-native-shell";
 import { biometryWords, readBiometryKind } from "./src/shared/biometry-words";
 import { buildStudentNativeNav, publishNativeNav } from "./src/shared/apple-native-nav";
 import { openPrintOverlay } from "./src/shared/print-overlay";
-import { syncMirasAndroidLive, clearMirasAndroidLive } from "./src/native-live";
+import { syncMirasAndroidLive, clearMirasAndroidLive, createMirasUploadLive } from "./src/native-live";
 import { cameraBlockedStatus, cameraBlockedHint, notificationsActivatedText } from "./src/shared/native-copy";
 import { isLikelyUnsupportedExamWebViewUA } from "./src/shared/exam-webview";
 import { returnedProjectDraft } from "./src/shared/returned-project-restore";
@@ -12095,6 +12095,8 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
 
         // ابدأ قراءة الاحتياط المحلي والرفع الشبكي معاً. سابقاً كانت الملفات الصغيرة
         // تنتظر اكتمال FileReader قبل إرسال أول بايت، مع أن العمليتين مستقلتان.
+        const uploadLive = createMirasUploadLive(file.size);
+        let uploadConfirmed = false;
         const perfT0 = Date.now();
         const persistentDataUrlPromise =
           file.size <= MIRAS_MAX_EMBEDDED_ATTACHMENT_FILE_BYTES
@@ -12163,6 +12165,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
                   const now = Date.now();
                   if (!perfFirstByteAt && loaded > 0) perfFirstByteAt = now;
                   perfLastLoaded = loaded;
+                  uploadLive.progress(loaded);
                   setUploadProgress(
                     Math.max(
                       1,
@@ -12210,6 +12213,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
                 if (e.lengthComputable && e.total > 0) {
                   if (!perfFirstByteAt && e.loaded > 0) perfFirstByteAt = Date.now();
                   perfLastLoaded = e.loaded;
+                  uploadLive.progress(Math.min(file.size, file.size * e.loaded / e.total));
                   setUploadProgress(
                     Math.max(1, Math.min(100, Math.round((e.loaded / e.total) * 100))),
                   );
@@ -12330,6 +12334,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
             }
             setCurrentAttachments((prev) => [...prev, persistedAttachment]);
             faviconUploadCompleted += 1;
+            uploadConfirmed = true;
           } else {
             faviconUploadNeedsAttention = true;
             setErrorMsg(
@@ -12346,6 +12351,8 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
               ? `تعذر رفع الملف "${cleanFileName}": استغرق الرفع وقتًا طويلاً. تحقق من الاتصال وحاول مرة أخرى.`
               : extractApiErrorReason(err, `رفع الملف "${cleanFileName}"`),
           );
+        } finally {
+          uploadLive.finish(uploadConfirmed);
         }
       }
     } finally {
