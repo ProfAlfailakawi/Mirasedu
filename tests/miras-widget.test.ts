@@ -33,7 +33,8 @@ const teacher = (): WidgetPerson => ({
 
 function world() {
   const docs = new Map<string, GlanceRecord>();
-  const count = { gets: 0, alls: 0, removes: 0 };
+  const count = { gets: 0, alls: 0, removes: 0, patches: 0, people: 0 };
+  const changedAt = new Map<string, number>();
   const sent: string[] = [];
   const people = new Map<string, WidgetPerson>([["student:1", student()], ["teacher:t@x", teacher()]]);
   let clock = NOW;
@@ -42,18 +43,19 @@ function world() {
     store: {
       get: async (id) => { count.gets += 1; return docs.get(id) ?? null; },
       set: async (id, value) => { docs.set(id, value); },
-      patch: async (id, value) => { const known = docs.get(id); if (known) docs.set(id, { ...known, ...value }); },
+      patch: async (id, value) => { count.patches += 1; const known = docs.get(id); if (known) docs.set(id, { ...known, ...value }); },
       remove: async (id) => { count.removes += 1; docs.delete(id); },
       byOwner: async (owner) => [...docs].filter(([, r]) => r.owner === owner).map(([id, record]) => ({ id, record })),
       all: async () => { count.alls += 1; return [...docs].map(([id, record]) => ({ id, record })); },
     },
-    person: (user) => people.get(user) ?? null,
+    person: (user) => { count.people += 1; return people.get(user) ?? null; },
+    credentialsChangedAt: (user) => changedAt.get(user) ?? 0,
     courseName: () => "مقرر",
     send: async (kind) => { sent.push(kind); return { sent: true }; },
     now: () => clock,
     env: () => env,
   });
-  return { widget, docs, count, sent, people, env, later: (ms: number) => { clock += ms; } };
+  return { widget, docs, count, sent, people, env, changedAt, later: (ms: number) => { clock += ms; } };
 }
 
 test("a reading has kinds, times, courses and a count: no title, grade, name or integrity flag", () => {
@@ -71,9 +73,9 @@ test("a reading has kinds, times, courses and a count: no title, grade, name or 
 
 test("a key reads its own person only; a withdrawn one and a person who is gone are refused", async () => {
   const w = world();
-  assert.equal((await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" })).status, 200);
-  assert.equal((await w.widget.enroll("teacher:t@x", { key: KEY, deviceId: "d2" })).status, 403);
-  assert.equal((await w.widget.enroll("student:none", { key: OTHER, deviceId: "d3" })).status, 403);
+  assert.equal((await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW)).status, 200);
+  assert.equal((await w.widget.enroll("teacher:t@x", { key: KEY, deviceId: "d2" }, NOW)).status, 403);
+  assert.equal((await w.widget.enroll("student:none", { key: OTHER, deviceId: "d3" }, NOW)).status, 403);
   const answer = await w.widget.snapshot(KEY, {});
   assert.equal((answer.body as any).reading.role, "student");
   assert.equal((await w.widget.snapshot(OTHER, {})).status, 401);
@@ -84,7 +86,7 @@ test("a key reads its own person only; a withdrawn one and a person who is gone 
 
 test("a refresh costs no read after enrolment, and a made-up key never writes", async () => {
   const w = world();
-  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" });
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW);
   const before = w.count.gets;
   for (let i = 0; i < 5; i++) await w.widget.snapshot(KEY, {});
   assert.equal(w.count.gets, before);
@@ -96,7 +98,7 @@ test("a refresh costs no read after enrolment, and a made-up key never writes", 
 
 test("a save tells only a changed reading; a held-back push is not recorded as told", async () => {
   const w = world();
-  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" });
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW);
   await w.widget.snapshot(KEY, { push: PUSH });
   await w.widget.noteChanged({ courseCodes: ["ET101"] });
   assert.deepEqual(w.sent, []);
@@ -116,10 +118,49 @@ test("a save tells only a changed reading; a held-back push is not recorded as t
 
 test("the switches stop the reading and the pushes", async () => {
   const w = world();
-  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1", device: PUSH });
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1", device: PUSH }, NOW);
   w.env.WIDGET_PUSH = "off";
   await w.widget.noteChanged({ users: ["student:1"] });
   assert.deepEqual(w.sent, []);
   w.env.WIDGET_GLANCE = "off";
   assert.equal((await w.widget.snapshot(KEY, {})).status, 503);
+});
+
+test("a password change or device reset kills the key, and an older session cannot make a new one", async () => {
+  const w = world();
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW);
+  w.changedAt.set("student:1", NOW + 1);
+  assert.equal((await w.widget.snapshot(KEY, {})).status, 401);
+  assert.equal(w.docs.size, 0);
+  assert.equal((await w.widget.enroll("student:1", { key: OTHER, deviceId: "d1" }, NOW)).status, 403);
+  assert.equal((await w.widget.enroll("student:1", { key: OTHER, deviceId: "d1" }, NOW + 2)).status, 200);
+  await w.widget.revokeOwner("student:1");
+  assert.equal(w.docs.size, 0);
+  assert.equal((await w.widget.snapshot(OTHER, {})).status, 401);
+});
+
+test("refreshes write nothing within a week, and an unknown key is read once", async () => {
+  const w = world();
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW);
+  for (let day = 0; day < 6; day++) { await w.widget.snapshot(KEY, {}); w.later(25 * 3600_000); }
+  assert.equal(w.count.patches, 0);
+  w.later(2 * 24 * 3600_000);
+  await w.widget.snapshot(KEY, {});
+  await w.widget.snapshot(KEY, {});
+  assert.equal(w.count.patches, 1);
+  assert.equal(w.docs.get(glanceSha(KEY))!.seen, undefined);
+  const before = w.count.gets;
+  for (let i = 0; i < 5; i++) await w.widget.snapshot(OTHER, {});
+  assert.equal(w.count.gets, before + 1);
+});
+
+test("a course change builds no reading for people outside the course; a resubmission is counted once", async () => {
+  const w = world();
+  await w.widget.enroll("student:1", { key: KEY, deviceId: "d1" }, NOW);
+  const before = w.count.people;
+  await w.widget.noteChanged({ courseCodes: ["ZZ999"] });
+  assert.equal(w.count.people, before);
+  const t = teacher();
+  t.sources.submissions.push({ kind: "project", activityId: "p1", status: "submitted", studentId: "S-PERSON" });
+  assert.equal(widgetReading(t, NOW).waiting, 1);
 });

@@ -202,6 +202,15 @@ final class TeacherData: ObservableObject {
         }
     }
 
+    /// The widgets' count, as the server makes it: one per student per exam or project, their latest row.
+    private var widgetWaiting: Int {
+        let latest = Dictionary((submissions.value?.rows ?? []).filter { !$0.s("studentId").isEmpty && !$0.s("kind").isEmpty }
+            .map { (["kind", "activityId", "studentId"].map($0.s).joined(separator: ":").lowercased(), $0) },
+            uniquingKeysWith: { $1.s("updatedAt") >= $0.s("updatedAt") ? $1 : $0 })
+        let waiting = Set(waitingForGrade.map { $0.s("id") })
+        return latest.values.filter { waiting.contains($0.s("id")) }.count
+    }
+
     func publishBriefing() {
         guard let me, let ws = workspace.value else { return }
         let name = native.info?.email ?? ""
@@ -210,7 +219,7 @@ final class TeacherData: ObservableObject {
         // Both halves of a teacher's reading must be loaded, and it is as old as the older one.
         #if os(iOS)
         if case .loaded(_, _, let at?) = workspace.state, case .loaded(_, _, let marked?) = submissions.state {
-            MirasCompanion.shared.updateWidgets(MirasGlance.teacher(workspace: ws, courses: briefing.courses ?? [], waiting: waitingForGrade.count, now: Date()),
+            MirasCompanion.shared.updateWidgets(MirasGlance.teacher(workspace: ws, courses: briefing.courses ?? [], waiting: widgetWaiting, now: Date()),
                                                 account: me.identity, at: min(at, marked))
         }
         #endif

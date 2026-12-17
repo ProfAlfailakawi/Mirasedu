@@ -6,8 +6,10 @@
  * database: kinds, times, course codes and names, and for a teacher how many submissions wait for marking. Never a title, a
  * grade, a score, a question, an answer, an integrity flag or a person's name.
  *
- * It costs no new database read per change and none per widget refresh while a key is in this instance's memory. The only
- * unknown-key work is one document read, behind the route's limit; nothing unauthenticated writes.
+ * It costs no new database read per change and none per widget refresh while a key is in this instance's memory. What was
+ * last seen and told stays in memory only, and a key's age is written at most weekly. An unknown key costs one document read,
+ * remembered for a while and behind its own small limit; nothing unauthenticated writes.
+ * A key carries the time its session was issued: a later password change or device reset kills it.
  * WIDGET_GLANCE=off stops the reading, WIDGET_PUSH=off stops the pushes.
  */
 import type { Express, Request, Response } from "express";
@@ -17,14 +19,20 @@ import {
   createGlance, createOwnerDispatch, glanceBearer, glanceHash, glanceSha, validGlanceKey,
   type GlancePushResult, type GlanceRecord, type GlanceStore,
 } from "./widget-glance";
-import { liveMoments, waitingForMark, type LiveSources, type LiveUser } from "./miras-live";
+import { latestPerStudent, liveMoments, waitingForMark, type LiveSources, type LiveUser } from "./miras-live";
 import type { LivePerson } from "./miras-live-service";
 
 export const WIDGET_KEY_COLLECTION = "mirasWidgetKeys";
 export const MAX_ITEMS = 30;
 const MAX_COURSES = 20;
-/** A key another instance withdrew stops being answered here after this long at most (the phone erased it at once). */
-const CACHE_MS = 10 * 60 * 1000;
+/** How long a key record is answered from memory. Password changes and device resets are checked on every read anyway. */
+const CACHE_MS = 6 * 3600 * 1000;
+const UNKNOWN_MS = 10 * 60 * 1000;
+const UNKNOWN_MAX = 2000;
+/** The key's age is what expires it (60 days): a write a week keeps that true. */
+const TOUCH_MS = 7 * 24 * 3600 * 1000;
+/** Unknown keys one address may try in ten minutes before only keys already in memory are answered. */
+export const UNKNOWN_PER_IP = 30;
 const HOLDERS_MS = 30 * 60 * 1000;
 
 export type WidgetItem = { id: string; kind: "exam" | "project"; course: string; end: number; start?: number; due?: number; state?: "returned" | "extended" };
@@ -58,9 +66,16 @@ export function widgetReading(person: WidgetPerson, nowMs: number, courseName: C
     best.set(id, { rank, item });
   }
   const items = [...best.values()].map((b) => b.item).sort((a, b) => a.end - b.end || a.id.localeCompare(b.id)).slice(0, MAX_ITEMS);
-  const waiting = person.role === "teacher"
-    ? (sources.submissions ?? []).filter((s) => String(s?.kind ?? "") !== "" && waitingForMark(s)).length
-    : 0;
+  // One per student per exam or project, their latest row, as the card counts it.
+  const activities = new Map<string, NonNullable<LiveSources["submissions"]>>();
+  for (const s of person.role === "teacher" ? sources.submissions ?? [] : []) {
+    const kind = String(s?.kind ?? "").toLowerCase();
+    if (!kind) continue;
+    const key = `${kind}:${String(s?.activityId ?? "")}`;
+    const rows = activities.get(key);
+    if (rows) rows.push(s); else activities.set(key, [s]);
+  }
+  const waiting = [...activities.values()].reduce((n, rows) => n + latestPerStudent(rows).filter(waitingForMark).length, 0);
   const codes = [...new Set([...items.map((i) => i.course), ...person.courses].filter(Boolean))].sort();
   const courses = codes.map((code) => ({ code, name: courseName(code).slice(0, 60) || code })).slice(0, MAX_COURSES);
   return { role: person.role, items, waiting: Math.min(waiting, 9999), courses };
@@ -93,6 +108,8 @@ export type WidgetDeps = {
   /** From memory, no database read. Null: no such person any more (or no longer allowed). */
   person: (user: LiveUser) => LivePerson;
   courseName?: CourseName;
+  /** When this person's password or device binding last changed (ms; 0 if never). From memory. */
+  credentialsChangedAt?: (user: LiveUser) => number;
   /** Resolves when the in-memory database is loaded; rejects when it cannot be. */
   ready?: () => Promise<void>;
   send: (kind: "widgets" | "background", token: string) => Promise<GlancePushResult>;
@@ -109,9 +126,14 @@ export function createMirasWidget(deps: WidgetDeps) {
 
   /** Records seen lately, so a widget refresh costs no read. This instance's own writes keep it in step. */
   const cache = new Map<string, { record: GlanceRecord; at: number }>();
+  /** `seen`, `told` and `toldAt`: never written. After a restart a phone may be told once more than needed. */
+  const volatile = new Map<string, Partial<GlanceRecord>>();
+  const whole = (id: string, record: GlanceRecord): GlanceRecord => ({ ...record, ...volatile.get(id) });
+  const unknown = new Map<string, number>();
   const remember = (id: string, record: GlanceRecord) => {
     if (cache.size > 5000) cache.clear();
     cache.set(id, { record, at: now() });
+    unknown.delete(id);
   };
   /** Who holds a key: read once, then every half hour, only when something changed. */
   let index: Map<string, GlanceRecord> | null = null;
@@ -123,37 +145,59 @@ export function createMirasWidget(deps: WidgetDeps) {
     }
     return index;
   }
+  const forget = (id: string) => { cache.delete(id); index?.delete(id); volatile.delete(id); };
   const store: GlanceStore = {
     async get(id) {
       const hit = cache.get(id);
-      if (hit && now() - hit.at < CACHE_MS) return hit.record;
+      if (hit && now() - hit.at < CACHE_MS) return whole(id, hit.record);
       cache.delete(id);
+      if ((unknown.get(id) ?? 0) > now()) return null;
       const record = await base.get(id);
-      if (record) remember(id, record);
-      return record;
+      if (record) { remember(id, record); return whole(id, record); }
+      if (unknown.size >= UNKNOWN_MAX) unknown.delete(unknown.keys().next().value as string);
+      unknown.set(id, now() + UNKNOWN_MS);
+      return null;
     },
-    async set(id, value) { await base.set(id, value); remember(id, value); index?.set(id, value); },
+    async set(id, value) { await base.set(id, value); volatile.delete(id); remember(id, value); index?.set(id, value); },
     async patch(id, value) {
-      await base.patch(id, value);
+      const { seen, told, toldAt, updatedAt, ...kept } = value;
+      const memory = Object.fromEntries(Object.entries({ seen, told, toldAt }).filter(([, v]) => v !== undefined));
+      if (Object.keys(memory).length) volatile.set(id, { ...volatile.get(id), ...memory });
+      const stored = cache.get(id)?.record ?? index?.get(id);
+      const write: Partial<GlanceRecord> = { ...kept };
+      if (updatedAt !== undefined && (!stored || updatedAt - stored.updatedAt > TOUCH_MS)) write.updatedAt = updatedAt;
+      if (!Object.keys(write).length) return;
+      await base.patch(id, write);
       const hit = cache.get(id);
-      if (hit) hit.record = { ...hit.record, ...value };
+      if (hit) hit.record = { ...hit.record, ...write };
       const known = index?.get(id);
-      if (known) index!.set(id, { ...known, ...value });
+      if (known) index!.set(id, { ...known, ...write });
     },
-    async remove(id) { await base.remove(id); cache.delete(id); index?.delete(id); },
-    byOwner: (owner) => base.byOwner(owner),
+    async remove(id) { await base.remove(id); forget(id); },
+    byOwner: async (owner) => (await base.byOwner(owner)).map(({ id, record }) => ({ id, record: whole(id, record) })),
   };
 
-  const read = async (record: Pick<GlanceRecord, "owner">) => {
+  /** Each holder's courses, so a course change builds readings only for the people in it. */
+  const coursesOf = new Map<string, { codes: string[]; at: number }>();
+  const personOf = (owner: LiveUser) => {
+    const person = deps.person(owner);
+    if (person) coursesOf.set(owner, { codes: person.courses, at: now() });
+    else coursesOf.delete(owner);
+    return person;
+  };
+  /** A key made before the latest password change or device reset is dead. */
+  const stale = (owner: LiveUser, issuedAt: number) => (deps.credentialsChangedAt?.(owner) ?? 0) > issuedAt;
+
+  const read = async (record: Pick<GlanceRecord, "owner" | "scope">) => {
     await deps.ready?.();
-    const person = deps.person(record.owner);
-    return person ? widgetReading(person, now(), deps.courseName) : ("refused" as const);
+    const person = personOf(record.owner);
+    return person && !stale(record.owner, Number(record.scope || 0)) ? widgetReading(person, now(), deps.courseName) : ("refused" as const);
   };
   const switches = { readingOn: () => env().WIDGET_GLANCE !== "off", pushOn: () => env().WIDGET_PUSH !== "off" };
   const glance = createGlance({ store, send: deps.send, now, read, ...switches });
   // The same rules, over the list already in memory: telling people about a change never queries for their keys.
   const notifier = createGlance({
-    store: { ...store, byOwner: async (owner) => [...(await holders())].filter(([, r]) => r.owner === owner).map(([id, record]) => ({ id, record })) },
+    store: { ...store, byOwner: async (owner) => [...(await holders())].filter(([, r]) => r.owner === owner).map(([id, record]) => ({ id, record: whole(id, record) })) },
     send: deps.send, now, read, ...switches,
   });
 
@@ -176,8 +220,12 @@ export function createMirasWidget(deps: WidgetDeps) {
     codes.clear();
     const out = new Map<string, string>();
     for (const owner of wanted) {
-      if (!named.has(owner) && !courses.size) continue;
-      const person = deps.person(owner);
+      if (!named.has(owner)) {
+        if (!courses.size) continue;
+        const known = coursesOf.get(owner);
+        if (known && now() - known.at < HOLDERS_MS && !known.codes.some((c) => courses.has(c))) continue;
+      }
+      const person = personOf(owner);
       if (!person) continue;
       if (!named.has(owner) && !person.courses.some((c) => courses.has(c))) continue;
       const reading = widgetReading(person, now(), deps.courseName);
@@ -189,14 +237,30 @@ export function createMirasWidget(deps: WidgetDeps) {
 
   return {
     /** The caller has proved who this is with their own session. */
-    async enroll(owner: LiveUser, body: any) {
+    async enroll(owner: LiveUser, body: any, issuedAt: number) {
       await deps.ready?.();
-      if (!deps.person(owner)) return { status: 403 };
-      const answer = await glance.enroll({ key: body?.key, owner, language: body?.language, deviceId: body?.deviceId, device: body?.device });
+      if (!personOf(owner) || stale(owner, issuedAt)) return { status: 403 };
+      const answer = await glance.enroll({ key: body?.key, owner, language: body?.language, deviceId: body?.deviceId, device: body?.device, scope: String(issuedAt) });
       if (answer.status === 200) dispatch.add(owner);
       return answer;
     },
     snapshot: (key: string, input: { known?: unknown; push?: unknown }) => glance.snapshot(key, input),
+    /** Whether answering this key needs no database read. */
+    knows(key: string) {
+      const hit = validGlanceKey(key) ? cache.get(glanceSha(key)) : undefined;
+      return !!hit && now() - hit.at < CACHE_MS;
+    },
+    /** A password change or a device reset: every key of this person goes. Never throws. */
+    async revokeOwner(owner: LiveUser) {
+      try {
+        for (const [id, r] of index ?? []) if (r.owner === owner) forget(id);
+        for (const [id, hit] of cache) if (hit.record.owner === owner) forget(id);
+        coursesOf.delete(owner);
+        await glance.revokeOwner(owner);
+      } catch (error) {
+        log("widget keys not withdrawn", error);
+      }
+    },
     /** Deletes only a key that exists: a made-up one costs a read at most, never a write. */
     async revoke(key: string) {
       if (validGlanceKey(key) && (await store.get(glanceSha(key)))) await store.remove(glanceSha(key));
@@ -217,13 +281,33 @@ export function createMirasWidget(deps: WidgetDeps) {
 }
 export type MirasWidget = ReturnType<typeof createMirasWidget>;
 
-type RouteDeps = { widget: MirasWidget; sessionUser: (req: Request) => LiveUser | null; isDemo: () => boolean };
+export type WidgetSession = { user: LiveUser; issuedAt: number; publicDevice: boolean };
+type RouteDeps = { widget: MirasWidget; session: (req: Request) => WidgetSession | null; isDemo: () => boolean };
 
 /** Mounted beside the Live Activity routes, before the session and durability gates: a widget carries no session. */
 export function registerMirasWidgetRoutes(app: Express, deps: RouteDeps) {
+  const address = (req: Request) => liveClientKey(String(req.socket?.remoteAddress || req.ip || ""), req.headers["x-forwarded-for"]);
+  /** Keys nobody has, per address. Keys already in memory are still answered when an address is over. */
+  const misses = new Map<string, { n: number; until: number }>();
+  const over = (req: Request) => { const m = misses.get(address(req)); return !!m && m.until > Date.now() && m.n >= UNKNOWN_PER_IP; };
+  const miss = (req: Request) => {
+    const ip = address(req), m = misses.get(ip);
+    if (m && m.until > Date.now()) { m.n += 1; return; }
+    if (misses.size >= UNKNOWN_MAX) misses.delete(misses.keys().next().value as string);
+    misses.set(ip, { n: 1, until: Date.now() + 10 * 60 * 1000 });
+  };
+  const keyed = (req: Request, res: Response, key: string, work: () => Promise<{ status: number; body?: object }>) => {
+    const known = deps.widget.knows(key);
+    if (!known && over(req)) return void res.status(429).end();
+    void run(res, async () => {
+      const answer = await work();
+      if (!known && !deps.widget.knows(key)) miss(req);
+      return answer;
+    });
+  };
   const limit = (max: number) => rateLimit({
     windowMs: 10 * 60 * 1000, max, standardHeaders: true, legacyHeaders: false, validate: false,
-    keyGenerator: (req) => liveClientKey(String(req.socket?.remoteAddress || req.ip || ""), req.headers["x-forwarded-for"]),
+    keyGenerator: address,
     message: { ok: false, error: "Too many requests" },
   });
   const run = async (res: Response, work: () => Promise<{ status: number; body?: object }>) => {
@@ -241,13 +325,18 @@ export function registerMirasWidgetRoutes(app: Express, deps: RouteDeps) {
   app.post("/api/widget/snapshot", reads, (req, res) => {
     const key = glanceBearer(req.headers.authorization);
     if (!key) return void res.status(401).end();
-    void run(res, () => deps.widget.snapshot(key, { known: req.body?.known, push: req.body?.push }));
+    keyed(req, res, key, () => deps.widget.snapshot(key, { known: req.body?.known, push: req.body?.push }));
   });
-  app.post("/api/widget/revoke", writes, (req, res) => void run(res, () => deps.widget.revoke(glanceBearer(req.headers.authorization))));
+  app.post("/api/widget/revoke", writes, (req, res) => {
+    const key = glanceBearer(req.headers.authorization);
+    keyed(req, res, key, () => deps.widget.revoke(key));
+  });
   app.post("/api/widget/enroll", writes, (req, res) => {
     if (deps.isDemo()) return void res.status(403).end();
-    const user = deps.sessionUser(req);
-    if (!user) return void res.status(401).end();
-    void run(res, () => deps.widget.enroll(user, req.body));
+    const session = deps.session(req);
+    if (!session) return void res.status(401).end();
+    // A borrowed computer must not be able to leave a lasting key behind.
+    if (session.publicDevice) return void res.status(403).end();
+    void run(res, () => deps.widget.enroll(session.user, req.body, session.issuedAt));
   });
 }

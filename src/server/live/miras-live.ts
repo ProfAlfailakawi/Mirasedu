@@ -116,7 +116,7 @@ const sid = (s: LiveSubmissionRow) => String(s?.studentId ?? "");
 const ofActivity = (subs: LiveSubmissionRow[], kind: string, id: string) =>
   subs.filter((s) => String(s?.kind ?? "").toLowerCase() === kind && String(s?.activityId ?? "") === id);
 /** A student's latest row of an activity, one per student. */
-function latestPerStudent(rows: LiveSubmissionRow[]): LiveSubmissionRow[] {
+export function latestPerStudent(rows: LiveSubmissionRow[]): LiveSubmissionRow[] {
   const best = new Map<string, LiveSubmissionRow>();
   for (const r of rows) {
     const k = sid(r);
