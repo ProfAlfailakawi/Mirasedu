@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gw_next_name">التالي عليّ</string>
+    <string name="gw_next_description">أقرب تسليم، أو كم ينتظر التصحيح.</string>
+    <string name="gw_exam_name">امتحاني القادم</string>
+    <string name="gw_exam_description">موعد اختبارك القادم.</string>
+    <string name="gw_week_name">أسبوعي</string>
+    <string name="gw_week_description">سبعة أيام وعليها الاختبارات والتسليمات.</string>
+    <string name="gw_marking_title">بانتظار التصحيح</string>
+    <string name="gw_marking_line">أوراق سُلّمت ولم تُقيَّم</string>
+    <string name="gw_sample_top">3</string>
+    <string name="gw_sample_bottom">أيام</string>
+    <string name="gw_sample_heading">التسليم القادم</string>
+    <string name="gw_sample_name">تسليم</string>
+    <string name="gw_sample_when">يُسلَّم الأحد · 23:59</string>
+    <string name="gw_sample_week">اختبار · تسليم</string>
+</resources>

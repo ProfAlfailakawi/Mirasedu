@@ -103,7 +103,7 @@ jobs:
           if activity_only and not windows:
               print("Reviewed ActivityKit-only files with documented Windows rationale.")
               sys.exit(0)
-          # WidgetKit has no Windows equivalent either: a written exception, limited to exactly the files of the widget change.
+          # Home-screen widgets have no Windows equivalent: a written exception, limited to exactly the files of the widget change.
           widget_files = {
               ".github/workflows/windows-parity.yml",
               "apple/GlanceKit/.gitignore",
@@ -134,6 +134,75 @@ jobs:
               "src/server/live/miras-live.ts",
               "src/server/live/miras-widget.ts",
               "src/server/live/widget-glance.ts",
+              "tests/miras-widget.test.ts",
+          }
+          import re
+          section = re.search(r"(?im)^## Windows exception\s*\n([^#]+)", os.environ.get("PR_BODY", ""))
+          reason = section.group(1).strip() if section else ""
+          widget_only = all(p in widget_files for p in changed if PurePosixPath(p).suffix.lower() not in docs)
+          if native and not windows and widget_only and "WidgetKit-only" in reason and len(reason) >= 60:
+              print("Documented WidgetKit-only product exception.")
+              sys.exit(0)
+          # Home-screen widgets have no Windows equivalent: a written exception, limited to exactly the files of the widget change.
+          widget_files = {
+              ".github/workflows/windows-parity.yml",
+              "App.tsx",
+              "google/android/GlanceKit/MANIFEST.sha256",
+              "google/android/GlanceKit/build.gradle",
+              "google/android/GlanceKit/consumer-rules.pro",
+              "google/android/GlanceKit/src/main/AndroidManifest.xml",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceAlarmReceiver.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceAnswer.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceApp.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceHttp.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceJobService.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceKit.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceLimits.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceNudge.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlancePlugin.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceSession.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceState.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceStorage.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceVault.java",
+              "google/android/GlanceKit/src/main/java/kw/edu/glancekit/GlanceWidgetProvider.java",
+              "google/android/GlanceKit/src/test/java/kw/edu/glancekit/GlanceSessionTest.java",
+              "google/android/GlanceKit/verify.mjs",
+              "google/android/app/build.gradle",
+              "google/android/app/src/main/AndroidManifest.xml",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MainActivity.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasExamWidget.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasGlance.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasGlanceApp.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasLiveFcmService.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasNextWidget.java",
+              "google/android/app/src/main/java/kw/edu/mirasedu/app/MirasWeekWidget.java",
+              "google/android/app/src/main/res/drawable/gw_bookmark.xml",
+              "google/android/app/src/main/res/drawable/gw_page.xml",
+              "google/android/app/src/main/res/drawable/gw_tab.xml",
+              "google/android/app/src/main/res/layout/widget_miras_item.xml",
+              "google/android/app/src/main/res/layout/widget_miras_item_preview.xml",
+              "google/android/app/src/main/res/layout/widget_miras_item_wide.xml",
+              "google/android/app/src/main/res/layout/widget_miras_item_wide_preview.xml",
+              "google/android/app/src/main/res/layout/widget_miras_marking.xml",
+              "google/android/app/src/main/res/layout/widget_miras_quiet.xml",
+              "google/android/app/src/main/res/layout/widget_miras_week.xml",
+              "google/android/app/src/main/res/layout/widget_miras_week_preview.xml",
+              "google/android/app/src/main/res/values-night/glance_colors.xml",
+              "google/android/app/src/main/res/values/glance_colors.xml",
+              "google/android/app/src/main/res/values/glance_strings.xml",
+              "google/android/app/src/main/res/xml-v36/widget_miras_exam_info.xml",
+              "google/android/app/src/main/res/xml-v36/widget_miras_next_info.xml",
+              "google/android/app/src/main/res/xml-v36/widget_miras_week_info.xml",
+              "google/android/app/src/main/res/xml/widget_miras_exam_info.xml",
+              "google/android/app/src/main/res/xml/widget_miras_next_info.xml",
+              "google/android/app/src/main/res/xml/widget_miras_week_info.xml",
+              "google/android/app/src/test/java/kw/edu/mirasedu/app/MirasGlanceTest.java",
+              "google/android/settings.gradle",
+              "server.ts",
+              "src/native-glance.ts",
+              "src/server/live/miras-widget.ts",
+              "src/server/live/widget-glance.ts",
+              "tests/miras-glance-page.test.ts",
               "tests/miras-widget.test.ts",
           }
           import re

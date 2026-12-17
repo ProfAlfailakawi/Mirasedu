@@ -74,6 +74,7 @@ import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-s
 import { withCourse } from "./src/server/live/miras-live";
 import { registerMirasLiveRoutes } from "./src/server/live/miras-live-routes";
 import { createMirasWidget, firestoreWidgetStore, registerMirasWidgetRoutes } from "./src/server/live/miras-widget";
+import { glanceFcmSender } from "./src/server/live/widget-glance";
 import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
 import {
   buildAdaptiveTutorDraft,
@@ -9777,6 +9778,10 @@ const mirasWidget = createMirasWidget({
     const result = await mirasLiveSender.sendWidgetRefresh(kind, token);
     return { sent: result.ok, dead: result.gone, reason: result.error };
   },
+  sendFcm: glanceFcmSender(() => {
+    const app = getApps().find((candidate) => candidate.name === "miras-server");
+    return app ? getMessaging(app) : null;
+  }),
   log: (message, detail) => console.warn(`[MirasWidget] ${message}`, detail instanceof Error ? detail.message : detail ?? ""),
 });
 registerMirasWidgetRoutes(app, {

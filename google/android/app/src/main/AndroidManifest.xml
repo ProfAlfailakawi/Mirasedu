@@ -57,6 +57,27 @@
             </intent-filter>
         </service>
 
+        <!-- Home Screen widgets (GlanceKit). -->
+        <meta-data android:name="kw.edu.glancekit.app" android:value="kw.edu.mirasedu.app.MirasGlanceApp" />
+        <receiver android:name=".MirasNextWidget" android:exported="false" android:label="@string/gw_next_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_miras_next_info" />
+        </receiver>
+        <receiver android:name=".MirasExamWidget" android:exported="false" android:label="@string/gw_exam_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_miras_exam_info" />
+        </receiver>
+        <receiver android:name=".MirasWeekWidget" android:exported="false" android:label="@string/gw_week_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_miras_week_info" />
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

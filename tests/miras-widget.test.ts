@@ -164,3 +164,28 @@ test("a course change builds no reading for people outside the course; a resubmi
   t.sources.submissions.push({ kind: "project", activityId: "p1", status: "submitted", studentId: "S-PERSON" });
   assert.equal(widgetReading(t, NOW).waiting, 1);
 });
+
+test("an Android widget is nudged over FCM when its reading changes", async () => {
+  const sent: string[] = [], docs = new Map<string, GlanceRecord>();
+  const people = new Map<string, WidgetPerson>([["student:1", student()]]);
+  const widget = createMirasWidget({
+    store: {
+      get: async (id) => docs.get(id) ?? null,
+      set: async (id, value) => { docs.set(id, value); },
+      patch: async (id, value) => { const known = docs.get(id); if (known) docs.set(id, { ...known, ...value }); },
+      remove: async (id) => { docs.delete(id); },
+      byOwner: async (owner) => [...docs].filter(([, r]) => r.owner === owner).map(([id, record]) => ({ id, record })),
+      all: async () => [...docs].map(([id, record]) => ({ id, record })),
+    },
+    person: (user) => people.get(user) ?? null,
+    send: async () => { throw new Error("not an Apple key"); },
+    sendFcm: async (token) => { sent.push(token.slice(0, 4)); return { sent: true }; },
+    now: () => NOW,
+    env: () => ({}),
+  });
+  await widget.enroll("student:1", { key: KEY, deviceId: "android" }, NOW);
+  await widget.snapshot(KEY, { fcm: "f".repeat(90) });
+  people.set("student:1", { ...student(), sources: { exams: [], projects: [], submissions: [] } });
+  await widget.noteChanged({ users: ["student:1"] });
+  assert.deepEqual(sent, ["ffff"]);
+});

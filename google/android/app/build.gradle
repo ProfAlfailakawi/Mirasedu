@@ -42,6 +42,9 @@ repositories {
 }
 
 dependencies {
+    implementation project(':GlanceKit')
+    // The platform's org.json is a stub in local unit tests.
+    testImplementation "org.json:json:20240303"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"

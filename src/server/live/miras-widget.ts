@@ -113,6 +113,8 @@ export type WidgetDeps = {
   /** Resolves when the in-memory database is loaded; rejects when it cannot be. */
   ready?: () => Promise<void>;
   send: (kind: "widgets" | "background", token: string) => Promise<GlancePushResult>;
+  /** The content-free refresh to an Android widget. */
+  sendFcm?: (token: string) => Promise<GlancePushResult>;
   now?: () => number;
   env?: () => Record<string, string | undefined>;
   log?: (message: string, detail?: unknown) => void;
@@ -194,11 +196,11 @@ export function createMirasWidget(deps: WidgetDeps) {
     return person && !stale(record.owner, Number(record.scope || 0)) ? widgetReading(person, now(), deps.courseName) : ("refused" as const);
   };
   const switches = { readingOn: () => env().WIDGET_GLANCE !== "off", pushOn: () => env().WIDGET_PUSH !== "off" };
-  const glance = createGlance({ store, send: deps.send, now, read, ...switches });
+  const glance = createGlance({ store, send: deps.send, sendFcm: deps.sendFcm, now, read, ...switches });
   // The same rules, over the list already in memory: telling people about a change never queries for their keys.
   const notifier = createGlance({
     store: { ...store, byOwner: async (owner) => [...(await holders())].filter(([, r]) => r.owner === owner).map(([id, record]) => ({ id, record: whole(id, record) })) },
-    send: deps.send, now, read, ...switches,
+    send: deps.send, sendFcm: deps.sendFcm, now, read, ...switches,
   });
 
   const users = new Set<LiveUser>();
@@ -244,7 +246,7 @@ export function createMirasWidget(deps: WidgetDeps) {
       if (answer.status === 200) dispatch.add(owner);
       return answer;
     },
-    snapshot: (key: string, input: { known?: unknown; push?: unknown }) => glance.snapshot(key, input),
+    snapshot: (key: string, input: { known?: unknown; push?: unknown; fcm?: unknown }) => glance.snapshot(key, input),
     /** Whether answering this key needs no database read. */
     knows(key: string) {
       const hit = validGlanceKey(key) ? cache.get(glanceSha(key)) : undefined;
@@ -325,7 +327,7 @@ export function registerMirasWidgetRoutes(app: Express, deps: RouteDeps) {
   app.post("/api/widget/snapshot", reads, (req, res) => {
     const key = glanceBearer(req.headers.authorization);
     if (!key) return void res.status(401).end();
-    keyed(req, res, key, () => deps.widget.snapshot(key, { known: req.body?.known, push: req.body?.push }));
+    keyed(req, res, key, () => deps.widget.snapshot(key, { known: req.body?.known, push: req.body?.push, fcm: req.body?.fcm }));
   });
   app.post("/api/widget/revoke", writes, (req, res) => {
     const key = glanceBearer(req.headers.authorization);
