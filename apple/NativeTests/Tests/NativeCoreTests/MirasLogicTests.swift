@@ -351,3 +351,29 @@ final class MirasJoinCodeTests: XCTestCase {
         XCTAssertEqual(o.hide("courses"), "")
     }
 }
+
+/// A Home Screen quick action on a cold start: the request waits for the role and for the page to announce the screen.
+final class MirasOpenStepTests: XCTestCase {
+    private func next(_ role: MirasRole?, _ announced: [String], waited: TimeInterval = 0, _ id: String = "projects") -> MirasOpenStep {
+        MirasOpenStep.next(role: role, announced: announced, waited: waited) { _ in id }
+    }
+
+    func testWaitsForTheRoleAndForTheScreenToBeAnnounced() {
+        XCTAssertEqual(next(nil, ["overview", "alerts"]), .wait)
+        XCTAssertEqual(next(.student, ["overview", "alerts"]), .wait)
+        XCTAssertEqual(next(.student, ["overview", "quizzes", "projects", "alerts"]), .open("projects"))
+        XCTAssertEqual(next(.teacher, ["home", "students"], "students"), .open("students"))
+    }
+
+    func testTheRoleStillDecidesAndTheWaitEnds() {
+        XCTAssertEqual(next(.student, ["home", "students"], "students"), .wait)
+        XCTAssertEqual(next(.student, ["students"], waited: MirasOpenStep.timeout, "students"), .drop)
+        XCTAssertEqual(next(nil, [], waited: MirasOpenStep.timeout), .drop)
+        XCTAssertEqual(next(.student, ["overview"], waited: MirasOpenStep.timeout), .drop)
+    }
+
+    func testEachRoleAsksForItsOwnScreenAndAnItemSuffixOpensItsScreen() {
+        XCTAssertEqual(MirasOpenStep.next(role: .student, announced: ["quizzes"], waited: 0) { $0 == .student ? "quizzes" : "home" }, .open("quizzes"))
+        XCTAssertEqual(next(.student, ["quizzes"], "quizzes#e1"), .open("quizzes"))
+    }
+}

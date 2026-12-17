@@ -15,6 +15,8 @@ final class MirasCompanion {
     private var bag = Set<AnyCancellable>()
     private var lastRole: MirasRole?
     private var started = false
+    /// The latest screen asked for from outside the app; an older request still waiting gives way to it.
+    private var latestOpen = 0
 
     func start() {
         guard !started else { return }
@@ -107,26 +109,38 @@ final class MirasCompanion {
     /// Opens what a quick action, a `miras://` link or a Spotlight result asks for, once the person is signed in.
     @discardableResult
     func open(destination id: String) -> Bool {
-        ShellModel.shared.whenSignedIn {
-            guard let role = MirasNative.shared.info?.role, let allowed = MirasLink.allowed(id, role: role) else { return }
-            ShellModel.shared.open(allowed)
-        }
+        request { _ in id }
         return true
     }
 
     /// A screen asked for by Siri or the Shortcuts app («افتح اختباراتي»): the signed-in role picks its own screen.
     func open(screen: MirasShortcutScreen) {
-        ShellModel.shared.whenSignedIn {
-            guard let role = MirasNative.shared.info?.role else { return }
-            _ = self.open(destination: screen.destination(for: role))
-        }
+        request { screen.destination(for: $0) }
     }
 
     /// The Control Center control: a teacher's exam monitor, or a student's next exam. Opens a screen only.
     func openExamControl() {
+        request { MirasExamControl.destination(MirasShared.readBriefing(), role: $0, at: Date()) }
+    }
+
+    /// The person chose a screen themselves: whatever was still waiting is forgotten.
+    func cancelPendingOpen() { latestOpen += 1 }
+
+    private func request(_ id: @escaping (MirasRole) -> String) {
+        latestOpen += 1
+        let ticket = latestOpen
         ShellModel.shared.whenSignedIn {
-            guard let role = MirasNative.shared.info?.role else { return }
-            _ = self.open(destination: MirasExamControl.destination(MirasShared.readBriefing(), role: role, at: Date()))
+            Task { @MainActor [weak self] in
+                let since = Date()
+                while ticket == self?.latestOpen {
+                    switch MirasOpenStep.next(role: MirasNative.shared.info?.role, announced: ShellModel.shared.destinations.map(\.id),
+                                              waited: Date().timeIntervalSince(since), id: id) {
+                    case .wait: try? await Task.sleep(nanoseconds: 200_000_000)
+                    case .open(let destination): ShellModel.shared.open(destination); return
+                    case .drop: return
+                    }
+                }
+            }
         }
     }
 

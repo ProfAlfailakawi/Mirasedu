@@ -453,7 +453,7 @@ struct TabsShell: View {
     }
 
     private var tabBar: some View {
-        TabView(selection: Binding(get: { selection }, set: choose)) {
+        TabView(selection: Binding(get: { selection }, set: { MirasCompanion.shared.cancelPendingOpen(); choose($0) })) {
             ForEach(model.tabs) { item in
                 MirasContent(model: model, id: item.id, placement: .tabs, stopsAtBottomBar: true)
                     .tabItem { Label(item.label, systemImage: ShellSymbols.symbol(for: item.id)) }
@@ -626,7 +626,7 @@ struct SplitShell: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
-            List(selection: Binding(get: { lockScreen ? MirasLockScreen.id : model.active }, set: choose)) {
+            List(selection: Binding(get: { lockScreen ? MirasLockScreen.id : model.active }, set: { MirasCompanion.shared.cancelPendingOpen(); choose($0) })) {
                 Section(model.sectionTitle) {
                     ForEach(model.destinations) { item in ShellRow(item: item).tag(Optional(item.id)) }
                 }

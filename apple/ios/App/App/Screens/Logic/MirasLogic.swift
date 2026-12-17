@@ -851,6 +851,24 @@ enum MirasLink {
     }
 }
 
+/// What to do with a screen asked for from outside the app (quick action, link, Spotlight, Siri, widget).
+/// On a cold start the role and the page's destinations arrive in pieces: a student's «المشاريع» is announced
+/// only once the cards have loaded, after «نظرة عامة» and «التنبيهات». The request waits for both.
+enum MirasOpenStep: Equatable {
+    case wait
+    case open(String)
+    case drop
+
+    /// How long a request may wait once the page is signed in.
+    static let timeout: TimeInterval = 10
+
+    /// `id` is what the signed-in role asks for; it opens only when that role may see it and the page announces it.
+    static func next(role: MirasRole?, announced: [String], waited: TimeInterval, id: (MirasRole) -> String) -> MirasOpenStep {
+        if let role, let allowed = MirasLink.allowed(id(role), role: role), announced.contains(allowed) { return .open(allowed) }
+        return waited < timeout ? .wait : .drop
+    }
+}
+
 // MARK: - The student's alerts
 
 struct MirasAlert: Identifiable, Hashable {
