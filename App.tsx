@@ -3,6 +3,7 @@ import { biometryWords, readBiometryKind } from "./src/shared/biometry-words";
 import { buildStudentNativeNav, publishNativeNav } from "./src/shared/apple-native-nav";
 import { openPrintOverlay } from "./src/shared/print-overlay";
 import { syncMirasAndroidLive, clearMirasAndroidLive, createMirasUploadLive } from "./src/native-live";
+import { syncMirasGlance } from "./src/native-glance";
 import { cameraBlockedStatus, cameraBlockedHint, notificationsActivatedText } from "./src/shared/native-copy";
 import { isLikelyUnsupportedExamWebViewUA } from "./src/shared/exam-webview";
 import { returnedProjectDraft } from "./src/shared/returned-project-restore";
@@ -9721,6 +9722,21 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       locked: passkeyLockedRole === "teacher" || passkeyLockedRole === "admin",
     });
   }, [teacherSession, passkeyLockedRole]);
+
+  /* ودجت أندرويد: بعد أثرَي الحفظ أعلاه، كي يُرى المخزنُ على حاله الأخيرة (خروجٌ صريح أو 401 أو قفل). */
+  useEffect(() => {
+    const give = () => {
+      if (document.hidden) return;
+      let storedSession = false;
+      try {
+        storedSession = !!(localStorage.getItem("miras_student_session") || localStorage.getItem("miras_teacher_session"));
+      } catch {}
+      syncMirasGlance({ student: studentSession, teacher: teacherSession, demo: !!readDemoSessionId(), storedSession });
+    };
+    give();
+    document.addEventListener("visibilitychange", give);
+    return () => document.removeEventListener("visibilitychange", give);
+  }, [studentSession?.id, studentSession?.authToken, teacherSession?.email, teacherSession?.authToken]);
 
   useEffect(() => {
     if (!studentSession?.id) return;

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:layoutDirection="rtl" android:background="@drawable/gw_page" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingBottom="10dp">
+<LinearLayout android:layout_width="46dp" android:layout_height="56dp" android:orientation="vertical" android:gravity="center" android:paddingBottom="8dp" android:background="@drawable/gw_bookmark">
+<TextView android:id="@+id/gw_top" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="20sp" android:textColor="@color/gw_on_brand" android:textStyle="bold" android:fontFamily="serif" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:gravity="center" />
+<TextView android:id="@+id/gw_bottom" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/gw_on_brand" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:gravity="center" />
+</LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+<TextView android:id="@+id/gw_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="@color/gw_brand" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" />
+<TextView android:id="@+id/gw_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="19sp" android:textColor="@color/gw_text" android:textStyle="bold" android:fontFamily="serif" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" />
+<TextView android:id="@+id/gw_when" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/gw_soft" android:maxLines="2" android:ellipsize="end" android:textAlignment="viewStart" />
+<TextView android:id="@+id/gw_time" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="10sp" android:textColor="@color/gw_warn" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:textAlignment="viewStart" android:visibility="gone" />
+</LinearLayout>

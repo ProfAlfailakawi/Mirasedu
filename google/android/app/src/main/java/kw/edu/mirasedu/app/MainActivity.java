@@ -11,6 +11,8 @@ import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
 import java.util.Collections;
+import kw.edu.glancekit.GlanceKit;
+import kw.edu.glancekit.GlancePlugin;
 
 public class MainActivity extends BridgeActivity {
     /** The page's own origin (capacitor.config.json server.url): the hint below is given to it only. */
@@ -24,9 +26,17 @@ public class MainActivity extends BridgeActivity {
         // Capacitor reads the plugin list during super.onCreate, so a local plugin is registered before it.
         registerPlugin(MirasLivePlugin.class);
         registerPlugin(NavShortcutsPlugin.class);
+        registerPlugin(GlancePlugin.class);
         super.onCreate(savedInstanceState);
         installBiometryHint();
         if (savedInstanceState == null) openAppLink(getIntent());
+    }
+
+    /** The widgets read once on the way in; the key is given by the signed-in page (src/native-glance.ts). */
+    @Override
+    public void onResume() {
+        super.onResume();
+        GlanceKit.requestRefresh(getApplicationContext());
     }
 
     @Override

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gw_paper">#17151F</color>
+    <color name="gw_fold">#262333</color>
+    <color name="gw_text">#F2F4FA</color>
+    <color name="gw_soft">#AFB6C9</color>
+    <color name="gw_brand">#9C93FF</color>
+    <color name="gw_brand_faint">#599C93FF</color>
+    <color name="gw_on_brand">#0B0A1F</color>
+    <color name="gw_warn">#E0A640</color>
+</resources>
