@@ -254,7 +254,7 @@ struct MirasLockScreen: View {
         self.english = english
         _model = StateObject(wrappedValue: LiveControlCenterModel(
             kinds: Self.kinds(teacher: teacher, english: english), settings: MirasLive.screenSettings, english: english,
-            onChange: { new in Task { @MainActor in MirasLive.applyScreen(new) } }))
+            onChange: { new in MainActor.assumeIsolated { MirasLive.applyScreen(new) } }))
     }
 
     private static func kinds(teacher: Bool, english: Bool) -> [LiveControlKind] {
@@ -297,9 +297,14 @@ struct MirasLockScreen: View {
                 cardUp = MirasLive.running
             }
             // The last kind switched off is the main switch off: the page says so.
-            .onReceive(model.$settings.dropFirst().debounce(for: .milliseconds(250), scheduler: DispatchQueue.main)) { _ in
-                model.settings = MirasLive.screenSettings
-                cardUp = MirasLive.running
+            .onChange(of: model.settings) { settings in
+                let stored = MirasLive.screenSettings
+                if settings != stored { model.settings = stored }
+                // A card that was just switched off takes a moment to leave.
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 300_000_000)
+                    cardUp = MirasLive.running
+                }
             }
             .onChange(of: phase) { _ in cardUp = MirasLive.running }
     }
