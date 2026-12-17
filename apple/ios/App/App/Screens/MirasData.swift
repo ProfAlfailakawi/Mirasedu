@@ -101,7 +101,14 @@ final class StudentData: ObservableObject {
 
     func publishBriefing() {
         guard let me, state.value != nil else { return }
-        MirasCompanion.shared.update(MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread))
+        let briefing = MirasBriefing.student(account: me.identity, name: studentName, state: stateRow, unread: unread)
+        MirasCompanion.shared.update(briefing)
+        // The widgets age from when the network answered: an offline copy keeps its own age.
+        #if os(iOS)
+        if case .loaded(_, _, let at?) = state.state {
+            MirasCompanion.shared.updateWidgets(MirasGlance.student(state: stateRow, courses: briefing.courses ?? [], now: Date()), account: me.identity, at: at)
+        }
+        #endif
         // The Apple Watch gets its own reading of the same state (WatchLink.swift): only a reading the network just answered.
         #if os(iOS)
         if case .loaded(_, false, let at?) = state.state { MirasCompanion.shared.updateWatch(student: stateRow, account: me.identity, readAt: at) }
@@ -198,7 +205,15 @@ final class TeacherData: ObservableObject {
     func publishBriefing() {
         guard let me, let ws = workspace.value else { return }
         let name = native.info?.email ?? ""
-        MirasCompanion.shared.update(MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count))
+        let briefing = MirasBriefing.teacher(account: me.identity, name: name, workspace: ws, waiting: waitingForGrade.count)
+        MirasCompanion.shared.update(briefing)
+        // Both halves of a teacher's reading must be loaded, and it is as old as the older one.
+        #if os(iOS)
+        if case .loaded(_, _, let at?) = workspace.state, case .loaded(_, _, let marked?) = submissions.state {
+            MirasCompanion.shared.updateWidgets(MirasGlance.teacher(workspace: ws, courses: briefing.courses ?? [], waiting: waitingForGrade.count, now: Date()),
+                                                account: me.identity, at: min(at, marked))
+        }
+        #endif
         // The Apple Watch: counts and times of the same workspace (WatchLink.swift), only from a network answer.
         #if os(iOS)
         if case .loaded(_, false, let at?) = workspace.state { MirasCompanion.shared.updateWatch(teacher: ws, role: me.role, account: me.identity, waiting: waitingForGrade.count, readAt: at) }

@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 #if canImport(ActivityKit)
 import ActivityKit
 #endif
@@ -10,6 +11,7 @@ struct MirasWidgetsBundle: WidgetBundle {
         if #available(iOS 17.0, *) { MirasQuickAccessWidget() }
         MirasNextWidget()
         MirasExamWidget()
+        if #available(iOS 17.0, *) { MirasCourseWidget() }
         if #available(iOS 16.2, *) { MirasLiveActivity(); MirasUploadActivity() }
         if #available(iOS 18.0, *) { MirasExamControlWidget() }
     }
@@ -19,170 +21,202 @@ struct MirasWidgetsBundle: WidgetBundle {
 
 struct MirasEntry: TimelineEntry {
     let date: Date
-    let briefing: MirasBriefing?
+    let state: MirasGlanceState
+    var chosen: String? = nil
+    var page = 0
+    var relevance: TimelineEntryRelevance? {
+        guard case .reading(let g, let age, _) = state, age == .fresh else { return nil }
+        if let exam = g.exams(at: date).first, (exam.target(at: date) ?? .distantFuture).timeIntervalSince(date) < 3600 || exam.running(at: date) {
+            return TimelineEntryRelevance(score: 80)
+        }
+        if !g.teacher, let work = g.works(at: date).first, (work.target(at: date) ?? .distantFuture).timeIntervalSince(date) < 6 * 3600 {
+            return TimelineEntryRelevance(score: 50)
+        }
+        return nil
+    }
+    var teacher: Bool { state.teacher }
+}
+
+/// One source for every widget: the server's reading (renewed here), or what the app last stored.
+enum MirasTimeline {
+    static func current() -> (reading: MirasGlance, checkedAt: Date)? {
+        MirasGlance.current(saved: GlanceSource<MirasGlance>.miras.saved, briefing: MirasShared.readBriefing())
+    }
+
+    static func entry(now: Date = Date(), preview: Bool = false, chosen: String? = nil) -> MirasEntry {
+        var found = current()
+        if found == nil, preview { found = (sample, now) }
+        return MirasEntry(date: now, state: .of(found, now: now), chosen: chosen, page: MirasExamPage.current)
+    }
+
+    static func timeline(chosen: String? = nil) async -> Timeline<MirasEntry> {
+        let answer = await GlanceSource<MirasGlance>.miras.renew()
+        let now = Date(), found = current()
+        let dates = GlanceSchedule.dates(now: now, updatedAt: found?.checkedAt, limits: MirasGlance.limits,
+                                         moments: found?.reading.moments(after: now) ?? [])
+        let entries = dates.map { MirasEntry(date: $0, state: .of(found, now: $0), chosen: chosen, page: MirasExamPage.current) }
+        return Timeline(entries: entries, policy: .after(GlanceSchedule.reload(now: now, active: found?.reading.busy(at: now) ?? false, failed: answer == .failed)))
+    }
+
+    static var sample: MirasGlance {
+        let hour = (Date().timeIntervalSince1970 / 3600).rounded(.down) * 3600
+        func at(_ h: Double) -> Date { Date(timeIntervalSince1970: hour + h * 3600) }
+        return MirasGlance(role: "student", items: [
+            .init(id: "exam:x", kind: "exam", course: "ET101", end: at(51), start: at(50)),
+            .init(id: "project:y", kind: "project", course: "ET205", end: at(98)),
+        ], courses: [.init(code: "ET101", name: "مقرر تجريبي"), .init(code: "ET205", name: "مشروع تجريبي")])
+    }
 }
 
 struct MirasProvider: TimelineProvider {
-    func placeholder(in context: Context) -> MirasEntry { MirasEntry(date: Date(), briefing: Self.sample) }
+    func placeholder(in context: Context) -> MirasEntry { MirasTimeline.entry(preview: true) }
     func getSnapshot(in context: Context, completion: @escaping (MirasEntry) -> Void) {
-        completion(MirasEntry(date: Date(), briefing: MirasShared.readBriefing() ?? (context.isPreview ? Self.sample : nil)))
+        completion(MirasTimeline.entry(preview: context.isPreview))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<MirasEntry>) -> Void) {
-        let now = Date()
-        let stored = MirasShared.readBriefing()
-        // A new entry at every start and end, so «التالي» moves on by itself.
-        var dates = [now]
-        if let stored { dates += Set(stored.items.flatMap { [$0.start, $0.end].compactMap { $0 } }).filter { $0 > now }.sorted().prefix(30) }
-        completion(Timeline(entries: dates.map { MirasEntry(date: $0, briefing: stored) }, policy: .after(now.addingTimeInterval(3 * 3600))))
-    }
-
-    static let sample = MirasBriefing(
-        account: "", role: "student", name: "", updatedAt: Date(),
-        items: [.init(id: "x", kind: "exam", title: "اختبار قصير", course: "ET101", start: Date().addingTimeInterval(1800), end: Date().addingTimeInterval(5400), detail: "يبدأ قريباً")],
-        primaryCount: 2, primaryLabel: "تنبيهات جديدة", secondaryCount: 1, secondaryLabel: "بانتظار الدرجة")
-}
-
-// MARK: - Widget
-
-struct MirasNextWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "MirasNext", provider: MirasProvider()) { entry in
-            MirasNextView(entry: entry)
-                .widgetURL(MirasLink.url(entry.briefing?.role == "teacher" ? "home" : "quizzes"))
-        }
-        .configurationDisplayName("مِراس")
-        .description("النشاط التالي وما ينتظرك.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
-        .accountCarPlayPolicy()
-        .noContentMargins()
+        Task { completion(await MirasTimeline.timeline()) }
     }
 }
 
-private extension WidgetConfiguration {
-    /// الواجهات تضع حشوتها بنفسها (14)، فنلغي هوامش iOS 17 كي لا تتضاعف.
+// iOS 26 and later: the system hands the widgets their own push token; the next reading carries it to the server.
+#if compiler(>=6.2)
+@available(iOS 26.0, *)
+struct MirasWidgetPush: WidgetPushHandler {
+    func pushTokenDidChange(_ pushInfo: WidgetPushInfo, widgets: [WidgetInfo]) {
+        // Like GlancePush.changed, through `renew` so a refused key takes the old reading with it.
+        let source = GlanceSource<MirasGlance>.miras
+        source.vault.set(.push, text: pushInfo.token.map { String(format: "%02x", $0) }.joined())
+        Task { _ = await source.renew() }
+    }
+}
+#endif
+
+extension WidgetConfiguration {
+    func mirasPush() -> some WidgetConfiguration {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return pushHandler(MirasWidgetPush.self) }
+        #endif
+        return self
+    }
+    /// The faces pad themselves (the bookmark hangs from the very top).
     func noContentMargins() -> some WidgetConfiguration {
         if #available(iOS 17.0, *) { return self.contentMarginsDisabled() } else { return self }
     }
 }
 
+/// The Home Screen's light or dark, and whether the system has taken the colours away (tinted, clear, StandBy at night).
+struct MirasInked<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.widgetFamily) private var family
+    @ViewBuilder let content: (MirasInk, WidgetFamily) -> Content
+    var body: some View {
+        MirasModeReader(dark: scheme == .dark) { ink in
+            content(ink, family)
+                .environment(\.layoutDirection, .rightToLeft)
+                .environment(\.locale, Locale(identifier: "ar-u-nu-latn"))
+                .fieldBackground(family, ink)
+        }
+    }
+}
+
+private struct MirasModeReader<Content: View>: View {
+    @Environment(\.widgetRenderingMode) private var mode
+    let dark: Bool
+    let content: (MirasInk) -> Content
+    var body: some View { content(MirasInk(dark: dark, plain: mode != .fullColor)) }
+}
+
 private extension View {
-    /// iOS 17+: خلفية الودجت عبر containerBackground (المطلوبة وإلا تظهر «Please adopt containerBackground API»).
-    /// أحجام شاشة القفل تأخذ خلفية شفافة (النظام يرسم الخلفية). iOS 16: خلفية عادية للأحجام الرئيسية فقط.
-    @ViewBuilder func fieldBackground(_ family: WidgetFamily) -> some View {
+    /// iOS 17+: containerBackground for every family (clear on the Lock Screen). iOS 16: the page behind Home Screen sizes only.
+    @ViewBuilder func fieldBackground(_ family: WidgetFamily, _ ink: MirasInk) -> some View {
         let isAccessory = family == .accessoryRectangular || family == .accessoryInline || family == .accessoryCircular
         if #available(iOS 17.0, *) {
             if isAccessory { self.containerBackground(for: .widget) { Color.clear } }
-            else { self.containerBackground(for: .widget) { MirasPalette.field } }
+            else { self.containerBackground(for: .widget) { MirasPaper(ink: ink) } }
         } else {
-            if isAccessory { self } else { self.background(MirasPalette.field) }
+            if isAccessory { self } else { self.background(MirasPaper(ink: ink)) }
         }
+    }
+}
+
+// MARK: - «ما التالي عليّ؟»
+
+struct MirasNextWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "MirasNext", provider: MirasProvider()) { entry in
+            MirasNextView(entry: entry)
+                .widgetURL(MirasLink.url(entry.teacher ? "submissions" : "projects"))
+        }
+        .configurationDisplayName("ما التالي عليّ؟")
+        .description("أقرب تسليم، أو كم ينتظر التصحيح.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
+        .accountCarPlayPolicy()
+        .noContentMargins()
+        .mirasPush()
     }
 }
 
 struct MirasNextView: View {
     let entry: MirasEntry
-    @Environment(\.widgetFamily) private var family
-
-    private var focus: (item: MirasBriefing.Item, running: Bool)? { entry.briefing?.focus(at: entry.date) }
 
     var body: some View {
-        Group {
+        MirasInked { ink, family in
             switch family {
-            // Lock-screen sizes can be read without unlocking: names and counts are redacted until the device is unlocked.
+            // Lock Screen sizes name no course and are redacted while the phone is locked.
             case .accessoryInline: inline.privacySensitive()
             case .accessoryCircular: circular.privacySensitive()
             case .accessoryRectangular: rectangular.privacySensitive()
-            case .systemMedium: medium
-            default: small
+            default:
+                MirasNextFace(state: entry.state, now: entry.date, wide: family == .systemMedium, ink: ink)
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
-        .fieldBackground(family)
     }
 
-    private var signedOut: some View {
-        Text("افتح مِراس").font(.footnote.weight(.semibold)).foregroundStyle(.white)
+    private var current: MirasGlance? { entry.state.old ? nil : entry.state.shown }
+    private var quiet: String {
+        switch entry.state {
+        case .signedOut: return "افتح مِراس"
+        case .reading(_, .fresh, _): return "مِراس"
+        default: return "قراءة قديمة"
+        }
     }
 
-    private var inline: some View {
-        if let f = focus { Text("\(f.running ? "الآن" : "التالي"): \(f.item.title)") }
-        else if let b = entry.briefing { Text("\(b.primaryCount) \(b.primaryLabel)") }
-        else { Text("مِراس") }
+    @ViewBuilder private var inline: some View {
+        if let g = current, g.teacher { Label("\(g.waiting) بانتظار التصحيح", systemImage: "tray.full") }
+        else if let g = current, let w = g.works(at: entry.date).first { Label("\(MirasGlanceWords.heading(w, at: entry.date)) \(MirasGlanceWords.when(w.mark))", systemImage: "paperplane") }
+        else if current != nil { Label("لا تسليم عليك", systemImage: "checkmark") }
+        else { Text(quiet) }
     }
 
     private var circular: some View {
         ZStack {
             AccessoryWidgetBackground()
-            VStack(spacing: 0) {
-                Text("\(entry.briefing?.primaryCount ?? 0)").font(.title3.weight(.bold).monospacedDigit())
-                Image(systemName: entry.briefing?.role == "teacher" ? "tray.full" : "bell").font(.caption2)
+            if let g = current, g.teacher {
+                VStack(spacing: 0) { Text("\(g.waiting)").font(.title3.weight(.bold).monospacedDigit()); Image(systemName: "tray.full").font(.caption2) }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(g.waiting) بانتظار التصحيح")
+            } else if let g = current {
+                let n = g.week(from: entry.date).reduce(0) { $0 + $1.works }
+                VStack(spacing: 0) { Text("\(n)").font(.title3.weight(.bold).monospacedDigit()); Image(systemName: "paperplane").font(.caption2) }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(MirasGlanceWords.works(n)) هذا الأسبوع")
+            } else {
+                Image(systemName: "book.closed").font(.title3).accessibilityLabel(quiet)
             }
         }
     }
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if let f = focus {
-                Text(f.running ? "الآن" : "التالي").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                Text(f.item.title).font(.headline).lineLimit(1)
-                if let end = f.item.end, f.running { Text(timerInterval: entry.date...max(end, entry.date.addingTimeInterval(1)), countsDown: true).font(.caption.monospacedDigit()) }
-                else if let start = f.item.start { Text(start, style: .relative).font(.caption) }
-            } else if let b = entry.briefing {
-                Text(b.primaryLabel).font(.caption2).foregroundStyle(.secondary)
-                Text("\(b.primaryCount)").font(.title2.weight(.bold).monospacedDigit())
-            } else { Text("مِراس").font(.headline) }
+            if let g = current, g.teacher {
+                Text("بانتظار التصحيح").font(.caption2.weight(.semibold))
+                Text("\(g.waiting)").font(.title2.weight(.bold).monospacedDigit())
+            } else if let g = current, let w = g.works(at: entry.date).first {
+                Text(MirasGlanceWords.heading(w, at: entry.date)).font(.headline).lineLimit(1)
+                MirasCountdown(item: w, now: entry.date, ink: MirasInk(dark: true, plain: true), size: 12)
+            } else {
+                Text(current != nil ? "لا تسليم عليك" : quiet).font(.headline).lineLimit(2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var small: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label("مِراس", systemImage: "graduationcap").font(.caption.weight(.semibold)).foregroundStyle(MirasPalette.violet)
-            Spacer(minLength: 0)
-            if let f = focus {
-                Text(f.running ? "الآن" : "التالي").font(.caption).foregroundStyle(.white.opacity(0.7))
-                Text(f.item.title).font(.headline).foregroundStyle(.white).lineLimit(2).privacySensitive()
-                if let start = f.item.start, !f.running { Text(start, style: .relative).font(.caption).foregroundStyle(.white.opacity(0.8)) }
-                else if let end = f.item.end { Text("حتى \(end, style: .time)").font(.caption).foregroundStyle(.white.opacity(0.8)) }
-            } else if entry.briefing != nil {
-                Text("لا نشاط قريب").font(.headline).foregroundStyle(.white)
-            } else { signedOut }
-            if let b = entry.briefing, b.primaryCount > 0 {
-                Text("\(b.primaryCount) \(b.primaryLabel)").font(.caption2.weight(.semibold)).foregroundStyle(MirasPalette.amber).lineLimit(1)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(14)
-    }
-
-    private var medium: some View {
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                Label("مِراس", systemImage: "graduationcap").font(.caption.weight(.semibold)).foregroundStyle(MirasPalette.violet)
-                Spacer(minLength: 0)
-                if let f = focus {
-                    Text(f.running ? "الآن" : "التالي").font(.caption).foregroundStyle(.white.opacity(0.7))
-                    Text(f.item.title).font(.title3.weight(.bold)).foregroundStyle(.white).lineLimit(2).privacySensitive()
-                    Text([f.item.course, f.item.detail].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.white.opacity(0.8)).lineLimit(1).privacySensitive()
-                } else if entry.briefing != nil { Text("لا نشاط قريب").font(.title3.weight(.bold)).foregroundStyle(.white) }
-                else { signedOut }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let b = entry.briefing {
-                VStack(alignment: .leading, spacing: 10) {
-                    stat(b.primaryCount, b.primaryLabel)
-                    stat(b.secondaryCount, b.secondaryLabel)
-                }
-                .frame(width: 112, alignment: .leading)
-            }
-        }
-        .padding(14)
-    }
-
-    private func stat(_ n: Int, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text("\(n)").font(.title2.weight(.bold).monospacedDigit()).foregroundStyle(n > 0 ? MirasPalette.amber : .white)
-            Text(label).font(.caption2).foregroundStyle(.white.opacity(0.75)).lineLimit(2)
-        }
     }
 }
 
@@ -379,114 +413,110 @@ private struct MirasUploadActivity: Widget {
 #endif
 
 
-// Home Screen reading of the app's existing, role-scoped briefing.
+// MARK: - «كيف أسبوعي؟» (the kind stays, so a widget already on a Home Screen stays too)
+
 @available(iOS 17.0, *)
 struct MirasQuickAccessWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MirasQuickAccess", provider: MirasProvider()) { entry in
-            QuickPanel(title: "مِراس", tint: Color(red: 0.1255, green: 0.3373, blue: 0.4627),
-                first: ("الاختبارات", "calendar", MirasLink.url("quizzes")),
-                second: ("المشروعات", "folder", MirasLink.url("projects")), reading: reading(entry), symbol: "book.closed")
+            MirasWeekView(entry: entry).widgetURL(MirasLink.url(entry.teacher ? "home" : "quizzes"))
         }
-        .configurationDisplayName("مِراس · نظرة موجزة")
-        .description("نظرة على المعلومات المتاحة في التطبيق.")
-        .supportedFamilies([.systemMedium, .systemLarge])
+        .configurationDisplayName("أسبوعي")
+        .description("سبعة أيام وعليها الاختبارات والتسليمات.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .accountCarPlayPolicy()
-    }
-
-    private func reading(_ entry: MirasEntry) -> QuickReading? {
-        guard let b = entry.briefing, !b.account.isEmpty else { return nil }
-        return QuickReading(headline: b.items.first?.title ?? (b.role == "student" ? "جدولي" : "لوحة المعلم"),
-            detail: b.items.first?.course ?? "", metrics: [(b.primaryLabel, b.primaryCount), (b.secondaryLabel, b.secondaryCount)],
-            url: MirasLink.url(b.role == "student" ? (b.items.first?.kind == "project" ? "projects" : "quizzes") : "submissions"), date: b.updatedAt)
+        .noContentMargins()
+        .mirasPush()
     }
 }
 
 @available(iOS 17.0, *)
-private struct QuickReading {
-    var headline: String
-    var detail: String
-    var metrics: [(String, Int)]
-    var url: URL
-    var date: Date?
-    var english = false
-    var progress: Double? = nil
-}
-
-@available(iOS 17.0, *)
-private struct QuickPanel: View {
-    let title: String
-    let tint: Color
-    let first: (String, String, URL)
-    let second: (String, String, URL)
-    let reading: QuickReading?
-    let symbol: String
-    @Environment(\.widgetFamily) private var family
-
+struct MirasWeekView: View {
+    let entry: MirasEntry
     var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 7) {
-                Image(systemName: symbol).font(.caption.weight(.semibold))
-                    .padding(6).background(.white.opacity(0.17), in: Circle())
-                Text(title).font(.subheadline.weight(.semibold))
-                Spacer(minLength: 0)
-                if let date = reading?.date {
-                    Text(date, style: .relative).font(.caption2).foregroundStyle(.white.opacity(0.8))
-                }
-            }
-            if let reading {
-                Link(destination: reading.url) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(reading.headline).font(.headline.weight(.semibold)).lineLimit(family == .systemLarge ? 4 : 2)
-                        if !reading.detail.isEmpty {
-                            Text(reading.detail).font(.caption).foregroundStyle(.white.opacity(0.84)).lineLimit(2)
-                        }
-                        if let progress = reading.progress {
-                            ProgressView(value: progress).tint(.white)
-                        }
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                }.privacySensitive()
-                if !reading.metrics.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(Array(reading.metrics.prefix(2).enumerated()), id: \.offset) { _, metric in
-                            HStack(spacing: 5) {
-                                Text("\(metric.1)").font(.subheadline.monospacedDigit().weight(.bold))
-                                Text(metric.0).font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 5)
-                            .background(.white.opacity(0.15), in: RoundedRectangle(cornerRadius: 9))
-                        }
-                    }.privacySensitive()
-                }
-            }
-            if family == .systemLarge || reading == nil {
-                Spacer(minLength: 0)
+        MirasInked { ink, family in
+            MirasWeekFace(state: entry.state, now: entry.date,
+                          size: family == .systemLarge ? .large : family == .systemMedium ? .medium : .small, ink: ink) {
                 HStack(spacing: 8) {
-                    shortcut(first)
-                    shortcut(second)
+                    pill("الاختبارات", "pencil.and.list.clipboard", entry.teacher ? "home" : "quizzes", ink)
+                    pill(entry.teacher ? "التسليمات" : "المشروعات", "paperplane", entry.teacher ? "submissions" : "projects", ink)
                 }
             }
-        }
-        .foregroundStyle(.white)
-        .environment(\.layoutDirection, reading?.english == true ? .leftToRight : .rightToLeft)
-        .containerBackground(for: .widget) {
-            ZStack(alignment: .topTrailing) {
-                LinearGradient(colors: [tint, tint.opacity(0.85), Color(white: 0.09)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Circle().stroke(.white.opacity(0.08), lineWidth: 20).frame(width: 120, height: 120).offset(x: 35, y: -65)
-            }.clipped()
         }
     }
-
-    private func shortcut(_ item: (String, String, URL)) -> some View {
-        Link(destination: item.2) {
-            HStack(spacing: 6) {
-                Image(systemName: item.1).font(.caption.weight(.semibold))
-                Text(item.0).font(.caption.weight(.semibold)).lineLimit(2)
-                Spacer(minLength: 0)
-            }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
-                .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
+    private func pill(_ words: String, _ symbol: String, _ to: String, _ ink: MirasInk) -> some View {
+        Link(destination: MirasLink.url(to)) {
+            Label(words, systemImage: symbol).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                .foregroundStyle(ink.brand).frame(maxWidth: .infinity).padding(.vertical, 8)
+                .background(Capsule().strokeBorder(ink.brand.opacity(0.5), lineWidth: 1))
         }
+    }
+}
+
+// MARK: - «مقرر محدد»
+
+@available(iOS 17.0, *)
+struct MirasCourseChoice: AppEntity {
+    var id: String
+    var name: String
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "مقرر"
+    static let defaultQuery = MirasCourseChoiceQuery()
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
+    static let automatic = MirasCourseChoice(id: MirasGlance.automatic, name: "تلقائي (الأقرب)")
+}
+
+@available(iOS 17.0, *)
+struct MirasCourseChoiceQuery: EntityQuery {
+    private func all() -> [MirasCourseChoice] {
+        [.automatic] + (MirasTimeline.current()?.reading.courses ?? []).map { MirasCourseChoice(id: $0.code, name: $0.name) }
+    }
+    /// A saved choice stays chosen even when its course is gone: the widget then says so and shows the automatic one.
+    func entities(for identifiers: [String]) async throws -> [MirasCourseChoice] {
+        let known = all()
+        return identifiers.map { id in known.first { $0.id == id } ?? MirasCourseChoice(id: id, name: id) }
+    }
+    func suggestedEntities() async throws -> [MirasCourseChoice] { all() }
+    func defaultResult() async -> MirasCourseChoice? { .automatic }
+}
+
+@available(iOS 17.0, *)
+struct MirasCourseIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "اختر المقرر"
+    @Parameter(title: "المقرر") var course: MirasCourseChoice?
+}
+
+@available(iOS 17.0, *)
+struct MirasCourseProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> MirasEntry { MirasTimeline.entry(preview: true) }
+    func snapshot(for configuration: MirasCourseIntent, in context: Context) async -> MirasEntry {
+        MirasTimeline.entry(preview: context.isPreview, chosen: configuration.course?.id)
+    }
+    func timeline(for configuration: MirasCourseIntent, in context: Context) async -> Timeline<MirasEntry> {
+        await MirasTimeline.timeline(chosen: configuration.course?.id)
+    }
+}
+
+@available(iOS 17.0, *)
+struct MirasCourseWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "MirasCourse", intent: MirasCourseIntent.self, provider: MirasCourseProvider()) { entry in
+            MirasCourseView(entry: entry).widgetURL(MirasLink.url(entry.teacher ? "home" : "quizzes"))
+        }
+        .configurationDisplayName("مقرر محدد")
+        .description("الموعد القادم في مقرر تختاره.")
+        // Medium only: a small widget also goes to CarPlay and StandBy, and this one carries a course name.
+        .supportedFamilies([.systemMedium])
+        .accountCarPlayPolicy()
+        .noContentMargins()
+        .mirasPush()
+    }
+}
+
+@available(iOS 17.0, *)
+struct MirasCourseView: View {
+    let entry: MirasEntry
+    var body: some View {
+        MirasInked { ink, _ in MirasCourseFace(state: entry.state, now: entry.date, chosen: entry.chosen, ink: ink) }
     }
 }
 

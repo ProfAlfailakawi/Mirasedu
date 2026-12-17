@@ -127,7 +127,7 @@ function latestPerStudent(rows: LiveSubmissionRow[]): LiveSubmissionRow[] {
   return [...best.values()];
 }
 /** The teacher's «waiting for marking»: handed in (not returned, not being sat) and with no grade yet (the phone's `waitingForGrade`). */
-const waitingForMark = (s: LiveSubmissionRow) =>
+export const waitingForMark = (s: LiveSubmissionRow) =>
   !isReturnedSubmission(s) && !isInProgressSubmission(s) && !String(s?.visibleGrade ?? "").trim() && !String(s?.grade ?? s?.score ?? "").trim();
 const flagged = (s: LiveSubmissionRow) => truthy(s?.isCheating) || truthy(s?.isForcedExit) || truthy(s?.hasViolation);
 const gradesReleased = (e: LiveExam) => {
