@@ -5,6 +5,7 @@ import { buildStudentNativeNav, publishNativeNav, type StudentNavInput } from '.
 
 const base: StudentNavInput = {
   inWorkspace: true,
+  dataReady: true,
   examLock: false,
   examCards: 2,
   projectCards: 1,
@@ -54,6 +55,14 @@ test('a proctored exam or SEB session publishes an empty, locked list: the nativ
 
 test('nothing is published outside the student workspace (sign-in, activation, payment, device lock, teacher)', () => {
   assert.equal(buildStudentNativeNav({ ...base, inWorkspace: false }), null);
+});
+
+test('nothing is published until the account data is read, so the first list the app sees is complete', () => {
+  assert.equal(buildStudentNativeNav({ ...base, dataReady: false, examCards: 0, projectCards: 0 }), null);
+  // An exam or SEB session still locks the chrome at once.
+  assert.equal(buildStudentNativeNav({ ...base, dataReady: false, examLock: true })!.locked, true);
+  const app = fs.readFileSync('App.tsx', 'utf8');
+  assert.match(app, /dataReady: !!studentCloudReady\[/);
 });
 
 test('publishNativeNav asks the shell to re-read, and clears on null', () => {

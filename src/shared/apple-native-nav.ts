@@ -38,6 +38,11 @@ export type NativeNavActions = { go: (id: string) => void; search?: () => void }
 export type StudentNavInput = {
   /** داخل مساحة الطالب (جلسة طالب + عرض مساحة العمل). */
   inWorkspace: boolean;
+  /**
+   * قرأت الصفحة بيانات الطالب من الخادم. قبلها لا تُنشر قائمة: التطبيق المثبّت يفتح الاختصار
+   * (من أيقونة الشاشة الرئيسية وغيرها) بعد ‎0.6‎ ثانية من أول قائمة، فيجب أن تكون كاملة.
+   */
+  dataReady: boolean;
   /** اختبار مراقب مفتوح أو جلسة SEB: لا قشرة أصلية. */
   examLock: boolean;
   examCards: number;
@@ -55,6 +60,7 @@ export function buildStudentNativeNav(i: StudentNavInput): NativeNavState | null
   if (!i.inWorkspace) return null;
   const base = { role: "student" as const, section: "دراستي", search: false };
   if (i.examLock) return { ...base, items: [], active: null, locked: true };
+  if (!i.dataReady) return null;
   const items: NativeNavItem[] = [{ id: "overview", label: "نظرة عامة", tab: true }];
   if (i.examCards > 0) items.push({ id: "quizzes", label: "الاختبارات", tab: true });
   if (i.projectCards > 0) items.push({ id: "projects", label: "المشاريع", tab: true });

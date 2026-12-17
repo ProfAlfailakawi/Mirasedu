@@ -30816,6 +30816,7 @@ ${rows
   useEffect(() => {
     const nav = buildStudentNativeNav({
       inWorkspace: currentView === "student_workspace" && !!studentSession,
+      dataReady: !!studentCloudReady[String(studentSession?.id || "")],
       examLock:
         !!selectedChapterQuiz ||
         !!sebSessionInfo ||
@@ -30837,6 +30838,7 @@ ${rows
   }, [
     currentView,
     studentSession?.id,
+    studentCloudReady,
     selectedChapterQuiz,
     !!sebSessionInfo,
     quizStartRunning,
