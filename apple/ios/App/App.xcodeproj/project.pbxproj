@@ -16,6 +16,8 @@
 		1F28517246978D3C9ADC8C57 /* MirasCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 941C3FBA3F9439608C4C677A /* MirasCompanion.swift */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		3BD11FEAA3FE5BDADD3B6D6F /* MirasShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010009D30CC4EA6A0F217336 /* MirasShared.swift */; };
+		A5C6F24CBDA8096D8F21C700 /* MirasGlanceFaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C5BEF6484054FA4BA1C259 /* MirasGlanceFaces.swift */; };
+		65218FF8F1E7722512EFB036 /* MirasGlanceSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7079A2846427B55E82F120 /* MirasGlanceSource.swift */; };
 		4994B0DD59A7E602BF3AE48E /* KitStates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 337251884543A19A095C2EE5 /* KitStates.swift */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -52,6 +54,8 @@
 		CFB204064A4A9FFC31B850E9 /* TeacherScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A8B514215EBDA7730B09AA5 /* TeacherScreens.swift */; };
 		EE6119A41C64EEA9D24D8523 /* MirasLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1012ED272530798CD41888C /* MirasLogic.swift */; };
 		FDD49921DAD3E69729D91F8C /* MirasShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010009D30CC4EA6A0F217336 /* MirasShared.swift */; };
+		AF32243B089828A7BEB26496 /* MirasGlanceFaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26C5BEF6484054FA4BA1C259 /* MirasGlanceFaces.swift */; };
+		720A3E708ED649018CAD0BE3 /* MirasGlanceSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7079A2846427B55E82F120 /* MirasGlanceSource.swift */; };
 		D52B3DE3D660CD77E8A3D3D8 /* KitContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = D349E8164F6B83BC524E7817 /* KitContinuity.swift */; };
 		0DB4ED3BCBB48C42ECAC2446 /* ShellContinuity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E07217ADEE763D2937961006 /* ShellContinuity.swift */; };
 		3F9707C327D7A8A12A59F665 /* ShellNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D2D5942D552F31CDA78B35C /* ShellNotifications.swift */; };
@@ -78,18 +82,27 @@
 		A17E00000000000000000039 /* MirasLiveFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000025 /* MirasLiveFace.swift */; };
 		A17E0000000000000000003A /* MirasLiveFaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000026 /* MirasLiveFaceView.swift */; };
 		A17E00000000000000000015 /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
+		45475738A436D94ADD8F4FAE /* GlanceKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D7A63773C99433CEC1CACA /* GlanceKitClient.swift */; };
+		F771416030543BD9B5B1CB68 /* GlanceKitVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217E50EE19B12D9E52AC15E6 /* GlanceKitVault.swift */; };
+		99A9E9152EB5B5E2CFD3ECCD /* GlanceKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E425AC910B6FD68A06C34DA /* GlanceKitCore.swift */; };
 		A17E00000000000000000016 /* LiveKitOutbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000002 /* LiveKitOutbox.swift */; };
 		A17E00000000000000000017 /* LiveKitCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000003 /* LiveKitCoordinator.swift */; };
 		A17E00000000000000000018 /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
 		A17E00000000000000000019 /* MirasLiveController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000A /* MirasLiveController.swift */; };
+		B7B791A21D47791E954EB165 /* MirasWidgetLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62B6CED29ED32C9A968F94A7 /* MirasWidgetLink.swift */; };
 		A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
+		5061182078C70C48A6A0B307 /* MirasGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD73D9A3A2247177AD3CF303 /* MirasGlance.swift */; };
 		A17E00000000000000000046 /* MirasLiveLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000002A /* MirasLiveLook.swift */; };
 		A17E00000000000000000047 /* MirasLiveLook.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000002A /* MirasLiveLook.swift */; };
 		A17E00000000000000000048 /* LiveKitPatterns.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000022 /* LiveKitPatterns.swift */; };
 		A17E00000000000000000049 /* LiveKitPatternViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000023 /* LiveKitPatternViews.swift */; };
 		A17E0000000000000000001B /* LiveKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000001 /* LiveKitCore.swift */; };
+		0DAAA4C5113456C3200AE158 /* GlanceKitClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94D7A63773C99433CEC1CACA /* GlanceKitClient.swift */; };
+		0D88686B1BC6A8CF9D2DE586 /* GlanceKitVault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217E50EE19B12D9E52AC15E6 /* GlanceKitVault.swift */; };
+		57A67F41123B9471E613F23D /* GlanceKitCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E425AC910B6FD68A06C34DA /* GlanceKitCore.swift */; };
 		A17E0000000000000000001C /* LiveKitViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E00000000000000000004 /* LiveKitViews.swift */; };
 		A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */ = {isa = PBXBuildFile; fileRef = A17E0000000000000000000B /* MirasLiveBuild.swift */; };
+		4C6FB7DFD362846C49A957B7 /* MirasGlance.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD73D9A3A2247177AD3CF303 /* MirasGlance.swift */; };
 		A7C40B000000000000000202 /* WatchLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000110 /* WatchLink.swift */; };
 		A7C40B000000000000000A21 /* MirasWatchWire.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A11 /* MirasWatchWire.swift */; };
 		A7C40B000000000000000A22 /* MirasWatchText.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7C40B000000000000000A12 /* MirasWatchText.swift */; };
@@ -199,6 +212,8 @@
 		7D6060712E2C6BFAD4EA126D /* MirasControl.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasControl.swift; sourceTree = "<group>"; };
 		9E13DF349E416A753AD4B059 /* MirasExamControlWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasExamControlWidget.swift; sourceTree = "<group>"; };
 		010009D30CC4EA6A0F217336 /* MirasShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasShared.swift; sourceTree = "<group>"; };
+		26C5BEF6484054FA4BA1C259 /* MirasGlanceFaces.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasGlanceFaces.swift; sourceTree = "<group>"; };
+		BD7079A2846427B55E82F120 /* MirasGlanceSource.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasGlanceSource.swift; sourceTree = "<group>"; };
 		02EF54D2459FC995898D20A8 /* NetworkWatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkWatcher.swift; sourceTree = "<group>"; };
 		59C0C7F354D0206C5FE735FD /* IdentitySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentitySheet.swift; sourceTree = "<group>"; };
 		69A9042A6626245492833542 /* IdentitySheetLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdentitySheetLogic.swift; sourceTree = "<group>"; };
@@ -250,10 +265,14 @@
 		71EBFB733192AD5DE6D25C71 /* MirasExamWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasExamWidget.swift; sourceTree = "<group>"; };
 		C774EDAC0385161DDFD96ACA /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AppShortcuts.strings; sourceTree = "<group>"; };
 		A17E00000000000000000001 /* LiveKitCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCore.swift; path = ../../LiveActivityKit/Sources/LiveKitCore.swift; sourceTree = "<group>"; };
+		94D7A63773C99433CEC1CACA /* GlanceKitClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GlanceKitClient.swift; path = ../../GlanceKit/Sources/GlanceKitClient.swift; sourceTree = "<group>"; };
+		217E50EE19B12D9E52AC15E6 /* GlanceKitVault.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GlanceKitVault.swift; path = ../../GlanceKit/Sources/GlanceKitVault.swift; sourceTree = "<group>"; };
+		5E425AC910B6FD68A06C34DA /* GlanceKitCore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GlanceKitCore.swift; path = ../../GlanceKit/Sources/GlanceKitCore.swift; sourceTree = "<group>"; };
 		A17E00000000000000000002 /* LiveKitOutbox.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitOutbox.swift; path = ../../LiveActivityKit/Sources/LiveKitOutbox.swift; sourceTree = "<group>"; };
 		A17E00000000000000000003 /* LiveKitCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCoordinator.swift; path = ../../LiveActivityKit/Sources/LiveKitCoordinator.swift; sourceTree = "<group>"; };
 		A17E00000000000000000004 /* LiveKitViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitViews.swift; path = ../../LiveActivityKit/Sources/LiveKitViews.swift; sourceTree = "<group>"; };
 		A17E0000000000000000000A /* MirasLiveController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveController.swift; sourceTree = "<group>"; };
+		62B6CED29ED32C9A968F94A7 /* MirasWidgetLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasWidgetLink.swift; sourceTree = "<group>"; };
 		A17E00000000000000000020 /* LiveKitCalm.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCalm.swift; path = ../../LiveActivityKit/Sources/LiveKitCalm.swift; sourceTree = "<group>"; };
 		A17E00000000000000000021 /* LiveKitCalmState.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitCalmState.swift; path = ../../LiveActivityKit/Sources/LiveKitCalmState.swift; sourceTree = "<group>"; };
 		A17E00000000000000000022 /* LiveKitPatterns.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LiveKitPatterns.swift; path = ../../LiveActivityKit/Sources/LiveKitPatterns.swift; sourceTree = "<group>"; };
@@ -265,6 +284,7 @@
 		A17E00000000000000000025 /* MirasLiveFace.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveFace.swift; sourceTree = "<group>"; };
 		A17E00000000000000000026 /* MirasLiveFaceView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveFaceView.swift; sourceTree = "<group>"; };
 		A17E0000000000000000000B /* MirasLiveBuild.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveBuild.swift; sourceTree = "<group>"; };
+		DD73D9A3A2247177AD3CF303 /* MirasGlance.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasGlance.swift; sourceTree = "<group>"; };
 		A17E0000000000000000002A /* MirasLiveLook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirasLiveLook.swift; sourceTree = "<group>"; };
 		A7C40B000000000000000A11 /* MirasWatchWire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchWire.swift; sourceTree = "<group>"; };
 		A7C40B000000000000000A12 /* MirasWatchText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MirasWatchText.swift; sourceTree = "<group>"; };
@@ -398,6 +418,7 @@
 				941C3FBA3F9439608C4C677A /* MirasCompanion.swift */,
 				A7C40B000000000000000110 /* WatchLink.swift */,
 				A17E0000000000000000000A /* MirasLiveController.swift */,
+				62B6CED29ED32C9A968F94A7 /* MirasWidgetLink.swift */,
 				D87FC5E37B4E748D964C2BD2 /* MirasIntents.swift */,
 				E07217ADEE763D2937961006 /* ShellContinuity.swift */,
 				8D2D5942D552F31CDA78B35C /* ShellNotifications.swift */,
@@ -423,6 +444,7 @@
 			children = (
 				70595B91649D7CDA8E75224E /* MirasShortcuts.swift */,
 				A17E0000000000000000000B /* MirasLiveBuild.swift */,
+				DD73D9A3A2247177AD3CF303 /* MirasGlance.swift */,
 				A7C40B000000000000000A71 /* MirasWatchBuild.swift */,
 				A17E0000000000000000002A /* MirasLiveLook.swift */,
 				A17E00000000000000000024 /* MirasLiveCalm.swift */,
@@ -468,6 +490,8 @@
 			isa = PBXGroup;
 			children = (
 				010009D30CC4EA6A0F217336 /* MirasShared.swift */,
+				26C5BEF6484054FA4BA1C259 /* MirasGlanceFaces.swift */,
+				BD7079A2846427B55E82F120 /* MirasGlanceSource.swift */,
 				A17E00000000000000000026 /* MirasLiveFaceView.swift */,
 				7D6060712E2C6BFAD4EA126D /* MirasControl.swift */,
 			);
@@ -487,6 +511,9 @@
 			isa = PBXGroup;
 			children = (
 				A17E00000000000000000001 /* LiveKitCore.swift */,
+				94D7A63773C99433CEC1CACA /* GlanceKitClient.swift */,
+				217E50EE19B12D9E52AC15E6 /* GlanceKitVault.swift */,
+				5E425AC910B6FD68A06C34DA /* GlanceKitCore.swift */,
 				A17E00000000000000000002 /* LiveKitOutbox.swift */,
 				A17E00000000000000000003 /* LiveKitCoordinator.swift */,
 				A17E00000000000000000004 /* LiveKitViews.swift */,
@@ -764,11 +791,16 @@
 			buildActionMask = 2147483647;
 			files = (
 				A17E00000000000000000015 /* LiveKitCore.swift in Sources */,
+				45475738A436D94ADD8F4FAE /* GlanceKitClient.swift in Sources */,
+				F771416030543BD9B5B1CB68 /* GlanceKitVault.swift in Sources */,
+				99A9E9152EB5B5E2CFD3ECCD /* GlanceKitCore.swift in Sources */,
 				A17E00000000000000000016 /* LiveKitOutbox.swift in Sources */,
 				A17E00000000000000000017 /* LiveKitCoordinator.swift in Sources */,
 				A17E00000000000000000018 /* LiveKitViews.swift in Sources */,
 				A17E00000000000000000019 /* MirasLiveController.swift in Sources */,
+				B7B791A21D47791E954EB165 /* MirasWidgetLink.swift in Sources */,
 				A17E0000000000000000001A /* MirasLiveBuild.swift in Sources */,
+				5061182078C70C48A6A0B307 /* MirasGlance.swift in Sources */,
 				A17E00000000000000000046 /* MirasLiveLook.swift in Sources */,
 				A17E00000000000000000030 /* LiveKitCalm.swift in Sources */,
 				A17E00000000000000000031 /* LiveKitCalmState.swift in Sources */,
@@ -814,6 +846,8 @@
 				EE6119A41C64EEA9D24D8523 /* MirasLogic.swift in Sources */,
 				1F28517246978D3C9ADC8C57 /* MirasCompanion.swift in Sources */,
 				FDD49921DAD3E69729D91F8C /* MirasShared.swift in Sources */,
+				AF32243B089828A7BEB26496 /* MirasGlanceFaces.swift in Sources */,
+				720A3E708ED649018CAD0BE3 /* MirasGlanceSource.swift in Sources */,
 				0422527872479687944438AF /* MirasControl.swift in Sources */,
 				D52B3DE3D660CD77E8A3D3D8 /* KitContinuity.swift in Sources */,
 				0DB4ED3BCBB48C42ECAC2446 /* ShellContinuity.swift in Sources */,
@@ -826,8 +860,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				A17E0000000000000000001B /* LiveKitCore.swift in Sources */,
+				0DAAA4C5113456C3200AE158 /* GlanceKitClient.swift in Sources */,
+				0D88686B1BC6A8CF9D2DE586 /* GlanceKitVault.swift in Sources */,
+				57A67F41123B9471E613F23D /* GlanceKitCore.swift in Sources */,
 				A17E0000000000000000001C /* LiveKitViews.swift in Sources */,
 				A17E0000000000000000001D /* MirasLiveBuild.swift in Sources */,
+				4C6FB7DFD362846C49A957B7 /* MirasGlance.swift in Sources */,
 				A17E00000000000000000047 /* MirasLiveLook.swift in Sources */,
 				A17E00000000000000000034 /* LiveKitCalm.swift in Sources */,
 				A17E00000000000000000035 /* LiveKitCalmState.swift in Sources */,
@@ -843,6 +881,8 @@
 				C830E69829A6A35EA7DA638E /* MirasShortcuts.swift in Sources */,
 				96E41F6417E08EBB097334BF /* MirasWidgets.swift in Sources */,
 				3BD11FEAA3FE5BDADD3B6D6F /* MirasShared.swift in Sources */,
+				A5C6F24CBDA8096D8F21C700 /* MirasGlanceFaces.swift in Sources */,
+				65218FF8F1E7722512EFB036 /* MirasGlanceSource.swift in Sources */,
 				53F176EC3B965BA42E4A055B /* MirasControl.swift in Sources */,
 				17689516DF08D0379974F214 /* MirasExamControlWidget.swift in Sources */,
 				B16A6080DB90B3BB0C13FD69 /* MirasJSON.swift in Sources */,

@@ -73,6 +73,7 @@ import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
 import { withCourse } from "./src/server/live/miras-live";
 import { registerMirasLiveRoutes } from "./src/server/live/miras-live-routes";
+import { createMirasWidget, firestoreWidgetStore, registerMirasWidgetRoutes } from "./src/server/live/miras-widget";
 import { PROVIDER_NAME as IDENTITY_PROVIDER_NAME } from "./src/shared/linked-sign-in";
 import {
   buildAdaptiveTutorDraft,
@@ -9745,6 +9746,53 @@ registerMirasLiveRoutes(app, {
   isDemo: () => MirasDemo.isDemoRequest(),
   ready: async () => { await dbInstance.initialSyncPromise; },
 });
+// ── ودجات الشاشة الرئيسية (apple/GlanceKit) ──────────────────────────────
+// قراءة من الذاكرة بمفتاح الودجت وحده: مواعيد وأكواد مقررات وعدد ما ينتظر التصحيح. لا عناوين ولا درجات ولا أسماء أشخاص.
+const mirasWidget = createMirasWidget({
+  store: firestoreWidgetStore(() => mirasLiveFirestore()),
+  person: (user) => {
+    // A teacher whose account was removed or switched off loses the reading (a student's is checked by mirasLivePerson).
+    if (user.startsWith("teacher:")) {
+      const email = user.slice("teacher:".length).toLowerCase();
+      const teacher: any = dbInstance.getTeachers().find((t: any) => String(t.email || "").trim().toLowerCase() === email);
+      if (!teacher || teacher.isActive === false || teacher.disabledAt) return null;
+    }
+    return mirasLivePerson(user);
+  },
+  courseName: (code) => String(activeSections().find((section: any) => sectionCodeEquivalent(section.code, code))?.courseName || ""),
+  ready: async () => {
+    await dbInstance.initialSyncPromise;
+    // A database that did not load must never look like a person who is gone (their key would be withdrawn).
+    if (!dbInstance.getStudents().length && !dbInstance.getTeachers().length) throw new Error("database not loaded");
+  },
+  credentialsChangedAt: (user) => {
+    const id = user.slice(user.indexOf(":") + 1);
+    const account: any = user.startsWith("teacher:")
+      ? dbInstance.getTeachers().find((t: any) => String(t.email || "").trim().toLowerCase() === id)
+      : dbInstance.getStudents().find((s: any) => normalizeStudentId(s.id) === id);
+    return Math.max(0, ...[account?.passwordUpdatedAt, account?.accessResetAt, account?.deviceSessionInvalidatedAt]
+      .map((at) => Date.parse(String(at || "")) || 0));
+  },
+  send: async (kind, token) => {
+    const result = await mirasLiveSender.sendWidgetRefresh(kind, token);
+    return { sent: result.ok, dead: result.gone, reason: result.error };
+  },
+  log: (message, detail) => console.warn(`[MirasWidget] ${message}`, detail instanceof Error ? detail.message : detail ?? ""),
+});
+registerMirasWidgetRoutes(app, {
+  widget: mirasWidget,
+  session: (req) => {
+    const user = mirasLiveSessionUser(req);
+    const session = user ? verifyMirasSessionToken(req) : null;
+    return user && session ? { user, issuedAt: session.issuedAt, publicDevice: session.publicDeviceSession === true } : null;
+  },
+  isDemo: () => MirasDemo.isDemoRequest(),
+});
+/** A password change or a device reset ends this person's widget keys. */
+function revokeMirasWidgetKeys(role: "student" | "teacher", id: unknown) {
+  const clean = role === "student" ? normalizeStudentId(String(id || "")) : String(id || "").trim().toLowerCase();
+  if (clean) void mirasWidget.revokeOwner(`${role}:${clean}`);
+}
 // A saved or removed exam, project or submission looks at the people it concerns, soon, without making the save wait.
 setMirasLiveChangeListener(({ kind, record }) => {
   if (!record) return;
@@ -9762,6 +9810,11 @@ setMirasLiveChangeListener(({ kind, record }) => {
     const owner = String(record.createdBy || (record.courseCode ? sectionOwnerEmail(record.courseCode) : "") || "").trim().toLowerCase();
     if (kind === "exam" && owner && !isAdminEmail(owner)) users.push(`teacher:${owner}`);
   }
+  // The widgets follow the same save, on their own: the card never waits for them.
+  const widgetUsers = [...users];
+  const projectOwner = kind === "project" ? String(record.createdBy || (record.courseCode ? sectionOwnerEmail(record.courseCode) : "") || "").trim().toLowerCase() : "";
+  if (projectOwner && !isAdminEmail(projectOwner)) widgetUsers.push(`teacher:${projectOwner}`);
+  setImmediate(() => void mirasWidget.noteChanged({ users: widgetUsers, courseCodes }));
   return mirasLive.noteChanged({ users, courseCodes });
 });
 
@@ -13965,6 +14018,7 @@ function validateSessionFingerprint(
       deviceTransferCompletedAt: transferCompletedAt,
       lastLoginDate: transferCompletedAt,
     } as any);
+    revokeMirasWidgetKeys("student", student.id);
     const transferActivationCode = (student as any).activationCode;
     if (transferActivationCode && isUnifiedJoinCode(transferActivationCode)) {
       const rec = dbInstance
@@ -14339,6 +14393,7 @@ app.post("/api/admin/teachers/set-password", adminTeacherAccountsRateLimit, (req
   }
   // كلمة مرورٍ جديدة تُسقط كل حساب أبل/قوقل مربوط (قد يكون ربطه من سرق القديمة).
   revokeIdentityLinksFor(identityTeacherRef(teacher.email));
+  revokeMirasWidgetKeys("teacher", teacher.email);
   clearLoginRateLimit(targetEmail);
   const actorSession = verifyMirasSessionTokenValue(readBearerToken(req), "admin self reset");
   const refreshedAuthToken =
@@ -14415,6 +14470,7 @@ app.post("/api/teacher/change-my-password", teacherCredentialRateLimit, (req, re
     return res.status(500).json({ error: "تعذر حفظ كلمة المرور الجديدة." });
   }
   revokeIdentityLinksFor(identityTeacherRef(teacher.email));
+  revokeMirasWidgetKeys("teacher", teacher.email);
   dbInstance.addActivityLog({
     studentName: teacher.name,
     actorEmail,
@@ -14596,6 +14652,7 @@ app.post("/api/auth/reset-password", resetPasswordRateLimit, (req, res) => {
     passwordUpdatedAt: new Date().toISOString(),
   } as any);
   revokeIdentityLinksFor(identityStudentRef(student.id));
+  revokeMirasWidgetKeys("student", student.id);
   clearStudentLoginRateLimit(student.id);
   dbInstance.updatePasswordResetRequest(requestItem.id, {
     status: "handled",
@@ -17073,6 +17130,7 @@ app.post("/api/students/:id/reset-devices", async (req, res) => {
     isAccessBlocked: false,
     accessBlockReason: "",
   } as any);
+  revokeMirasWidgetKeys("student", student.id);
   dbInstance.addActivityLog({
     studentId: student.id,
     studentName: student.name,
@@ -22469,6 +22527,7 @@ app.post("/api/teacher/students/:id/manual-activate", (req, res) => {
     deviceSessionInvalidatedAt: new Date().toISOString(),
     devices: [],
   } as any);
+  revokeMirasWidgetKeys("student", student.id);
 
   dbInstance.addActivityLog({
     studentId: student.id,
@@ -22862,6 +22921,7 @@ app.post("/api/teacher/students/:id/reset-access", async (req, res) => {
             retiredDeviceTokens,
           };
   dbInstance.updateStudent(student.id, accessPatch);
+  revokeMirasWidgetKeys("student", student.id);
   dbInstance.addActivityLog({
     studentId: student.id,
     studentName: student.name,
@@ -24049,6 +24109,7 @@ app.post(
       passwordUpdatedAt: new Date().toISOString(),
     } as any);
     revokeIdentityLinksFor(identityStudentRef(student.id));
+    revokeMirasWidgetKeys("student", student.id);
     clearLoginRateLimit(student.id);
     clearLoginRateLimit(item.studentId);
     clearStudentLoginRateLimit(student.id);

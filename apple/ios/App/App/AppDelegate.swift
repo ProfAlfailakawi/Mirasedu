@@ -22,8 +22,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // ليصل إلى الصفحة عبر حدث "registration".
     func application(_ application: UIApplication,
                      didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        // iOS 17 to 25: the widgets' silent refresh uses the token the app already receives. It never asks for one.
+        GlanceSilent.received(deviceToken: deviceToken)
         NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications,
                                         object: deviceToken)
+    }
+
+    /// The server's silent widget refresh. Any other push is left as it was.
+    func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+                     fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+        guard GlanceSilent.isRefresh(userInfo) else { completionHandler(.noData); return }
+        Task { @MainActor in completionHandler(await MirasWidgetLink.shared.refresh(force: true) ? .newData : .noData) }
     }
 
     func application(_ application: UIApplication,

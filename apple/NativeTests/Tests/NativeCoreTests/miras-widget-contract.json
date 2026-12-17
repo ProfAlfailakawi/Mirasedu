@@ -1,0 +1,53 @@
+[
+  {
+    "role": "student",
+    "items": [
+      {
+        "id": "exam:e1",
+        "kind": "exam",
+        "course": "ET101",
+        "end": 1799589600,
+        "start": 1799586000
+      },
+      {
+        "id": "project:p1",
+        "kind": "project",
+        "course": "ET101",
+        "end": 1799762400,
+        "due": 1799676000
+      }
+    ],
+    "waiting": 0,
+    "courses": [
+      {
+        "code": "ET101",
+        "name": "مقرر"
+      }
+    ]
+  },
+  {
+    "role": "teacher",
+    "items": [
+      {
+        "id": "exam:e1",
+        "kind": "exam",
+        "course": "ET101",
+        "end": 1799589600,
+        "start": 1799586000
+      },
+      {
+        "id": "project:p1",
+        "kind": "project",
+        "course": "ET101",
+        "end": 1799676000
+      }
+    ],
+    "waiting": 1,
+    "courses": [
+      {
+        "code": "ET101",
+        "name": "مقرر"
+      }
+    ]
+  }
+]

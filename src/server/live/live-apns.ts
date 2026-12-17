@@ -13,6 +13,7 @@
  */
 import { createHash, sign as signBytes } from "node:crypto";
 import http2 from "node:http2";
+import { glanceApns } from "./widget-glance";
 
 export const APNS_PRODUCTION_ORIGIN = "https://api.push.apple.com";
 export const APNS_SANDBOX_ORIGIN = "https://api.sandbox.push.apple.com";
@@ -129,6 +130,14 @@ export function createLiveSender(options: LiveSenderOptions = {}) {
 
   return {
     configured: (): boolean => apnsConfigFromEnv(readEnv()) !== null,
+    /** A Home Screen widget refresh (./widget-glance): it carries no data, it only says «ask again». */
+    sendWidgetRefresh(kind: "widgets" | "background", token: string): Promise<ApnsResult> {
+      const config = apnsConfigFromEnv(readEnv());
+      if (!config) return Promise.resolve({ ok: false, gone: false, status: 0, skipped: true });
+      if (!/^[0-9a-f]{16,400}$/.test(token)) return Promise.resolve({ ok: false, gone: true, status: 0, error: "bad token" });
+      const { headers, body } = glanceApns(kind, config.topic);
+      return deliver(config, token, { ...headers, "apns-expiration": String(Math.floor(clock() / 1000) + 3600) }, body);
+    },
     /**
      * A Live Activity push (start, update or end): its own topic and push type. A start is worth delivering late (a phone
      * briefly offline); an update is replaced by the next one, so it expires at once.

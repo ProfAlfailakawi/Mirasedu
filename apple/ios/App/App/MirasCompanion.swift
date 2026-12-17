@@ -33,6 +33,7 @@ final class MirasCompanion {
         if let info {
             lastRole = info.role
             installShortcuts(for: info.role)
+            MirasWidgetLink.shared.account(info)
             // A different person than the one the snapshot belongs to must never see it.
             if let stored = MirasShared.readBriefing(), stored.account != info.identity { forget(keepShortcuts: true) }
         } else {
@@ -43,6 +44,7 @@ final class MirasCompanion {
     /// Signed out (or another account): nothing of the last person remains outside the app.
     func forget(keepShortcuts: Bool) {
         MirasShared.clear()
+        MirasWidgetLink.shared.signedOut()
         MirasWatchLink.shared.signedOut()
         WidgetCenter.shared.reloadAllTimelines()
         KitSpotlight.clear(domain: "miras")
@@ -63,6 +65,12 @@ final class MirasCompanion {
         indexSpotlight(briefing, role: me.role)
         // Shortcuts and Siri learn the person's own courses and upcoming items as parameter values.
         if changed { MirasIntentsSupport.refreshShortcutParameters() }
+    }
+
+    /// The Home Screen widgets' reading, built from what the screens just loaded (`at`: when the network answered it).
+    func updateWidgets(_ reading: MirasGlance, account: String, at: Date) {
+        guard let me = MirasNative.shared.info, account == me.identity else { return }
+        MirasWidgetLink.shared.update(reading, at: at)
     }
 
     /// The Apple Watch's reading (WatchLink.swift). A demo sandbox never reaches the wrist: its numbers are not the person's own.
