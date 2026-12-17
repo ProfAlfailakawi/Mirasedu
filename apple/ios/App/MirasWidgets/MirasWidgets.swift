@@ -238,7 +238,7 @@ struct MirasLiveActivity: Widget {
             let home = MirasLink.url(context.attributes.role == "teacher" ? "home" : "quizzes")
             // Phase 10: the hand-in moment and a season's touch, decided in MirasLiveLook.swift. The expanded island plays its own
             // moment (slot "expanded"); the compact and minimal islands never celebrate and never carry a season.
-            let look = MirasShared.readLook()
+            let look = MirasLiveLook()
             let celebration = MirasLiveLookPolicy.celebration(state: s, look: look, slot: "expanded", stale: context.isStale)
             let season = LiveSeasonVisual.of(MirasLiveLookPolicy.season(state: s, look: look, now: Date()))
             return DynamicIsland {
@@ -304,7 +304,7 @@ private struct MirasLiveBody: View {
         let face = MirasLiveFace.make(state: state, now: Date(), stale: stale)
         // Phase 10: the hand-in moment (Lock Screen slot) and a season's touch. Both are visual only and decided in MirasLiveLook.swift:
         // never on a running exam, a count or an integrity card, never for old news, once per hand-in.
-        let look = MirasShared.readLook()
+        let look = MirasLiveLook()
         let celebration = MirasLiveLookPolicy.celebration(state: state, look: look, slot: "lock", stale: stale)
         let season = LiveSeasonVisual.of(MirasLiveLookPolicy.season(state: state, look: look, now: Date()))
         LiveRenderStyleReader {

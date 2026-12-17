@@ -10,6 +10,30 @@ enum MirasLiveCalm {
     static let metricKinds: Set<String> = Set(MirasLiveRules.kinds.map { "miras." + $0 })
     static func metricKind(_ kind: String) -> String { "miras." + kind }
 
+    /// The kinds a role can receive, as the «شاشة القفل» page lists them.
+    static func kinds(teacher: Bool) -> [String] {
+        teacher ? ["exam", "handins", "grading", "grades"] : ["exam", "project", "returned", "extension"]
+    }
+
+    /// The page's state: the app's own on/off flag is the main switch, and it reads off too when every kind of the role is off
+    /// (no card can start then). The per-kind choices are kept under it.
+    static func screenSettings(_ stored: LiveCalmSettings, switchOn: Bool, teacher: Bool) -> LiveCalmSettings {
+        var s = stored
+        s.allOff = !switchOn || kinds(teacher: teacher).allSatisfy { stored.disabledCards.contains($0) }
+        return s
+    }
+
+    /// A change made on the page, as what is stored: the main switch going on with every kind of the role off brings them back.
+    static func storing(_ edited: LiveCalmSettings, shown: LiveCalmSettings, teacher: Bool) -> LiveCalmSettings {
+        var s = edited
+        s.allOff = false
+        let kinds = kinds(teacher: teacher)
+        if shown.allOff, !edited.allOff, kinds.allSatisfy({ edited.disabledCards.contains($0) }) {
+            for kind in kinds { s.setCard(kind, on: true) }
+        }
+        return s
+    }
+
     /// A moment as a candidate of the engine. The eventKey is the moment's own key: a hidden moment stays hidden, a NEW one
     /// («returned» again, with a new window) has a new key and shows.
     static func candidate(_ m: MirasLiveMoment) -> LiveCandidate {
@@ -32,12 +56,14 @@ enum MirasLiveCalm {
                                 quiet: settings.quiet, now: now, calendar: calendar)
     }
 
-    /// What the registration sends so the SERVER keeps the same silence: the muted decisive kinds, the quiet window as
-    /// «startMinute-endMinute» (or nothing), and the phone's UTC offset in seconds.
+    /// What the registration sends so the SERVER keeps the same choices: the kinds switched off, the muted decisive kinds,
+    /// the quiet window as «startMinute-endMinute» (or nothing), and the phone's UTC offset in seconds.
     static func serverFields(settings: LiveCalmSettings, tz: TimeZone = .current, now: Date = Date()) -> [String: String] {
         var out = ["tz": String(tz.secondsFromGMT(for: now))]
         let muted = settings.mutedAlerts.filter { MirasLiveRules.decisive.contains($0) }.sorted()
         if !muted.isEmpty { out["mute"] = muted.joined(separator: ",") }
+        let off = settings.disabledCards.filter { MirasLiveRules.kinds.contains($0) }.sorted()
+        if !off.isEmpty { out["off"] = off.joined(separator: ",") }
         if settings.quiet.enabled { out["quiet"] = "\(settings.quiet.startMinute)-\(settings.quiet.endMinute)" }
         return out
     }

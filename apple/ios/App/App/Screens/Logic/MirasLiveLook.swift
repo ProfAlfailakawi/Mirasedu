@@ -11,8 +11,7 @@ import Foundation
 //   2. No season's touch on a running exam session or an integrity card.
 // Both are visual only: no sound, no speech.
 
-/// The person's two switches («الاحتفال» and «المواسم»). On unless turned off. The widget extension cannot read the app's
-/// defaults (no App Groups), so the app mirrors them into the shared keychain item the extension already reads (MirasShared).
+/// The card's two touches. Both are always on: there is no switch for them.
 struct MirasLiveLook: Codable, Equatable {
     var celebrationEnabled = true
     var seasonsEnabled = true

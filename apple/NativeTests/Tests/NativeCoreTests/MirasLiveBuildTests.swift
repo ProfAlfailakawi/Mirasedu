@@ -390,4 +390,33 @@ final class MirasLiveBuildTests: XCTestCase {
         XCTAssertEqual(out.map(\.key), ["handins:p1", "grading:p1"])
         XCTAssertEqual([out[0].n, out[0].of], [18, 30]); XCTAssertEqual(out[1].queue, true); XCTAssertEqual(out[1].cls, 1)
     }
+
+    // MARK: The «شاشة القفل» page
+
+    func testTheOffSwitchAllowsNoCardAndKeepsTheChoices() {
+        var stored = LiveCalmSettings(); stored.setCard("returned", on: false)
+        let off = MirasLiveCalm.screenSettings(stored, switchOn: false, teacher: false)
+        for kind in MirasLiveRules.kinds { XCTAssertFalse(off.cardAllowed(kind: kind), kind) }
+        let on = MirasLiveCalm.screenSettings(off, switchOn: true, teacher: false)
+        XCTAssertTrue(on.cardAllowed(kind: "exam"))
+        XCTAssertFalse(on.cardAllowed(kind: "returned"), "the per-kind choice comes back")
+    }
+
+    func testEveryKindOffReadsAsOffAndTheMainSwitchBringsThemBack() {
+        var stored = LiveCalmSettings()
+        for kind in MirasLiveCalm.kinds(teacher: true) { stored.setCard(kind, on: false) }
+        let shown = MirasLiveCalm.screenSettings(stored, switchOn: true, teacher: true)
+        XCTAssertTrue(shown.allOff)
+        var edited = shown; edited.allOff = false
+        let on = MirasLiveCalm.storing(edited, shown: shown, teacher: true)
+        XCTAssertFalse(MirasLiveCalm.screenSettings(on, switchOn: true, teacher: true).allOff)
+    }
+
+    func testEveryRoleKindIsOneTheCardKnowsAndSwitchedOffKindsReachTheServer() {
+        for teacher in [true, false] {
+            for kind in MirasLiveCalm.kinds(teacher: teacher) { XCTAssertTrue(MirasLiveRules.kinds.contains(kind), kind) }
+        }
+        var settings = LiveCalmSettings(); settings.setCard("project", on: false); settings.setCard("exam", on: false)
+        XCTAssertEqual(MirasLiveCalm.serverFields(settings: settings)["off"], "exam,project")
+    }
 }

@@ -17,7 +17,7 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import {
   CARD_LIFE_S, DEFAULT_ALERT_SETTINGS, FOLLOWED, DEVICE_KEY_TTL_MS, LINGER_S, MAX_ACTIVITIES_PER_USER, MAX_COURSES_PER_USER, MAX_START_TOKENS_PER_USER, REGISTRATION_TTL_MS,
-  alertDue, alertVerdict, cleanAlertSettings, cleanRegistration, decideLive, hasCounts, stateHash, COUNT_REFRESH_S, COUNT_MIN_GAP_S, isApnsToken, isSafeId, liveActivityAps, liveMoments, liveState, nextWakes,
+  alertDue, alertVerdict, cleanAlertSettings, cleanOffKinds, cleanRegistration, decideLive, hasCounts, stateHash, COUNT_REFRESH_S, COUNT_MIN_GAP_S, isApnsToken, isSafeId, liveActivityAps, liveMoments, liveState, nextWakes,
   pickMoments, planLive, sha, staleAtSeconds, wakeTaskName, type AlertSettings, type LiveRole, type LiveSources, type LiveState, type LiveUser, type Moment, type Wake,
 } from "./miras-live";
 import { startOncePerDevice } from "./live-trigger";
@@ -142,7 +142,7 @@ export function createMirasLive(deps: LiveDeps) {
     await ref.set({
       activityId: clean.activityId, token: clean.token, userId: auth.user, role: person.role, deviceId: clean.deviceId,
       arabic: clean.arabic, followed: clean.followed, courses: person.courses.slice(0, MAX_COURSES_PER_USER), active: true,
-      alertMute: clean.settings.mute, alertQuiet: clean.settings.quiet.on ? `${clean.settings.quiet.startMinute}-${clean.settings.quiet.endMinute}` : "", alertTz: clean.settings.tzOffsetS,
+      offKinds: clean.offKinds, alertMute: clean.settings.mute, alertQuiet: clean.settings.quiet.on ? `${clean.settings.quiet.startMinute}-${clean.settings.quiet.endMinute}` : "", alertTz: clean.settings.tzOffsetS,
       createdAt: existing.exists ? existing.data()?.createdAt ?? at : at, updatedAt: at,
       ...(alertedKey ? { alertedKey } : {}),
     }, { merge: true });
@@ -199,7 +199,7 @@ export function createMirasLive(deps: LiveDeps) {
       ...(hasApns ? { token: String(body.token).toLowerCase() } : {}),
       ...(hasAndroid ? { fcmToken: body.fcmToken, ...androidStatePatch } : {}), userId: auth.user, role: person.role, deviceId: body.deviceId,
       arabic: !(body.arabic === false || body.arabic === "false"), courses: person.courses.slice(0, MAX_COURSES_PER_USER),
-      ...settingsFields(cleanAlertSettings({ mute: body.mute, quiet: body.quiet, tz: body.tz })),
+      ...settingsFields(cleanAlertSettings({ mute: body.mute, quiet: body.quiet, tz: body.tz })), offKinds: cleanOffKinds(body.off),
       keyHash: deviceKey ? sha(deviceKey) : current!.keyHash, updatedAt: at, usedAt: at,
     });
     known.set(auth.user, { has: true, at });
@@ -317,12 +317,16 @@ export function createMirasLive(deps: LiveDeps) {
   }
 
   /** True while the card's registration is still alive after this look (an ended or dead one is deleted). */
-  async function pushToCard(doc: any, role: LiveRole, moments: Moment[], recycled?: Set<string>, deferred?: number[]): Promise<boolean> {
+  /** `chosen`: the phone's start registration, which is refreshed at every change of the «شاشة القفل» page. */
+  async function pushToCard(doc: any, role: LiveRole, moments: Moment[], recycled?: Set<string>, deferred?: number[], chosen?: any): Promise<boolean> {
     const record = doc.data() || {};
     if (!record.active) return false;
     if (now() - Number(record.updatedAt || 0) > REGISTRATION_TTL_MS) { await doc.ref.delete(); return false; }
     const cardAgeMs = record.createdAt ? now() - Number(record.createdAt) : undefined;
-    const plan = planLive(String(record.followed || ""), moments, record.arabic !== false, role, now(), { cardAgeMs });
+    const prefs = chosen ?? record;
+    const off = new Set(cleanOffKinds(prefs.offKinds));
+    // A kind switched off is as good as gone: its card ends.
+    const plan = planLive(String(record.followed || ""), moments.filter((m) => !off.has(m.kind)), record.arabic !== false, role, now(), { cardAgeMs });
     if (!plan) return true;
     let refreshSlot = "";
     let decision = decideLive({ lastPushHash: record.lastPushHash, alertedKey: record.alertedKey, lastOpened: record.lastOpened, lastPhase: record.lastPhase }, plan, typeof record.lastEnd === "number" ? record.lastEnd : null);
@@ -342,7 +346,7 @@ export function createMirasLive(deps: LiveDeps) {
     // Already told the same thing; an end that was told is over for good.
     if (!decision) { if (plan.event === "end") { await doc.ref.delete(); return false; } return true; }
     // One sound at a decisive moment, and not in the person's quiet hours or for a kind they muted (then it is a silent update).
-    const sound = decision.alert && alertVerdict({ kind: plan.state.kind, settings: settingsOf(record), nowMs: now() }) === "alert";
+    const sound = decision.alert && alertVerdict({ kind: plan.state.kind, settings: settingsOf(prefs), nowMs: now() }) === "alert";
     if (!(await claim(doc.ref, decision.hash + refreshSlot))) return true;
     const aps = liveActivityAps(plan.event, plan.state, { now: now(), dismissAtS: plan.dismissAtS, alert: sound, role, staleAtS: staleAtSeconds(plan.state, now()) });
     const result = await deps.sender.sendLiveActivity(String(record.token || ""), aps, { priority: decision.priority });
@@ -394,13 +398,15 @@ export function createMirasLive(deps: LiveDeps) {
       if (!device.token || withCard.has(String(device.deviceId))) continue;
       if (now() - Math.max(Number(device.updatedAt || 0), Number(device.usedAt || 0)) > DEVICE_KEY_TTL_MS) { await doc.ref.delete(); continue; }
       // The first moment this phone has not dealt with (it hid, or already started, the ones before it); the others are the «+N».
-      for (const current of ordered) {
+      const off = new Set(cleanOffKinds(device.offKinds));
+      const allowed = ordered.filter((m) => !off.has(m.kind));
+      for (const current of allowed) {
         // A card that was recycled after eight hours leaves a mark on its generation; the next generation has its own ledger entry.
         const generation = await openGeneration(String(device.deviceId), current.key);
         if (generation >= MAX_GENERATIONS) continue;
         const ledgerRef = col(LIVE_COLLECTIONS.starts).doc(ledgerId(String(device.deviceId), current.key, generation));
         const role: LiveRole = device.role === "teacher" ? "teacher" : "student";
-        const state = liveState(current, device.arabic !== false, false, ordered.length - 1);
+        const state = liveState(current, device.arabic !== false, false, allowed.length - 1);
         // The one sound of a decisive moment (a returned project): once, at the start, unless the person muted it or it is quiet.
         const sound = alertDue(current, role, now()) && alertVerdict({ kind: current.kind, settings: settingsOf(device), nowMs: now() }) === "alert" && !generation;
         const ledger = {
@@ -437,7 +443,8 @@ export function createMirasLive(deps: LiveDeps) {
     let alive = 0;
     const recycled = new Set<string>();
     const deferred: number[] = [];
-    for (const doc of reg.activities) if (await pushToCard(doc, role, moments, recycled, deferred)) alive += 1;
+    const chosen = new Map(reg.startTokens.map((d: any) => [String(d.data()?.deviceId || ""), d.data()]));
+    for (const doc of reg.activities) if (await pushToCard(doc, role, moments, recycled, deferred, chosen.get(String(doc.data()?.deviceId || "")))) alive += 1;
     if (person) await startOnDevices(reg.startTokens, reg.activities, moments, recycled);
     if (deps.sender.sendAndroidLive) await syncAndroidTokens(reg.startTokens, moments, role);
     // Keep the course list fresh (edits find people by it); one write only when it changed.
