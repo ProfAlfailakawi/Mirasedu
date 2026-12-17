@@ -214,19 +214,16 @@ struct MirasNav<Content: View>: View {
     }
 }
 
-/// Refresh and Live Activity controls in every native screen's navigation bar.
+/// Refresh, then the shell's own buttons, in every native screen's navigation bar.
 struct MirasToolbar: ToolbarContent {
     var openWeb: () -> Void
     var refresh: (() -> Void)?
     var body: some ToolbarContent {
         ToolbarItemGroup(placement: .primaryAction) {
-            Menu {
-                if let refresh { Button { refresh() } label: { Label("تحديث", systemImage: "arrow.clockwise") } }
-                #if os(iOS)
-                MirasLiveToggle()
-                #endif
-            } label: { Image(systemName: "ellipsis.circle") }
-                .accessibilityLabel("المزيد من الخيارات")
+            if let refresh {
+                Button { refresh() } label: { Image(systemName: "arrow.clockwise") }
+                    .accessibilityLabel("تحديث")
+            }
             // One capsule, in الجدول's order: options, search, alerts (iPhone Duo closed: at the top of the side bar).
             #if canImport(UIKit) // the shell that defines these buttons is iPhone/iPad only
             ShellRailButtons()
@@ -236,32 +233,87 @@ struct MirasToolbar: ToolbarContent {
 }
 
 #if os(iOS)
-/// Stops (or turns back on) the Live Activity on the Lock Screen and in the Dynamic Island. Off means off: it
-/// stays ended until the person turns it on here again.
-struct MirasLiveToggle: View {
-    @AppStorage("miras.liveActivity") private var live = true
-    var body: some View {
-        Button {
-            KitHaptics.select()
-            MirasCompanion.shared.setLive(!live)
-        } label: {
-            Label(live ? "إيقاف النشاط الحي على شاشة القفل" : "تشغيل النشاط الحي على شاشة القفل",
-                  systemImage: live ? "stop.circle" : "play.circle")
+/// «شاشة القفل»: the one place for the Lock Screen card (one row in «المزيد» and in the sidebar opens it). The page is the
+/// shared `LiveScreenPage`; what it shows and saves is MirasLive's, so off here is off everywhere.
+struct MirasLockScreen: View {
+    static let id = "__lockscreen"
+    static let title = "شاشة القفل"
+    static let row = "lock.iphone"
+
+    private let teacher: Bool
+    private let english: Bool
+    @StateObject private var model: LiveControlCenterModel
+    @State private var cardUp = false
+    @Environment(\.scenePhase) private var phase
+
+    @MainActor
+    init() {
+        let teacher = MirasNative.shared.info?.role.isTeacher == true
+        let english = MirasLive.english
+        self.teacher = teacher
+        self.english = english
+        _model = StateObject(wrappedValue: LiveControlCenterModel(
+            kinds: Self.kinds(teacher: teacher, english: english), settings: MirasLive.screenSettings, english: english,
+            onChange: { new in Task { @MainActor in MirasLive.applyScreen(new) } }))
+    }
+
+    private static func kinds(teacher: Bool, english: Bool) -> [LiveControlKind] {
+        func kind(_ id: String, _ ar: String, _ en: String, _ arDetail: String, _ enDetail: String, sound: Bool = false) -> LiveControlKind {
+            LiveControlKind(kind: id, title: english ? en : ar, detail: english ? enDetail : arDetail,
+                            symbol: MirasLiveFace.Words.symbol(id), hasAlert: sound)
+        }
+        // Only a student's exam and returned project ever make a sound (the server sends none to a teacher).
+        return MirasLiveCalm.kinds(teacher: teacher).map { id in
+            switch id {
+            case "exam": return teacher
+                ? kind(id, "اختباراتك", "Your exams", "كم طالباً يختبر الآن", "How many are sitting now")
+                : kind(id, "الاختبارات", "Exams", "قبل الاختبار وأثناءه", "Before and during the exam", sound: true)
+            case "project": return kind(id, "المشاريع", "Projects", "موعد التسليم وتقدّم رفع الملف", "The deadline and a file upload")
+            case "returned": return kind(id, "ما أُرجع لك", "Returned to you", "مهلة إعادة التسليم", "Time left to resubmit", sound: true)
+            case "extension": return kind(id, "التمديد", "Extensions", "تمديد خاص بك", "Your own extension")
+            case "handins": return kind(id, "تسليمات المشاريع", "Project hand-ins", "كم سلّم قبل الموعد", "How many handed in")
+            case "grading": return kind(id, "بانتظار التقدير", "Waiting for marking", "تسليمات لم تُقيَّم", "Hand-ins not marked yet")
+            default: return kind(id, "درجات غير منشورة", "Grades not released", "بعد انتهاء الاختبار", "After an exam closes")
+            }
         }
     }
-}
 
-/// The card's two small touches, both on unless switched off here: a short check when a hand-in is done («تم التسليم»), and a
-/// season's colour (رمضان). Visual only: no sound. Neither ever shows on a running exam. Placed once, with the Live Activity switch.
-struct MirasLiveLookToggles: View {
-    @AppStorage("miras.liveLook.celebration") private var celebration = true
-    @AppStorage("miras.liveLook.seasons") private var seasons = true
+    private var summary: String {
+        if teacher {
+            return english ? "When your exam runs or a project deadline is near, a card shows the counts, then leaves."
+                : "وقت اختبارك أو قرب موعد التسليم تظهر بطاقة بالأعداد، ثم تختفي."
+        }
+        return english ? "An hour before your exam and a day before a project is due, a countdown appears, then leaves."
+            : "قبل اختبارك بساعة، وقبل موعد تسليم مشروعك بيوم، يظهر العدّاد ثم يختفي."
+    }
+
     var body: some View {
-        Toggle("لمسة احتفال عند التسليم", isOn: Binding(get: { celebration }, set: { celebration = $0; MirasCompanion.shared.setLiveLook(celebration: $0) }))
-        Toggle("لمسة لونية في المواسم", isOn: Binding(get: { seasons }, set: { seasons = $0; MirasCompanion.shared.setLiveLook(seasons: $0) }))
+        LiveScreenPage(tint: MirasPalette.indigo, summary: summary,
+                       privacy: english ? "The card shows no title, name or grade." : "لا تعرض البطاقة عنواناً ولا اسماً ولا درجة.",
+                       model: model,
+                       hideToday: cardUp ? { Task { @MainActor in await MirasCompanion.shared.hideLiveForNow() } } : nil) { preview }
+            .onAppear {
+                model.settings = MirasLive.screenSettings
+                cardUp = MirasLive.running
+            }
+            // The last kind switched off is the main switch off: the page says so.
+            .onReceive(model.$settings.dropFirst().debounce(for: .milliseconds(250), scheduler: DispatchQueue.main)) { _ in
+                model.settings = MirasLive.screenSettings
+                cardUp = MirasLive.running
+            }
+            .onChange(of: phase) { _ in cardUp = MirasLive.running }
+    }
+
+    /// The card itself (the widget draws this same view), with made-up times and counts.
+    private var preview: some View {
+        let now = Date()
+        let state = teacher
+            ? MirasLiveCardState(kind: "handins", opens: nil, end: now.addingTimeInterval(5 * 3600), arabic: !english, done: false, n: 18, of: 30)
+            : MirasLiveCardState(kind: "exam", opens: now.addingTimeInterval(-20 * 60), end: now.addingTimeInterval(40 * 60), arabic: !english, done: false)
+        return MirasLiveFaceView(face: MirasLiveFace.make(state: state, now: now), surface: .lockScreen, now: now)
+            .background(MirasPalette.deep, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
-
 #endif
 
 // MARK: - Small building blocks

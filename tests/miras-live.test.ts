@@ -448,13 +448,30 @@ test("remote start: a start token starts once per device and moment, never over 
   assert.equal(k.pushes.filter((p) => p.aps.event === "start").length, 0);
 });
 
+test("a kind switched off on the phone is neither started nor kept; switching it on again starts it", async () => {
+  const h = harness(); h.now = NOW + 40 * 60_000;
+  const starts = () => h.pushes.filter((p) => p.aps.event === "start").length;
+  const device = { token: TOKEN2, deviceId: "device-0002" };
+  const { deviceKey } = await h.live.registerStartToken(U, { ...device, off: "exam,nonsense" });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(starts(), 0);
+  await h.live.registerStartToken(U, { ...device, deviceKey });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(starts(), 1);
+  // A card already up ends once its phone's start registration says the kind is off.
+  await h.live.registerActivity(U, reg({ deviceId: "device-0002" }));
+  await h.live.registerStartToken(U, { ...device, deviceKey, off: "exam" });
+  await h.live.reconcileUser(STUDENT);
+  assert.equal(h.pushes.at(-1)!.aps.event, "end");
+});
+
 test("register books a heartbeat even when nothing else happens, and a card action sets no field the guards read", async () => {
   const h = harness();
   await h.live.registerActivity(U, reg());
   assert.ok(h.booked.some((n) => n.includes("-check-")));
   const row = h.db.all(LIVE_COLLECTIONS.activities)[0];
-  // The alert settings (the sound per kind, quiet hours, the phone's time zone) are the only new fields; no guard reads them.
-  assert.deepEqual(Object.keys(row).sort(), ["active", "activityId", "alertMute", "alertQuiet", "alertTz", "arabic", "courses", "createdAt", "deviceId", "followed", "role", "token", "updatedAt", "userId"]);
+  // The person's choices (kinds off, the sound per kind, quiet hours, the phone's time zone) are the only new fields; no guard reads them.
+  assert.deepEqual(Object.keys(row).sort(), ["active", "activityId", "alertMute", "alertQuiet", "alertTz", "arabic", "courses", "createdAt", "deviceId", "followed", "offKinds", "role", "token", "updatedAt", "userId"]);
 });
 
 test("device key: proves a phone without a page, renews on use, expires on real inactivity, is shown once", async () => {

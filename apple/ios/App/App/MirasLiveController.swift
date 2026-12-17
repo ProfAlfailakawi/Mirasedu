@@ -51,22 +51,38 @@ enum MirasLive {
         metrics = m
     }
 
-    /// «النشاط الحي على شاشة القفل». On unless the person turns it off.
+    /// The main switch of the «شاشة القفل» page. On unless the person turns it off.
     static var enabled: Bool {
         get { defaults.object(forKey: "miras.liveActivity") as? Bool ?? true }
         set { defaults.set(newValue, forKey: "miras.liveActivity") }
     }
 
-    /// The two look switches of the card («الاحتفال عند التسليم» and «لمسة المواسم»): on unless the person turns them off. They live in
-    /// the app's defaults and are mirrored into the shared keychain item the widget extension reads (it cannot see the defaults).
-    static var look: MirasLiveLook {
-        MirasLiveLook(celebrationEnabled: defaults.object(forKey: "miras.liveLook.celebration") as? Bool ?? true,
-                      seasonsEnabled: defaults.object(forKey: "miras.liveLook.seasons") as? Bool ?? true)
+    /// What the «شاشة القفل» page shows: its main switch is on only when cards can really start.
+    static var screenSettings: LiveCalmSettings {
+        MirasLiveCalm.screenSettings(calmSettings, switchOn: enabled && permissionStatus == .allowed, teacher: isTeacher)
     }
-    static func setLook(celebration: Bool? = nil, seasons: Bool? = nil) {
-        if let celebration { defaults.set(celebration, forKey: "miras.liveLook.celebration") }
-        if let seasons { defaults.set(seasons, forKey: "miras.liveLook.seasons") }
-        MirasShared.writeLook(look)
+
+    private static var isTeacher: Bool { MirasNative.shared.info?.role.isTeacher == true }
+
+    /// A change made on that page: saved, then carried to the card on screen and to the server.
+    static func applyScreen(_ new: LiveCalmSettings) {
+        let shown = screenSettings
+        guard new != shown else { return }
+        let old = calmSettings
+        let stored = MirasLiveCalm.storing(new, shown: shown, teacher: isTeacher)
+        calmSettings = stored
+        // A kind switched back on is also forgotten as «stop this kind».
+        var hide = hideMemory
+        for kind in old.disabledCards.subtracting(stored.disabledCards) { hide.resume(kind: kind) }
+        hideMemory = hide
+        if new.allOff != shown.allOff { setEnabled(!new.allOff); return }
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.2, *) else { return }
+        for card in host.kit.activities where !stored.cardAllowed(kind: card.content.state.kind) { host.kit.end(card) }
+        if !stored.cardAllowed(kind: "project") { Task { @MainActor in await MirasUploadLive.stop() } }
+        if !lastMoments.isEmpty { sync(moments: lastMoments, role: lastRole) }
+        host.kit.refreshStartRegistration()
+        #endif
     }
 
     /// Where the question stands: answered by the switch (or by the question), or not asked yet. A phone that already ran the
@@ -105,11 +121,16 @@ enum MirasLive {
 
     /// From `didFinishLaunching`: cleans up after a forced quit, and receives the tokens of cards the server started.
     static func start() {
-        // The extension cannot read the defaults: write the look switches again at every launch (cheap, and a restore stays true).
-        if defaults.object(forKey: "miras.liveLook.celebration") != nil || defaults.object(forKey: "miras.liveLook.seasons") != nil { MirasShared.writeLook(look) }
+        // The two look switches are gone (the touches are always on): their stored values go too.
+        for key in ["miras.liveLook.celebration", "miras.liveLook.seasons"] { defaults.removeObject(forKey: key) }
         #if canImport(ActivityKit)
         guard #available(iOS 16.2, *) else { return }
         host.kit.start()
+        // Switched off stays off: a card the server started before it heard, and its start registration, go at launch.
+        if !enabled {
+            host.kit.endAll()
+            if let id = defaults.string(forKey: Key.device) { host.kit.removeStartRegistration(extra: ["deviceId": id]) }
+        }
         Task { @MainActor in
             for activity in Activity<MirasUploadAttributes>.activities {
                 await activity.end(nil, dismissalPolicy: .immediate)
@@ -436,7 +457,7 @@ final class MirasLiveHost: LiveHost {
     func liveKey(_ attributes: MirasLiveAttributes) -> String { MirasLiveRules.cardKey }
 
     func registration(_ activity: Activity<MirasLiveAttributes>, token: String) -> [String: String]? {
-        guard MirasLive.signedIn || MirasLive.storedDeviceKey != nil else { return nil }
+        guard MirasLive.enabled, MirasLive.signedIn || MirasLive.storedDeviceKey != nil else { return nil }
         let s = activity.content.state
         // The sound's rules ride along (muted kinds, quiet hours, the phone's clock), so the server keeps the same silence.
         return ["activityId": activity.id, "token": token, "deviceId": MirasLive.deviceID, "arabic": s.arabic ? "true" : "false",
@@ -528,7 +549,8 @@ enum MirasUploadLive {
             if current?.attributes.id == rawID { await stop(); MirasLive.resumeAfterUpload() }
             return
         }
-        guard MirasLive.enabled, MirasLive.mayStartCards, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        guard MirasLive.enabled, MirasLive.mayStartCards, MirasLive.calmSettings.cardAllowed(kind: "project"),
+              ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         if let old = current, old.attributes.id != rawID { await stop() }
         let content = ActivityContent(state: MirasUploadAttributes.ContentState(phase: phase, percent: percent),
                                       staleDate: Date().addingTimeInterval(120))

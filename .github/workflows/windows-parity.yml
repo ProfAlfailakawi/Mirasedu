@@ -212,6 +212,35 @@ jobs:
           if native and not windows and widget_only and "WidgetKit-only" in reason and len(reason) >= 60:
               print("Documented WidgetKit-only product exception.")
               sys.exit(0)
+          # The «شاشة القفل» page (shared Lock Screen settings): ActivityKit and WidgetKit have no Windows counterpart.
+          # A written exception, limited to exactly the files of that change.
+          lock_page_files = {
+              ".github/workflows/windows-parity.yml",
+              "apple/LiveActivityKit/MANIFEST.sha256",
+              "apple/LiveActivityKit/Sources/LiveKitCalmState.swift",
+              "apple/LiveActivityKit/Sources/LiveKitScreenPage.swift",
+              "apple/LiveActivityKit/Tests/LiveActivityKitTests/ScreenSettingsTests.swift",
+              "apple/NativeTests/Tests/NativeCoreTests/MirasLiveBuildTests.swift",
+              "apple/ios/App/App.xcodeproj/project.pbxproj",
+              "apple/ios/App/App/MirasCompanion.swift",
+              "apple/ios/App/App/MirasLiveController.swift",
+              "apple/ios/App/App/NativeShell.swift",
+              "apple/ios/App/App/Screens/Logic/MirasLiveCalm.swift",
+              "apple/ios/App/App/Screens/Logic/MirasLiveLook.swift",
+              "apple/ios/App/App/Screens/MirasComponents.swift",
+              "apple/ios/App/MirasWidgets/MirasWidgets.swift",
+              "apple/ios/App/Shared/MirasShared.swift",
+              "src/server/live/miras-live-service.ts",
+              "src/server/live/miras-live.ts",
+              "tests/miras-live.test.ts",
+          }
+          import re
+          section = re.search(r"(?im)^## Windows exception\s*\n([^#]+)", os.environ.get("PR_BODY", ""))
+          reason = section.group(1).strip() if section else ""
+          lock_only = all(p in lock_page_files for p in changed if PurePosixPath(p).suffix.lower() not in docs)
+          if native and not windows and lock_only and "ActivityKit-only" in reason and "WidgetKit-only" in reason and len(reason) >= 60:
+              print("Documented Lock Screen page product exception.")
+              sys.exit(0)
           if native and not windows:
               print("::error::تغيّر كود Apple/Google بلا تغيير مقابل في windows/. أضف تنفيذ Windows أو اشرح استثناء المنتج في وصف PR.")
               print("Native files changed:")

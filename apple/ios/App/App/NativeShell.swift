@@ -545,17 +545,17 @@ struct MoreView: View {
                 } footer: {
                     Text("السمة، البصمة، البيئة التجريبية وتسجيل الخروج — كما في قائمة الحساب في الموقع.")
                 }
-                Section {
-                    MirasLiveToggle()
-                    MirasLiveLookToggles()
-                } footer: {
-                    Text("عدّاد الاختبار أو المشروع على شاشة القفل والجزيرة التفاعلية. يظهر بلا عنوان ولا اسم ولا درجة.")
+                if MirasNative.shared.info?.role != .admin {
+                    Section {
+                        NavigationLink(value: MirasLockScreen.id) { MirasLockRow() }
+                    }
                 }
             }
             .navigationTitle("المزيد")
             .onAppear { if MoreHint.takeFirstAppearance() { hintVisible = true } }
             .onChange(of: path) { p in if !p.isEmpty { retireHint() } }   // a row was tapped
             .navigationDestination(for: String.self) { id in
+                if id == MirasLockScreen.id { MirasLockScreen() } else {
                 MirasContent(model: model, id: id, placement: .stack, stopsAtBottomBar: true, embedded: true)
                     .navigationTitle(model.label(for: id))
                     .navigationBarTitleDisplayMode(.inline)
@@ -566,6 +566,7 @@ struct MoreView: View {
                     }
                     // A new screen asked for while another is pushed is a new view, so it opens too.
                     .id(id)
+                }
             }
         }
     }
@@ -574,6 +575,15 @@ struct MoreView: View {
         guard hintVisible else { return }
         hintVisible = false
         MoreHint.retire()
+    }
+}
+
+struct MirasLockRow: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            IconTile(symbol: MirasLockScreen.row, neutral: true)
+            Text(MirasLockScreen.title)
+        }
     }
 }
 
@@ -604,6 +614,8 @@ struct SplitShell: View {
     @State private var visibility: NavigationSplitViewVisibility = .all
     @State private var hingeSidebarWidth: CGFloat?
     @State private var width: CGFloat = 0
+    /// «شاشة القفل» covers the detail column (the page under it keeps its place).
+    @State private var lockScreen = false
 
     /// Too narrow for the sidebar and the page side by side (an iPad in portrait, a narrow
     /// Stage Manager window): the sidebar slides over the page, so it gives the page back once
@@ -614,15 +626,16 @@ struct SplitShell: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $visibility) {
-            List(selection: Binding(get: { model.active }, set: choose)) {
+            List(selection: Binding(get: { lockScreen ? MirasLockScreen.id : model.active }, set: choose)) {
                 Section(model.sectionTitle) {
                     ForEach(model.destinations) { item in ShellRow(item: item).tag(Optional(item.id)) }
                 }
                 Section {
                     ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
                         .tag(Optional(ShellScript.accountID))
-                    MirasLiveToggle()
-                    MirasLiveLookToggles()
+                    if MirasNative.shared.info?.role != .admin {
+                        MirasLockRow().tag(Optional(MirasLockScreen.id))
+                    }
                 }
             }
             .navigationTitle("مِراس")
@@ -640,8 +653,17 @@ struct SplitShell: View {
             // stops at it rather than run underneath.
             MirasContent(model: model, id: model.active ?? "", placement: .split, ignoredEdges: .vertical)
                 .toolbar(.hidden, for: .navigationBar)
+                .overlay {
+                    if lockScreen {
+                        NavigationStack {
+                            MirasLockScreen()
+                                // With the sidebar away the title bar above already names the page.
+                                .toolbar(visibility == .detailOnly ? .hidden : .visible, for: .navigationBar)
+                        }
+                    }
+                }
                 // Sidebar away: its button sits in a title bar above the page, never over the content.
-                .duoMenuBar(shown: visibility == .detailOnly, title: model.label(for: model.active ?? ""), open: {
+                .duoMenuBar(shown: visibility == .detailOnly, title: lockScreen ? MirasLockScreen.title : model.label(for: model.active ?? ""), open: {
                     selectionHaptic()
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .all }
                 }, trailing: { ShellRailButtons() })
@@ -677,9 +699,16 @@ struct SplitShell: View {
 
     private func choose(_ id: String?) {
         guard let id else { return }
-        if id != ShellScript.accountID && id == model.active { return }
-        selectionHaptic()
-        model.openDestination(id)
+        if id == MirasLockScreen.id {
+            selectionHaptic()
+            lockScreen = true
+        } else {
+            let wasCovered = lockScreen
+            lockScreen = false
+            if id != ShellScript.accountID && id == model.active && !wasCovered { return }
+            selectionHaptic()
+            if id != model.active || id == ShellScript.accountID { model.openDestination(id) }
+        }
         if overlaysPage { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { visibility = .detailOnly } }
     }
 }

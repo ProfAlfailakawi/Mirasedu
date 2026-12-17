@@ -16,9 +16,6 @@ final class MirasCompanion {
     private var lastRole: MirasRole?
     private var started = false
 
-    /// «النشاط الحي على شاشة القفل». On unless the person turns it off.
-    var liveEnabled: Bool { MirasLive.enabled }
-
     func start() {
         guard !started else { return }
         started = true
@@ -198,11 +195,5 @@ final class MirasCompanion {
 
     /// The Live Activity's «إخفاء» button (HideMirasLiveActivityIntent).
     func hideLiveForNow() async { await MirasLive.hide() }
-
-    /// The person's switch (see MirasLiveToggle): off ends the Live Activity at once and keeps it off; on starts it again if one is due.
-    func setLive(_ on: Bool) { MirasLive.setEnabled(on) }
-
-    /// The two look switches of the card (see MirasLiveLookToggles).
-    func setLiveLook(celebration: Bool? = nil, seasons: Bool? = nil) { MirasLive.setLook(celebration: celebration, seasons: seasons) }
 }
 

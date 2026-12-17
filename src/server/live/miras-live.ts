@@ -537,7 +537,13 @@ export const cleanOffset = (value: unknown): number => {
   return Number.isFinite(n) ? Math.max(-14 * 3600, Math.min(14 * 3600, Math.trunc(n))) : 0;
 };
 
-export type RegisterInput = { activityId: unknown; token: unknown; deviceId: unknown; arabic?: unknown; follows?: unknown; mute?: unknown; quiet?: unknown; tz?: unknown };
+/** The card kinds the person switched off on the phone («exam,project»): the server neither starts nor keeps a card of them. */
+export function cleanOffKinds(value: unknown): LiveKind[] {
+  const list = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  return [...new Set(list.map(String))].filter((k): k is LiveKind => Object.hasOwn(KIND_RANK, k));
+}
+
+export type RegisterInput = { activityId: unknown; token: unknown; deviceId: unknown; arabic?: unknown; follows?: unknown; mute?: unknown; quiet?: unknown; tz?: unknown; off?: unknown };
 
 /** Cleans a registration body; null when it cannot be one. */
 export function cleanRegistration(input: RegisterInput) {
@@ -550,5 +556,6 @@ export function cleanRegistration(input: RegisterInput) {
     arabic: !(input.arabic === false || input.arabic === "false"),
     followed: FOLLOWED.test(follows) ? follows : "",
     settings: cleanAlertSettings(input),
+    offKinds: cleanOffKinds(input.off),
   };
 }
