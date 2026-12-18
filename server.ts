@@ -9683,10 +9683,17 @@ function mirasLivePerson(user: string): LivePerson {
   }
   if (user.startsWith("teacher:")) {
     const email = user.slice("teacher:".length).toLowerCase();
-    if (!email || isAdminEmail(email)) return null;
+    if (!email) return null;
+    // المدير أستاذ أيضاً: على شاشة القفل يرى مقرراته هو فقط، لا كل مقررات المنصة
+    // (teacherExamsData/teacherProjectsData تعطي المدير كل شيء للوحة الإدارة).
+    const ownOnly = isAdminEmail(email)
+      ? (item: any) =>
+          String(sectionOwnerEmail(String(item?.courseCode || "")) || "").toLowerCase() === email ||
+          String(item?.createdBy || "").toLowerCase() === email
+      : () => true;
     // Only records that belong to a course: one without a course code is nobody's, so it never reaches a teacher's lock screen.
-    const exams = withCourse(teacherExamsData(email));
-    const projects = withCourse(teacherProjectsData(email));
+    const exams = withCourse(teacherExamsData(email)).filter(ownOnly);
+    const projects = withCourse(teacherProjectsData(email)).filter(ownOnly);
     // Counts only: how many sit, hand in or wait. The rows are the teacher's own exams' and projects' (matched by activity id)
     // and are read in memory; nothing here is written, and no name or id of a student reaches a card.
     const ownIds = new Set([...exams, ...projects].map((item: any) => String(item.id ?? "")));
@@ -9708,9 +9715,10 @@ function mirasLiveSessionUser(req: express.Request): string | null {
     const id = normalizeStudentId(session.userId);
     return id ? `student:${id}` : null;
   }
-  if (session.role === "teacher") {
+  if (session.role === "teacher" || session.role === "admin") {
+    // المدير يأخذ بطاقات الأستاذ لمقرراته هو (mirasLivePerson يقصرها عليها).
     const email = String(session.email || session.userId || "").trim().toLowerCase();
-    return email && !isAdminEmail(email) ? `teacher:${email}` : null;
+    return email ? `teacher:${email}` : null;
   }
   return null;
 }
