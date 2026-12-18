@@ -18608,10 +18608,19 @@ ${rows
     try {
       const resp = await fetch("/api/auth/forgot-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idNumber }),
+        headers: jsonHeaders({ auth: "none" }),
+        body: JSON.stringify({ idNumber, deviceToken: getMirasDeviceId() }),
       });
       const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data?.deviceReset) {
+        // الجهاز المعتمد هو الإثبات: نموذج كلمة المرور الجديدة مباشرة، بلا طلب للأستاذ.
+        setErrorMsg("");
+        setSuccessMsg("");
+        setResetNewPassword("");
+        setResetConfirmPassword("");
+        setPasswordResetToken(`${DEVICE_RESET_PREFIX}${data.studentId || idNumber}`);
+        return;
+      }
       if (resp.ok) {
         fetchLogs();
         fetchPasswordResetRequests();
@@ -18626,6 +18635,8 @@ ${rows
     }
   };
 
+  // قيمة passwordResetToken حين يغيّر الطالب كلمته من جهازه المعتمد (لا رابط من الأستاذ).
+  const DEVICE_RESET_PREFIX = "device:";
   const resetPasswordInFlightRef = useRef(false);
   const [resetPasswordSaving, setResetPasswordSaving] = useState(false);
   const handleResetPasswordWithToken = async () => {
@@ -18643,15 +18654,23 @@ ${rows
     resetPasswordInFlightRef.current = true;
     setResetPasswordSaving(true);
     try {
-      const resp = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: jsonHeaders({ auth: "none" }),
-        body: JSON.stringify({
-          token: passwordResetToken,
-          newPassword: resetNewPassword,
-          deviceToken: getMirasDeviceId(),
-        }),
-      });
+      const deviceResetId = passwordResetToken.startsWith(DEVICE_RESET_PREFIX)
+        ? passwordResetToken.slice(DEVICE_RESET_PREFIX.length)
+        : "";
+      const resp = await fetch(
+        deviceResetId ? "/api/auth/device-reset-password" : "/api/auth/reset-password",
+        {
+          method: "POST",
+          headers: jsonHeaders({ auth: "none" }),
+          body: JSON.stringify({
+            ...(deviceResetId
+              ? { idNumber: deviceResetId }
+              : { token: passwordResetToken }),
+            newPassword: resetNewPassword,
+            deviceToken: getMirasDeviceId(),
+          }),
+        },
+      );
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
         setErrorMsg(data.error || "رابط إعادة التعيين غير صالح.");
@@ -36465,8 +36484,9 @@ ${rows
                       تعيين كلمة مرور جديدة
                     </h3>
                     <p className="mt-2 text-[12px] font-bold leading-6 text-slate-600">
-                      اكتب كلمة مرور جديدة واحفظها. الرابط لمرة واحدة، وبعد
-                      الحفظ سجّل الدخول من التطبيق أو المتصفح الذي فعّلت منه حسابك.
+                      {passwordResetToken.startsWith("device:")
+                        ? "هذا جهازك المعتمد، فتقدر تغيّر كلمة المرور بنفسك. اكتب كلمة جديدة واحفظها ثم سجّل الدخول بها."
+                        : "اكتب كلمة مرور جديدة واحفظها. الرابط لمرة واحدة، وبعد الحفظ سجّل الدخول من تطبيق مِراس."}
                     </p>
                   </div>
                   <div className="space-y-1.5">
@@ -36503,6 +36523,20 @@ ${rows
                     <span>حفظ كلمة المرور الجديدة</span>
                     <Key className="w-4 h-4" />
                   </button>
+                  {passwordResetToken.startsWith("device:") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPasswordResetToken("");
+                        setResetNewPassword("");
+                        setResetConfirmPassword("");
+                        setErrorMsg("");
+                      }}
+                      className="w-full text-[12px] font-bold text-indigo-700 hover:underline"
+                    >
+                      رجوع لتسجيل الدخول
+                    </button>
+                  )}
                 </div>
               ) : !instructorMode ? (
                 /* Registration Form */
