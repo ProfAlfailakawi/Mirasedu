@@ -22844,6 +22844,82 @@ app.post("/api/teacher/students/:idNumber/remove-course", (req, res) => {
   });
 });
 
+// ===== لمرة واحدة: صار تطبيق مِراس إلزامياً على كل الطلبة (قرار المالك 2026-12-18) =====
+// نُخرج كل الطلبة من كل الأجهزة ونجهّز «تبديل الجهاز» لكل حساب، فيُعتمد أول جهاز
+// يدخل منه الطالب بعدها (التطبيق) ويُقفل عليه، دون أن يحتاج الطالب لمراجعة الأستاذ.
+// نفس ما يفعله زر «تبديل الجهاز» (reset-access بوضع reset_device) لكن للجميع.
+// كل طالب يُعلَّم بالمعرّف أدناه فلا يُعاد عليه إن أُعيد تشغيل الخادم، ولا يعمل بعد
+// المهلة حتى لا يمسّ الطلبة الجدد لاحقاً.
+const APP_MANDATORY_DEVICE_RESET_ID = "app-mandatory-2026-12-18";
+const APP_MANDATORY_DEVICE_RESET_UNTIL = Date.parse("2026-12-21T00:00:00Z");
+async function runAppMandatoryDeviceReset(now = Date.now()) {
+  // يعمل على الخادم الحي فقط (Cloud Run)، لا في الاختبارات أو التطوير المحلي.
+  if (!process.env.K_SERVICE || process.env.NODE_ENV !== "production") return 0;
+  if (now > APP_MANDATORY_DEVICE_RESET_UNTIL) return 0;
+  const nowIso = new Date(now).toISOString();
+  const joinCodes = dbInstance.getJoinCodes();
+  let count = 0;
+  for (const student of dbInstance.getStudents()) {
+    if (!student || isSoftDeletedRecord(student)) continue;
+    if ((student as any).appMandatoryDeviceResetId === APP_MANDATORY_DEVICE_RESET_ID) continue;
+    const activationCode = (student as any).activationCode;
+    const linkedJoinCodes = joinCodes.filter((jc: any) => {
+      const sameCode =
+        activationCode &&
+        normalizeJoinCode(jc.code) === normalizeJoinCode(activationCode);
+      const sameStudent =
+        normalizeStudentId(jc.studentId || jc.usedByStudentId || "") ===
+        normalizeStudentId(student.id);
+      return sameCode || sameStudent;
+    });
+    const retiredDeviceFingerprints = Array.isArray((student as any).devices)
+      ? (student as any).devices.map((d: any) => String(d || "").trim()).filter(Boolean)
+      : [];
+    const retiredDeviceTokens = linkedJoinCodes
+      .map((jc: any) => String(jc.activationDeviceToken || "").trim())
+      .filter(Boolean);
+    keepRetiredDevicesOfPendingTransfer(student, retiredDeviceFingerprints, retiredDeviceTokens);
+    linkedJoinCodes.forEach((jc: any) => {
+      dbInstance.updateJoinCode(jc.code, {
+        activationDeviceFingerprint: "",
+        activationDeviceToken: "",
+        activationDeviceServerHash: "",
+      } as any);
+    });
+    // الحساب الموقوف يبقى موقوفاً: نُخرجه فقط ولا نفتح له تبديل الجهاز.
+    const blocked = (student as any).isAccessBlocked === true;
+    dbInstance.updateStudent(student.id, {
+      devices: [],
+      accessResetAt: nowIso,
+      deviceSessionInvalidatedAt: nowIso,
+      ...(blocked
+        ? {}
+        : {
+            pendingDeviceTransfer: true,
+            retiredDeviceFingerprints,
+            retiredDeviceTokens,
+          }),
+      appMandatoryDeviceResetId: APP_MANDATORY_DEVICE_RESET_ID,
+    } as any);
+    revokeMirasWidgetKeys("student", student.id);
+    count += 1;
+  }
+  if (!count) return 0;
+  dbInstance.addActivityLog({
+    action: "تسجيل خروج وتبديل جهاز لكل الطلبة",
+    details: `صار تطبيق مِراس إلزامياً: سُجّل خروج ${count} طالباً من كل الأجهزة، ويُعتمد لكل طالب أول جهاز يدخل منه.`,
+    ip: "127.0.0.1",
+    userAgent: "server",
+    os: "صيانة الخادم",
+    browser: "إدارة الطلبة",
+    isViolationWarning: false,
+  } as any);
+  await dbInstance.persist();
+  const version = dbInstance.getMutationVersion();
+  await dbInstance.waitForMutationSync(version).catch(() => dbInstance.waitForMutationSync(version));
+  return count;
+}
+
 app.post("/api/teacher/students/:id/reset-access", async (req, res) => {
   const student = findStudentByRouteId(req.params.id);
   if (!student) return res.status(404).json({ error: "الطالب غير موجود" });
@@ -26510,6 +26586,12 @@ async function bootstrap() {
     await dbInstance.initialSyncPromise;
     console.log("✅ Database initial sync completed successfully.");
     await migrateEmbeddedSubmissionAttachments();
+    try {
+      const resetCount = await runAppMandatoryDeviceReset();
+      if (resetCount) console.log(`🔐 App-mandatory device reset applied to ${resetCount} students.`);
+    } catch (error) {
+      console.error("App-mandatory device reset failed:", error);
+    }
     // تطهير لمرة واحدة: حذف تنبيهات "رفض نفق SEB" الخاطئة القديمة من السجل نهائياً
     // (مصدرها أُوقف؛ هذه بقايا تُغرق لوحة تنبيهات المعلم في كل جلسة).
     try {
