@@ -35,7 +35,9 @@ jobs:
       - name: Build Application
         run: npm run build
 
+      # مثبّتة على 15: النسخة 16 علقت 20 دقيقة في نشر 2026-12-18 (#458).
       - name: Deploy to Firebase Hosting
+        timeout-minutes: 15
         env:
           SERVICE_ACCOUNT_JSON: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_MERAS_320EB }}'
           FIREBASE_TOKEN: '${{ secrets.FIREBASE_TOKEN }}'
@@ -44,10 +46,10 @@ jobs:
             echo "🚀 Found Firebase Service Account. Initiating deployment using Service Account..."
             echo "$SERVICE_ACCOUNT_JSON" > "$RUNNER_TEMP/gcp-key.json"
             export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json"
-            npx firebase-tools deploy --only hosting:mirasedu --project meras-320eb --non-interactive
+            npx --yes firebase-tools@15 deploy --only hosting:mirasedu --project meras-320eb --non-interactive
           elif [ -n "$FIREBASE_TOKEN" ]; then
             echo "🚀 Found Firebase Token. Initiating deployment using token..."
-            npx firebase-tools deploy --only hosting:mirasedu --project meras-320eb --token "$FIREBASE_TOKEN" --non-interactive
+            npx --yes firebase-tools@15 deploy --only hosting:mirasedu --project meras-320eb --token "$FIREBASE_TOKEN" --non-interactive
           else
             echo "=========================================================================="
             echo "⚠️  خطأ: لم يتم العثور على بيانات الاعتماد المطلوبة في Secrets الخاصة بـ GitHub!"
