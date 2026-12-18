@@ -1,4 +1,5 @@
 import { sameDeviceReviewIncident, normalizeDeviceReviewReason } from "./src/shared/device-review-notifications";
+import { isMirasAppUserAgent, STUDENT_APP_REQUIRED_ERROR } from "./src/shared/student-app-surface";
 import { teacherOwnsNotification, currentPasswordResetNotification } from "./src/shared/teacher-notification-scope";
 import { notificationRole, notificationSignature, notificationEventIdentity } from "./src/shared/notification-identity";
 import { recordLateAttempt } from "./src/shared/late-attempts";
@@ -850,7 +851,7 @@ function responseForPasskeyUser(req: express.Request, saved: any, user: any, via
   );
   if (!sessionValidation.isValid && !sebLoginPass) {
     recordDeviceLoginRejection(req, student, sessionValidation);
-    notifyStudent(
+    if (!sessionValidation.appRequired) notifyStudent(
       student.id,
       viaIdentity ? `محاولة دخول بحساب ${viaIdentity} مرفوضة` : "محاولة دخول بالبصمة مرفوضة",
       sessionValidation.error || "تم رفض محاولة دخول إلى حسابك من جهاز غير مصرح به.",
@@ -13925,11 +13926,19 @@ function recordDeviceLoginRejection(
   } as any);
 }
 
+function studentAppRequired(req: express.Request, student: Student): boolean {
+  // الخادم الحي فقط؛ الاختبارات المحلية تعمل بلا تطبيق.
+  if (!process.env.K_SERVICE || process.env.NODE_ENV !== "production") return false;
+  if (readDemoSessionId(req)) return false;
+  if (normalizeStudentId((student as any)?.id) === MIRAS_DEMO_STUDENT_ID || (student as any)?.isDemo) return false;
+  return !isMirasAppUserAgent(req.headers["user-agent"]);
+}
+
 function validateSessionFingerprint(
   req: express.Request,
   student: Student,
   opts?: { strictLoginSurface?: boolean },
-): { isValid: boolean; error?: string; statusCode?: number; auditRecorded?: boolean; isViolationWarning?: boolean } {
+): { isValid: boolean; error?: string; statusCode?: number; auditRecorded?: boolean; isViolationWarning?: boolean; appRequired?: boolean } {
   const browser = req.headers["user-agent"] || "Unknown Browser";
   const ip = req.ip || "127.0.0.1";
   const sebPass = getValidSebPass(req, student);
@@ -13946,6 +13955,20 @@ function validateSessionFingerprint(
       isViolationWarning: false,
     });
     return { isValid: true };
+  }
+
+  // التطبيق إلزامي على الطلبة: المتصفح (سفاري/كروم/الحاسوب) يُرفض برسالة «حمّل التطبيق»،
+  // دون سجل مخالفة ولا تنبيه للأستاذ، وقبل أي ربط جهاز حتى لا يُقفل الحساب على متصفح.
+  // SEB مستثنى أعلاه، والبيئة التجريبية مستثناة.
+  if (studentAppRequired(req, student)) {
+    return {
+      isValid: false,
+      auditRecorded: true,
+      isViolationWarning: false,
+      statusCode: 403,
+      appRequired: true,
+      error: STUDENT_APP_REQUIRED_ERROR,
+    };
   }
 
   // Create a device fingerprint string from browser, IP, and a local signed device token when present.
@@ -16737,7 +16760,7 @@ app.post("/api/auth/login", loginIpRateLimit, (req, res) => {
   if (!sessionValidation.isValid && !sebLoginPass) {
     // Record login violation in audit logs
     recordDeviceLoginRejection(req, student, sessionValidation);
-    notifyStudent(
+    if (!sessionValidation.appRequired) notifyStudent(
       student.id,
       "محاولة دخول مرفوضة",
       sessionValidation.error || "تم رفض محاولة دخول إلى حسابك من جهاز غير مصرح به.",
@@ -22928,6 +22951,84 @@ async function runAppMandatoryDeviceReset(now = Date.now()) {
   return count;
 }
 
+// إصلاح لمرة واحدة بعد الإجبار على التطبيق: طلبة دخلوا أولاً من سفاري/كروم بالبصمة فاعتُمد
+// المتصفح جهازاً لهم، ثم رُفض التطبيق. نعيد فتح تبديل الجهاز لهم (بلا أجهزة متقاعدة) حتى
+// يُعتمد التطبيق عند أول دخول منه، ونُفرغ الأجهزة المتقاعدة لكل من ما زال بانتظار الاعتماد.
+const APP_MANDATORY_BROWSER_FIX_ID = "app-mandatory-browser-fix-2026-12-18";
+async function runAppMandatoryBrowserFix(now = Date.now()) {
+  if (!process.env.K_SERVICE || process.env.NODE_ENV !== "production") return 0;
+  if (now > APP_MANDATORY_DEVICE_RESET_UNTIL) return 0;
+  const nowIso = new Date(now).toISOString();
+  const lastApprovalAgent = new Map<string, { at: string; ua: string }>();
+  for (const log of dbInstance.getActivityLogs() as any[]) {
+    if (log?.action !== "اعتماد جهاز جديد") continue;
+    const id = normalizeStudentId(log.studentId || "");
+    const at = String(log.timestamp || "");
+    const prev = lastApprovalAgent.get(id);
+    if (!prev || at > prev.at) lastApprovalAgent.set(id, { at, ua: String(log.userAgent || "") });
+  }
+  const joinCodes = dbInstance.getJoinCodes();
+  let count = 0;
+  for (const student of dbInstance.getStudents()) {
+    const s: any = student;
+    if (!s || isSoftDeletedRecord(s)) continue;
+    if (s.appMandatoryDeviceResetId !== APP_MANDATORY_DEVICE_RESET_ID) continue;
+    if (s.appMandatoryBrowserFixId === APP_MANDATORY_BROWSER_FIX_ID) continue;
+    if (s.pendingDeviceTransfer === true) {
+      dbInstance.updateStudent(s.id, {
+        retiredDeviceFingerprints: [],
+        retiredDeviceTokens: [],
+        appMandatoryBrowserFixId: APP_MANDATORY_BROWSER_FIX_ID,
+      } as any);
+      continue;
+    }
+    const approval = lastApprovalAgent.get(normalizeStudentId(s.id));
+    const boundToBrowser = !!approval && !isMirasAppUserAgent(approval.ua);
+    if (!boundToBrowser || s.isAccessBlocked === true) {
+      dbInstance.updateStudent(s.id, { appMandatoryBrowserFixId: APP_MANDATORY_BROWSER_FIX_ID } as any);
+      continue;
+    }
+    const activationCode = s.activationCode;
+    joinCodes
+      .filter((jc: any) =>
+        (activationCode && normalizeJoinCode(jc.code) === normalizeJoinCode(activationCode)) ||
+        normalizeStudentId(jc.studentId || jc.usedByStudentId || "") === normalizeStudentId(s.id))
+      .forEach((jc: any) => {
+        dbInstance.updateJoinCode(jc.code, {
+          activationDeviceFingerprint: "",
+          activationDeviceToken: "",
+          activationDeviceServerHash: "",
+        } as any);
+      });
+    dbInstance.updateStudent(s.id, {
+      devices: [],
+      accessResetAt: nowIso,
+      deviceSessionInvalidatedAt: nowIso,
+      pendingDeviceTransfer: true,
+      retiredDeviceFingerprints: [],
+      retiredDeviceTokens: [],
+      appMandatoryBrowserFixId: APP_MANDATORY_BROWSER_FIX_ID,
+    } as any);
+    revokeMirasWidgetKeys("student", s.id);
+    count += 1;
+  }
+  if (count) {
+    dbInstance.addActivityLog({
+      action: "إعادة تبديل جهاز لطلبة اعتُمد لهم متصفح",
+      details: `أُعيد فتح تبديل الجهاز لـ${count} طالباً دخلوا أولاً من المتصفح، ليُعتمد التطبيق عند دخولهم منه.`,
+      ip: "127.0.0.1",
+      userAgent: "server",
+      os: "صيانة الخادم",
+      browser: "إدارة الطلبة",
+      isViolationWarning: false,
+    } as any);
+  }
+  await dbInstance.persist();
+  const version = dbInstance.getMutationVersion();
+  await dbInstance.waitForMutationSync(version).catch(() => dbInstance.waitForMutationSync(version));
+  return count;
+}
+
 app.post("/api/teacher/students/:id/reset-access", async (req, res) => {
   const student = findStudentByRouteId(req.params.id);
   if (!student) return res.status(404).json({ error: "الطالب غير موجود" });
@@ -26597,6 +26698,8 @@ async function bootstrap() {
     try {
       const resetCount = await runAppMandatoryDeviceReset();
       if (resetCount) console.log(`🔐 App-mandatory device reset applied to ${resetCount} students.`);
+      const browserFix = await runAppMandatoryBrowserFix();
+      if (browserFix) console.log(`🔐 App-mandatory browser fix applied to ${browserFix} students.`);
     } catch (error) {
       console.error("App-mandatory device reset failed:", error);
     }
