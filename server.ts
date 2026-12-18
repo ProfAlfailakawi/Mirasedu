@@ -23029,6 +23029,36 @@ async function runAppMandatoryBrowserFix(now = Date.now()) {
   return count;
 }
 
+// لمرة واحدة (قرار المالك 2026-12-18): حذف بصمات كل الطلبة بعد الإجبار على التطبيق، فيدخل
+// الطالب بكلمة المرور من التطبيق ثم يفعّل البصمة من جديد (الواجهة تُظهر زر «تفعيل البصمة»
+// حين يقول الخادم إنها غير مفعّلة). بصمات الأساتذة لا تُمس.
+const STUDENT_PASSKEY_RESET_ID = "student-passkeys-2026-12-18";
+const STUDENT_PASSKEY_RESET_BEFORE = "2026-12-18T19:34:24Z";
+async function runStudentPasskeyReset(now = Date.now()) {
+  if (!process.env.K_SERVICE || process.env.NODE_ENV !== "production") return 0;
+  if (now > APP_MANDATORY_DEVICE_RESET_UNTIL) return 0;
+  // فقط ما أُنشئ قبل لحظة القرار: البصمة التي يفعّلها الطالب من جديد لا تُحذف أبداً، ولو أُعيد تشغيل الخادم.
+  const studentKeys = dbInstance.getPasskeyCredentials().filter((item: any) =>
+    item?.role === "student" && String(item.createdAt || "") < STUDENT_PASSKEY_RESET_BEFORE);
+  if (!studentKeys.length) return 0;
+  for (const item of studentKeys) (dbInstance as any).deletePasskeyCredential(item.credentialId);
+  const students = new Set(studentKeys.map((item: any) => String(item.userId || ""))).size;
+  dbInstance.addActivityLog({
+    action: "حذف بصمات كل الطلبة",
+    details: `صار تطبيق مِراس إلزامياً: حُذفت ${studentKeys.length} بصمة لـ${students} طالباً. يدخل الطالب بكلمة المرور من التطبيق ثم يفعّل البصمة من جديد.`,
+    maintenanceId: STUDENT_PASSKEY_RESET_ID,
+    ip: "127.0.0.1",
+    userAgent: "server",
+    os: "صيانة الخادم",
+    browser: "Passkey",
+    isViolationWarning: false,
+  } as any);
+  await dbInstance.persist();
+  const version = dbInstance.getMutationVersion();
+  await dbInstance.waitForMutationSync(version).catch(() => dbInstance.waitForMutationSync(version));
+  return studentKeys.length;
+}
+
 app.post("/api/teacher/students/:id/reset-access", async (req, res) => {
   const student = findStudentByRouteId(req.params.id);
   if (!student) return res.status(404).json({ error: "الطالب غير موجود" });
@@ -26700,6 +26730,8 @@ async function bootstrap() {
       if (resetCount) console.log(`🔐 App-mandatory device reset applied to ${resetCount} students.`);
       const browserFix = await runAppMandatoryBrowserFix();
       if (browserFix) console.log(`🔐 App-mandatory browser fix applied to ${browserFix} students.`);
+      const passkeysRemoved = await runStudentPasskeyReset();
+      if (passkeysRemoved) console.log(`🔐 Student passkeys reset: ${passkeysRemoved} removed.`);
     } catch (error) {
       console.error("App-mandatory device reset failed:", error);
     }
