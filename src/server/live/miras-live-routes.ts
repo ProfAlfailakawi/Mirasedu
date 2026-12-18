@@ -36,7 +36,7 @@ const GOOGLE_JWKS = "https://www.googleapis.com/oauth2/v3/certs";
 
 type Deps = {
   live: MirasLive;
-  /** The signed-in person (a student or a teacher) as `student:<id>` / `teacher:<email>`; null: no valid session, or admin. */
+  /** The signed-in person (a student or a teacher) as `student:<id>` / `teacher:<email>` (an admin is a teacher of their own courses); null: no valid session. */
   sessionUser: (req: Request) => LiveUser | null;
   /** Demo sessions (a synthetic sandbox) never register a device. */
   isDemo: () => boolean;

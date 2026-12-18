@@ -419,4 +419,14 @@ final class MirasLiveBuildTests: XCTestCase {
         var settings = LiveCalmSettings(); settings.setCard("project", on: false); settings.setCard("exam", on: false)
         XCTAssertEqual(MirasLiveCalm.serverFields(settings: settings)["off"], "exam,project")
     }
+
+    /// The administrator teaches too, quietly: only their own running exam is on at first; a teacher and a student keep everything.
+    func testAdminStartsWithOnlyTheirExamCard() {
+        let admin = MirasLiveCalm.defaultSettings(admin: true)
+        XCTAssertTrue(admin.cardAllowed(kind: "exam"))
+        for kind in ["handins", "grading", "grades"] { XCTAssertFalse(admin.cardAllowed(kind: kind), kind) }
+        XCTAssertEqual(MirasLiveCalm.serverFields(settings: admin)["off"], "grades,grading,handins")
+        XCTAssertFalse(MirasLiveCalm.screenSettings(admin, switchOn: true, teacher: true).allOff)
+        XCTAssertEqual(MirasLiveCalm.defaultSettings(admin: false), LiveCalmSettings())
+    }
 }

@@ -15,6 +15,14 @@ enum MirasLiveCalm {
         teacher ? ["exam", "handins", "grading", "grades"] : ["exam", "project", "returned", "extension"]
     }
 
+    /// The first settings of a phone that never saved any. The administrator teaches too, but wants quiet: only their own exam
+    /// running now («اختباراتك») is on; hand-ins, marking and unreleased grades start off and can be switched on from the page.
+    static func defaultSettings(admin: Bool) -> LiveCalmSettings {
+        var s = LiveCalmSettings()
+        if admin { for kind in ["handins", "grading", "grades"] { s.setCard(kind, on: false) } }
+        return s
+    }
+
     /// The page's state: the app's own on/off flag is the main switch, and it reads off too when every kind of the role is off
     /// (no card can start then). The per-kind choices are kept under it.
     static func screenSettings(_ stored: LiveCalmSettings, switchOn: Bool, teacher: Bool) -> LiveCalmSettings {

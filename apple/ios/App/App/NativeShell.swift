@@ -545,10 +545,9 @@ struct MoreView: View {
                 } footer: {
                     Text("السمة، البصمة، البيئة التجريبية وتسجيل الخروج — كما في قائمة الحساب في الموقع.")
                 }
-                if MirasNative.shared.info?.role != .admin {
-                    Section {
-                        NavigationLink(value: MirasLockScreen.id) { MirasLockRow() }
-                    }
+                // The administrator teaches too: the page is everyone's (an admin's cards are their own courses').
+                Section {
+                    NavigationLink(value: MirasLockScreen.id) { MirasLockRow() }
                 }
             }
             .navigationTitle("المزيد")
@@ -633,9 +632,7 @@ struct SplitShell: View {
                 Section {
                     ShellRow(item: ShellNavItem(id: ShellScript.accountID, label: "الحساب والإعدادات", badge: 0), neutral: true)
                         .tag(Optional(ShellScript.accountID))
-                    if MirasNative.shared.info?.role != .admin {
-                        MirasLockRow().tag(Optional(MirasLockScreen.id))
-                    }
+                    MirasLockRow().tag(Optional(MirasLockScreen.id))
                 }
             }
             .navigationTitle("مِراس")

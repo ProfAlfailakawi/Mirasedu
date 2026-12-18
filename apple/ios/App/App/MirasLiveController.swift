@@ -34,7 +34,7 @@ enum MirasLive {
         set { calm.save(newValue, "hide") }
     }
     static var calmSettings: LiveCalmSettings {
-        get { calm.load("settings", default: LiveCalmSettings()) }
+        get { calm.load("settings", default: MirasLiveCalm.defaultSettings(admin: MirasNative.shared.info?.role == .admin)) }
         set { calm.save(newValue, "settings") }
     }
     static var metrics: LiveMetrics {
@@ -414,9 +414,9 @@ enum MirasLive {
 
     #if canImport(ActivityKit)
     fileprivate static var signedIn: Bool {
-        guard let info = MirasNative.shared.info else { return false }
-        // The demo sandbox and the administrator have no card (the server says no to both).
-        return info.role != .admin && !defaults.bool(forKey: "MirasDemo")
+        // The demo sandbox has no card. The administrator gets a teacher's cards for their own courses (the server limits them).
+        guard MirasNative.shared.info != nil else { return false }
+        return !defaults.bool(forKey: "MirasDemo")
     }
     fileprivate static var storedDeviceKey: String? {
         get { defaults.string(forKey: Key.deviceKey) }
