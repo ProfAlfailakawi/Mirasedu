@@ -14539,6 +14539,40 @@ function studentPasswordResetRoute(studentId: string) {
   );
 }
 
+// «نسيت كلمة المرور» من الجهاز المعتمد: الجهاز نفسه هو الإثبات، فيغيّر الطالب كلمته
+// بنفسه دون طلب للأستاذ. فحص خالص بلا آثار جانبية (لا سجل مخالفة ولا ربط جهاز):
+// يلزم توكن الجهاز، وحساب غير موقوف وليس في وضع تبديل جهاز، وجهاز مربوط فعلاً
+// بهذا الطالب (وبكود تفعيله إن وُجد) وغير مربوط بطالب آخر. تبديل الجهاز يبقى للأستاذ.
+const DEVICE_PASSWORD_RESET_DAILY_MAX = 2;
+function isApprovedStudentDeviceRequest(req: express.Request, student: any): boolean {
+  if (!student || student.isAccessBlocked === true || student.deletedAt) return false;
+  if (readDemoSessionId(req) || student.isDemo === true) return false;
+  if (normalizeStudentId(student.id) === MIRAS_DEMO_STUDENT_ID) return false;
+  if (student.pendingDeviceTransfer) return false;
+  if (studentAppRequired(req, student)) return false;
+  const token = getRequestDeviceToken(req);
+  if (!token) return false;
+  const fingerprint = getRequestDeviceFingerprint(req);
+  const devices = Array.isArray(student.devices) ? student.devices : [];
+  if (!devices.some((d: any) => deviceFingerprintsMatch(d, fingerprint))) return false;
+  if (findStudentBoundToDevice(token, fingerprint, student.id)) return false;
+  const activationCode = student.activationCode;
+  if (activationCode && isUnifiedJoinCode(activationCode)) {
+    const record: any = dbInstance
+      .getJoinCodes()
+      .find((jc: any) => normalizeJoinCode(jc.code) === normalizeJoinCode(activationCode));
+    const lockedToken = String(record?.activationDeviceToken || "");
+    if (record?.status === "used" && lockedToken && lockedToken !== token) return false;
+  }
+  return true;
+}
+function recentDevicePasswordResets(student: any): string[] {
+  const since = Date.now() - 24 * 60 * 60 * 1000;
+  return (Array.isArray(student?.devicePasswordResetAt) ? student.devicePasswordResetAt : [])
+    .map((v: any) => String(v || ""))
+    .filter((v: string) => new Date(v).getTime() > since);
+}
+
 app.post("/api/auth/forgot-password", (req, res) => {
   const idNumber = normalizeStudentId(req.body?.idNumber);
   if (!/^\d{4,}$/.test(idNumber))
@@ -14547,6 +14581,14 @@ app.post("/api/auth/forgot-password", (req, res) => {
   const allowed = dbInstance
     .getAllowedStudents()
     .find((s: any) => studentUniversityIdAliases(s).includes(idNumber));
+  if (student && isApprovedStudentDeviceRequest(req, student)) {
+    if (recentDevicePasswordResets(student).length >= DEVICE_PASSWORD_RESET_DAILY_MAX)
+      return res.status(429).json({
+        error: "غيّرت كلمة المرور من جهازك أكثر من مرة اليوم. حاول غداً أو راجع أستاذ المقرر.",
+      });
+    // لا طلب ولا تنبيه للأستاذ: التطبيق يعرض نموذج كلمة المرور الجديدة مباشرة.
+    return res.json({ success: true, deviceReset: true, studentId: normalizeStudentId(student.id) });
+  }
   const route = studentPasswordResetRoute(idNumber);
   const resetToken = crypto.randomBytes(24).toString("hex");
   const verificationCode = makeJoinCode(
@@ -14625,6 +14667,65 @@ const resetPasswordRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "محاولات كثيرة لتغيير كلمة المرور. حاول بعد 15 دقيقة." },
+});
+
+app.post("/api/auth/device-reset-password", resetPasswordRateLimit, (req, res) => {
+  const idNumber = normalizeStudentId(req.body?.idNumber);
+  const newPassword = String(req.body?.newPassword || "");
+  if (!/^\d{4,}$/.test(idNumber))
+    return res.status(400).json({ error: "أدخل الرقم الجامعي بشكل صحيح." });
+  if (isWeakDefaultPassword(newPassword))
+    return res.status(400).json({
+      error: "اختر كلمة مرور قوية لا تقل عن 6 خانات ولا تستخدم كلمة المرور الافتراضية.",
+    });
+  const student: any = findStudentByUniversityId(idNumber);
+  if (!student || !isApprovedStudentDeviceRequest(req, student))
+    return res.status(403).json({
+      code: "DEVICE_NOT_APPROVED",
+      error: "تغيير كلمة المرور بنفسك متاح من جهازك المعتمد فقط. راجع أستاذ المقرر.",
+    });
+  const recent = recentDevicePasswordResets(student);
+  if (recent.length >= DEVICE_PASSWORD_RESET_DAILY_MAX)
+    return res.status(429).json({
+      error: "غيّرت كلمة المرور من جهازك أكثر من مرة اليوم. حاول غداً أو راجع أستاذ المقرر.",
+    });
+  const now = new Date().toISOString();
+  dbInstance.updateStudent(student.id, {
+    passwordHash: hashPasswordSecure(newPassword),
+    passwordUpdatedAt: now,
+    devicePasswordResetAt: [...recent, now],
+  } as any);
+  revokeIdentityLinksFor(identityStudentRef(student.id));
+  revokeMirasWidgetKeys("student", student.id);
+  clearStudentLoginRateLimit(student.id);
+  clearLoginRateLimit(student.id);
+  clearLoginRateLimit(idNumber);
+  dbInstance.addActivityLog({
+    studentId: student.id,
+    studentName: student.name,
+    action: "تغيير كلمة المرور من الجهاز المعتمد",
+    details: "غيّر الطالب كلمة مروره بنفسه من جهازه المعتمد دون طلب للأستاذ.",
+    teacherEmail: sectionOwnerEmail(student.sectionCode),
+    actorEmail: sectionOwnerEmail(student.sectionCode),
+    sectionCode: student.sectionCode,
+    ip: req.ip || "127.0.0.1",
+    userAgent: req.headers["user-agent"] || "Unknown",
+    os: "استعادة الدخول",
+    browser: "الجهاز المعتمد",
+    isViolationWarning: false,
+  });
+  notifyStudent(
+    student.id,
+    "تم تغيير كلمة المرور",
+    "غُيّرت كلمة مرورك من جهازك المعتمد. إن لم تكن أنت فراجع أستاذ المقرر.",
+    { type: "password_changed", link: "/" },
+  );
+  // حارس الدوام العام يؤخّر الرد حتى تأكيد المزامنة (المسار ليس ضمن المتساهلة).
+  return res.json({
+    success: true,
+    studentId: normalizeStudentId(student.id),
+    message: "تم تغيير كلمة المرور بنجاح. سجّل الدخول الآن بكلمة المرور الجديدة.",
+  });
 });
 
 app.post("/api/auth/reset-password", resetPasswordRateLimit, (req, res) => {
