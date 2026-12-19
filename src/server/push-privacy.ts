@@ -119,6 +119,44 @@ export interface PushOriginal {
 }
 
 /**
+ * Short Arabic "when" for the new exam/project/exercise push: «الأحد ١٠:٠٠»
+ * when it opens in the future, otherwise «حتى الخميس» from the close/due date.
+ * Date-only values show the weekday alone. Empty string when nothing usable.
+ */
+export function shortWhenText(
+  open: unknown,
+  close: unknown,
+  now: number = Date.now(),
+): string {
+  const parse = (v: unknown) => {
+    const raw = String(v ?? "").trim();
+    if (!raw) return null;
+    const ms = new Date(raw).getTime();
+    if (!Number.isFinite(ms)) return null;
+    return { ms, hasTime: /T\d{2}:\d{2}|\d:\d{2}/.test(raw) && !/T00:00(:00(\.000)?)?(Z|\+00:00)?$/.test(raw) };
+  };
+  const fmt = (d: { ms: number; hasTime: boolean }) => {
+    const day = new Intl.DateTimeFormat("ar-KW-u-nu-arab", {
+      timeZone: "Asia/Kuwait",
+      weekday: "long",
+    }).format(d.ms);
+    if (!d.hasTime) return day;
+    const time = new Intl.DateTimeFormat("ar-KW-u-nu-arab", {
+      timeZone: "Asia/Kuwait",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(d.ms);
+    return `${day} ${time}`;
+  };
+  const o = parse(open);
+  if (o && o.ms > now + 60_000) return fmt(o);
+  const c = parse(close);
+  if (c && c.ms > now) return `حتى ${fmt(c)}`;
+  return "";
+}
+
+/**
  * Detailed lock-screen text for one event, or null when the data needed for
  * this type is missing (the caller then falls back to the generic text).
  */
@@ -187,7 +225,7 @@ export function detailedPushText(
     if (type === "exercise_available") {
       m = body.match(/^تم نشر (.+)$/);
       if (!m) return null;
-      return line("📝 واجب جديد", dot(m[1], course));
+      return line("📝 واجب جديد", dot(m[1], course, eventData.whenText));
     }
     if (type === "exam_reminder") {
       m = body.match(/^(.+?): (.+?) •/);
