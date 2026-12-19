@@ -68,7 +68,7 @@ import { createLiveSender } from "./src/server/live/live-apns";
 import { createMirasFcmSender } from "./src/server/live/miras-live-fcm-sender";
 import { getApps } from "firebase-admin/app";
 import { getMessaging } from "firebase-admin/messaging";
-import { buildApnsPayload, buildOutgoingPush, stringifyFcmData } from "./src/server/push-privacy";
+import { buildApnsPayload, buildOutgoingPush, stringifyFcmData, shortWhenText } from "./src/server/push-privacy";
 import { isActiveExamWarning } from "./src/server/exam-warning-scope";
 import { createWakeBooker } from "./src/server/live/live-tasks";
 import { createMirasLive, type LivePerson } from "./src/server/live/miras-live-service";
@@ -24274,7 +24274,14 @@ app.post("/api/teacher/exercises/activate", (req, res) => {
           (token) => token.role === "student" && studentTokenHasCourse(token, courseCode),
           noticeTitle,
           noticeBody,
-          { type: "exercise_available", ...meta },
+          {
+            type: "exercise_available",
+            ...meta,
+            whenText: shortWhenText(
+              (exercise as any).openDate || (exercise as any).open,
+              (exercise as any).closeDate || (exercise as any).dueDate,
+            ),
+          },
         );
       });
     }
@@ -24640,6 +24647,7 @@ app.post("/api/teacher/exams", async (req, res) => {
         courseCode: saved.courseCode,
         revision: String(revision),
         link: "/",
+        whenText: shortWhenText((saved as any).open, (saved as any).close),
       },
     );
   }
@@ -24925,6 +24933,10 @@ app.post("/api/teacher/projects", async (req, res) => {
         courseCode: saved.courseCode,
         revision: String(revision),
         link: "/",
+        whenText: shortWhenText(
+          (saved as any).openDate || (saved as any).open,
+          (saved as any).closeDate || (saved as any).dueDate,
+        ),
       },
     );
   }

@@ -8,6 +8,7 @@ import {
   pushDataFor,
   pushTextFor,
   stringifyFcmData,
+  shortWhenText,
 } from '../src/server/push-privacy';
 
 // Sensitive inputs that must never reach a lock screen.
@@ -158,6 +159,14 @@ test('student alerts: grade only when published, no word for cheating, withdrawa
   o = S('exam_available', 'تم نشر الاختبار الأول لمقرر PHYS101');
   assert.equal(o.title, '📝 اختبار جديد');
   assert.equal(o.body, 'الاختبار الأول · فيزياء ١');
+  o = S('exam_available', 'تم نشر الاختبار الأول لمقرر PHYS101', { whenText: 'الأحد ١٠:٠٠' });
+  assert.equal(o.body, 'الاختبار الأول · فيزياء ١ · الأحد ١٠:٠٠');
+  o = S('project_available', 'تم نشر مشروع أ لمقرر PHYS101', { whenText: 'حتى الخميس' });
+  assert.equal(o.title, '📝 مشروع جديد');
+  assert.equal(o.body, 'مشروع أ · فيزياء ١ · حتى الخميس');
+  o = S('exercise_available', 'تم نشر تمرين ١', { whenText: 'حتى الخميس' });
+  assert.equal(o.body, 'تمرين ١ · فيزياء ١ · حتى الخميس');
+  assert.ok(!('whenText' in o.data));
   o = S('exam_reminder', 'الاختبار الأول: يفتح الأحد • يتطلب SEB • حسابك جاهز • جهازك مسجل');
   assert.equal(o.title, '⏰ تذكير');
   assert.equal(o.body, 'الاختبار الأول · يفتح الأحد');
@@ -252,4 +261,12 @@ test('student withdrawal bell text only carries the score when grades are visibl
   const src = readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
   assert.match(src, /gradeVisible\s*\n\s*\? `تم حفظ \$\{officialExam\.title\} ورصد الدرجة/);
   assert.match(src, /وإغلاق محاولتك/);
+});
+
+test('shortWhenText: future open shows weekday+time, else «حتى» close day, else empty', () => {
+  const now = Date.parse('2026-12-19T09:00:00Z');
+  assert.equal(shortWhenText('2026-12-20T07:00:00Z', '', now), 'الأحد ١٠:٠٠');
+  assert.equal(shortWhenText('2026-12-18T07:00:00Z', '2026-12-24', now), 'حتى الخميس');
+  assert.equal(shortWhenText('', '', now), '');
+  assert.equal(shortWhenText('x', 'y', now), '');
 });
