@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PUSH_FALLBACK,
+  detailedPushText,
   buildApnsPayload,
   buildOutgoingPush,
   pushDataFor,
@@ -63,10 +64,11 @@ function sensitiveEvent(type: string) {
   };
 }
 
-test('no push kind leaks a name, title, grade, reason, phone, email, code or free text (APNs + FCM, student + teacher)', () => {
+test('push data stays an id-only whitelist: no name, title, grade, reason, phone, email, code or free text rides in data (APNs + FCM)', () => {
   for (const type of TYPES) {
     for (const role of ['student', 'teacher', 'admin']) {
       const ev = sensitiveEvent(type);
+      // No original text given: the generic words are used and nothing leaks.
       const out = buildOutgoingPush(ev, role);
       const apns = buildApnsPayload(out.title, out.body, out.data);
       const fcm = JSON.stringify(stringifyFcmData(out.data, out.title, out.body));
@@ -77,11 +79,110 @@ test('no push kind leaks a name, title, grade, reason, phone, email, code or fre
       for (const key of ['studentName', 'studentEmail', 'examTitle', 'projectTitle', 'grade', 'reason', 'phone', 'code', 'note']) {
         assert.ok(!(key in out.data), `${type}/${role}: data key ${key} not stripped`);
       }
-      // digits from grades/phones never appear in visible text
-      assert.ok(!/\d/.test(out.title + out.body), `${type}/${role}: digits in push text`);
       assert.ok(out.title.length > 0 && out.body.length > 0);
     }
   }
+});
+
+test('teacher alerts show who/what/where in one short line', () => {
+  const T = (type: string, title: string, body: string, extra: any = {}, original: any = {}) =>
+    buildOutgoingPush({ type, courseCode: 'PHYS101', examId: 'e1', ...extra }, 'teacher', { title, body, courseName: 'فيزياء ١', ...original });
+  let o = T('password_reset', 'طلب استرجاع كلمة مرور', 'سلطان المطيري طلب رابط إعادة تعيين');
+  assert.equal(o.title, '🔑 طلب كلمة مرور');
+  assert.equal(o.body, 'سلطان المطيري · فيزياء ١');
+  o = T('code_integrity', 'مصيدة كود', 'x', { studentName: 'سلطان', code: 'LAB-AAAA' });
+  assert.equal(o.title, '🚫 كود مرفوض');
+  assert.equal(o.body, 'سلطان · LAB-AAAA · فيزياء ١');
+  o = T('manual_password_changed', 'تغيير كلمة مرور يدوي', 'سلطان: تم تغيير كلمة المرور يدوياً من لوحة الأستاذ.');
+  assert.equal(o.title, '🔑 تغيّرت كلمة مرور');
+  assert.equal(o.body, 'سلطان');
+  assert.ok(!/طلب جديد/.test(o.title + o.body));
+  o = T('exam_cheating_attempt', 'محاولة غش', 'سلطان حاول الغش في الفيزياء (فتح نافذة) وتم رصد الدرجة صفر.');
+  assert.equal(o.title, '⚠️ محاولة غش');
+  assert.equal(o.body, 'سلطان · الفيزياء · فتح نافذة');
+  o = T('exam_exited_before_submit', 'انسحاب', 'سلطان انسحب أو أغلق شاشة الفيزياء وتم رصد الدرجة التي وصل لها: 7 من 10');
+  assert.equal(o.title, '🚪 انسحاب');
+  assert.equal(o.body, 'سلطان · الفيزياء · 7 من 10');
+  o = T('exam_exited_before_submit', 'x', 'سلطان خرج من اختبار "الفيزياء" قبل تسليم إجاباته.');
+  assert.equal(o.title, '🚪 خرج قبل التسليم');
+  o = T('exam_warning', 'تنبيه نزاهة', 'سلطان حاول فتح الفيزياء في جلسة أخرى.');
+  assert.equal(o.title, '👥 جلسة ثانية');
+  o = T('exam_warning', 'تصغير الشاشة', 'سلطان: غادر النافذة', {}, { examTitle: 'الفيزياء' });
+  assert.equal(o.title, '👁 تنبيه نزاهة');
+  assert.equal(o.body, 'سلطان · تصغير الشاشة · الفيزياء');
+  o = T('exam_warning', 'تنبيه اختبار', 'سلطان أنهى اختبارًا بسرعة غير معتادة', { minutes: '0.1' });
+  assert.equal(o.title, '⚡ سرعة غير معتادة');
+  assert.ok(o.body.includes('0.1'));
+  for (const v of [o]) {
+    assert.ok(v.title.length <= 60 && v.body.length <= 140);
+  }
+});
+
+test('integrity alerts of one exam stack in one thread; other threads unchanged', () => {
+  const warn = buildOutgoingPush({ type: 'exam_warning', examId: 'e9', courseCode: 'C1' }, 'teacher', { title: 'x', body: 'سلطان: تصغير' });
+  assert.equal(JSON.parse(buildApnsPayload(warn.title, warn.body, warn.data)).aps['thread-id'], 'exam-e9');
+  const pulse = buildOutgoingPush({ type: 'exam_integrity_pulse', examId: 'e9' }, 'teacher', { title: 'x', body: 'اختبار — سلطان: وصف' });
+  assert.equal(JSON.parse(buildApnsPayload(pulse.title, pulse.body, pulse.data)).aps['thread-id'], 'exam-e9');
+  const grade = buildOutgoingPush({ type: 'grade_new', courseCode: 'C1', examId: 'e9' }, 'student', { title: 'x', body: 'واجب: 8 من 10' });
+  assert.equal(JSON.parse(buildApnsPayload(grade.title, grade.body, grade.data)).aps['thread-id'], 'C1');
+});
+
+test('student alerts: grade only when published, no word for cheating, withdrawal never shows the grade', () => {
+  const S = (type: string, body: string, extra: any = {}, original: any = {}) =>
+    buildOutgoingPush({ type, courseCode: 'PHYS101', ...extra }, 'student', { title: 't', body, courseName: 'فيزياء ١', ...original });
+  let o = S('grade_released', 'الاختبار الأول: 18 من 20');
+  assert.equal(o.title, '📊 درجتك');
+  assert.equal(o.body, 'الاختبار الأول · 18 من 20');
+  o = S('grade_new', 'الاختبار الأول: 18 من 20', { gradeHidden: '1' });
+  assert.equal(o.title, '📊 نتيجة جديدة');
+  assert.ok(!/18/.test(o.body));
+  o = S('exam_result', 'تم تسليم الاختبار الأول وحفظ درجتك.', { pushScore: '9 من 10' });
+  assert.equal(o.title, '✅ تم التسليم');
+  assert.equal(o.body, 'الاختبار الأول · 9 من 10');
+  o = S('exam_result', 'تم تسليم الاختبار الأول وحفظ درجتك.');
+  assert.equal(o.body, 'الاختبار الأول');
+  o = S('exam_cheating_attempt', 'تم إيقاف الاختبار الأول بسبب محاولة غش، ورُصدت الدرجة صفر.');
+  assert.equal(o.title, '⛔ أُوقف الاختبار الأول');
+  assert.equal(o.body, 'سُجّلت مخالفة');
+  assert.ok(!/غش|صفر/.test(o.title + o.body));
+  o = S('exam_withdrawn', 'تم حفظ الاختبار الأول وإغلاق محاولتك.');
+  assert.equal(o.title, '🚪 حُفظ الانسحاب');
+  assert.equal(o.body, 'الاختبار الأول');
+  assert.ok(!/\d/.test(o.body));
+  o = S('submission_returned', 'تمت إتاحة الاختبار لك من جديد.', { activityTitle: 'الاختبار الأول', untilText: '١٩/١٢ ٥:٠٠ م' });
+  assert.equal(o.title, '↩️ أُعيد لك');
+  assert.equal(o.body, 'الاختبار الأول · حتى ١٩/١٢ ٥:٠٠ م');
+  o = S('deadline_extension', 'مُنحت مهلة خاصة لتسليم «مشروع أ» حتى 20/12 5:00 م. سيُسجَّل متأخراً.');
+  assert.equal(o.title, '⏳ تمديد');
+  assert.equal(o.body, 'مشروع أ · حتى 20/12 5:00 م');
+  o = S('exam_available', 'تم نشر الاختبار الأول لمقرر PHYS101');
+  assert.equal(o.title, '📝 اختبار جديد');
+  assert.equal(o.body, 'الاختبار الأول · فيزياء ١');
+  o = S('exam_reminder', 'الاختبار الأول: يفتح الأحد • يتطلب SEB • حسابك جاهز • جهازك مسجل');
+  assert.equal(o.title, '⏰ تذكير');
+  assert.equal(o.body, 'الاختبار الأول · يفتح الأحد');
+  o = S('project_deleted', 'تم حذف مشروع أ من مقرر PHYS101');
+  assert.equal(o.title, '🗑 حُذف مشروع');
+  assert.equal(o.body, 'مشروع أ · فيزياء ١');
+  o = S('course_opened', 'x');
+  assert.equal(o.title, '📚 فُتح فيزياء ١');
+  o = S('password_changed', 'x');
+  assert.equal(o.title, '🔐 تغيّرت كلمة مرورك');
+});
+
+test('course notices the teacher typed show the teacher text under the course name', () => {
+  const o = buildOutgoingPush({ type: 'course', teacherNotice: '1', courseCode: 'C1' }, 'student', { title: 'تأجيل', body: 'المحاضرة غداً الساعة ١٠', courseName: 'فيزياء ١' });
+  assert.equal(o.title, '📢 فيزياء ١');
+  assert.match(o.body, /المحاضرة غداً/);
+  assert.ok(!('teacherNotice' in o.data));
+});
+
+test('missing data falls back to the old generic words, never to an empty or broken line', () => {
+  assert.equal(detailedPushText({ type: 'password_reset' }, 'teacher', { body: 'نص غير متوقع' }), null);
+  assert.deepEqual(buildOutgoingPush({ type: 'password_reset' }, 'teacher', { body: 'نص غير متوقع' }).title, 'طلب جديد');
+  assert.deepEqual(buildOutgoingPush({ type: 'grade_new' }, 'student', { body: 'بلا نقطتين' }).title, 'درجة جديدة');
+  assert.deepEqual(buildOutgoingPush({ type: 'totally_unknown_type' }, 'student', { body: 'x' }).title, PUSH_FALLBACK.title);
+  assert.equal(detailedPushText({ type: 'exam_submission' }, 'teacher', { body: 'x' }), null);
 });
 
 test('ids, routes, notificationId and thread-id are unchanged', () => {
@@ -128,7 +229,7 @@ test('a teacher-typed type string cannot carry free text into push data', () => 
   assert.equal(ok.type, 'exam_available');
 });
 
-test('free-text announcement (type from teacher route) shows generic text only', () => {
+test('free text inside event data (not the bell text) never reaches the push', () => {
   const out = buildOutgoingPush({ type: 'course', courseCode: 'C1', link: '/', title: SECRETS.teacherText, body: SECRETS.teacherText }, 'student');
   assert.ok(!(out.title + out.body + JSON.stringify(out.data)).includes(SECRETS.teacherText));
 });
@@ -140,8 +241,15 @@ test('choke point: every APNs/FCM send goes through buildOutgoingPush, after not
   // 2 definitions + 2 calls inside notifyUsers
   assert.equal(sends, 4, 'a new direct push sender appeared: route it through notifyUsers/buildOutgoingPush');
   const idPos = src.indexOf('notificationId: notificationEventId(safeTitle, safeBody, data)');
-  const pushPos = src.indexOf('buildOutgoingPush(eventData, target.role)');
+  const pushPos = src.indexOf('buildOutgoingPush(eventData, target.role,');
   assert.ok(idPos > 0 && pushPos > idPos);
   assert.ok(!/sendApnsToToken\(target\.token, safeTitle/.test(src));
   assert.ok(!/sendFcmToToken\(target\.token, safeTitle/.test(src));
+});
+
+test('student withdrawal bell text only carries the score when grades are visible', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../server.ts', import.meta.url), 'utf8');
+  assert.match(src, /gradeVisible\s*\n\s*\? `تم حفظ \$\{officialExam\.title\} ورصد الدرجة/);
+  assert.match(src, /وإغلاق محاولتك/);
 });
