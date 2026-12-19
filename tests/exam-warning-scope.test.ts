@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isActiveExamWarning } from "../src/server/exam-warning-scope";
-import { pushTextFor } from "../src/server/push-privacy";
+import { buildOutgoingPush, pushTextFor } from "../src/server/push-privacy";
 
 test("exam warnings require the matching active server attempt", () => {
   const exam = { id: "exam-1" };
@@ -16,8 +16,18 @@ test("exam warnings require the matching active server attempt", () => {
 });
 
 test("join-code alerts never claim an exam exists", () => {
-  const text = pushTextFor("code_integrity", "teacher");
-  assert.match(text.title, /أكواد/);
+  // detailed text: a rejected code names the code, never an exam
+  const text = buildOutgoingPush(
+    { type: "code_integrity", studentName: "سلطان", code: "LAB-AAAA-BBBB-CCCC" },
+    "teacher",
+    { title: "مصيدة كود", body: "x", courseName: "فيزياء ١" },
+  );
+  assert.match(text.title, /كود/);
+  assert.match(text.body, /LAB-AAAA/);
   assert.doesNotMatch(text.title + text.body, /اختبار/);
+  // generic fallback (no detail data) keeps the old words
+  const generic = pushTextFor("code_integrity", "teacher");
+  assert.match(generic.title, /أكواد/);
+  assert.doesNotMatch(generic.title + generic.body, /اختبار/);
   assert.match(pushTextFor("exam_warning", "teacher").body, /الاختبارات/);
 });

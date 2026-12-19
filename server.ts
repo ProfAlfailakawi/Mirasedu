@@ -7003,6 +7003,27 @@ function releaseNotificationDispatch(key: string) {
   if (key) mirasNotificationDispatchClaims.delete(key);
 }
 
+function pushCourseName(eventData: Record<string, string>): string {
+  try {
+    const code = String(eventData.courseCode || eventData.sectionCode || "").trim();
+    return code ? publicCourseNameForMessage(code) : "";
+  } catch {
+    return "";
+  }
+}
+function pushExamTitle(eventData: Record<string, string>): string {
+  try {
+    const id = String(eventData.examId || "").trim();
+    if (!id) return "";
+    const exam: any = dbInstance
+      .getTeacherExams()
+      .find((e: any) => String(e.id) === id);
+    return String(exam?.title || "").trim();
+  } catch {
+    return "";
+  }
+}
+
 function notifyUsers(
   filter: (token: NotificationToken) => boolean,
   title: string,
@@ -7103,9 +7124,14 @@ function notifyUsers(
     }
     queueNotificationAudit(eventData.notificationId, {}, { queued: 1 });
     try {
-      // الدفع لا يحمل إلا نوع الحدث: الأسماء والعناوين والدرجات والأسباب تبقى في
-      // الصندوق الداخلي (خلف الدخول). notificationId أعلاه محسوب من النص الأصلي.
-      const outgoing = buildOutgoingPush(eventData, target.role);
+      // نص الدفع قصير ومفصّل (رمز + عنوان + سطر) يُبنى من النص الأصلي، والبيانات
+      // المرسلة تبقى قائمة معرّفات فقط. notificationId أعلاه محسوب من النص الأصلي.
+      const outgoing = buildOutgoingPush(eventData, target.role, {
+        title: safeTitle,
+        body: safeBody,
+        courseName: pushCourseName(eventData),
+        examTitle: pushExamTitle(eventData),
+      });
       (String((target as any).platform || "") === "ios"
         ? sendApnsToToken(target.token, outgoing.title, outgoing.body, outgoing.data)
         : sendFcmToToken(target.token, outgoing.title, outgoing.body, outgoing.data))
@@ -11530,7 +11556,7 @@ app.post("/api/notifications/course", (req, res) => {
   const safeTitle = sanitizePublicMessageText(title) || "تنبيه مقرر";
   const safeBody =
     sanitizePublicMessageText(body) || "لديك تنبيه جديد في المقرر.";
-  const notificationPayload = { type, courseCode: sectionCode, link: "/" };
+  const notificationPayload = { type, courseCode: sectionCode, teacherNotice: "1", link: "/" };
   if (
     shouldSuppressRoutineStudentNotification(
       safeTitle,
@@ -18251,7 +18277,7 @@ app.post("/api/quizzes/submit", (req, res) => {
       student.sectionCode,
       "تنبيه اختبار",
       `${student.name} أنهى اختبارًا بسرعة غير معتادة`,
-      { type: "exam_warning", studentId: student.id, link: "/" },
+      { type: "exam_warning", studentId: student.id, minutes: String(durationMinutes), link: "/" },
     );
   }
 
@@ -18559,7 +18585,9 @@ app.post("/api/quizzes/submit", (req, res) => {
       isSuspiciousExit
         ? `تم إيقاف ${officialExam.title} بسبب محاولة غش، ورُصدت الدرجة صفر.`
         : isWithdrawnOrExited
-          ? `تم حفظ ${officialExam.title} ورصد الدرجة التي وصلت لها: ${finalScore} من ${examTotalPoints}.`
+          ? gradeVisible
+            ? `تم حفظ ${officialExam.title} ورصد الدرجة التي وصلت لها: ${finalScore} من ${examTotalPoints}.`
+            : `تم حفظ ${officialExam.title} وإغلاق محاولتك.`
           : `تم تسليم ${officialExam.title} وحفظ درجتك.`,
       {
         type: isSuspiciousExit
@@ -18568,6 +18596,9 @@ app.post("/api/quizzes/submit", (req, res) => {
             ? "exam_withdrawn"
             : "exam_result",
         examId: officialExam.id,
+        ...(gradeVisible && !isSuspiciousExit && !isWithdrawnOrExited
+          ? { pushScore: `${finalScore} من ${examTotalPoints}` }
+          : {}),
         link: "/",
       },
     );
@@ -25803,6 +25834,16 @@ app.get("/api/live/student-state", (req, res) => {
 
 // رسالة إرجاع قصيرة وواضحة حسب نوع النشاط — لا نستخدم عبارة عامة إذا كان
 // النوع معروفاً (اختبار/مشروع).
+function returnUntilText(iso: any): string {
+  const ms = new Date(String(iso || "")).getTime();
+  if (!Number.isFinite(ms) || ms <= 0) return "";
+  return new Date(ms).toLocaleString("ar-KW", {
+    timeZone: "Asia/Kuwait",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
+
 function returnNoticeForKind(kind: any): { title: string; body: string } {
   const k = String(kind || "").toLowerCase();
   if (k === "exam" || k === "quiz")
@@ -25878,6 +25919,8 @@ app.post("/api/teacher/submissions/return", (req, res) => {
       activityId: normalizedActivityId,
       kind: normalizedKind || String(kind || ""),
       courseCode: String(courseCode || ""),
+      activityTitle: String(returnActivityTitle || ""),
+      untilText: returnUntilText(normalizedReturnExceptionUntil),
       link: "/",
     });
     returnNotified = true;
@@ -26024,6 +26067,8 @@ app.post("/api/teacher/submissions/return", (req, res) => {
           activityId: normalizedActivityId,
           kind: normalizedKind,
           courseCode: String(updatedSub.courseCode || ""),
+          activityTitle: String(returnActivityTitle || ""),
+          untilText: returnUntilText(normalizedReturnExceptionUntil),
           link: "/",
         },
       );
