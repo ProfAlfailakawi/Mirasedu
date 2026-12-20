@@ -5513,8 +5513,16 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   const [stuckStudentsOpen, setStuckStudentsOpen] = useState(false);
   const [passwordResetRequestsOpen, setPasswordResetRequestsOpen] =
     useState(false);
+  // يُحفظ رقم الطلب فقط، ومن الإشعار نفسه (لا من قائمة الطلبات)، حتى يبقى بعد شاشة القفل أو إعادة الدخول.
+  const rememberPushResetRequest = (rawId: unknown) => {
+    const id = String(rawId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
+    try {
+      if (id) sessionStorage.setItem("miras_pending_reset_focus", id);
+    } catch {}
+    return id;
+  };
   // طلب استرجاع يُفتح من إشعار (التلفون أو الجرس): يُعرض في الرئيسية مفتوحاً ومميّزاً.
-  const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string } | null>(null);
+  const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string; fromPush?: boolean } | null>(null);
   const [highlightResetRequestKey, setHighlightResetRequestKey] = useState("");
   const focusResetTriesRef = useRef(0);
   const [openAuditGroups, setOpenAuditGroups] = useState<
@@ -9420,7 +9428,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       void fetchInAppNotifications();
       const type = String(data?.type || "").toLowerCase();
       if (type === "password_reset" || type === "password_reset_resend") {
-        setFocusResetRequest({ id: String(data?.requestId || ""), studentId: String(data?.studentId || "") });
+        setFocusResetRequest({ id: rememberPushResetRequest(data?.requestId), studentId: String(data?.studentId || ""), fromPush: true });
       }
     }).then((fn) => {
       off = fn;
@@ -9434,7 +9442,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       const url = new URL(window.location.href);
       const id = String(url.searchParams.get("openResetRequest") || "").trim().slice(0, 120);
       if (!id) return;
-      setFocusResetRequest({ id, studentId: "" });
+      setFocusResetRequest({ id: rememberPushResetRequest(id), studentId: "", fromPush: true });
       url.searchParams.delete("openResetRequest");
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {}
@@ -23425,7 +23433,7 @@ ${rows
     .filter((req: any) => !isFinishedPasswordResetRequest(req))
     .slice(0, 4);
   const allHomePasswordResetRequests = homePasswordResets(passwordResetRequests, currentTeacherEmail, isSameTeacherIdentity, (request: any) => !!request.sectionCode && isSameTeacherIdentity(courseOwnerEmail(request.sectionCode), currentTeacherEmail), Infinity);
-  const resetRequestMatchesFocus = (req: any, focus: { id: string; studentId: string } | null) =>
+  const resetRequestMatchesFocus = (req: any, focus: { id: string; studentId: string; fromPush?: boolean } | null) =>
     !!focus &&
     ((!!focus.id && (String(req.id) === focus.id || String(req.notificationGroupId || "") === focus.id ||
       (req.notificationReadKeys || []).includes(`teacher-reset-${focus.id}`))) ||
@@ -23441,8 +23449,20 @@ ${rows
   })();
   // فتح طلب الاسترجاع من الإشعار: ينتقل للرئيسية، يحدّث القائمة، ثم يفتح بطاقة الطالب
   // ويمرّر إليها ويميّزها لثوانٍ. إن لم يعد الطلب قائماً تبقى الرئيسية مفتوحة فقط.
+  // الطلب المنتظر يُحفظ في الجلسة حتى يبقى بعد شاشة القفل أو إعادة الدخول أو تحميل الصفحة.
   useEffect(() => {
-    if (!focusResetRequest || !teacherSession?.email) return;
+    try {
+      const saved = String(sessionStorage.getItem("miras_pending_reset_focus") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
+      if (saved) setFocusResetRequest((current) => current || { id: saved, studentId: "", fromPush: true });
+    } catch {}
+  }, []);
+  const clearPendingResetFocus = () => {
+    try { sessionStorage.removeItem("miras_pending_reset_focus"); } catch {}
+    setFocusResetRequest(null);
+  };
+  useEffect(() => {
+    // ينتظر حتى يُفتح الحساب فعلاً: خلف شاشة القفل أو قبل الدخول لا يُستهلك الطلب.
+    if (!focusResetRequest || !teacherSession?.email || shouldShowPasskeyLockScreen) return;
     if (currentView !== "teacher_workspace" || teacherTab !== "home") {
       openTeacherTab("home");
       return;
@@ -23453,7 +23473,7 @@ ${rows
       if (tries === 1) void fetchPasswordResetRequests();
       if (tries > 3) {
         focusResetTriesRef.current = 0;
-        setFocusResetRequest(null);
+        clearPendingResetFocus();
       }
       return;
     }
@@ -23461,12 +23481,12 @@ ${rows
     const key = resetRequestCardKey(match);
     setOpenAuditGroups((prev) => ({ ...prev, [`password-reset-${key}`]: true }));
     setHighlightResetRequestKey(key);
-    setFocusResetRequest(null);
+    clearPendingResetFocus();
     window.setTimeout(() => {
       document.getElementById(`miras-reset-request-${key}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 120);
     window.setTimeout(() => setHighlightResetRequestKey((current) => (current === key ? "" : current)), 6000);
-  }, [focusResetRequest, teacherSession?.email, currentView, teacherTab, passwordResetRequests]);
+  }, [focusResetRequest, teacherSession?.email, currentView, teacherTab, passwordResetRequests, shouldShowPasskeyLockScreen]);
   // بطاقة «استرجاع» في الرئيسية تختفي بمجرد أن يغيّر الطالب كلمة المرور: الطلب يُعلَّم
   // «تم التعامل» في الخادم، لكن الصفحة المفتوحة لا تعرف ذلك ما لم نُحدّثها. نحدّث القائمة
   // بهدوء ما دامت بطاقة واحدة على الأقل ظاهرة، وعند عودة المعلم إلى التبويب.
