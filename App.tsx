@@ -5512,6 +5512,10 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   const [stuckStudentsOpen, setStuckStudentsOpen] = useState(false);
   const [passwordResetRequestsOpen, setPasswordResetRequestsOpen] =
     useState(false);
+  // طلب استرجاع يُفتح من إشعار (التلفون أو الجرس): يُعرض في الرئيسية مفتوحاً ومميّزاً.
+  const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string } | null>(null);
+  const [highlightResetRequestKey, setHighlightResetRequestKey] = useState("");
+  const focusResetTriesRef = useRef(0);
   const [openAuditGroups, setOpenAuditGroups] = useState<
     Record<string, boolean>
   >({});
@@ -9411,12 +9415,28 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   useEffect(() => {
     if (!isAppleNativeShell()) return;
     let off = () => {};
-    void onNativePushOpened(() => {
+    void onNativePushOpened((data: any) => {
       void fetchInAppNotifications();
+      const type = String(data?.type || "").toLowerCase();
+      if (type === "password_reset" || type === "password_reset_resend") {
+        setFocusResetRequest({ id: String(data?.requestId || ""), studentId: String(data?.studentId || "") });
+      }
     }).then((fn) => {
       off = fn;
     });
     return () => off();
+  }, []);
+
+  // رابط إشعار طلب الاسترجاع (إشعار الويب، أندرويد): ‎/?openResetRequest=<id>‎ يفتح الطلب نفسه.
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const id = String(url.searchParams.get("openResetRequest") || "").trim().slice(0, 120);
+      if (!id) return;
+      setFocusResetRequest({ id, studentId: "" });
+      url.searchParams.delete("openResetRequest");
+      window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    } catch {}
   }, []);
 
   // إبقاء حالة إذن المتصفح محدثة (قد يغيّرها المستخدم من إعدادات الموقع)
@@ -23400,7 +23420,49 @@ ${rows
   const actionablePasswordResetRequests = passwordResetRequests
     .filter((req: any) => !isFinishedPasswordResetRequest(req))
     .slice(0, 4);
-  const homePasswordResetRequests = homePasswordResets(passwordResetRequests, currentTeacherEmail, isSameTeacherIdentity, (request: any) => !!request.sectionCode && isSameTeacherIdentity(courseOwnerEmail(request.sectionCode), currentTeacherEmail));
+  const allHomePasswordResetRequests = homePasswordResets(passwordResetRequests, currentTeacherEmail, isSameTeacherIdentity, (request: any) => !!request.sectionCode && isSameTeacherIdentity(courseOwnerEmail(request.sectionCode), currentTeacherEmail), Infinity);
+  const resetRequestMatchesFocus = (req: any, focus: { id: string; studentId: string } | null) =>
+    !!focus &&
+    ((!!focus.id && (String(req.id) === focus.id || String(req.notificationGroupId || "") === focus.id ||
+      (req.notificationReadKeys || []).includes(`teacher-reset-${focus.id}`))) ||
+      (!!focus.studentId && String(req.studentId || "") === focus.studentId));
+  const resetRequestCardKey = (req: any) => String(req.id || `${req.studentId}-${req.timestamp}`);
+  const homePasswordResetRequests = (() => {
+    const first = allHomePasswordResetRequests.slice(0, 4);
+    const pinnedKey = highlightResetRequestKey || "";
+    const pinned = allHomePasswordResetRequests.find((req: any) =>
+      resetRequestMatchesFocus(req, focusResetRequest) || (!!pinnedKey && resetRequestCardKey(req) === pinnedKey));
+    if (!pinned || first.includes(pinned)) return first;
+    return [pinned, ...first.slice(0, 3)];
+  })();
+  // فتح طلب الاسترجاع من الإشعار: ينتقل للرئيسية، يحدّث القائمة، ثم يفتح بطاقة الطالب
+  // ويمرّر إليها ويميّزها لثوانٍ. إن لم يعد الطلب قائماً تبقى الرئيسية مفتوحة فقط.
+  useEffect(() => {
+    if (!focusResetRequest || !teacherSession?.email) return;
+    if (currentView !== "teacher_workspace" || teacherTab !== "home") {
+      openTeacherTab("home");
+      return;
+    }
+    const match = allHomePasswordResetRequests.find((req: any) => resetRequestMatchesFocus(req, focusResetRequest));
+    if (!match) {
+      const tries = (focusResetTriesRef.current += 1);
+      if (tries === 1) void fetchPasswordResetRequests();
+      if (tries > 3) {
+        focusResetTriesRef.current = 0;
+        setFocusResetRequest(null);
+      }
+      return;
+    }
+    focusResetTriesRef.current = 0;
+    const key = resetRequestCardKey(match);
+    setOpenAuditGroups((prev) => ({ ...prev, [`password-reset-${key}`]: true }));
+    setHighlightResetRequestKey(key);
+    setFocusResetRequest(null);
+    window.setTimeout(() => {
+      document.getElementById(`miras-reset-request-${key}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 120);
+    window.setTimeout(() => setHighlightResetRequestKey((current) => (current === key ? "" : current)), 6000);
+  }, [focusResetRequest, teacherSession?.email, currentView, teacherTab, passwordResetRequests]);
   // بطاقة «استرجاع» في الرئيسية تختفي بمجرد أن يغيّر الطالب كلمة المرور: الطلب يُعلَّم
   // «تم التعامل» في الخادم، لكن الصفحة المفتوحة لا تعرف ذلك ما لم نُحدّثها. نحدّث القائمة
   // بهدوء ما دامت بطاقة واحدة على الأقل ظاهرة، وعند عودة المعلم إلى التبويب.
@@ -23442,7 +23504,8 @@ ${rows
     return (
       <div
         key={key}
-        className={`overflow-hidden rounded-[var(--miras-r-lg)] border bg-white/90 text-right shadow-sm transition-all duration-200 ${isOpen ? "border-amber-200/80 miras-shadow-2" : "border-amber-100/70 hover:border-amber-200/80"}`}
+        id={`miras-reset-request-${key}`}
+        className={`overflow-hidden rounded-[var(--miras-r-lg)] border bg-white/90 text-right shadow-sm transition-all duration-200 ${String(key) === highlightResetRequestKey ? "ring-2 ring-amber-400 " : ""}${isOpen ? "border-amber-200/80 miras-shadow-2" : "border-amber-100/70 hover:border-amber-200/80"}`}
       >
         <button
           type="button"
@@ -30052,7 +30115,7 @@ ${rows
       body: `${req.studentName || "طالب"} • الرقم: ${req.studentId || "-"} يطلب استرجاع كلمة المرور.`,
       when: req.requestedAt || req.timestamp || req.createdAt,
       tone: "violet",
-      action: () => openTeacherTab("home"),
+      action: () => setFocusResetRequest({ id: String(req.id || ""), studentId: String(req.studentId || "") }),
     }));
     const now = Date.now();
     const todayStr = new Date().toISOString().split("T")[0];
