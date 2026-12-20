@@ -23441,8 +23441,26 @@ ${rows
   })();
   // فتح طلب الاسترجاع من الإشعار: ينتقل للرئيسية، يحدّث القائمة، ثم يفتح بطاقة الطالب
   // ويمرّر إليها ويميّزها لثوانٍ. إن لم يعد الطلب قائماً تبقى الرئيسية مفتوحة فقط.
+  // الطلب المنتظر يُحفظ في الجلسة حتى يبقى بعد شاشة القفل أو إعادة الدخول أو تحميل الصفحة.
   useEffect(() => {
-    if (!focusResetRequest || !teacherSession?.email) return;
+    try {
+      if (focusResetRequest) sessionStorage.setItem("miras_pending_reset_focus", JSON.stringify(focusResetRequest));
+    } catch {}
+  }, [focusResetRequest]);
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem("miras_pending_reset_focus");
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && (saved.id || saved.studentId)) setFocusResetRequest((current) => current || { id: String(saved.id || ""), studentId: String(saved.studentId || "") });
+    } catch {}
+  }, []);
+  const clearPendingResetFocus = () => {
+    try { sessionStorage.removeItem("miras_pending_reset_focus"); } catch {}
+    setFocusResetRequest(null);
+  };
+  useEffect(() => {
+    // ينتظر حتى يُفتح الحساب فعلاً: خلف شاشة القفل أو قبل الدخول لا يُستهلك الطلب.
+    if (!focusResetRequest || !teacherSession?.email || shouldShowPasskeyLockScreen) return;
     if (currentView !== "teacher_workspace" || teacherTab !== "home") {
       openTeacherTab("home");
       return;
@@ -23453,7 +23471,7 @@ ${rows
       if (tries === 1) void fetchPasswordResetRequests();
       if (tries > 3) {
         focusResetTriesRef.current = 0;
-        setFocusResetRequest(null);
+        clearPendingResetFocus();
       }
       return;
     }
@@ -23461,12 +23479,12 @@ ${rows
     const key = resetRequestCardKey(match);
     setOpenAuditGroups((prev) => ({ ...prev, [`password-reset-${key}`]: true }));
     setHighlightResetRequestKey(key);
-    setFocusResetRequest(null);
+    clearPendingResetFocus();
     window.setTimeout(() => {
       document.getElementById(`miras-reset-request-${key}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 120);
     window.setTimeout(() => setHighlightResetRequestKey((current) => (current === key ? "" : current)), 6000);
-  }, [focusResetRequest, teacherSession?.email, currentView, teacherTab, passwordResetRequests]);
+  }, [focusResetRequest, teacherSession?.email, currentView, teacherTab, passwordResetRequests, shouldShowPasskeyLockScreen]);
   // بطاقة «استرجاع» في الرئيسية تختفي بمجرد أن يغيّر الطالب كلمة المرور: الطلب يُعلَّم
   // «تم التعامل» في الخادم، لكن الصفحة المفتوحة لا تعرف ذلك ما لم نُحدّثها. نحدّث القائمة
   // بهدوء ما دامت بطاقة واحدة على الأقل ظاهرة، وعند عودة المعلم إلى التبويب.
