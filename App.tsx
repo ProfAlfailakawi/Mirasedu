@@ -5514,7 +5514,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   const [passwordResetRequestsOpen, setPasswordResetRequestsOpen] =
     useState(false);
   // طلب استرجاع يُفتح من إشعار (التلفون أو الجرس): يُعرض في الرئيسية مفتوحاً ومميّزاً.
-  const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string } | null>(null);
+  const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string; fromPush?: boolean } | null>(null);
   const [highlightResetRequestKey, setHighlightResetRequestKey] = useState("");
   const focusResetTriesRef = useRef(0);
   const [openAuditGroups, setOpenAuditGroups] = useState<
@@ -9420,7 +9420,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       void fetchInAppNotifications();
       const type = String(data?.type || "").toLowerCase();
       if (type === "password_reset" || type === "password_reset_resend") {
-        setFocusResetRequest({ id: String(data?.requestId || ""), studentId: String(data?.studentId || "") });
+        setFocusResetRequest({ id: String(data?.requestId || ""), studentId: String(data?.studentId || ""), fromPush: true });
       }
     }).then((fn) => {
       off = fn;
@@ -9434,7 +9434,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       const url = new URL(window.location.href);
       const id = String(url.searchParams.get("openResetRequest") || "").trim().slice(0, 120);
       if (!id) return;
-      setFocusResetRequest({ id, studentId: "" });
+      setFocusResetRequest({ id, studentId: "", fromPush: true });
       url.searchParams.delete("openResetRequest");
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {}
@@ -23425,7 +23425,7 @@ ${rows
     .filter((req: any) => !isFinishedPasswordResetRequest(req))
     .slice(0, 4);
   const allHomePasswordResetRequests = homePasswordResets(passwordResetRequests, currentTeacherEmail, isSameTeacherIdentity, (request: any) => !!request.sectionCode && isSameTeacherIdentity(courseOwnerEmail(request.sectionCode), currentTeacherEmail), Infinity);
-  const resetRequestMatchesFocus = (req: any, focus: { id: string; studentId: string } | null) =>
+  const resetRequestMatchesFocus = (req: any, focus: { id: string; studentId: string; fromPush?: boolean } | null) =>
     !!focus &&
     ((!!focus.id && (String(req.id) === focus.id || String(req.notificationGroupId || "") === focus.id ||
       (req.notificationReadKeys || []).includes(`teacher-reset-${focus.id}`))) ||
@@ -23444,14 +23444,15 @@ ${rows
   // الطلب المنتظر يُحفظ في الجلسة حتى يبقى بعد شاشة القفل أو إعادة الدخول أو تحميل الصفحة.
   useEffect(() => {
     try {
-      if (focusResetRequest) sessionStorage.setItem("miras_pending_reset_focus", JSON.stringify(focusResetRequest));
+      // يُحفظ رقم الطلب فقط، وفقط لما يأتي من إشعار (الجرس داخل الحساب لا يحتاج حفظاً).
+      if (focusResetRequest?.fromPush && focusResetRequest.id) sessionStorage.setItem("miras_pending_reset_focus", JSON.stringify({ id: focusResetRequest.id }));
     } catch {}
   }, [focusResetRequest]);
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem("miras_pending_reset_focus");
       const saved = raw ? JSON.parse(raw) : null;
-      if (saved && (saved.id || saved.studentId)) setFocusResetRequest((current) => current || { id: String(saved.id || ""), studentId: String(saved.studentId || "") });
+      if (saved && saved.id) setFocusResetRequest((current) => current || { id: String(saved.id).slice(0, 120), studentId: "", fromPush: true });
     } catch {}
   }, []);
   const clearPendingResetFocus = () => {
