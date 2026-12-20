@@ -1,11 +1,11 @@
 // البحث في متن الموسوعة من الواجهة. الفهرس (936 مقطعاً + محاور الكتاب + معجم
-// التخصص) على GitHub Pages المجاني، يُحمَّل مرة واحدة عند أول بحث ويخزّنه المتصفح،
+// التخصص) على استضافة مِراس نفسها، يُحمَّل مرة واحدة عند أول بحث ويخزّنه المتصفح،
 // ويجري البحث في عامل خلفي داخل جهاز الطالب: لا خادم ولا تكلفة.
 import type { BookHit } from "./engine";
 
 export type { BookHit } from "./engine";
 
-export const ENCYCLOPEDIA_BOOK_INDEX_URL = "https://profalfailakawi.github.io/miras-encyclopedia/book/v1/encyclopedia.json";
+export const ENCYCLOPEDIA_BOOK_INDEX_URL = "/encyclopedia/book/v1/encyclopedia.json";
 
 export type BookAnswer = {
   hits: BookHit[];

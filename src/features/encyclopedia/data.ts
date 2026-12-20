@@ -7,9 +7,9 @@ import videosData from "./videos.json";
 export const ENCYCLOPEDIA_TITLE = "موسوعة تكنولوجيا التعليم";
 // صور الشرائح تُنشر مع الموقع (public/encyclopedia/slides). المقاطع أثقل من أن
 // تُحفظ في المستودع، فتبقى في حاوية مِراس الخاصة ويبثّها الخادم برمز وسائط.
-// صور الشرائح على GitHub Pages (مستودع ProfAlfailakawi/miras-encyclopedia) لأنها
-// مجانية بلا فوترة؛ Firebase Hosting يُدفع فيه ما يتجاوز حصة النقل المجانية.
-export const ENCYCLOPEDIA_SLIDES = "https://profalfailakawi.github.io/miras-encyclopedia/slides";
+// صور الشرائح (380 ملف webp، نحو 13 ميغابايت) تُقدَّم من استضافة مِراس نفسها
+// بعد أن صار مستودع الموسوعة خاصاً على GitHub.
+export const ENCYCLOPEDIA_SLIDES = "/encyclopedia/slides";
 export const ENCYCLOPEDIA_REVIEW_URL = "/encyclopedia/review/index.html";
 export const ENCYCLOPEDIA_LIVING_URL = "https://dr-alfailakawi.com/living/";
 
