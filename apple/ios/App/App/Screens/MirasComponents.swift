@@ -164,7 +164,14 @@ struct MirasContent: View {
     /// screens, so going web-first keeps the rail. Elsewhere the navigation bar stays hidden: one header only.
     @ViewBuilder private var webPage: some View {
         #if canImport(UIKit)
-        if placement == .tabs {
+        if placement == .tabs && model.customRail {
+            // iPhone Duo open: the app's own rail owns search/alerts; the page runs under the top edge.
+            WebSlot(placement: placement, stopsAtBottomBar: stopsAtBottomBar)
+                .ignoresSafeArea(edges: ignoredEdges)
+                .task(id: ShellRailButtons.railMark()) { model.showRail(railOwner, mark: ShellRailButtons.railMark()) }
+                .onDisappear { model.hideRail(railOwner) }
+                .duoTabLoading()
+        } else if placement == .tabs {
             let railUp = ShellTabRail.showsBar(tabsOnSide: model.tabsOnSide, drawn: ShellRailButtons.drawnCount())
             NavigationStack {
                 // While the rail bar is up the page starts below it (a clear bar still takes taps across its frame).
