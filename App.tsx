@@ -36993,10 +36993,10 @@ ${rows
                   )}
                 </div>
               )}
-              <nav className="miras-auth-legal mt-6 flex items-center justify-center gap-2 text-[11px] font-medium text-slate-400" aria-label="الصفحات القانونية">
-                <a href="/privacy-policy.html" target="_blank" rel="noopener" className="px-1 py-1 text-slate-400 hover:text-slate-600">سياسة الخصوصية</a>
-                <span aria-hidden="true">·</span>
-                <a href="/terms.html" target="_blank" rel="noopener" className="px-1 py-1 text-slate-400 hover:text-slate-600">شروط الاستخدام</a>
+              <nav className="miras-auth-legal mt-5 flex items-center justify-center" aria-label="الصفحات القانونية">
+                <a href="/privacy-policy.html" target="_blank" rel="noopener" title="الخصوصية والشروط" aria-label="سياسة الخصوصية وشروط الاستخدام" className="inline-flex h-6 w-6 items-center justify-center text-slate-300 opacity-60 hover:opacity-100">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+                </a>
               </nav>
             </div>
           </div>
