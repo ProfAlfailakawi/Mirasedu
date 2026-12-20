@@ -14695,7 +14695,7 @@ app.post("/api/auth/forgot-password", (req, res) => {
     route.sectionCode,
     "طلب استرجاع كلمة مرور",
     `${resetRequest.studentName} طلب رابط إعادة تعيين`,
-    { type: "password_reset", studentId: idNumber, requestId: resetRequest.id, link: "/", teacherEmail: route.teacherEmail, sectionCode: route.sectionCode },
+    { type: "password_reset", studentId: idNumber, requestId: resetRequest.id, link: `/?openResetRequest=${encodeURIComponent(resetRequest.id)}`, teacherEmail: route.teacherEmail, sectionCode: route.sectionCode },
   );
   if (student)
     notifyStudent(
