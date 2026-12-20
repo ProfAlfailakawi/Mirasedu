@@ -14573,7 +14573,7 @@ const DEVICE_PASSWORD_RESET_DAILY_MAX = 2;
 // طلب الاسترجاع ورابطه يبقيان يوماً كاملاً عند الأستاذ (قرار المالك 2026-12-20).
 const PASSWORD_RESET_REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_PENDING_MESSAGE =
-  "عندك طلب استرجاع قائم وصل لأستاذ المقرر. انتظر رده؛ الطلب يبقى عنده يوماً كاملاً، وبعدها تقدر تطلب من جديد.";
+  "عندك طلب استرجاع قائم وصل لأستاذ المقرر";
 function isApprovedStudentDeviceRequest(req: express.Request, student: any): boolean {
   if (!student || student.isAccessBlocked === true || student.deletedAt) return false;
   if (readDemoSessionId(req) || student.isDemo === true) return false;
