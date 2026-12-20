@@ -97,6 +97,7 @@ import { DnaEmpty, DnaHubMap, DnaIconTile, DnaStepper, DnaTimeline, DnaHeat, Dna
 import { submissionJourneyProps } from "./src/design/journeyReveal";
 import { JourneyRail } from "./src/design/JourneyRail";
 import { DnaChangeMark, DnaCountText, DnaMotionGroup, useMotionPhase } from "./src/design/motion";
+import { localQrDataUri } from "./src/shared/local-qr";
 import AccountMenu, {
   readMirasThemePref,
   MIRAS_THEME_KEY,
@@ -15767,6 +15768,9 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   ) => {
     const ecc = opts.ecc || "M";
     const margin = opts.margin ?? 4;
+    // توليد محلي أولاً؛ إن فشل نرجع تلقائياً للخدمة الخارجية السابقة.
+    const local = localQrDataUri(value, { ecc, margin });
+    if (local) return local;
     return (
       `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}` +
       `&margin=${margin}&qzone=${margin}&ecc=${ecc}&format=png` +
@@ -36989,6 +36993,11 @@ ${rows
                   )}
                 </div>
               )}
+              <nav className="miras-auth-legal mt-5 flex items-center justify-center" aria-label="الصفحات القانونية">
+                <a href="/privacy-policy.html" target="_blank" rel="noopener" title="الخصوصية والشروط" aria-label="سياسة الخصوصية وشروط الاستخدام" className="inline-flex h-6 w-6 items-center justify-center text-slate-300 opacity-60 hover:opacity-100">
+                  <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+                </a>
+              </nav>
             </div>
           </div>
         )}
