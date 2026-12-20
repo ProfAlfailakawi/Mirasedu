@@ -14570,6 +14570,10 @@ function studentPasswordResetRoute(studentId: string) {
 // يلزم توكن الجهاز، وحساب غير موقوف وليس في وضع تبديل جهاز، وجهاز مربوط فعلاً
 // بهذا الطالب (وبكود تفعيله إن وُجد) وغير مربوط بطالب آخر. تبديل الجهاز يبقى للأستاذ.
 const DEVICE_PASSWORD_RESET_DAILY_MAX = 2;
+// طلب الاسترجاع ورابطه يبقيان يوماً كاملاً عند الأستاذ (قرار المالك 2026-12-20).
+const PASSWORD_RESET_REQUEST_TTL_MS = 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_PENDING_MESSAGE =
+  "عندك طلب استرجاع قائم وصل لأستاذ المقرر. انتظر رده؛ الطلب يبقى عنده يوماً كاملاً، وبعدها تقدر تطلب من جديد.";
 function isApprovedStudentDeviceRequest(req: express.Request, student: any): boolean {
   if (!student || student.isAccessBlocked === true || student.deletedAt) return false;
   if (readDemoSessionId(req) || student.isDemo === true) return false;
@@ -14615,6 +14619,28 @@ app.post("/api/auth/forgot-password", (req, res) => {
     // لا طلب ولا تنبيه للأستاذ: التطبيق يعرض نموذج كلمة المرور الجديدة مباشرة.
     return res.json({ success: true, deviceReset: true, studentId: normalizeStudentId(student.id) });
   }
+  // طلب واحد قائم لكل طالب: يبقى عند الأستاذ يوماً كاملاً، وأي ضغطة أخرى خلاله لا
+  // تنشئ طلباً ولا تنبيهاً جديداً، بل تخبر الطالب أن طلبه وصل. بعد أن يعالجه الأستاذ
+  // أو يحذفه أو ينتهي يومه يُسمح بطلب جديد.
+  const requestAliases = new Set<string>([
+    idNumber,
+    ...(student ? studentUniversityIdAliases(student).map((v: any) => normalizeStudentId(v)) : []),
+    ...(student?.id ? [normalizeStudentId(student.id)] : []),
+  ]);
+  const openRequest = dbInstance
+    .getPasswordResetRequests()
+    .find(
+      (item: any) =>
+        item.status === "new" &&
+        new Date(item.expiresAt).getTime() > Date.now() &&
+        requestAliases.has(normalizeStudentId(item.studentId)),
+    );
+  if (openRequest)
+    return res.json({
+      success: true,
+      pending: true,
+      message: PASSWORD_RESET_PENDING_MESSAGE,
+    });
   const route = studentPasswordResetRoute(idNumber);
   const resetToken = crypto.randomBytes(24).toString("hex");
   const verificationCode = makeJoinCode(
@@ -14631,7 +14657,7 @@ app.post("/api/auth/forgot-password", (req, res) => {
     ]),
   );
   const requestedAt = new Date();
-  const expiresAt = new Date(requestedAt.getTime() + 60 * 60 * 1000);
+  const expiresAt = new Date(requestedAt.getTime() + PASSWORD_RESET_REQUEST_TTL_MS);
   const resetRequest = {
     id: `pr-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
     studentId: idNumber,
@@ -14654,7 +14680,7 @@ app.post("/api/auth/forgot-password", (req, res) => {
     studentName: student?.name || allowed?.name || "غير مسجل",
     action: "طلب استعادة كلمة المرور",
     details: student
-      ? `تم إنشاء رابط إعادة تعيين مؤقت ينتهي خلال ساعة واحدة. رقم الطلب: ${resetRequest.id}`
+      ? `تم إنشاء رابط إعادة تعيين مؤقت ينتهي خلال يوم واحد. رقم الطلب: ${resetRequest.id}`
       : "طلب استعادة لطالب غير مسجل؛ يلزم التحقق من الكشف قبل إصدار أي كلمة مرور.",
     teacherEmail: route.teacherEmail || undefined,
     actorEmail: route.teacherEmail || undefined,
@@ -24379,7 +24405,7 @@ app.post("/api/teacher/password-reset-requests/:id/resend", (req, res) => {
   if (!canAccessPasswordResetRequest(item, teacherEmail))
     return res.status(403).json({ error: "لا تملك صلاحية إدارة هذا الطلب." });
   const lastSentAt = new Date();
-  const expiresAt = new Date(lastSentAt.getTime() + 60 * 60 * 1000);
+  const expiresAt = new Date(lastSentAt.getTime() + PASSWORD_RESET_REQUEST_TTL_MS);
   const resetToken = crypto.randomBytes(24).toString("hex");
   const verificationCode = makeJoinCode(
     "LAB",

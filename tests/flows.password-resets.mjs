@@ -5,21 +5,23 @@ for (const [email,jar] of [[AA,owner],[BB,colleague],['ah.alfailakawi@paaet.edu.
  const r=await api('POST','/api/auth/login',{idNumber:email,password:process.env.TEST_TEACHER_PASSWORD || 'change-me-in-ci'},{deviceToken:`reset-${email}`,jar});
  check(`login ${email}`,r.ok);
 }
-for(let n=0;n<2;n++) {
- const r=await api('POST','/api/auth/forgot-password',{idNumber:'1001'});
- check('student requests temporary reset',r.ok);
-}
-let r=await api('GET','/api/teacher/password-reset-requests',undefined,{jar:owner});
+let r=await api('POST','/api/auth/forgot-password',{idNumber:'1001'});
+check('student requests temporary reset',r.ok && !r.data.pending,JSON.stringify(r.data));
+// A second press while the first request is open makes no new request and tells the student it is pending.
+r=await api('POST','/api/auth/forgot-password',{idNumber:'1001'});
+check('second press reports the open request instead of a new one',r.ok && r.data.pending===true && /طلب استرجاع قائم/.test(r.data.message||''),JSON.stringify(r.data));
+r=await api('GET','/api/teacher/password-reset-requests',undefined,{jar:owner});
 const requests=(r.data.requests || []).filter(x=>x.studentId==='1001' && x.status==='new');
-check('owner receives both pending requests with correct ownership',requests.length===2 && requests.every(x=>x.teacherEmail===AA),JSON.stringify(r.data));
+check('owner receives exactly one pending request with correct ownership',requests.length===1 && requests.every(x=>x.teacherEmail===AA),JSON.stringify(r.data));
+check('the open request stays for a full day',requests.length===1 && Date.parse(requests[0].expiresAt)-Date.parse(requests[0].requestedAt)>=23*60*60*1000,JSON.stringify(requests[0]||{}));
 const newest=requests.sort((a,b)=>Date.parse(b.requestedAt)-Date.parse(a.requestedAt))[0];
 if(newest) {
  r=await api('GET',`/api/notifications/inbox?userId=${encodeURIComponent(AA)}&role=teacher`,undefined,{jar:owner});
  check('owner personal inbox receives current own student reset',r.ok && (r.data.notifications || []).some(x=>x.type==='password_reset' && x.data?.studentId==='1001'),JSON.stringify(r.data));
  r=await api('DELETE',`/api/teacher/password-reset-requests/${newest.id}`,undefined,{jar:owner});
- check('delete confirms both old duplicate and selected request',r.ok && r.data.deletedIds?.length===2,JSON.stringify(r.data));
+ check('delete confirms the selected request',r.ok && r.data.deletedIds?.length===1,JSON.stringify(r.data));
  r=await api('GET','/api/teacher/password-reset-requests',undefined,{jar:owner});
- check('older duplicate does not reappear after deletion',!(r.data.requests || []).some(x=>x.studentId==='1001' && x.status==='new'));
+ check('deleted request does not reappear',!(r.data.requests || []).some(x=>x.studentId==='1001' && x.status==='new'));
  for(const item of requests) {
   r=await api('POST','/api/auth/reset-password',{token:new URL(item.resetLink).searchParams.get('resetToken'),newPassword:'FreshPass998'});
   check('deleted reset token is unusable',!r.ok);
