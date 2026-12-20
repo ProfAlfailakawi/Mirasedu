@@ -5513,6 +5513,14 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
   const [stuckStudentsOpen, setStuckStudentsOpen] = useState(false);
   const [passwordResetRequestsOpen, setPasswordResetRequestsOpen] =
     useState(false);
+  // يُحفظ رقم الطلب فقط، ومن الإشعار نفسه (لا من قائمة الطلبات)، حتى يبقى بعد شاشة القفل أو إعادة الدخول.
+  const rememberPushResetRequest = (rawId: unknown) => {
+    const id = String(rawId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
+    try {
+      if (id) sessionStorage.setItem("miras_pending_reset_focus", id);
+    } catch {}
+    return id;
+  };
   // طلب استرجاع يُفتح من إشعار (التلفون أو الجرس): يُعرض في الرئيسية مفتوحاً ومميّزاً.
   const [focusResetRequest, setFocusResetRequest] = useState<{ id: string; studentId: string; fromPush?: boolean } | null>(null);
   const [highlightResetRequestKey, setHighlightResetRequestKey] = useState("");
@@ -9420,7 +9428,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       void fetchInAppNotifications();
       const type = String(data?.type || "").toLowerCase();
       if (type === "password_reset" || type === "password_reset_resend") {
-        setFocusResetRequest({ id: String(data?.requestId || ""), studentId: String(data?.studentId || ""), fromPush: true });
+        setFocusResetRequest({ id: rememberPushResetRequest(data?.requestId), studentId: String(data?.studentId || ""), fromPush: true });
       }
     }).then((fn) => {
       off = fn;
@@ -9434,7 +9442,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       const url = new URL(window.location.href);
       const id = String(url.searchParams.get("openResetRequest") || "").trim().slice(0, 120);
       if (!id) return;
-      setFocusResetRequest({ id, studentId: "", fromPush: true });
+      setFocusResetRequest({ id: rememberPushResetRequest(id), studentId: "", fromPush: true });
       url.searchParams.delete("openResetRequest");
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     } catch {}
@@ -23444,15 +23452,8 @@ ${rows
   // الطلب المنتظر يُحفظ في الجلسة حتى يبقى بعد شاشة القفل أو إعادة الدخول أو تحميل الصفحة.
   useEffect(() => {
     try {
-      // يُحفظ رقم الطلب فقط، وفقط لما يأتي من إشعار (الجرس داخل الحساب لا يحتاج حفظاً).
-      if (focusResetRequest?.fromPush && focusResetRequest.id) sessionStorage.setItem("miras_pending_reset_focus", JSON.stringify({ id: focusResetRequest.id }));
-    } catch {}
-  }, [focusResetRequest]);
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem("miras_pending_reset_focus");
-      const saved = raw ? JSON.parse(raw) : null;
-      if (saved && saved.id) setFocusResetRequest((current) => current || { id: String(saved.id).slice(0, 120), studentId: "", fromPush: true });
+      const saved = String(sessionStorage.getItem("miras_pending_reset_focus") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 120);
+      if (saved) setFocusResetRequest((current) => current || { id: saved, studentId: "", fromPush: true });
     } catch {}
   }, []);
   const clearPendingResetFocus = () => {
