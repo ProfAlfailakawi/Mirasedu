@@ -1,0 +1,47 @@
+/* ==========================================================================
+ * miras-duo-rail.css — iPhone Duo داخل التطبيق والشريط الأصلي ظاهر (html[data-duo-rail])، عرض فقط.
+ *
+ * صفحة الويب تقف يسار الشريط (855 من 951)، فالمفصل عند 475 لا في منتصفها. رسم الحاويات «ورقتين بينهما كعب»
+ * (miras-duo-layouts.css ٧-ن) كان يترك خطوطًا رأسية وصناديق فارغة، ويلصق المحتوى بالحافة أو يخرجه عنها.
+ * هنا: كل حاوية سطحٌ واحد بحاشيته، والبطاقات داخلها تبقى عمودين. لا يمسّ Safari ولا iPhone ولا iPad.
+ * ========================================================================== */
+/* الترويسة: سطر واحد من الحافة إلى الحافة، فلا يظهر المحتوى فوقها عند التمرير. */
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) {
+  top: 0 !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; border-radius: 0 !important; transform: none !important;
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important;
+  min-height: 60px !important; padding: 8px 16px !important; background: var(--duo-sheet, var(--miras-surface, #fff)) !important; box-shadow: 0 1px 0 var(--duo-sheet-line, rgba(148, 163, 184, .3)) !important;
+}
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; width: auto !important; }
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { flex: none !important; }
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { min-width: 0 !important; }
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header .miras-zero-name-text:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .miras-mobile-teacher-zero-header .miras-zero-actions-row:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { flex: 0 0 auto !important; width: auto !important; margin: 0 !important; }
+
+/* كل حاوية بطاقةٌ واحدة بحاشيتها؛ وحاوية داخل حاوية بلا إطار ثانٍ. */
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root :is(.teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-white"], .teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-slate-50"], .miras-section-hero, .miras-bulk-grade-card, .miras-manual-activation-card, #join-codes-cards-anchor, section.border-indigo-100, .teacher-command-main .grid[class*="md:grid-cols-12"]:has(> input + input), .teacher-command-main .rounded-3xl.border-slate-100.bg-slate-50:has(.miras-roster-card), .teacher-command-main .flex.w-full.items-center.justify-between.rounded-2xl.bg-slate-50, .miras-student-overview-card > .relative.overflow-hidden):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) {
+  background: var(--duo-sheet, var(--miras-surface, #fff)) !important; border: 1px solid var(--duo-sheet-line, rgba(148, 163, 184, .3)) !important;
+  border-radius: 24px !important; padding: 14px !important; box-shadow: none !important;
+}
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root :is(.teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-white"], .teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-slate-50"], .miras-section-hero, .miras-bulk-grade-card, .miras-manual-activation-card, #join-codes-cards-anchor, section.border-indigo-100, .teacher-command-main .grid[class*="md:grid-cols-12"]:has(> input + input), .teacher-command-main .rounded-3xl.border-slate-100.bg-slate-50:has(.miras-roster-card), .teacher-command-main .flex.w-full.items-center.justify-between.rounded-2xl.bg-slate-50, .miras-student-overview-card > .relative.overflow-hidden) :is(.teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-white"], .teacher-command-main > div:not(.miras-teacher-home-panel) > div[class*="rounded"][class*="bg-slate-50"], .miras-section-hero, .miras-bulk-grade-card, .miras-manual-activation-card, #join-codes-cards-anchor, section.border-indigo-100, .teacher-command-main .grid[class*="md:grid-cols-12"]:has(> input + input), .teacher-command-main .rounded-3xl.border-slate-100.bg-slate-50:has(.miras-roster-card), .teacher-command-main .flex.w-full.items-center.justify-between.rounded-2xl.bg-slate-50, .miras-student-overview-card > .relative.overflow-hidden):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important;
+}
+/* نافذة «تنبيه مهم»: اسم الاختبار أو المشروع كاملًا في سطرين بدل بتره. */
+html[data-device="duo"][data-shell="app"][data-duo-rail] body .miras-m-wrap2:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { white-space: normal !important; overflow: visible !important; }
+/* قائمة المقرر تحاذي حافة البطاقات تحتها. */
+html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main .miras-global-course-switcher:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { --duo-widget-inset: 0px; padding: 0 !important; margin: 0 !important; width: 100% !important; max-width: none !important; }
+
+@media screen and (orientation: landscape) and (min-width: 721px) and (max-width: 1000px) and (min-height: 500px) {
+  html[data-device="duo"][data-shell="app"][data-duo-rail]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { --duo-spine: 12px; }
+  html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main .miras-global-course-switcher:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding-left: calc(50% + 6px) !important; }
+}
+
+/* الخارجية عرضًا: الشريط خارج الصفحة، فحجز عمود له داخلها كان يترك فراغًا بجواره. */
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { padding-right: 12px !important; padding-left: 12px !important; }
+}
+
+/* تبويبات «الأكواد» بعرض بطاقتها كاملًا. */
+@media screen and (orientation: portrait), screen and (orientation: landscape) and (max-height: 480px) {
+  html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main .miras-inner-tabs:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 100% !important; max-width: none !important; }
+}
