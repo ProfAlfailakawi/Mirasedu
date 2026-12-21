@@ -18,7 +18,7 @@
 
   --shadow-soft: 0 22px 44px -26px rgba(21, 22, 26, 0.4);
   --shadow-deep: 0 36px 64px -36px rgba(21, 22, 26, 0.42);
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 /* الوضع الليلي — حبر دافئ لا أسود قاسٍ */
@@ -196,7 +196,7 @@ html.reader-focus .article-body {
 }
 
 /* الخريطة */
-iframe { color-scheme: light; }
+iframe { color-scheme: only light; }
 
 /* «كوكبة التوقيعات» — نجوم فوق أفق شعري، تتلألأ وتتوهج عند اللمس */
 .sig-star {
