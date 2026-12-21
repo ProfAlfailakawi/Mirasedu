@@ -17543,6 +17543,12 @@ app.get("/api/quizzes/generate", (req, res) => {
   const officialExam = activeTeacherExams().find(
     (exam: any) => String(exam.id) === String(chapterId),
   );
+  // الأسئلة تُسحب لاختبار رسمي فقط، وهو ما تطلبه كل شاشات التطبيق.
+  if (!officialExam) {
+    return res
+      .status(404)
+      .json({ error: "هذا الاختبار غير متاح الآن. حدّث الصفحة ثم افتحه من بطاقة الاختبار." });
+  }
   let activeExamSessionForResponse: ExamSession | null = null;
   if (officialExam) {
     const activeSebAttempt = getActiveSebAttempt(req, student, officialExam.id);
@@ -18274,6 +18280,36 @@ app.post("/api/quizzes/submit", (req, res) => {
       return res.status(403).json({ error: "انتهى وقت إتاحة هذا الاختبار." });
   }
 
+  // لا يُصحَّح إلا ما سُلِّم لهذا الطالب من أسئلة في هذه المحاولة.
+  const issuedAttempt: any = dbInstance
+    .getQuizSubmissions()
+    .find(
+      (q: any) =>
+        q.studentId === student.id && String(q.chapterId) === String(chapterId),
+    );
+  const issuedQuestionIds = new Set<string>(
+    (Array.isArray(issuedAttempt?.generatedQuestionIds)
+      ? issuedAttempt.generatedQuestionIds
+      : []
+    ).map((id: any) => String(id)),
+  );
+  // اختبار أوقفه الأستاذ أثناء الحل يبقى تسليمه مقبولاً ما دامت أسئلته سُحبت فعلاً.
+  if (!officialExam && !issuedQuestionIds.size) {
+    return res
+      .status(403)
+      .json({ error: "لا توجد محاولة مفتوحة لهذا الاختبار. افتحه من بطاقته أولاً." });
+  }
+  const examTeacherEmailForGrading = String(
+    officialExam?.createdBy ||
+      sectionOwnerEmail(officialExam?.courseCode || student.sectionCode) ||
+      "ah.alfailakawi@paaet.edu.kw",
+  ).toLowerCase();
+  // محاولة رسمية بلا قائمة أسئلة محفوظة (سجل قديم) لا تُرفض: يُكتفى بأسئلة الاختبار نفسه.
+  const questionWasIssued = (q: any) =>
+    issuedQuestionIds.size
+      ? issuedQuestionIds.has(String(q.id))
+      : questionMatchesOfficialExamServer(q, officialExam, examTeacherEmailForGrading);
+
   const browser = req.headers["user-agent"] || "Unknown Browser";
   const ip = req.ip || "127.0.0.1";
   const deviceFingerprint = getRequestDeviceFingerprint(req);
@@ -18311,9 +18347,9 @@ app.post("/api/quizzes/submit", (req, res) => {
   let score = 0;
   let totalPoints = 0;
 
-  for (const qId of Object.keys(answers)) {
+  for (const qId of Object.keys(answers || {})) {
     const q = activeQuestionBank().find((item) => item.id === qId);
-    if (!q) continue;
+    if (!q || !questionWasIssued(q)) continue;
 
     const studentAns = answers[qId];
     let isCorrect = false;
@@ -25417,6 +25453,35 @@ function wasReturnedToStudentBefore(kind: string, activityId: any, studentId: an
   );
 }
 
+// رقم التسليم يحدده الخادم. الرقم القادم من المتصفح يُقبل فقط إن كان لتسليم الطالب نفسه
+// ومن النوع نفسه، أو رقماً جديداً لا يشبه أرقام النظام (exam-/project-/exercise-). فلا
+// يكتب طالب فوق تسليم زميله، ولا فوق صف اختبار، ولا يحجز رقماً قبل صاحبه.
+// ولا يُرفض تسليم بسبب الرقم: يُحفظ عمل الطالب دائماً تحت رقمه هو.
+function ownStudentSubmissionId(
+  requestedId: any,
+  kind: string,
+  activityId: any,
+  studentId: string,
+): string {
+  const rows = dbInstance.getTeacherSubmissions();
+  const rowOf = (id: string) => rows.find((row: any) => String(row.id) === id);
+  const isOwn = (row: any) =>
+    normalizeStudentId(row?.studentId) === normalizeStudentId(studentId) &&
+    (!row?.kind || String(row.kind).trim().toLowerCase() === kind);
+  const requested = String(requestedId ?? "").trim();
+  if (requested) {
+    const row = rowOf(requested);
+    if (row ? isOwn(row) : !/^(exam|project|exercise)-/i.test(requested)) return requested;
+  }
+  const base = `${kind}-${String(activityId ?? "").trim() || "activity"}-${studentId}`;
+  let id = base;
+  for (let n = 2; ; n += 1) {
+    const row = rowOf(id);
+    if (!row || isOwn(row)) return id;
+    id = `${base}-${n}`;
+  }
+}
+
 app.post("/api/student/submissions", (req, res) => {
   const incoming = req.body || {};
   const verifiedSession = verifyMirasSessionToken(req);
@@ -25523,6 +25588,13 @@ app.post("/api/student/submissions", (req, res) => {
   // الطالب لا يضبط درجة لنفسه ولا يضع حالة "معاد/مرصود" — نُجبر الحقول الحسّاسة.
   const safeSubmission = {
     ...incoming,
+    id: ownStudentSubmissionId(
+      incoming.id,
+      kind,
+      matchedProject?.id || incoming.activityId || incoming.projectId,
+      student.id,
+    ),
+    kind,
     studentId: student.id,
     studentName: student.name || incoming.studentName || student.id,
     courseCode,

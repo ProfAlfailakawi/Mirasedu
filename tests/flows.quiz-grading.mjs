@@ -41,6 +41,17 @@ check("Q0a) student 1001 login", s1.ok, `${s1.raw.status} ${JSON.stringify(s1.ra
 const s2 = await loginStudent("2002", "tok-2002");
 check("Q0b) student 2002 login", s2.ok, `${s2.raw.status} ${JSON.stringify(s2.raw.data).slice(0, 120)}`);
 
+// Q0: only a real exam issues and grades questions.
+await (async () => {
+  const fake = await api("POST", "/api/quizzes/submit",
+    { studentId: "1001", chapterId: "not-an-exam", answers: { [Q]: WRONG }, startTime: Date.now() - 15000, deviceToken: "tok-1001" },
+    { deviceToken: "tok-1001", jar: s1.jar });
+  check("Q0c) submitting to a non-exam is refused (403)", fake.status === 403, `${fake.status}`);
+  check("Q0d) and reveals no answer", !JSON.stringify(fake.data).includes("correctAnswer"), JSON.stringify(fake.data).slice(0, 160));
+  const draw = await api("GET", "/api/quizzes/generate?studentId=1001&chapterId=cat-lock", null, { deviceToken: "tok-1001", jar: s1.jar });
+  check("Q0e) questions are not drawn by category", draw.status === 404 && !draw.data.questions, `${draw.status}`);
+})();
+
 // Q1: a correct answer earns full marks.
 await (async () => {
   const lock = await acquireLock("1001", "tok-1001", s1.jar, "grade-q-correct");
