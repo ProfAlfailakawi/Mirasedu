@@ -43,5 +43,5 @@ html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-com
 
 /* تبويبات «الأكواد» بعرض بطاقتها كاملًا. */
 @media screen and (orientation: portrait), screen and (orientation: landscape) and (max-height: 480px) {
-  html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main .miras-inner-tabs:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 100% !important; max-width: none !important; }
+  html[data-device="duo"][data-shell="app"][data-duo-rail] body #root .teacher-command-main .miras-inner-tabs:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) { width: 100% !important; min-width: 100% !important; max-width: none !important; }
 }
