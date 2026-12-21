@@ -94,7 +94,7 @@
 
 /* Base custom styles to reflect modern Apple visual guidelines */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   background: #f4f5f8;
   -webkit-tap-highlight-color: transparent;
 }
@@ -12729,7 +12729,7 @@ html .meras-teacher-shell.teacher-calm-shell .student-popover.teacher-important-
   min-inline-size: 0 !important;
   max-inline-size: 100% !important;
   max-width: 100% !important;
-  color-scheme: light;
+  color-scheme: only light;
   overflow: hidden !important;
 }
 
@@ -17749,7 +17749,7 @@ html.miras-teacher-scroll-locked .meras-teacher-shell.teacher-calm-shell .teache
    ═══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
   /* ── الهوية ── */
   --miras-brand:        #4338CA;
