@@ -105,6 +105,7 @@ run_group tests/flows.student-record-scope.mjs
 run_group tests/flows.demo-hosting.mjs
 run_group tests/flows.login-ip-limit.mjs
 run_group tests/flows.login-identify.mjs tests/seed-login-identify.cjs
+run_group tests/flows.signup-lookup.mjs
 run_group tests/flows.password-tolerance.mjs tests/seed-password-tolerance.cjs
 run_group tests/flows.account-deletion.mjs tests/seed-account-deletion.cjs
 run_group tests/flows.identity.mjs

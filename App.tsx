@@ -6921,7 +6921,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     activationAttemptSearch,
   );
   const [signupLookupStatus, setSignupLookupStatus] = useState<
-    "idle" | "loading" | "found" | "missing"
+    "idle" | "loading" | "found" | "missing" | "busy"
   >("idle");
   const [otpSent, setOtpSent] = useState("");
   const [otpInput, setOtpInput] = useState("");
@@ -15135,7 +15135,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
           }));
           setSignupLookupStatus("found");
         } else {
-          setSignupLookupStatus("missing");
+          setSignupLookupStatus(resp.status === 429 ? "busy" : "missing");
         }
       } catch {
         if (!cancelled) setSignupLookupStatus("missing");
@@ -36674,7 +36674,9 @@ ${rows
                             ? "جاري التحقق من الكشف..."
                             : signupLookupStatus === "missing"
                               ? "الرقم غير موجود في الكشف المعتمد لهذا المقرر."
-                              : "اكتب الرقم الجامعي لعرض البيانات تلقائياً."}
+                              : signupLookupStatus === "busy"
+                                ? "طلبات التحقق كثيرة الآن. انتظر قليلاً ثم أعد كتابة الرقم."
+                                : "اكتب الرقم الجامعي لعرض البيانات تلقائياً."}
                         </div>
                       )}
                       {signupLookupStatus === "found" && (

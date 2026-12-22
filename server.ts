@@ -15058,6 +15058,8 @@ app.get("/api/teacher/allowed-students", (req, res) => {
 
 // شاشة الدخول «الرقم أولاً»: تعيد الاسم الأول والدور فقط. يبقى رقم الطالب
 // المدني في POST body بدلاً من URL حتى لا يظهر في سجلات الطلبات.
+const firstName = (name: any) => String(name || "").trim().split(/\s+/)[0] || "";
+
 const identifyLoginIdentity = (
   rawIdentity: unknown,
   includeCivilIds = false,
@@ -15069,7 +15071,6 @@ const identifyLoginIdentity = (
       body: { success: false, error: "اكتب الرقم المدني أو الجامعي بالأرقام." },
     };
   }
-  const firstName = (name: any) => String(name || "").trim().split(/\s+/)[0] || "";
   const matches = (record: any, keys: string[]) =>
     keys.some((key) => {
       const value = normalizeStudentId(record?.[key]);
@@ -15162,12 +15163,38 @@ app.post("/api/auth/identify-app-access", studentIdentityRateLimit, (req, res) =
   return res.status(result.httpStatus).json(result.body);
 });
 
-// Lookup allowed student by university ID for signup autofill
-app.get("/api/auth/lookup-student/:id", (req, res) => {
-  const normalizedIdNumber = normalizeStudentId(String(req.params.id || ""));
-  const allowed = dbInstance
+const rosterRowForStudent = (id: any) => {
+  const normalizedIdNumber = normalizeStudentId(String(id || ""));
+  return dbInstance
     .getAllowedStudents()
     .find((s) => normalizeStudentId(s.idNumber) === normalizedIdNumber);
+};
+
+// ‏600 استعلام لكل عنوان في ربع ساعة: عشر محاولات لكل طالب في فصل من 60 طالباً على شبكة
+// واحدة. عبر الاستضافة عنوان الزائر هو ما قبل الأخير في سلسلة التحويل.
+const rosterLookupLimit = (keyGenerator: (req: express.Request) => string) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator,
+    message: { error: "طلبات كثيرة للتحقق من الأرقام. حاول مرة أخرى بعد قليل." },
+  });
+const rosterLookupRateLimits = [
+  rosterLookupLimit((req) => String(req.ip || "")),
+  rosterLookupLimit((req) =>
+    String(req.headers["x-forwarded-for"] || "").split(",").slice(-2)[0].trim() ||
+    String(req.ip || ""),
+  ),
+];
+
+// Lookup allowed student by university ID for signup autofill. The page is
+// signed out, so it gets the first name and the course only; activation reads
+// the full name from the roster itself.
+app.get("/api/auth/lookup-student/:id", rosterLookupRateLimits, (req, res) => {
+  setNoCache(res);
+  const allowed = rosterRowForStudent(req.params.id);
   if (!allowed) {
     return res
       .status(404)
@@ -15181,9 +15208,9 @@ app.get("/api/auth/lookup-student/:id", (req, res) => {
     success: true,
     student: {
       idNumber: allowed.idNumber,
-      name: allowed.name,
-      sectionCode: allowed.sectionCode,
-      courseName: section?.courseName || allowed.sectionCode,
+      name: firstName(allowed.name),
+      sectionCode: sectionDisplayCode(allowed.sectionCode),
+      courseName: section?.courseName || sectionDisplayCode(allowed.sectionCode),
     },
   });
 });
@@ -15369,7 +15396,7 @@ app.post("/api/auth/verify-otp", (req, res) => {
     return res.status(400).json({ error: "الرجاء إدخال الرقم الجامعي ورمز الانضمام" });
   }
   return processStudentCourseActivation(req, res, idNumber, otp, {
-    name,
+    name: rosterRowForStudent(idNumber)?.name || name,
     semester,
     password,
     email: req.body.email,

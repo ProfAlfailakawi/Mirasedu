@@ -88,6 +88,10 @@ check("first exam context acquires server lock", r.ok && r.data.activeExamSessio
 
 r = await api("GET", "/api/quizzes/generate?studentId=1001&chapterId=exam-lock-1&examSessionId=lock-session-pwa&displayMode=pwa", null, { deviceToken: "tok-1001", jar: studentJar });
 check("locked first context receives questions", r.ok && Array.isArray(r.data.questions) && r.data.questions.length === 1, `${r.status} ${JSON.stringify(r.data).slice(0,180)}`);
+const firstLoad = r.data;
+r = await api("GET", "/api/quizzes/generate?studentId=1001&chapterId=exam-lock-1&examSessionId=lock-session-pwa&displayMode=pwa", null, { deviceToken: "tok-1001", jar: studentJar });
+check("reloading the open exam returns the same attempt and questions", r.ok && !!firstLoad.attemptStartedAt && r.data.attemptStartedAt === firstLoad.attemptStartedAt && r.data.questions?.[0]?.id === firstLoad.questions?.[0]?.id, `${r.status} ${JSON.stringify(r.data).slice(0,180)}`);
+check("no correct answer travels with the questions", !JSON.stringify(r.data).includes("correctAnswer"), "correctAnswer present");
 
 r = await api("POST", "/api/exam-lock/acquire", {
   studentId: "1001",
