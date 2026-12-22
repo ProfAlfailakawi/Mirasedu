@@ -8213,6 +8213,9 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
 
   // استعادة الإجابات المحفوظة محلياً عند ظهور أسئلة الاختبار (بعد إعادة تحميل/انقطاع).
   useEffect(() => {
+    // أُغلق الاختبار دون تسليم (مثل انتهاء جلسته بعد انقطاع): فتحه من جديد يستعيد
+    // الإجابات ولو لم تُعَد الصفحة.
+    if (!selectedChapterQuiz) restoredQuizAnswersForRef.current = "";
     if (
       !selectedChapterQuiz ||
       !studentSession?.id ||
@@ -8233,10 +8236,11 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       Object.keys(parsed).forEach((k) => {
         if (validIds.has(String(k))) filtered[k] = parsed[k];
       });
-      if (Object.keys(filtered).length) {
-        setQuizAnswers((prev: any) =>
-          prev && Object.keys(prev).length ? prev : filtered,
-        );
+      if (
+        Object.keys(filtered).length &&
+        !Object.keys(latestQuizAnswersRef.current || {}).length
+      ) {
+        setQuizAnswers(filtered);
         latestQuizAnswersRef.current = filtered;
       }
     } catch {}

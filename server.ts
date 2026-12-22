@@ -2822,6 +2822,8 @@ let syncTimeout=null;
 let activeExamSessionId="";
 let examHeartbeatTimer=null;
 let examFinished=false;
+let attemptKey="";
+let timeLeft=0;
 
 function el(id){return document.getElementById(id);}
 function show(id){el(id).classList.remove("hidden");}
@@ -2903,8 +2905,26 @@ function recedeTimer(){
   }
 }
 
-function startTimer(minutes){
+// نسخة إجابات الطالب على الجهاز ومعها وقته المتبقي، لهذا الطالب والاختبار والمحاولة
+// فقط. إعادة تحميل الصفحة تعيد الإجابات ولا تزيد الوقت، والنسخة تُمسح بعد التسليم.
+function draftCopyKey(){return "miras-draft-answers-"+studentId+"-"+examId;}
+function saveDraftCopy(){
+  try { localStorage.setItem(draftCopyKey(),JSON.stringify({attempt:attemptKey,left:timeLeft,answers})); } catch(e){}
+}
+function readDraftCopy(){
+  try {
+    const copy=JSON.parse(localStorage.getItem(draftCopyKey())||"null");
+    return copy&&attemptKey&&copy.attempt===attemptKey ? copy : null;
+  } catch(e) { return null; }
+}
+function clearDraftCopy(){
+  try { localStorage.removeItem(draftCopyKey()); } catch(e){}
+}
+
+function startTimer(minutes,savedLeft){
   let left=Math.max(1,Number(minutes)||30)*60;
+  if(savedLeft>0) left=Math.min(left,savedLeft);
+  timeLeft=left;
   const timer=el("timer");
   const render=()=>{
     const m=Math.floor(left/60),s=String(left%60).padStart(2,"0");
@@ -2918,7 +2938,9 @@ function startTimer(minutes){
   render();
   timerId=setInterval(()=>{
     left-=1;
+    timeLeft=left;
     render();
+    if(left%5===0) saveDraftCopy();
     if(left<=0){
       clearInterval(timerId);
       submitExam();
@@ -2932,9 +2954,7 @@ function startSyncAnswers(){
   statusEl.className="ambient-status status-saving";
   statusEl.querySelector(".ambient-txt").textContent="جارٍ الحفظ محليًا…";
   
-  try {
-    localStorage.setItem("miras-draft-answers-"+examId,JSON.stringify(answers));
-  } catch(e){}
+  saveDraftCopy();
   
   clearTimeout(syncTimeout);
   syncTimeout=setTimeout(async ()=>{
@@ -3001,13 +3021,16 @@ function showQuestion(targetIdx){
 
 function renderQuestions(questions, title, minutes){
   allQuestions=questions;
-  hide("intro");show("exam");text("examTitle",title||"الاختبار الآمن");startTimer(minutes);
+  const draftCopy=readDraftCopy();
+  const savedAnswers=(draftCopy&&draftCopy.answers)||{};
+  hide("intro");show("exam");text("examTitle",title||"الاختبار الآمن");startTimer(minutes,draftCopy&&Number(draftCopy.left));
   
   const pagerWrap=el("qPagerDots");pagerWrap.textContent="";
   const wrap=el("questions");wrap.textContent="";
   
   questions.forEach((q,idx)=>{
     const id=String(q.id||("q-"+idx));
+    if(savedAnswers[id]!==undefined) answers[id]=String(savedAnswers[id]);
     
     // Create pager dot
     const dot=document.createElement("button");
@@ -3036,7 +3059,7 @@ function renderQuestions(questions, title, minutes){
     if((q.type==="multiple-choice"||q.type==="true-false") && Array.isArray(q.options) && q.options.length){
       const choices=document.createElement("div");choices.className="choices";
       q.options.forEach(opt=>{
-        const btn=document.createElement("button");btn.type="button";btn.className="choice";btn.textContent=String(opt);
+        const btn=document.createElement("button");btn.type="button";btn.className="choice"+(answers[id]===String(opt)?" selected":"");btn.textContent=String(opt);
         btn.addEventListener("click",()=>{
           answers[id]=String(opt);
           choices.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
@@ -3049,6 +3072,7 @@ function renderQuestions(questions, title, minutes){
       card.appendChild(choices);
     } else {
       const input=document.createElement(q.type==="short-answer" ? "input" : "textarea");
+      input.value=answers[id]||"";
       input.addEventListener("input",()=>{
         answers[id]=input.value;
         recedeTimer();
@@ -3059,6 +3083,7 @@ function renderQuestions(questions, title, minutes){
     wrap.appendChild(card);
   });
   
+  updateProgressIndicators();
   showQuestion(0);
 }
 
@@ -3584,6 +3609,7 @@ async function startExam(){
     if(rescueTimer){clearTimeout(rescueTimer);rescueTimer=null;}
     hide("rescueBox");
     startTime=Date.now();
+    attemptKey=String(quiz.attemptStartedAt||"");
     renderQuestions(quiz.questions, session.exam&&session.exam.title, session.exam&&session.exam.timerMinutes);
     startExamHeartbeat();
     // الكاميرا تُشغَّل بعد ظهور الأسئلة، وبلا await، فلا تتعارض مع مسار الجلسة ولا
@@ -3610,6 +3636,7 @@ async function submitExam(){
     const resp=await fetch("/api/quizzes/submit",{method:"POST",headers:headers(),body:JSON.stringify({studentId,chapterId:examId,answers,startTime,deviceToken:deviceId(),examSessionId:activeExamSessionId,displayMode:displayMode()})});
     const data=await resp.json().catch(()=>({}));
     if(!resp.ok) throw new Error(data.error||"تعذر تسليم الاختبار.");
+    clearDraftCopy();
     stopExamHeartbeat();
     try{stopSebCamera();}catch(e){}
     // بقرار المالك: زر التسليم = تسليم + خروج مباشر من SEB. لا شاشة وسيطة
@@ -17719,6 +17746,7 @@ app.get("/api/quizzes/generate", (req, res) => {
       chapterId,
       officialExamId: officialExam?.id,
       activeExamSessionId: activeExamSessionForResponse?.sessionId,
+      attemptStartedAt: restartedAttempt.startedAt,
       questions: previousGeneratedQuestions,
     });
   }
@@ -17751,6 +17779,7 @@ app.get("/api/quizzes/generate", (req, res) => {
       chapterId,
       officialExamId: officialExam?.id,
       activeExamSessionId: activeExamSessionForResponse?.sessionId,
+      attemptStartedAt: (previousQuizAttempt as any)?.startedAt,
       questions: previousGeneratedQuestions,
     });
   }
@@ -17883,6 +17912,7 @@ app.get("/api/quizzes/generate", (req, res) => {
     chapterId,
     officialExamId: officialExam?.id,
     activeExamSessionId: activeExamSessionForResponse?.sessionId,
+    attemptStartedAt: startedAttempt.startedAt,
     questions: formattedQuestions,
   });
 });
