@@ -98,4 +98,30 @@ await (async () => {
   check("SS5d) retry does not create a duplicate", (live.data.submissions || []).filter((s) => String(s.id) === SUB_ID).length === 1, JSON.stringify(live.data.submissions).slice(0, 240));
 })();
 
+// SS6: a student can never write over a classmate's work, an exam row, or reserve their id.
+await (async () => {
+  const jar2 = makeJar();
+  const l2 = await api("POST", "/api/auth/login", { idNumber: "2002", password: "pass2002" }, { jar: jar2, deviceToken: "tok-2002" });
+  check("SS6a) classmate 2002 login", l2.ok && l2.data.success === true, `${l2.status}`);
+  const as2002 = (extra) => api("POST", "/api/student/submissions", base({ studentId: "2002", answerText: "عمل 2002", ...extra }), { jar: jar2, deviceToken: "tok-2002" });
+
+  const attack = await as2002({ id: SUB_ID });
+  check("SS6b) the classmate's own work is still saved", attack.ok && attack.data.success === true, `${attack.status}`);
+  check("SS6c) but under another id", String(attack.data.submission?.id) !== SUB_ID, attack.data.submission?.id);
+  const again = await as2002({ id: SUB_ID });
+  check("SS6d) a retry keeps that same id", again.data.submission?.id === attack.data.submission?.id, again.data.submission?.id);
+
+  const squat = await as2002({ id: `project-${PROJECT_ID}-1001` });
+  check("SS6e) a classmate's canonical id cannot be reserved", squat.data.submission?.id === `project-${PROJECT_ID}-2002`, squat.data.submission?.id);
+  const examRow = await as2002({ id: "exam-exam-lock-1-1001", status: "محاولة غش" });
+  check("SS6f) an exam row cannot be planted", !String(examRow.data.submission?.id).startsWith("exam-"), examRow.data.submission?.id);
+
+  const real = await api("POST", "/api/student/submissions", base({ id: `project-${PROJECT_ID}-1001` }), { jar: sjar, deviceToken: TOK });
+  check("SS6g) the id the app sends is kept for its owner", real.data.submission?.id === `project-${PROJECT_ID}-1001`, real.data.submission?.id);
+
+  const live = await api("GET", "/api/teacher/submissions?studentId=1001", null, { jar: tjar, deviceToken: tdev });
+  const row = (live.data.submissions || []).find((s) => String(s.id) === SUB_ID);
+  check("SS6h) 1001's work is untouched", String(row?.studentId) === "1001" && String(row?.answerText || "").includes("حل الطالب"), JSON.stringify(row || {}).slice(0, 200));
+})();
+
 done();
