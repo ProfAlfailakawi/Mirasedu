@@ -105,6 +105,7 @@ run_group tests/flows.student-record-scope.mjs
 run_group tests/flows.demo-hosting.mjs
 run_group tests/flows.login-ip-limit.mjs
 run_group tests/flows.login-identify.mjs tests/seed-login-identify.cjs
+run_group tests/flows.signup-lookup.mjs
 run_group tests/flows.password-tolerance.mjs tests/seed-password-tolerance.cjs
 run_group tests/flows.account-deletion.mjs tests/seed-account-deletion.cjs
 run_group tests/flows.identity.mjs
@@ -114,6 +115,7 @@ node node_modules/.bin/tsx --test tests/apple-native-shell.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/native-haptics.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/exam-webview-native.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/install-banner.test.ts || overall=1
+node node_modules/.bin/tsx --test tests/app-update-loop.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/review-demo-entry.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/duo-ipad-scope.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/device-audit.test.ts || overall=1
@@ -139,6 +141,7 @@ node node_modules/.bin/tsx --test tests/response-cloud-barrier.test.mjs || overa
 node node_modules/.bin/tsx --test tests/cloud-sync-listener.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/login-cloud-loaders.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/login-reveal-timing.test.mjs || overall=1
+node node_modules/.bin/tsx --test tests/exam-answer-copy.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/cloud-data-ready.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/journey-reveal.test.ts || overall=1
 node node_modules/.bin/tsx --test tests/journey-reveal-render.test.tsx || overall=1

@@ -52,3 +52,43 @@ test('the native «الشاشة الأصلية» pill has its own room and never
   assert.match(swift, /\.padding\(\.bottom, showWeb \? Self\.pillRoom : 0\)/);
   assert.match(swift, /ignoresSafeArea\(edges: showWeb \? ignoredEdges\.subtracting\(\.bottom\) : ignoredEdges\)/);
 });
+
+/* Arabic letters join across inline elements: with nothing between the title and its page badge («ص 240»)
+   the last letter took its joined shape, and «الإلكتروني» looked cut. */
+test('a title and its page badge are separated, so the last letter keeps its final shape', () => {
+  const pagesSrc = /function pages\(\)\{[^\n]*\}(?=\n)/.exec(app);
+  assert.ok(pagesSrc, 'pages() is missing from the review app');
+  const parts: unknown[] = [];
+  const badge = { className: '', textContent: '' };
+  const heading = { textContent: 'التعليم الإلكتروني', querySelector: () => null, append: (...nodes: unknown[]) => parts.push(...nodes) };
+  new Function('app', 'PG', 'document', `${pagesSrc![0]}; pages();`)(
+    { querySelectorAll: () => [heading] }, { 'التعليم الإلكتروني': 240 }, { createElement: () => badge });
+  assert.deepEqual(parts, ['\u00a0', badge]);
+  assert.equal(badge.textContent, 'ص 240');
+});
+
+test('the unit path starts at the right edge, like the rest of the page', () => {
+  const P = JSON.parse(/const HMAP=d=>\{[^\n]*?const P=(\[\[.*?\]\]);/.exec(app)![1]) as number[][];
+  assert.equal(P.length, 10);
+  assert.ok(P.slice(0, 5).every((p, i, a) => !i || p[0] < a[i - 1][0]), 'units 1 to 5 run right to left');
+  assert.ok(P.slice(5).every((p, i, a) => !i || p[0] > a[i - 1][0]), 'units 6 to 10 come back');
+});
+
+test('search results keep a space between a heading and the line under it', () => {
+  const wordsSrc = /const words=el=>[^\n]*(?=\n)/.exec(app);
+  assert.ok(wordsSrc, 'words() is missing from the review app');
+  const words = (...parts: [string, boolean?][]) => {
+    let i = 0;
+    const walker = { nextNode: () => (i < parts.length ? { data: parts[i][0], parentElement: { closest: () => parts[i++][1] ? {} : null } } : null) };
+    return new Function('document', `${wordsSrc![0]}; return words({});`)({ createTreeWalker: () => walker }) as string;
+  };
+  assert.equal(words(['المرسل'], ['العنصر الأساسي']), 'المرسل العنصر الأساسي');
+  assert.equal(words(['المرسل'], ['، ثم الرسالة']), 'المرسل، ثم الرسالة');
+  assert.equal(words(['الذاكرة ('], ['RAM', true], [') المؤقتة']), 'الذاكرة (RAM) المؤقتة');
+});
+
+test('the search box has one close control and a highlight that reads in both themes', () => {
+  assert.match(html, /\.sr-in input::-webkit-search-cancel-button\{display:none\}/);
+  assert.equal(html.match(/data-close/g)?.length, 1);
+  assert.match(html, /mark\{[^}]*color:#17141f/);
+});

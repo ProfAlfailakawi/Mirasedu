@@ -6921,7 +6921,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     activationAttemptSearch,
   );
   const [signupLookupStatus, setSignupLookupStatus] = useState<
-    "idle" | "loading" | "found" | "missing"
+    "idle" | "loading" | "found" | "missing" | "busy"
   >("idle");
   const [otpSent, setOtpSent] = useState("");
   const [otpInput, setOtpInput] = useState("");
@@ -8213,6 +8213,9 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
 
   // استعادة الإجابات المحفوظة محلياً عند ظهور أسئلة الاختبار (بعد إعادة تحميل/انقطاع).
   useEffect(() => {
+    // أُغلق الاختبار دون تسليم (مثل انتهاء جلسته بعد انقطاع): فتحه من جديد يستعيد
+    // الإجابات ولو لم تُعَد الصفحة.
+    if (!selectedChapterQuiz) restoredQuizAnswersForRef.current = "";
     if (
       !selectedChapterQuiz ||
       !studentSession?.id ||
@@ -8233,10 +8236,11 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
       Object.keys(parsed).forEach((k) => {
         if (validIds.has(String(k))) filtered[k] = parsed[k];
       });
-      if (Object.keys(filtered).length) {
-        setQuizAnswers((prev: any) =>
-          prev && Object.keys(prev).length ? prev : filtered,
-        );
+      if (
+        Object.keys(filtered).length &&
+        !Object.keys(latestQuizAnswersRef.current || {}).length
+      ) {
+        setQuizAnswers(filtered);
         latestQuizAnswersRef.current = filtered;
       }
     } catch {}
@@ -15131,7 +15135,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
           }));
           setSignupLookupStatus("found");
         } else {
-          setSignupLookupStatus("missing");
+          setSignupLookupStatus(resp.status === 429 ? "busy" : "missing");
         }
       } catch {
         if (!cancelled) setSignupLookupStatus("missing");
@@ -36670,7 +36674,9 @@ ${rows
                             ? "جاري التحقق من الكشف..."
                             : signupLookupStatus === "missing"
                               ? "الرقم غير موجود في الكشف المعتمد لهذا المقرر."
-                              : "اكتب الرقم الجامعي لعرض البيانات تلقائياً."}
+                              : signupLookupStatus === "busy"
+                                ? "طلبات التحقق كثيرة الآن. انتظر قليلاً ثم أعد كتابة الرقم."
+                                : "اكتب الرقم الجامعي لعرض البيانات تلقائياً."}
                         </div>
                       )}
                       {signupLookupStatus === "found" && (

@@ -2822,6 +2822,8 @@ let syncTimeout=null;
 let activeExamSessionId="";
 let examHeartbeatTimer=null;
 let examFinished=false;
+let attemptKey="";
+let timeLeft=0;
 
 function el(id){return document.getElementById(id);}
 function show(id){el(id).classList.remove("hidden");}
@@ -2903,8 +2905,26 @@ function recedeTimer(){
   }
 }
 
-function startTimer(minutes){
+// نسخة إجابات الطالب على الجهاز ومعها وقته المتبقي، لهذا الطالب والاختبار والمحاولة
+// فقط. إعادة تحميل الصفحة تعيد الإجابات ولا تزيد الوقت، والنسخة تُمسح بعد التسليم.
+function draftCopyKey(){return "miras-draft-answers-"+studentId+"-"+examId;}
+function saveDraftCopy(){
+  try { localStorage.setItem(draftCopyKey(),JSON.stringify({attempt:attemptKey,left:timeLeft,answers})); } catch(e){}
+}
+function readDraftCopy(){
+  try {
+    const copy=JSON.parse(localStorage.getItem(draftCopyKey())||"null");
+    return copy&&attemptKey&&copy.attempt===attemptKey ? copy : null;
+  } catch(e) { return null; }
+}
+function clearDraftCopy(){
+  try { localStorage.removeItem(draftCopyKey()); } catch(e){}
+}
+
+function startTimer(minutes,savedLeft){
   let left=Math.max(1,Number(minutes)||30)*60;
+  if(savedLeft>0) left=Math.min(left,savedLeft);
+  timeLeft=left;
   const timer=el("timer");
   const render=()=>{
     const m=Math.floor(left/60),s=String(left%60).padStart(2,"0");
@@ -2918,7 +2938,9 @@ function startTimer(minutes){
   render();
   timerId=setInterval(()=>{
     left-=1;
+    timeLeft=left;
     render();
+    if(left%5===0) saveDraftCopy();
     if(left<=0){
       clearInterval(timerId);
       submitExam();
@@ -2932,9 +2954,7 @@ function startSyncAnswers(){
   statusEl.className="ambient-status status-saving";
   statusEl.querySelector(".ambient-txt").textContent="جارٍ الحفظ محليًا…";
   
-  try {
-    localStorage.setItem("miras-draft-answers-"+examId,JSON.stringify(answers));
-  } catch(e){}
+  saveDraftCopy();
   
   clearTimeout(syncTimeout);
   syncTimeout=setTimeout(async ()=>{
@@ -3001,13 +3021,16 @@ function showQuestion(targetIdx){
 
 function renderQuestions(questions, title, minutes){
   allQuestions=questions;
-  hide("intro");show("exam");text("examTitle",title||"الاختبار الآمن");startTimer(minutes);
+  const draftCopy=readDraftCopy();
+  const savedAnswers=(draftCopy&&draftCopy.answers)||{};
+  hide("intro");show("exam");text("examTitle",title||"الاختبار الآمن");startTimer(minutes,draftCopy&&Number(draftCopy.left));
   
   const pagerWrap=el("qPagerDots");pagerWrap.textContent="";
   const wrap=el("questions");wrap.textContent="";
   
   questions.forEach((q,idx)=>{
     const id=String(q.id||("q-"+idx));
+    if(savedAnswers[id]!==undefined) answers[id]=String(savedAnswers[id]);
     
     // Create pager dot
     const dot=document.createElement("button");
@@ -3036,7 +3059,7 @@ function renderQuestions(questions, title, minutes){
     if((q.type==="multiple-choice"||q.type==="true-false") && Array.isArray(q.options) && q.options.length){
       const choices=document.createElement("div");choices.className="choices";
       q.options.forEach(opt=>{
-        const btn=document.createElement("button");btn.type="button";btn.className="choice";btn.textContent=String(opt);
+        const btn=document.createElement("button");btn.type="button";btn.className="choice"+(answers[id]===String(opt)?" selected":"");btn.textContent=String(opt);
         btn.addEventListener("click",()=>{
           answers[id]=String(opt);
           choices.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
@@ -3049,6 +3072,7 @@ function renderQuestions(questions, title, minutes){
       card.appendChild(choices);
     } else {
       const input=document.createElement(q.type==="short-answer" ? "input" : "textarea");
+      input.value=answers[id]||"";
       input.addEventListener("input",()=>{
         answers[id]=input.value;
         recedeTimer();
@@ -3059,6 +3083,7 @@ function renderQuestions(questions, title, minutes){
     wrap.appendChild(card);
   });
   
+  updateProgressIndicators();
   showQuestion(0);
 }
 
@@ -3584,6 +3609,7 @@ async function startExam(){
     if(rescueTimer){clearTimeout(rescueTimer);rescueTimer=null;}
     hide("rescueBox");
     startTime=Date.now();
+    attemptKey=String(quiz.attemptStartedAt||"");
     renderQuestions(quiz.questions, session.exam&&session.exam.title, session.exam&&session.exam.timerMinutes);
     startExamHeartbeat();
     // الكاميرا تُشغَّل بعد ظهور الأسئلة، وبلا await، فلا تتعارض مع مسار الجلسة ولا
@@ -3610,6 +3636,7 @@ async function submitExam(){
     const resp=await fetch("/api/quizzes/submit",{method:"POST",headers:headers(),body:JSON.stringify({studentId,chapterId:examId,answers,startTime,deviceToken:deviceId(),examSessionId:activeExamSessionId,displayMode:displayMode()})});
     const data=await resp.json().catch(()=>({}));
     if(!resp.ok) throw new Error(data.error||"تعذر تسليم الاختبار.");
+    clearDraftCopy();
     stopExamHeartbeat();
     try{stopSebCamera();}catch(e){}
     // بقرار المالك: زر التسليم = تسليم + خروج مباشر من SEB. لا شاشة وسيطة
@@ -15031,6 +15058,8 @@ app.get("/api/teacher/allowed-students", (req, res) => {
 
 // شاشة الدخول «الرقم أولاً»: تعيد الاسم الأول والدور فقط. يبقى رقم الطالب
 // المدني في POST body بدلاً من URL حتى لا يظهر في سجلات الطلبات.
+const firstName = (name: any) => String(name || "").trim().split(/\s+/)[0] || "";
+
 const identifyLoginIdentity = (
   rawIdentity: unknown,
   includeCivilIds = false,
@@ -15042,7 +15071,6 @@ const identifyLoginIdentity = (
       body: { success: false, error: "اكتب الرقم المدني أو الجامعي بالأرقام." },
     };
   }
-  const firstName = (name: any) => String(name || "").trim().split(/\s+/)[0] || "";
   const matches = (record: any, keys: string[]) =>
     keys.some((key) => {
       const value = normalizeStudentId(record?.[key]);
@@ -15135,12 +15163,38 @@ app.post("/api/auth/identify-app-access", studentIdentityRateLimit, (req, res) =
   return res.status(result.httpStatus).json(result.body);
 });
 
-// Lookup allowed student by university ID for signup autofill
-app.get("/api/auth/lookup-student/:id", (req, res) => {
-  const normalizedIdNumber = normalizeStudentId(String(req.params.id || ""));
-  const allowed = dbInstance
+const rosterRowForStudent = (id: any) => {
+  const normalizedIdNumber = normalizeStudentId(String(id || ""));
+  return dbInstance
     .getAllowedStudents()
     .find((s) => normalizeStudentId(s.idNumber) === normalizedIdNumber);
+};
+
+// ‏600 استعلام لكل عنوان في ربع ساعة: عشر محاولات لكل طالب في فصل من 60 طالباً على شبكة
+// واحدة. عبر الاستضافة عنوان الزائر هو ما قبل الأخير في سلسلة التحويل.
+const rosterLookupLimit = (keyGenerator: (req: express.Request) => string) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator,
+    message: { error: "طلبات كثيرة للتحقق من الأرقام. حاول مرة أخرى بعد قليل." },
+  });
+const rosterLookupRateLimits = [
+  rosterLookupLimit((req) => String(req.ip || "")),
+  rosterLookupLimit((req) =>
+    String(req.headers["x-forwarded-for"] || "").split(",").slice(-2)[0].trim() ||
+    String(req.ip || ""),
+  ),
+];
+
+// Lookup allowed student by university ID for signup autofill. The page is
+// signed out, so it gets the first name and the course only; activation reads
+// the full name from the roster itself.
+app.get("/api/auth/lookup-student/:id", rosterLookupRateLimits, (req, res) => {
+  setNoCache(res);
+  const allowed = rosterRowForStudent(req.params.id);
   if (!allowed) {
     return res
       .status(404)
@@ -15154,9 +15208,9 @@ app.get("/api/auth/lookup-student/:id", (req, res) => {
     success: true,
     student: {
       idNumber: allowed.idNumber,
-      name: allowed.name,
-      sectionCode: allowed.sectionCode,
-      courseName: section?.courseName || allowed.sectionCode,
+      name: firstName(allowed.name),
+      sectionCode: sectionDisplayCode(allowed.sectionCode),
+      courseName: section?.courseName || sectionDisplayCode(allowed.sectionCode),
     },
   });
 });
@@ -15342,7 +15396,7 @@ app.post("/api/auth/verify-otp", (req, res) => {
     return res.status(400).json({ error: "الرجاء إدخال الرقم الجامعي ورمز الانضمام" });
   }
   return processStudentCourseActivation(req, res, idNumber, otp, {
-    name,
+    name: rosterRowForStudent(idNumber)?.name || name,
     semester,
     password,
     email: req.body.email,
@@ -17725,6 +17779,7 @@ app.get("/api/quizzes/generate", (req, res) => {
       chapterId,
       officialExamId: officialExam?.id,
       activeExamSessionId: activeExamSessionForResponse?.sessionId,
+      attemptStartedAt: restartedAttempt.startedAt,
       questions: previousGeneratedQuestions,
     });
   }
@@ -17757,6 +17812,7 @@ app.get("/api/quizzes/generate", (req, res) => {
       chapterId,
       officialExamId: officialExam?.id,
       activeExamSessionId: activeExamSessionForResponse?.sessionId,
+      attemptStartedAt: (previousQuizAttempt as any)?.startedAt,
       questions: previousGeneratedQuestions,
     });
   }
@@ -17889,6 +17945,7 @@ app.get("/api/quizzes/generate", (req, res) => {
     chapterId,
     officialExamId: officialExam?.id,
     activeExamSessionId: activeExamSessionForResponse?.sessionId,
+    attemptStartedAt: startedAttempt.startedAt,
     questions: formattedQuestions,
   });
 });
