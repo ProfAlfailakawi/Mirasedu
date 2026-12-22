@@ -8421,7 +8421,9 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     const root = document.documentElement;
     root.setAttribute("data-theme", theme);
     root.setAttribute("data-theme-pref", themePref);
-    root.style.colorScheme = theme;
+    // «only»: بلا هذه الكلمة يعيد Safari (Adaptive Dark Mode) تلوين النهاري على جهاز ليلي.
+    const scheme = theme === "dark" ? "dark" : "only light";
+    root.style.colorScheme = scheme;
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       const forDark = (meta.getAttribute("media") || "").includes("dark");
       const dark = themePref === "auto" ? forDark : theme === "dark";
@@ -8429,7 +8431,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     });
     document
       .querySelector('meta[name="color-scheme"]')
-      ?.setAttribute("content", themePref === "auto" ? "light dark" : theme);
+      ?.setAttribute("content", themePref === "auto" ? "light dark" : scheme);
   }, [theme, themePref]);
 
   const chooseThemePref = useCallback((next: MirasThemePref) => {
@@ -15952,6 +15954,7 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"/>
+<meta name="color-scheme" content="only light"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title></title>
 <style>
@@ -16033,7 +16036,7 @@ ${rows
       try {
         printWindow.document.open();
         printWindow.document.write(
-          `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>جاري تجهيز ملف مِراس</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef4fb;color:#172554;font-family:Tahoma,Arial,sans-serif;font-weight:900}</style></head><body>جاري تجهيز ملف أكواد التفعيل…</body></html>`,
+          `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="color-scheme" content="only light"><title>جاري تجهيز ملف مِراس</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eef4fb;color:#172554;font-family:Tahoma,Arial,sans-serif;font-weight:900}</style></head><body>جاري تجهيز ملف أكواد التفعيل…</body></html>`,
         );
         printWindow.document.close();
       } catch {}
