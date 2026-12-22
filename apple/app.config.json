@@ -6,8 +6,7 @@
   "displayName": "مِراس",
   "url": "https://mirasedu.web.app",
   "allowNavigation": [
-    "meras-320eb.firebaseapp.com",
-    "*.googleapis.com"
+    "meras-320eb.firebaseapp.com"
   ],
   "icon": "ios-icon-512-v8.png",
   "background": "#FFFFFF",
