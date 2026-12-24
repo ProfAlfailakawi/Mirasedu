@@ -1,9 +1,9 @@
 // p166: ADDIE as a sheet of paper on a turned table. Five stands carry the five stages, each with the thing it works with. Every stage placed correctly
 // folds the sheet in the middle once more, until it is a crane and flies over the table.
-import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, card, brass, mesh, enamel } from '../lib/atelier.js?v=52';
-import { round, plinth, on, hoop, TOP } from '../lib/table.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { shuffled } from '../lib/a2.js?v=52';
+import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, card, brass, mesh, enamel } from '../lib/atelier.js?v=53';
+import { round, plinth, on, hoop, TOP } from '../lib/table.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { shuffled } from '../lib/a2.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.54], typeLabel: 'لعبة ترتيب' };
 const PH = [

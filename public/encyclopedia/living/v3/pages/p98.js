@@ -1,7 +1,7 @@
 // p98: craft turns the wheels, science is the lit crystal above them. Touch both and the current runs from the crank to the stone; man, matter and tool circle it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, jewel, band, TAU } from '../lib/atelier.js?v=52';
-import { models } from '../lib/model.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, jewel, band, TAU } from '../lib/atelier.js?v=53';
+import { models } from '../lib/model.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.8], typeLabel: 'مجسّم تفاعلي' };
 const COPPER = 0xd97a2c, TEAL = 0x1fae9f, minds = models('minds.bin.gz'); minds.catch(() => {});

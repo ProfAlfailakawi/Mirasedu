@@ -9460,8 +9460,9 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
 // ═══ البيئة التجريبية (Demo) ═════════════════════════════════════════════
 // زائر يدخل الديمو يحصل على نسخة قاعدة بيانات خاصة به في الذاكرة. هذا الوسيط
-// يسبق كل المسارات، فأي طلب يحمل كعكة ديمو لا يستطيع الوصول إلى قاعدة البيانات
-// الحقيقية إطلاقاً — لا على القرص ولا في Firestore. الطلبات بلا الكعكة تمرّ كما هي.
+// يسبق كل المسارات، فأي طلب يحمل ترويسة ديمو لا يستطيع الوصول إلى قاعدة البيانات
+// الحقيقية إطلاقاً — لا على القرص ولا في Firestore. الطلبات بلا الترويسة تمرّ كما هي.
+// اسم الكعكة القديمة باقٍ لمسحها فقط.
 const MIRAS_DEMO_COOKIE = "miras_demo";
 
 /*
@@ -9480,8 +9481,11 @@ const MIRAS_DEMO_COOKIE = "miras_demo";
  * وبقيةُ التطبيق كانت قد جاوزت هذا القيد من قبل: الجلسة تصل في `Authorization`
  * ومعرّف الجهاز في `x-miras-device-id`. فالصندوق يسير الطريق نفسه.
  *
- * والكعكة تبقى مقبولة كبديل — تصل في التشغيل المحلي وعند بلوغ الخدمة مباشرة —
- * وقبولها لا يمنح شيئاً: المعرّف يُتحقَّق من صيغته في الحالتين.
+ * والكعكة لا تُقرأ ولا تُضبط. كانت مقبولة كبديل، وقِيس على النشر الحيّ أن Hosting
+ * يمرّرها في طلبات POST ويحذفها من GET. فمن أغلق التطبيق وهو في المعاينة عاد إلى
+ * حسابه الحقيقي (المعرّف في `sessionStorage` يزول) والكعكة باقية ساعةً كاملة:
+ * قراءاته من بياناته، وطلباته المرسلة إلى الصندوق. فظهر له «تفعيل البصمة» وبصمته
+ * مفعّلة، وكان حفظٌ في تلك الساعة يضيع مع الصندوق. الترويسة وحدها تتبع اللسان.
  */
 const MIRAS_DEMO_HEADER = "x-miras-demo";
 
@@ -9508,9 +9512,7 @@ const MIRAS_DEMO_STUDENT_ID = "2026100007";
 function readDemoSessionId(req: express.Request): string {
   const rawHeader = req.headers[MIRAS_DEMO_HEADER];
   const header = String((Array.isArray(rawHeader) ? rawHeader[0] : rawHeader) || "").trim();
-  if (MIRAS_DEMO_SESSION_PATTERN.test(header)) return header;
-  const cookie = String(parseCookies(req)[MIRAS_DEMO_COOKIE] || "").trim();
-  return MIRAS_DEMO_SESSION_PATTERN.test(cookie) ? cookie : "";
+  return MIRAS_DEMO_SESSION_PATTERN.test(header) ? header : "";
 }
 
 app.use((req, res, next) => {
@@ -9589,10 +9591,6 @@ app.post("/api/demo/enter", demoEntryRateLimit, (req, res) => {
       .json({ error: "البيئة التجريبية مشغولة الآن بعدد الزوّار الأقصى. أعد المحاولة بعد قليل." });
     return;
   }
-  res.append(
-    "Set-Cookie",
-    `${MIRAS_DEMO_COOKIE}=${encodeURIComponent(sessionId)}; ${cookieOptions(req, Math.floor(MIRAS_DEMO_TTL_MS / 1000))}`,
-  );
   /*
    * الدخول إلى الصندوق يجب أن يُدخل الزائر فعلاً.
    *
@@ -9607,8 +9605,8 @@ app.post("/api/demo/enter", demoEntryRateLimit, (req, res) => {
   const demoTeacher = buildDemoTeacher();
   const authToken = createTeacherAuthPayload(req, res, demoTeacher);
   /* الواجهة تقرأ جلستها من التخزين لا من الكعكة، فتُعاد الجلسة كاملةً هنا.
-     ويُعاد معها `sessionId`: الكعكة `HttpOnly` لا يراها العميل، وهو يحتاجه
-     ليرسله في `x-miras-demo` مع كل طلب — وإلا لم يصل الصندوق عبر Hosting. */
+     ويُعاد معها `sessionId`: العميل يرسله في `x-miras-demo` مع كل طلب، وهو
+     الطريق الوحيد إلى الصندوق. */
   res.json({
     ok: true,
     demo: true,

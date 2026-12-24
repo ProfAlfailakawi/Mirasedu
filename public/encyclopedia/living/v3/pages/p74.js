@@ -1,5 +1,5 @@
 // p74: an instrument of three brass rings sleeps in its stand. Each question hangs three cut stones above it; the right one falls into its heart and wakes a ring.
-import { THREE, scene, V, brass, wood, enamel, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, chain, jewel, band, many, TAU } from '../lib/atelier.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, chain, jewel, band, many, TAU } from '../lib/atelier.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.72], typeLabel: 'اختبار مجسّم' };
 const Q = [

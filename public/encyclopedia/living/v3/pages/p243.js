@@ -1,8 +1,8 @@
 // p243: the printed disc of screens and devices. One screen in the middle, seven things around it that every definition of
 // e-learning agrees on; each one that is found sends its light down a brass channel and lights its lamp on the screen.
-import { THREE, scene, V, brass, glow, clamp01, smooth, contact, lay, sunlight, mesh, picture, font, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { round, lane, zones, timers, stations, monitor, bubble, medal, sandglass, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, glow, clamp01, smooth, contact, lay, sunlight, mesh, picture, font, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { round, lane, zones, timers, stations, monitor, bubble, medal, sandglass, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.35, 0.65], typeLabel: 'خريطة ضوئية', title: 'خريطة مفهوم التعليم الإلكتروني' };
 const NODES = [

@@ -1,7 +1,7 @@
 // p351: the printed cork board where six slips spell one word. Every slip is one student's slide; each flies to its place on the
 // screen, and when the last one lands they fuse into a single show that the projector lights.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
-import { hexagon, zones, timers, monitor, bubble, plinth, on, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=53';
+import { hexagon, zones, timers, monitor, bubble, plinth, on, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.62], typeLabel: 'مجسّم تفاعلي' };
 

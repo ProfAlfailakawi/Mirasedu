@@ -1,6 +1,6 @@
 // hexa: the blue hexagon that frames the figures of the third part of the book. Two rims of blue with a dark groove between them, a field, and honeycombs.
-import { THREE, wood, brass, enamel, clamp01, TAU } from './atelier.js?v=52';
-import { on } from './table.js?v=52';
+import { THREE, wood, brass, enamel, clamp01, TAU } from './atelier.js?v=53';
+import { on } from './table.js?v=53';
 
 export const hexShape = (r, hole = 0) => { const s = new THREE.Shape(), ring = (p, q, rev) => { for (let i = 0; i < 6; i++) { const a = (rev ? -i : i) / 6 * TAU; p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); } p.closePath(); }; ring(s, r); if (hole) { const h = new THREE.Path(); ring(h, hole, true); s.holes.push(h); } return s; };
 export const hexGeo = (r, h, b = 0, hole = 0) => new THREE.ExtrudeGeometry(hexShape(r, hole), { depth: h, bevelEnabled: b > 0, bevelSize: b, bevelThickness: b, bevelSegments: 3 }).rotateX(-Math.PI / 2);

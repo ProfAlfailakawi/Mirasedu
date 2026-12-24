@@ -1,7 +1,7 @@
 // The digital divide as a jeweller's balance: brass and walnut, green glass against amber.
 // Mobile broadband subscriptions per 100 people, from the chart printed on the page (ITU, 2012).
-import { THREE, scene, V, mesh, lathe, cyl, box, wood, brass, gemCube, RoundedBox, chain, screw, plaque, spring, picture, font, shadowed, sunlight, contact, caustics, lay, setSpr, stag, easeBack, ease, clamp01, smooth, glow, toAr, P, TAU } from '../lib/atelier.js?v=52';
-import { printFrame } from '../../pencil.js?v=52';
+import { THREE, scene, V, mesh, lathe, cyl, box, wood, brass, gemCube, RoundedBox, chain, screw, plaque, spring, picture, font, shadowed, sunlight, contact, caustics, lay, setSpr, stag, easeBack, ease, clamp01, smooth, glow, toAr, P, TAU } from '../lib/atelier.js?v=53';
+import { printFrame } from '../../pencil.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.72], typeLabel: 'الميزان' };
 const GCC = [['الكويت', 63.5], ['الإمارات', 58.4], ['السعودية', 57.8]];

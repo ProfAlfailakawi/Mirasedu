@@ -8494,7 +8494,8 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
         onSelect: () => void enterDemo("student"),
       });
     }
-    if (!passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
+    // لا تفعيل من داخل المعاينة: البصمة تُسجَّل لحساب حقيقي لا لهوية العرض.
+    if (!readDemoSessionId() && !passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession && !isSafeExamBrowserSession()) {
       items.push({
         key: "passkey",
         label: `تفعيل الدخول ${biometryWords().method}`,
@@ -19545,6 +19546,9 @@ ${rows
   };
 
   const refreshPasskeyStatusForCurrentSession = async () => {
+    // المعاينة هويةٌ أخرى على الجهاز نفسه: سؤال الخادم عنها يردّ «غير مفعّلة»
+    // فيُمحى قفل البصمة الخاص بصاحب الجهاز الحقيقي.
+    if (readDemoSessionId()) return;
     const role: MirasPasskeyRole | "" = teacherSession
       ? "teacher"
       : studentSession
@@ -20060,6 +20064,7 @@ ${rows
     const activeSession: any = teacherSession || studentSession;
     const activeUserId = teacherSession?.email || studentSession?.id || "";
     if (!activeRole || !activeUserId || !activeSession) return;
+    if (readDemoSessionId()) return;
     let cancelled = false;
     const syncPasskeyTruth = async () => {
       try {
@@ -37402,7 +37407,7 @@ ${rows
                 </div>
               </div>
 
-              {studentSession &&
+              {studentSession && !readDemoSessionId() &&
                 !passkeyEnabledForCurrentSession && !teacherSession?.publicDeviceSession &&
                 !isSafeExamBrowserSession() && (
                   <div className="mb-5 rounded-[var(--miras-r-lg)] border border-emerald-100 bg-emerald-50/80 p-4 text-center shadow-sm">

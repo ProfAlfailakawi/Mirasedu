@@ -1,8 +1,8 @@
 // p429: the printed hands that close a puzzle. Five thick pieces hover round their tray, each with its own carved emblem; a tapped piece
 // turns, drops into its seat and the seam beside it fills with light, until the gap is closed and a star rises from the middle.
-import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, picture, setSpr, jewel, TAU } from '../lib/atelier.js?v=52';
-import { disc, zones, timers, lane, hoop, on, label, TOP } from '../lib/table.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, picture, setSpr, jewel, TAU } from '../lib/atelier.js?v=53';
+import { disc, zones, timers, lane, hoop, on, label, TOP } from '../lib/table.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.49, 0.63], typeLabel: 'مجسّم تفاعلي' };
 

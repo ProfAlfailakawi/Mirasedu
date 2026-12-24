@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { detail, brass } from './look.js?v=52';
+import { detail, brass } from './look.js?v=53';
 
 // Page image is 838 x 1024 px; width is 1 unit, so height is:
 export const PAGE_H = 1024 / 838;

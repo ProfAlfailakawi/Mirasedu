@@ -1,6 +1,6 @@
 // The little teacher and her students, shared by the scenes they live in.
 import * as THREE from 'three';
-import { models, image, painted } from './model.js?v=52';
+import { models, image, painted } from './model.js?v=53';
 const file = models('people.bin.gz'), shade = image('people.webp', { srgb: false }), ready = Promise.all([file, shade.ready]).then(([M]) => M); ready.catch(() => {});
 export const people = () => ready;
 // The packer numbers colours again inside every part, so each part says which of our colours its own numbers mean:

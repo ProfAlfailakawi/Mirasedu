@@ -1,9 +1,9 @@
 // p237: a learner who struggles, and three decisions. The printed page has a computer among books; here the learner sits at
 // it, three signs turn over with the choices, and every decision adds a book to the pile and a season to the plant.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, spring, TAU } from '../lib/atelier.js?v=52';
-import { people, student, pose } from '../lib/people.js?v=52';
-import { round, zones, timers, on, hoop, lit, TOP, paper } from '../lib/table.js?v=52';
-import { shuffle } from '../lib/b7-kit.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, spring, TAU } from '../lib/atelier.js?v=53';
+import { people, student, pose } from '../lib/people.js?v=53';
+import { round, zones, timers, on, hoop, lit, TOP, paper } from '../lib/table.js?v=53';
+import { shuffle } from '../lib/b7-kit.js?v=53';
 
 export const meta = { free: true, center: [0.45, 0.7], typeLabel: 'لعبة قرار' };
 const STEPS = [

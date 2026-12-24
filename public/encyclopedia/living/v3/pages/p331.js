@@ -1,10 +1,10 @@
 // p331: the printed blue hexagon with its white tablet, built. The globe of the picture leaves the glass: one half is a web of light, the other is land.
 // A mind stands on one honeycomb, a net of living nodes on the other; when all three are awake, light runs over them in arches and a spark is born.
-import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU, stag } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { zones, on, hoop } from '../lib/table.js?v=52';
-import { icon } from '../lib/icons.js?v=52';
-import { plate, honey, SPAN } from '../lib/hexa.js?v=52';
+import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU, stag } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { zones, on, hoop } from '../lib/table.js?v=53';
+import { icon } from '../lib/icons.js?v=53';
+import { plate, honey, SPAN } from '../lib/hexa.js?v=53';
 
 export const meta = { free: true, center: [0.45, 0.65], typeLabel: 'مجسّم تفاعلي' };
 const GOLD = 0xd4ad55, TOP = 0.024, SPOT = [V(0.186, TOP, 0.020), V(0, TOP, -0.070), V(-0.186, TOP, 0.020)], CORE = V(0, TOP, 0.126);

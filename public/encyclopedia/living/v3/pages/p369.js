@@ -1,8 +1,8 @@
 // p369: a library in the pocket. The phone of the printed page is a real bookcase: oak shelves, bound books with gilt
 // bands, a brass ladder. Pull a book and it opens in the air. Four other smart devices stand round it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { hexagon, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { hexagon, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.4, 0.52], typeLabel: 'مجسّم تفاعلي' };
 const EX = 'من أمثلة الأجهزة الذكية: الهواتف الذكية، والأجهزة اللوحية، والساعات الذكية، والحواسيب المحمولة، والتلفزيونات الذكية.', PW = 0.226, PH = 0.392, PD = 0.052, PY = TOP + 0.034, PZ = -0.062, IW = PW - 0.030, SHY = [0.036, 0.122, 0.208, 0.294], BC = [0xc8402c, 0x2c7f8c, 0xe8a93c, 0x3f5fa8, 0x5fa03c, 0x8a4fa0, 0xe0703a, 0x2f9a7a, 0xb83a5e, 0xf0dcb0], DEV = [

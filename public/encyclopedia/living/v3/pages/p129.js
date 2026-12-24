@@ -1,5 +1,5 @@
 // Dale's cone as an object you can take apart: heavy glazed earth at the base, honey enamel in the middle, pure ruby glass at the tip.
-import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, caustics, TAU, brass, enamel, detail, wood, plaque, setSpr, words, crystal } from '../lib/atelier.js?v=52';
+import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, caustics, TAU, brass, enamel, detail, wood, plaque, setSpr, words, crystal } from '../lib/atelier.js?v=53';
 
 export const meta = { free: true, center: [0.542, 0.5], typeLabel: 'سلّم تفاعلي' };
 const G = { abs: { n: 'الوسائل المجردة', c: 0xd8392f }, semi: { n: 'الوسائل شبه المحسوسة', c: 0xe0a01f }, con: { n: 'الوسائل المحسوسة', c: 0x2f9446 } };

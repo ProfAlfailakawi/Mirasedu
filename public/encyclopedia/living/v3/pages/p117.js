@@ -1,8 +1,8 @@
 // p117: what is never said. An iceberg stands in a glass tank: the words are the tip in the air, the voice is under the water,
 // and the body holds everything up. In front, the four skills of whoever sends and whoever receives.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, words, setSpr, toAr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { round, plinth, zones, timers, on, hoop, mike, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, words, setSpr, toAr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { round, plinth, zones, timers, on, hoop, mike, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.68], typeLabel: 'مجسّم تفاعلي' };
 const CZ = -0.066, TB = TOP + 0.022, TR = 0.124, TH = 0.176, SEA = TB + 0.150;

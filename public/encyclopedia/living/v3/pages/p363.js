@@ -1,8 +1,8 @@
 // p363: the anatomy of blogging. A cabinet cube of enamel and brass floats over its cradle; every side is a niche with its
 // own carved object. Turn it, and one side of the blog after another comes to the front.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, toAr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { hexagon, plinth, zones, timers, on, hoop, peg, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, toAr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { hexagon, plinth, zones, timers, on, hoop, peg, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.56], typeLabel: 'مجسّم تفاعلي', title: 'تشريح التدوين' };
 const FACES = [

@@ -1,7 +1,7 @@
 // Runs before everything else, so the slow parts of opening happen side by side instead of one after another:
 // the pages, the recognition library and the camera all start now, while the rest of the app loads.
 // A visit that opens something other than the camera (lecture, remote, previews) skips that.
-import { startPack } from './fast.js?v=52';
+import { startPack } from './fast.js?v=53';
 const q = new URLSearchParams(location.search);
 if (!q.has('lecture') && !q.get('remote') && !q.has('home') && !location.hash.includes('show=')) {
   startPack(new URL('targets/all.pack.gz?v=17', import.meta.url).href);

@@ -1,8 +1,8 @@
 // p355: the printed night town under three white balloons. Each of six houses is a situation; touch one and the nearest balloon sails over it,
 // lowers its light, and names the Google tool that answers it.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
-import { hexagon, zones, timers, lit, label, on, panes, facade, TOP } from '../lib/table.js?v=52';
-import { medallion } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=53';
+import { hexagon, zones, timers, lit, label, on, panes, facade, TOP } from '../lib/table.js?v=53';
+import { medallion } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.44, 0.62], typeLabel: 'مجسّم تفاعلي' };
 

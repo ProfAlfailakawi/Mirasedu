@@ -1,11 +1,11 @@
 // The workshop: parts shared by the scenes that are built as real objects (brass, walnut, glass, sunlight).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { scene, RoundedBox, TAU, shadowed, ease, easeBack, clamp01, stag, glow, setSpr, P, toAr } from './a8-kit.js?v=52';
-import { wood, brass, steel, clay, card, enamel, glass, glassBlock, caustics, sunlight, dusk, contact, detail, crystal, boxPlanes, blockPlanes } from '../../look.js?v=52';
+import { scene, RoundedBox, TAU, shadowed, ease, easeBack, clamp01, stag, glow, setSpr, P, toAr } from './a8-kit.js?v=53';
+import { wood, brass, steel, clay, card, enamel, glass, glassBlock, caustics, sunlight, dusk, contact, detail, crystal, boxPlanes, blockPlanes } from '../../look.js?v=53';
 export { THREE, scene, RoundedBox, TAU, shadowed, ease, easeBack, clamp01, stag, glow, setSpr, P, toAr, wood, brass, steel, clay, card, enamel, glass, glassBlock, caustics, sunlight, dusk, contact, detail, crystal, boxPlanes, blockPlanes, mergeGeometries };
 
-import { sprite } from '../../kit.js?v=52';
+import { sprite } from '../../kit.js?v=53';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); return m; };
 export const lathe = (pts, material, seg = 56) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg), material);

@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { P, PAGE_H, PAPER, INK, ease, easeBack, stag, clamp01, label, sprite, glow, lightTube } from '../kit.js?v=52';
-import { printFrame } from '../pencil.js?v=52';
+import { P, PAGE_H, PAPER, INK, ease, easeBack, stag, clamp01, label, sprite, glow, lightTube } from '../kit.js?v=53';
+import { printFrame } from '../pencil.js?v=53';
 
 export { P, PAGE_H, PAPER, INK, ease, easeBack, stag, clamp01, label, sprite, glow, lightTube, printFrame };
 

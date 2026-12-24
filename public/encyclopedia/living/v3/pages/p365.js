@@ -1,8 +1,8 @@
 // p365: the printed laptop with "blog" across its screen. The word has stepped out of the page as four fat enamel letters, and four
 // big keys are what makes a page a blog: press one and it lands on the screen.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
-import { slab, zones, timers, lit, on, TOP } from '../lib/table.js?v=52';
-import { icon, draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=53';
+import { slab, zones, timers, lit, on, TOP } from '../lib/table.js?v=53';
+import { icon, draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.48], typeLabel: 'مجسّم تفاعلي' };
 

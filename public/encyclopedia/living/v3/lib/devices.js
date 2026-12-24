@@ -1,5 +1,5 @@
 // Small turned and folded devices that more than one scene needs, made of plain geometry: no file to load.
-import { THREE, brass, enamel, mesh, lathe, box, band, glow, TAU } from './atelier.js?v=52';
+import { THREE, brass, enamel, mesh, lathe, box, band, glow, TAU } from './atelier.js?v=53';
 const on = (o) => { o.traverse((m) => { if (m.isMesh && !m.material.transparent) m.castShadow = m.receiveShadow = true; }); return o; };
 // A headset on its strap, about 0.1 wide, standing on y = 0 and looking to +z.
 export function visor(color = 0xf4f1ea, { lens = 0x1b2440, light = 0x5fd8ff } = {}) {

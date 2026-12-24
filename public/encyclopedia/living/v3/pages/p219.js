@@ -1,8 +1,8 @@
 // p219: respect our minds. The printed drawing throws minds into a bin. Here five grey minds hang over the open bin; each
 // one that is caught lands under its own glass, turns to colour and stays, and when none is left the lid closes.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, spring, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { round, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, spring, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { round, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.62], typeLabel: 'مجسّم تفاعلي' };
 const CARDS = [

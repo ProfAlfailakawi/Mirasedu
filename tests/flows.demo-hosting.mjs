@@ -83,6 +83,20 @@ check(
   JSON.stringify(configOut.data),
 );
 
+// Hosting يمرّر الكعكات في POST ويحذفها من GET، والكعكة تبقى بعد إغلاق المعاينة.
+// فلو قُرئت لذهبت طلبات صاحب الجهاز الحقيقي المرسلة إلى الصندوق وحده.
+const rawEnter = await fetch(BASE + "/api/demo/enter", { method: "POST" });
+const enterCookies = rawEnter.headers.getSetCookie().filter((c) => /^miras_demo=demo_/.test(c));
+check("الدخول لا يترك كعكة صندوق في الجهاز", enterCookies.length === 0, enterCookies.join(" | ").slice(0, 120));
+const leftover = String((await rawEnter.json())?.sessionId || "");
+const withCookie = await fetch(BASE + "/api/demo/role", {
+  method: "POST",
+  headers: { "content-type": "application/json", cookie: `miras_demo=${leftover}` },
+  body: JSON.stringify({ role: "teacher" }),
+});
+check("كعكةٌ باقية وحدها لا تُدخل طلباً في الصندوق", withCookie.status === 404, `status=${withCookie.status}`);
+await hosted("POST", "/api/demo/exit", { demo: leftover });
+
 const authedOut = await hosted("GET", AUTHED, { token });
 check(
   "هوية المدرّب التجريبي مرفوضة خارج الصندوق",

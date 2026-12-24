@@ -1,8 +1,8 @@
 // p312: two ways to see technology. On one side the laptop is a luxury under glass; on the other it sits in the middle of a
 // woven carpet with the learners round it, and its light runs through every thread. Slide it from one to the other.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { people, student, pose } from '../lib/people.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { people, student, pose } from '../lib/people.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.72], typeLabel: 'مقارنة بمنزلق' };
 const TOP = 0.024, PX = -0.204, PZ = -0.052, DX = 0.086, DZ = 0.018, CR = 0.186, CY = TOP + 0.0072, L0 = V(PX, TOP + 0.121, PZ), L1 = V(DX, CY + 0.026, DZ - 0.004), SEAT = [[0.126, 2.42], [0.126, 0.72], [0.128, -0.42]];

@@ -1,8 +1,8 @@
 // p384: a message crosses the exchange. The lecturer sends from one phone; an envelope or a framed picture climbs to the
 // brass mast, is stamped by the light on its top, and lands in the student's phone.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=52';
-import { people, student, teacher, pose } from '../lib/people.js?v=52';
-import { slab, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=53';
+import { people, student, teacher, pose } from '../lib/people.js?v=53';
+import { slab, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.52, 0.26], typeLabel: 'مجسّم تفاعلي' };
 const BLUE = 0x3b8fe0, GOLD = 0xd4ad55, ORG = 0xf29a2e, PX = 0.196, PZ = -0.030, MASTZ = -0.088, MH = 0.300;

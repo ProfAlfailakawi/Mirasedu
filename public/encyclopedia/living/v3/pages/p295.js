@@ -1,10 +1,10 @@
 // p295: the printed night room, a boy in a headset among robots and monsters. Seven claims come up on the big screen; three of
 // them are illusions, and each one that is caught takes a hologram of the room away with it.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, toAr, TAU } from '../lib/atelier.js?v=52';
-import { people, pose } from '../lib/people.js?v=52';
-import { player } from '../lib/player.js?v=52';
-import { draw as ink } from '../lib/icons.js?v=52';
-import { hexagon, zones, timers, stations, monitor, para, on, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, toAr, TAU } from '../lib/atelier.js?v=53';
+import { people, pose } from '../lib/people.js?v=53';
+import { player } from '../lib/player.js?v=53';
+import { draw as ink } from '../lib/icons.js?v=53';
+import { hexagon, zones, timers, stations, monitor, para, on, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.33], typeLabel: 'لعبة فحص', title: 'ما الحقيقة وما الوهم؟' };
 

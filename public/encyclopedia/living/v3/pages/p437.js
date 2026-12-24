@@ -1,6 +1,6 @@
 // A classroom that wakes up. You are the teacher: each decision moves the students, the desks and the sunlight itself.
-import { THREE, scene, V, picture, font, spring, stag, easeBack, ease, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, many } from '../lib/atelier.js?v=52';
-import { models, image, painted, baked } from '../lib/model.js?v=52';
+import { THREE, scene, V, picture, font, spring, stag, easeBack, ease, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, many } from '../lib/atelier.js?v=53';
+import { models, image, painted, baked } from '../lib/model.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.52], typeLabel: 'مشهد تمثيلي' };
 const files = [models('class.bin.gz'), models('people.bin.gz')], shade = image('people.webp', { srgb: false }), dull = image('class-dull.webp'), sunny = image('class-sun.webp');

@@ -1,8 +1,8 @@
 // p44: the printed picture stands up. Two heads bent out of one line of enamel, a lamp in each; over them the white cloud of the mind with its coloured
 // wheels. A thought leaves the designer, is worked by five meshing wheels, and lights the lamp of the learner.
-import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, wood, enamel, mesh, lathe } from '../lib/atelier.js?v=52';
-import { zones, on, hoop } from '../lib/table.js?v=52';
-import { bulb, light } from '../lib/bulb.js?v=52';
+import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, wood, enamel, mesh, lathe } from '../lib/atelier.js?v=53';
+import { zones, on, hoop } from '../lib/table.js?v=53';
+import { bulb, light } from '../lib/bulb.js?v=53';
 
 export const meta = { free: true, center: [0.72, 0.22], typeLabel: 'أنيميشن' };
 const STEPS = [{ t: 'اختيار', full: 'اختيار المادة العلمية', c: 0x5f9e22 }, { t: 'تحليل', full: 'تحليلها', c: 0xe08a12 }, { t: 'تنظيم', full: 'تنظيمها', c: 0x1c97a6 }, { t: 'تطوير', full: 'تطويرها', c: 0xcf2f28 }, { t: 'تقويم', full: 'تقويمها', c: 0x3b4a63 }];

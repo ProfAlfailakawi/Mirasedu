@@ -1,6 +1,6 @@
 // Two radio towers at dusk. The message crosses the page as a wave of light; the noise is a red storm in its way.
-import { THREE, scene, V, picture, stag, easeBack, clamp01, smooth, glow, lay, dusk, TAU, brass, plaque, setSpr, words, many, box, mesh, detail, RoundedBox, mergeGeometries, P } from '../lib/atelier.js?v=52';
-import { frameTex, printFrame } from '../../pencil.js?v=52';
+import { THREE, scene, V, picture, stag, easeBack, clamp01, smooth, glow, lay, dusk, TAU, brass, plaque, setSpr, words, many, box, mesh, detail, RoundedBox, mergeGeometries, P } from '../lib/atelier.js?v=53';
+import { frameTex, printFrame } from '../../pencil.js?v=53';
 
 export const meta = { free: false, center: [0.54, 0.27], typeLabel: 'مختبر تفاعلي' };
 const STEP_V = [0.141, 0.178, 0.213, 0.249, 0.285, 0.322], MESSAGE = 'التعلّم رحلة ممتعة', X = 0.245, Zt = 0.055, TOP = 0.225;

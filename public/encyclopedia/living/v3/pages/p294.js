@@ -1,10 +1,10 @@
 // p294: the printed boy in his armchair with a headset on, and the world he sees. Five parts wait on the table; each one that is
 // touched flies to its place and does its work: power, a painted map, depth, touch, and at last sound.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, many, picture, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { people, pose } from '../lib/people.js?v=52';
-import { headset, phones, glove, player } from '../lib/player.js?v=52';
-import { hexagon, zones, timers, stations, monitor, lit, on, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, many, picture, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { people, pose } from '../lib/people.js?v=53';
+import { headset, phones, glove, player } from '../lib/player.js?v=53';
+import { hexagon, zones, timers, stations, monitor, lit, on, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.70], typeLabel: 'مجسّم تفاعلي' };
 

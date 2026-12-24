@@ -1,7 +1,7 @@
 // p122: the printed picture: two phones, two cups and one thread. The thread carries light from one to the other, and in
 // front of it stand the four kinds of communication, told with light, a page, a cave and a gathering.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, toAr, TAU } from '../lib/atelier.js?v=52';
-import { round, plinth, peg, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, toAr, TAU } from '../lib/atelier.js?v=53';
+import { round, plinth, peg, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.74], typeLabel: 'مجسّم تفاعلي' };
 const KIND = [

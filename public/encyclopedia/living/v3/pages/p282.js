@@ -1,8 +1,8 @@
 // p282: the printed laptop whose screen is a bookshelf. Six books stand in the light of the screen; a touched one slides out, grows its
 // full thickness, turns its cover to the reader and tells one advantage of the electronic book.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=52';
-import { hexagon, zones, timers, notebook, lit, on, para, TOP } from '../lib/table.js?v=52';
-import { draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=53';
+import { hexagon, zones, timers, notebook, lit, on, para, TOP } from '../lib/table.js?v=53';
+import { draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.62, 0.74], typeLabel: 'رفّ تفاعلي' };
 

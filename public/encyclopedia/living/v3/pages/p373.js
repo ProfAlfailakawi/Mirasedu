@@ -1,8 +1,8 @@
 // p373: the printed desk with a tablet, notebooks, a pencil and an apple. A lesson is four decisions; the tablet asks for one at a
 // time, and every good answer adds a book to the pile and lights its lamp.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, TAU } from '../lib/atelier.js?v=52';
-import { slab, zones, timers, stations, para, lit, on, TOP } from '../lib/table.js?v=52';
-import { medallion, draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, TAU } from '../lib/atelier.js?v=53';
+import { slab, zones, timers, stations, para, lit, on, TOP } from '../lib/table.js?v=53';
+import { medallion, draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.36], typeLabel: 'لعبة تصميم', title: 'صمّم حصة الآيباد' };
 

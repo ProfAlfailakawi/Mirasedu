@@ -1,9 +1,9 @@
 // p441: the printed team at one long table under a big bulb. Five rules of a brainstorm stand in front as coins; each one flies up
 // into the glass, the student who sent it cheers, and the bulb burns a little brighter.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, TAU } from '../lib/atelier.js?v=52';
-import { people, student, pose } from '../lib/people.js?v=52';
-import { disc, zones, timers, stations, glass, rimGlass, on, TOP } from '../lib/table.js?v=52';
-import { medallion } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, TAU } from '../lib/atelier.js?v=53';
+import { people, student, pose } from '../lib/people.js?v=53';
+import { disc, zones, timers, stations, glass, rimGlass, on, TOP } from '../lib/table.js?v=53';
+import { medallion } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.34], typeLabel: 'مصباح الأفكار', title: 'أضئ المصباح بالأفكار' };
 

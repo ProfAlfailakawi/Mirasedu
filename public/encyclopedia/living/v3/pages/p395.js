@@ -1,7 +1,7 @@
 // p395: the printed round picture of builders at work on a laptop. Six inventions stand on six stands; the screen names what one of
 // them does, and the right one answers by doing it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=52';
-import { disc, zones, timers, stations, monitor, para, hoop, on, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=53';
+import { disc, zones, timers, stations, monitor, para, hoop, on, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.66], typeLabel: 'لعبة مطابقة' };
 
