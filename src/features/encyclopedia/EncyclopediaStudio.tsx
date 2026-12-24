@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } fro
 import { createPortal } from "react-dom";
 import {
   CORE_UNITS,
+  ENCYCLOPEDIA_LIVING_BROWSER_URL,
   ENCYCLOPEDIA_LIVING_URL,
   ENCYCLOPEDIA_REVIEW_URL,
   ENCYCLOPEDIA_TITLE,
@@ -52,6 +53,7 @@ type Screen =
   | { k: "slides"; n: number; lecture: number; at?: number }
   | { k: "review"; hash: string; title: string; n?: number }
   | { k: "ar"; n: number }
+  | { k: "living"; n: number }
   | { k: "search"; n?: number };
 
 export type EncyclopediaStudioProps = {
@@ -343,6 +345,7 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
       if (current.k === "home") { onClose(); return current; }
       if (current.k === "search" && current.n) return { k: "unit", n: current.n };
       if (current.k === "unit" || current.k === "search") return { k: "home" };
+      if (current.k === "living") return { k: "ar", n: current.n };
       if (current.k === "review") return current.n ? { k: "unit", n: current.n } : { k: "home" };
       return { k: "unit", n: (current as any).n };
     });
@@ -366,6 +369,7 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
   const examDays = daysUntil(examDate);
   const examWeek = examDays !== null && examDays >= 0 && examDays <= 7;
   const unit = "n" in screen && screen.n ? UNITS.find((item) => item.n === screen.n) || null : null;
+  const livingInBrowser = (window as any).Capacitor?.getPlatform?.() === "android";
   const reviewSrc = (hash: string) => `${ENCYCLOPEDIA_REVIEW_URL}?embed=1&theme=${theme}#${hash}`;
 
   /* ── البحث ── */
@@ -439,9 +443,9 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
             <Icon d={screen.k === "home" ? I.close : I.back} />
           </button>
           <div className="ency-bar-title">
-            <strong>{screen.k === "review" ? screen.title : unit ? unit.title : ENCYCLOPEDIA_TITLE}</strong>
+            <strong>{screen.k === "review" ? screen.title : screen.k === "living" ? "الموسوعة الحيّة" : unit ? unit.title : ENCYCLOPEDIA_TITLE}</strong>
           </div>
-          {screen.k !== "search" && screen.k !== "review" ? (
+          {screen.k !== "search" && screen.k !== "review" && screen.k !== "living" ? (
             <button type="button" className="ency-icon-btn" onClick={() => setScreen({ k: "search" })} aria-label="ابحث في الموسوعة"><Icon d={I.search} size={20} /></button>
           ) : <span className="ency-icon-gap" />}
         </header>
@@ -597,11 +601,19 @@ export default function EncyclopediaStudio({ studentId, headers, initialProgress
           <div className="ency-wrap ency-ar">
             <span className="ency-ar-art" aria-hidden="true"><Icon d={I.ar} size={72} /></span>
             <h1>الموسوعة الحيّة</h1>
-            <p>افتح كتابك على إحدى الصفحات الحيّة، ووجّه الكاميرا نحوها، وشاهد الورق يتحرّك بين يديك. وإن لم يكن الكتاب معك فاختر «شاهد بدون كاميرا».</p>
-            <a className="ency-cta" href={ENCYCLOPEDIA_LIVING_URL} target="_blank" rel="noopener noreferrer"><Icon d={I.ar} size={20} /><span>افتح الموسوعة الحيّة</span></a>
-            <small>تُفتح في المتصفح لأن الكاميرا تحتاج إذنه.</small>
+            <p>افتح كتابك على إحدى الصفحات الحيّة، ووجّه الكاميرا نحوها، وشاهد الورق يتحرّك بين يديك.</p>
+            {livingInBrowser ? (
+              <a className="ency-cta" href={ENCYCLOPEDIA_LIVING_BROWSER_URL} target="_blank" rel="noopener noreferrer"><Icon d={I.ar} size={20} /><span>افتح الموسوعة الحيّة</span></a>
+            ) : (
+              <button type="button" className="ency-cta" onClick={() => setScreen({ k: "living", n: unit.n })}><Icon d={I.ar} size={20} /><span>افتح الموسوعة الحيّة</span></button>
+            )}
+            <small>{livingInBrowser ? "تُفتح في المتصفح لأن الكاميرا تحتاج إذنه." : "يسألك الجهاز عن إذن الكاميرا أول مرة."}</small>
           </div>
         </main>
+      )}
+
+      {screen.k === "living" && (
+        <iframe className="ency-review ency-living" src={ENCYCLOPEDIA_LIVING_URL} title="الموسوعة الحيّة" allow="camera; autoplay; fullscreen; web-share" />
       )}
 
       {screen.k === "search" && (

@@ -11,7 +11,10 @@ export const ENCYCLOPEDIA_TITLE = "موسوعة تكنولوجيا التعلي�
 // بعد أن صار مستودع الموسوعة خاصاً على GitHub.
 export const ENCYCLOPEDIA_SLIDES = "/encyclopedia/slides";
 export const ENCYCLOPEDIA_REVIEW_URL = "/encyclopedia/review/index.html";
-export const ENCYCLOPEDIA_LIVING_URL = "https://dr-alfailakawi.com/living/";
+// الموسوعة الحيّة تُقدَّم من مِراس نفسها (scripts/sync-living.mjs) وتُفتح داخل المساق، بلا خروج إلى موقع آخر.
+export const ENCYCLOPEDIA_LIVING_URL = "/encyclopedia/living/";
+/** تطبيق Android لا يملك إذن الكاميرا، فتُفتح هناك في المتصفح: عنوان مِراس الثاني، لأن العنوان الأول يبقى داخل التطبيق. */
+export const ENCYCLOPEDIA_LIVING_BROWSER_URL = "https://mirasedu.firebaseapp.com/encyclopedia/living/";
 
 export type EncyclopediaUnit = {
   n: number;

@@ -28,6 +28,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NavShortcutsPlugin.class);
         registerPlugin(GlancePlugin.class);
         super.onCreate(savedInstanceState);
+        // The page appears over the ground of the opening frame (day and night), never over a flash of another colour.
+        if (getBridge() != null) getBridge().getWebView().setBackgroundColor(getColor(R.color.splash_background));
         installBiometryHint();
         if (savedInstanceState == null) openAppLink(getIntent());
     }

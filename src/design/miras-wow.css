@@ -424,3 +424,40 @@ html[data-theme] body #root .miras-teacher-nav-track .miras-dock-item:focus-visi
 @media (prefers-reduced-motion: reduce) {
   html[data-theme] body #root .miras-teacher-nav-track > .dm-ind:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { transition: none !important; animation: none !important; }
 }
+
+/* ── الاسم في سطر وحده (طلب المالك، ديسمبر 2026) ──
+   كان الاسم يشارك العنوانَ والأيقونات سطراً واحداً فيُقصّ («د. أحمد حـ…»). الآن: العنوان والأيقونات في سطر، والاسم الكامل
+   تحتهما بعرض الرأس كله، بلا نقاط (ومن 600 بكسل يتّسع له السطر الأول فيبقى فيه)؛ ومن كان اسمه أطول من السطر نزلت بقيته إلى سطر ثانٍ ولا تُحذف منه كلمة. */
+@media (max-width: 599px) {
+  html:not([data-device="duo"]) body #root .miras-app-teacher-root.miras-teacher-viewport-v5 { --miras-teacher-header-space: 5.7rem; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center !important;
+    gap: 0.1rem 0.5rem !important;
+  }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) { display: contents !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-title-block h1:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) { grid-column: 1 !important; grid-row: 1 !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-actions-row:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) { grid-column: 2 !important; grid-row: 1 !important; }
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-pill:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    justify-self: start !important;
+    width: auto !important;
+    max-width: 100% !important;
+    max-height: none !important;
+    white-space: normal !important;
+    font-size: 0.875rem !important;
+  }
+}
+@media (max-width: 920px) {
+  html[data-theme] body #root .miras-mobile-teacher-zero-header .miras-zero-name-text:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1),
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    overflow-wrap: anywhere !important;
+  }
+  html[data-theme] body #root .meras-topbar .miras-student-identity:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) { flex-wrap: wrap !important; }
+  html[data-theme] body #root .meras-topbar .miras-student-name:not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1):not(#n1) { flex: 1 0 100% !important; order: 2 !important; }
+}

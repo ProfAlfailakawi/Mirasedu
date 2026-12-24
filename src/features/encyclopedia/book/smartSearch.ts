@@ -1,4 +1,4 @@
-// منقول من موقع المؤلف dr-alfailakawi.com (src/lib/smart-search.ts) كما هو.
+// منقول من مشروع الموسوعة (src/lib/smart-search.ts) كما هو.
 import {
   DR_AHMAD_DOMAIN_FACETS,
   DR_AHMAD_DOMAIN_GLOSSARY,
