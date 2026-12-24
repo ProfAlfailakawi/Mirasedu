@@ -139,6 +139,7 @@ node node_modules/.bin/tsx --test tests/cloud-request-latency.test.mjs || overal
 node node_modules/.bin/tsx --test tests/enrollment-read-latency.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/response-cloud-barrier.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/cloud-sync-listener.test.mjs || overall=1
+node node_modules/.bin/tsx --test tests/cloud-listener-reads.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/login-cloud-loaders.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/login-reveal-timing.test.mjs || overall=1
 node node_modules/.bin/tsx --test tests/exam-answer-copy.test.mjs || overall=1

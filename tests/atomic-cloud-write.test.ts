@@ -98,3 +98,15 @@ test('entries without a revision are never treated as unchanged',()=>{
  assert.equal(sameEntityRevision({chunkCount:1,rev:'a'},{chunkCount:2,rev:'a'}),false);
  assert.equal(sameEntityRevision(undefined,{chunkCount:1,rev:'a'}),false);
 });
+import { manifestRevisionsAreExact, sameManifestEntry } from '../src/shared/atomic-cloud-write';
+test('manifest entries compare by content, not by the field order Firestore returns',()=>{
+ assert.equal(sameEntityRevision({chunkCount:1,perDoc:true,count:3,rev:'a'},{rev:'a',count:3,chunkCount:1,perDoc:true}),true);
+ assert.equal(sameEntityRevision({chunkCount:1,rev:'a'},{rev:'b',chunkCount:1}),false);
+ assert.equal(sameManifestEntry({chunkCount:1},{chunkCount:1,rev:'a'}),false);
+});
+test('revisions are exact only when the last metadata writer stamped them',()=>{
+ assert.equal(manifestRevisionsAreExact({lastUpdated:5,revisionStamp:5}),true);
+ assert.equal(manifestRevisionsAreExact({lastUpdated:6,revisionStamp:5}),false);
+ assert.equal(manifestRevisionsAreExact({lastUpdated:6}),false);
+ assert.equal(manifestRevisionsAreExact({}),false);
+});

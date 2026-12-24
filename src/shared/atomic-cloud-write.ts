@@ -127,10 +127,33 @@ export function changedEntityChunks(
 export const newEntityRevision = (generation: number) =>
   `${generation}-${Math.random().toString(36).slice(2, 10)}`;
 
+const canonicalEntry = (entry: any) =>
+  JSON.stringify(Object.keys(entry).sort().map((field) => [field, entry[field]]));
+
+/**
+ * Same manifest entry, whatever order its fields arrive in. Firestore returns map
+ * fields in a different order on every read, so a plain JSON comparison reported
+ * nearly every unchanged entity as changed and downloaded the whole database again.
+ */
+export function sameManifestEntry(a: any, b: any) {
+  return !!a && !!b && typeof a === 'object' && typeof b === 'object' &&
+    canonicalEntry(a) === canonicalEntry(b);
+}
+
 /** Two manifest entries describe the same stored value only when both carry the same revision. */
 export function sameEntityRevision(a: any, b: any) {
-  return !!a && !!b && typeof a.rev === 'string' && a.rev.length > 0 &&
-    JSON.stringify(a) === JSON.stringify(b);
+  return !!a && !!b && typeof a.rev === 'string' && a.rev.length > 0 && sameManifestEntry(a, b);
+}
+
+/**
+ * True when the last writer of the metadata renewed the revision of every entity it
+ * changed. Such a writer stamps `revisionStamp` with its own `lastUpdated`; a console
+ * edit, a restore script or an older server leaves the two different, and then no
+ * cached entity may be reused.
+ */
+export function manifestRevisionsAreExact(raw: any) {
+  const stamp = Number(raw?.lastUpdated || 0);
+  return stamp > 0 && Number(raw?.revisionStamp || 0) === stamp;
 }
 
 /** Small device transfers can commit their changed documents and manifest together. */
