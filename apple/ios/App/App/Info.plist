@@ -49,7 +49,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>يُستخدم عند اختيارك التقاط صورة أو مسح رمز داخل التطبيق فقط.</string>
+	<string>يُستخدم داخل التطبيق فقط، عند اختيارك التقاط صورة أو مسح رمز أو فتح الموسوعة الحيّة على صفحات الكتاب.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>يُستخدم لحفظ الصور أو الملفات التي تختار حفظها فقط.</string>
 	<key>UIBackgroundModes</key>

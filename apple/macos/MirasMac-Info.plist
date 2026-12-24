@@ -35,7 +35,7 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>تُستخدم الكاميرا في الاختبار المراقب وعند مسح رمز QR داخل الصفحة فقط، وبعد موافقتك.</string>
+	<string>تُستخدم الكاميرا داخل الصفحة فقط وبعد موافقتك: في الاختبار المراقب، وعند مسح رمز QR، وفي الموسوعة الحيّة.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSPrincipalClass</key>
