@@ -1,5 +1,6 @@
 import { isReviewDemoEntryNumber } from "../shared/review-demo-entry";
-import { planAtomicCloudWrite, commitAtomicCloudWrite, attemptOptimisticCloudCommit, canReuseCloudBaseline, changedEntityChunks, newEntityRevision, sameEntityRevision, type EntityChunks, type EntityChunkMemo } from "../shared/atomic-cloud-write";
+import { planAtomicCloudWrite, commitAtomicCloudWrite, attemptOptimisticCloudCommit, canReuseCloudBaseline, changedEntityChunks, newEntityRevision, sameManifestEntry,
+  manifestRevisionsAreExact, type EntityChunks, type EntityChunkMemo } from "../shared/atomic-cloud-write";
 import { waitForCloudMutation } from "../shared/cloud-mutation-barrier";
 import { preserveGeneralCodeOnReset } from "./generalJoinCodes";
 import { shouldRemoveFinishedPasswordReset } from "../shared/password-reset-retention";
@@ -200,6 +201,10 @@ const DB_FILE = path.join(DATA_DIR, "db.json");
 const MIRAS_CLOUD_STORAGE_FORMAT = "chunked-json-v2";
 const MIRAS_CLOUD_CHUNK_SIZE = 620_000;
 const MIRAS_CLOUD_LOCAL_CACHE_DELAY_MS = 4000;
+// Longest a newer cloud snapshot waits for the listener read already in flight.
+const MIRAS_CLOUD_LISTENER_WAIT_MS = 3000;
+const sameCloudUpdateTime = (a: any, b: any) =>
+  a != null && b != null && (typeof a.isEqual === "function" ? a.isEqual(b) : a === b);
 // تخزين كل مفتاح كوثيقة Firestore منفصلة بدل كتلة JSON واحدة تضم قاعدة
 // البيانات كاملة. كل حفظة كانت تعيد كتابة كل شيء (الطلاب، السجلات، الرموز...)
 // حتى لو تغيّر تسليم واحد فقط — هذا يستهلك حصة Firestore المجانية بسرعة
@@ -1114,6 +1119,7 @@ export class LocalDatabase {
   private knownCloudMetaRevision: { stamp: number; updateTime: any } | null = null;
   private cloudUnsubscribe: (() => void) | null = null;
   private cloudSnapshotSequence = 0;
+  private cloudListenerRead: Promise<void> | null = null;
   // آخر بيان معروف بعدد أجزاء كل مفتاح — يُستخدم فقط لو احتجنا لاحقاً نقرأ
   // مفتاحاً واحداً بمعزل عن البقية؛ يُحدَّث من كل قراءة أو كتابة ناجحة.
   private lastEntityManifest: Record<string, { chunkCount: number }> = {};
@@ -1594,6 +1600,15 @@ export class LocalDatabase {
     this.lastEntityManifest = adopted;
   }
 
+  // An external edit (console, restore script, older server) does not renew entity
+  // revisions, so it must be read in full. It shows as a revisionStamp that does not
+  // match lastUpdated, or as a changed document still carrying a stamp we integrated.
+  private canReuseCloudKeyCache(raw: any): boolean {
+    const stamp = Number(raw?.lastUpdated || 0);
+    return manifestRevisionsAreExact(raw) &&
+      stamp !== this.lastListenerAppliedStamp && stamp !== this.lastWrittenUpdatedAt;
+  }
+
   private async cloudStateFromEntityManifest(raw: any, adoptManifest = true): Promise<DatabaseState> {
     const manifest = raw?.entityManifest || {};
     const keys: string[] =
@@ -1601,16 +1616,18 @@ export class LocalDatabase {
         ? raw.entityKeys
         : (MIRAS_CLOUD_ENTITY_KEYS as string[]);
     if (adoptManifest) this.adoptEntityManifest(manifest);
+    const reuseCache = this.canReuseCloudKeyCache(raw);
     const entries = await Promise.all(
       keys.map(async (key) => {
         const info = manifest[key];
         // ⚡ نفس المراجعة = نفس القيمة المخزنة: لا نعيد قراءتها من السحابة.
-        const cached = this.cloudKeyCache.get(key);
-        if (cached && sameEntityRevision(cached.entry, info)) {
+        // Entries still without a rev predate revisions; an exact writer would have added one.
+        const cached = reuseCache ? this.cloudKeyCache.get(key) : undefined;
+        if (cached && sameManifestEntry(cached.entry, info)) {
           return [key, cloneDbValue(cached.value)] as const;
         }
         const remember = (value: any) => {
-          if (info && typeof (info as any).rev === "string") {
+          if (info) {
             this.cloudKeyCache.set(key, { entry: JSON.parse(JSON.stringify(info)), value: cloneDbValue(value) });
           } else {
             this.cloudKeyCache.delete(key);
@@ -1747,6 +1764,7 @@ export class LocalDatabase {
         storageFormat: MIRAS_CLOUD_ENTITY_STORAGE_FORMAT,
         entityKeys: MIRAS_CLOUD_ENTITY_KEYS,
         lastUpdated: generation,
+        revisionStamp: generation,
         updatedAt: nowIso,
         contentCounts: MIRAS_DATABASE_CONTENT_KEYS.reduce((acc: Record<string, number>, key) => {
           const value = (cleaned as any)[key];
@@ -1889,6 +1907,7 @@ export class LocalDatabase {
       entityKeys: MIRAS_CLOUD_ENTITY_KEYS,
       entityManifest: mergedManifest,
       lastUpdated: generation,
+      revisionStamp: generation,
       updatedAt: nowIso,
       contentCounts: MIRAS_DATABASE_CONTENT_KEYS.reduce((acc: Record<string, number>, key) => {
         const value = (cleaned as any)?.[key];
@@ -1959,9 +1978,29 @@ export class LocalDatabase {
         // Otherwise every busy write downloads the whole database again and can replace
         // a device transfer with the earlier snapshot while the transfer is being saved.
         while (this.syncPromise) await this.syncPromise.catch(() => {});
+        // A frozen instance wakes to a backlog of snapshots. Let the read already in
+        // flight finish (bounded wait), then only the newest snapshot reads at all.
+        if (this.cloudListenerRead) {
+          await Promise.race([
+            this.cloudListenerRead,
+            new Promise<void>((resolve) => setTimeout(resolve, MIRAS_CLOUD_LISTENER_WAIT_MS).unref?.()),
+          ]);
+          while (this.syncPromise) await this.syncPromise.catch(() => {});
+        }
+        // The same checks run again after the read; a snapshot they would discard
+        // must not download anything first.
         if (sequence !== this.cloudSnapshotSequence ||
-            Number(raw?.lastUpdated || 0) === this.lastWrittenUpdatedAt) return;
-        const incoming = await this.cloudStateFromMeta(raw, false);
+            Number(raw?.lastUpdated || 0) === this.lastWrittenUpdatedAt ||
+            Number(raw?.lastUpdated || 0) < Math.max(this.lastWrittenUpdatedAt, this.lastListenerAppliedStamp)) return;
+        // The listener's first event repeats the version the boot read just loaded.
+        if (!this.databaseGuardLocked && this.knownCloudMetaRevision &&
+            sameCloudUpdateTime(this.knownCloudMetaRevision.updateTime, snapshot.updateTime)) return;
+        const read = this.cloudStateFromMeta(raw, false);
+        const settled = read.then(() => {}, () => {}).then(() => {
+          if (this.cloudListenerRead === settled) this.cloudListenerRead = null;
+        });
+        this.cloudListenerRead = settled;
+        const incoming = await read;
         // A newer write or snapshot may have completed while the entity reads waited.
         while (this.syncPromise) await this.syncPromise.catch(() => {});
         if (sequence !== this.cloudSnapshotSequence ||
