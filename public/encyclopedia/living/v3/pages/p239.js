@@ -1,9 +1,9 @@
 // p239: the printed drawing: a teacher with six arms, every hand busy. Touch a task and it flies to its own screen; an arm
 // comes to rest, the ring at the teacher's feet cools, and at the end only two arms are left, free to teach.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { people, teacher } from '../lib/people.js?v=51';
-import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { people, teacher } from '../lib/people.js?v=52';
+import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.45, 0.46], typeLabel: 'نوافذ ضوئية', title: 'تعدّد المهام وعبء المعلم' };
 const TASKS = [

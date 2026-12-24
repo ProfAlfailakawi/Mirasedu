@@ -1,9 +1,9 @@
 // p267: the printed blue hexagon comes true. A carved cloud floats over it; the teacher's tablet sends a file up, the servers keep it, and hands that hold
 // their phones take it down again.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, lit, label, hoop, hand, on, TOP } from '../lib/table.js?v=51';
-import { draw } from '../lib/icons.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, lit, label, hoop, hand, on, TOP } from '../lib/table.js?v=52';
+import { draw } from '../lib/icons.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.53, 0.4], typeLabel: 'خريطة ضوئية', title: 'السحابة الحاسوبية في التعلّم' };
 

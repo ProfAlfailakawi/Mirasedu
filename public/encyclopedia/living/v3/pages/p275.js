@@ -1,9 +1,9 @@
 // p275: the flipped classroom, flipped for real. A home and a classroom stand side by side under a brass carousel; it turns, and
 // the lesson and the exercises change places. The rows of the class become a circle, and the lesson plays at home.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
-import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
+import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.36, 0.68], typeLabel: 'مقارنة', title: 'قلب مهام التعلّم: الفصل المقلوب' };
 const BLUE = 0x3a86d6, GOLD = 0xe0a828, HX = -0.156, SX = 0.156, RW = 0.288, RD = 0.262, RZ = 0.004, WH = 0.074, FL = TOP + 0.0074, CY = 0.262, AR = 0.150;

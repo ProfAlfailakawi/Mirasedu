@@ -1,8 +1,8 @@
 // p406: the printed reading corner. A teacher with an open book, three children on cushions, a window, a clock, a hearth and a shelf along a curved wall;
 // in front, three lanterns are three decisions, and every good one lights a lamp on the string above.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, lit, hoop, label, on, TOP } from '../lib/table.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, lit, hoop, label, on, TOP } from '../lib/table.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.6, 0.444], typeLabel: 'لعبة قرارات' };
 

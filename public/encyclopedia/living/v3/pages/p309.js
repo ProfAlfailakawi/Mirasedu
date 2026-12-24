@@ -1,7 +1,7 @@
 // p309: the printed survey under a tablet. The paper is real, the tablet looks at it, and what it sees grows out of the paper:
 // a pie of four enamel wedges and a card of four faces.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, lit, on, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, lit, on, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.48], typeLabel: 'نوافذ منبثقة' };
 

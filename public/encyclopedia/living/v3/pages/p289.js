@@ -1,8 +1,8 @@
 // p289: a brass 3D printer that really builds a head, layer over layer, on a turning bed. Open it and the layers part;
 // three things that grew out of the same idea stand in front.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, band, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { visor, skin } from '../lib/devices.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, band, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { visor, skin } from '../lib/devices.js?v=52';
 
 export const meta = { free: true, center: [0.46, 0.52], typeLabel: 'مجسّم تفاعلي', title: 'الطباعة ثلاثية الأبعاد' };
 const ORANGE = 0xf0591a, TOP = 0.024, BED = TOP + 0.036, HZ = -0.050, HH = 0.268, SCALE = 0.200, LAYERS = 72, PER = 8, SEG = 96, SUB = 3, TOK = [

@@ -1,9 +1,9 @@
 // p277: the printed tree of hexagons, grown. One root comes out of a school desk and one out of a laptop; they twist into a single
 // trunk and carry a crown of enamel leaves with seven medallions. Touch a medallion and the sap rises to it.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { hexagon, zones, timers, on, TOP } from '../lib/table.js?v=51';
-import { icon } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { hexagon, zones, timers, on, TOP } from '../lib/table.js?v=52';
+import { icon } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.36, 0.66], typeLabel: 'شجرة ضوئية' };
 

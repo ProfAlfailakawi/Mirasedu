@@ -1,5 +1,5 @@
 // A fairground stall: eight balloons on a walnut board. Only the real benefits of planning a lesson are worth a dart.
-import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, steel, wood, detail, many, box, mesh, RoundedBox, mergeGeometries } from '../lib/atelier.js?v=51';
+import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, steel, wood, detail, many, box, mesh, RoundedBox, mergeGeometries } from '../lib/atelier.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.74], typeLabel: 'لعبة' };
 const SHOTS = [['يحدّد الأهداف التي يريد تحقيقها', 1], ['يوزّع وقت الحصة بشكل متوازن', 1], ['يلغي حاجة الطالب إلى المعلم', 0], ['ينظّم النشاطات ويبعده عن التخبّط', 1], ['يجعل الحصة أطول', 0], ['يختار الأساليب والوسائل المناسبة', 1], ['يجعل المعلم أكثر ثقة بنفسه', 1], ['يزيد عدد الاختبارات', 0]];

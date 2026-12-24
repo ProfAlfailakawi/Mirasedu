@@ -1,8 +1,8 @@
 // p333: the printed laptop with the red play button. Six medals stand round it, each a reason for bringing video into the lesson; a touched
 // one sends its light down a brass lane and plays its own clip on the screen.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, notebook, lane, plinth, on, label, TOP } from '../lib/table.js?v=51';
-import { draw as ink, medallion } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, notebook, lane, plinth, on, label, TOP } from '../lib/table.js?v=52';
+import { draw as ink, medallion } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.42, 0.59], typeLabel: 'مخطط ينمو' };
 

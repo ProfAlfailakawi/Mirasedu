@@ -1,8 +1,8 @@
 // p455: the printed round of teaching icons, as a road with three forks. A teacher walks it; at every fork stand two signs, one of
 // them leads on to the gate of the technological teacher, the other sends the teacher back to think again.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, stations, peg, lane, on, TOP } from '../lib/table.js?v=51';
-import { medallion } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, stations, peg, lane, on, TOP } from '../lib/table.js?v=52';
+import { medallion } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.62, 0.66], typeLabel: 'قرار متفرّع', title: 'طريق المعلّم التكنولوجي' };
 

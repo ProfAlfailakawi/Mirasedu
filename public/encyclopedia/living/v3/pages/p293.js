@@ -1,6 +1,6 @@
 // The page is cut open: under it, a whole city made of the book's own paper. Dive, and its towers rise through the print.
-import { THREE, scene, V, picture, stag, easeBack, clamp01, smooth, glow, lay, spring, TAU, brass, enamel, detail, RoundedBox, words, many, mergeGeometries } from '../lib/atelier.js?v=51';
-import { models, image, baked } from '../lib/model.js?v=51';
+import { THREE, scene, V, picture, stag, easeBack, clamp01, smooth, glow, lay, spring, TAU, brass, enamel, detail, RoundedBox, words, many, mergeGeometries } from '../lib/atelier.js?v=52';
+import { models, image, baked } from '../lib/model.js?v=52';
 
 const R = 0.185;
 export const meta = { flat: true, free: false, center: [0.256, 0.585], typeLabel: 'بوابة' };

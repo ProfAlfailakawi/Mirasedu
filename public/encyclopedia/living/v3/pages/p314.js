@@ -1,8 +1,8 @@
 // p314: the printed game on a desk, told as one board that changes with the ages. Four stations stand round it; touch one and the squares turn over in a
 // wave: a chessboard, a war map with its soldiers, a page of business charts, a class of learners.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, lane, label, stations, on, peg, TOP } from '../lib/table.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, lane, label, stations, on, peg, TOP } from '../lib/table.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.44, 0.74], typeLabel: 'خط زمني' };
 

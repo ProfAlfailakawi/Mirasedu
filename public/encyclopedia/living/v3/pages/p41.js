@@ -1,9 +1,9 @@
 // p41: six roles, six steps in the colours of the printed ribbons. Every step carries the thing its role is about, a brass rail climbs behind them with a lamp
 // for each, and the teacher walks up to every role you open; at the top the star lights.
-import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, enamel, detail, box, mesh, plaque, setSpr, lathe } from '../lib/atelier.js?v=51';
-import { people, teacher, student, pose } from '../lib/people.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { on as shadowed } from '../lib/table.js?v=51';
+import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, enamel, detail, box, mesh, plaque, setSpr, lathe } from '../lib/atelier.js?v=52';
+import { people, teacher, student, pose } from '../lib/people.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { on as shadowed } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.69], typeLabel: 'إنفوجرافيك حيّ' };
 const ROLES = [

@@ -1,7 +1,7 @@
 // p263: success or failure, told by a hundred people. They stand on five walnut steps; touch a dial and that many of them answer:
 // they light up, climb on gold, or leave in a line, and the board behind them says the number.
-import { THREE, scene, V, brass, wood, enamel, glow, clamp01, smooth, contact, lay, sunlight, box, many, picture, font, mesh, lathe, toAr, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, stations, monitor, lit, on, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, clamp01, smooth, contact, lay, sunlight, box, many, picture, font, mesh, lathe, toAr, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, stations, monitor, lit, on, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.72], typeLabel: 'نجاح أم فشل', title: 'التعليم الإلكتروني في الشركات' };
 const CELLS = [

@@ -2,13 +2,13 @@
 // with a phone remote, a field-test mode and a few keepsakes (stamps, certificates, photos).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { environment } from './look.js?v=51';
-import { EXPERIENCES, PAGES, PACKS, toAr } from './experiences.js?v=51';
-import { PAGE_H, FX, sweepBand, ease, easeBack, fontsReady, syncLines } from './kit.js?v=51';
-import { sfx, unlockAudio, isMuted, setMuted } from './sound.js?v=51';
-import { bumpVisit, memory, bridge, isFacing, paperVideo, roomLight, liftOff } from './extras.js?v=51';
-import { captureWorkers, installFast, stopPack } from './fast.js?v=51';
-import { isCode, makeCode, peerName, readCommand, readState } from './remote-link.js?v=51';
+import { environment } from './look.js?v=52';
+import { EXPERIENCES, PAGES, PACKS, toAr } from './experiences.js?v=52';
+import { PAGE_H, FX, sweepBand, ease, easeBack, fontsReady, syncLines } from './kit.js?v=52';
+import { sfx, unlockAudio, isMuted, setMuted } from './sound.js?v=52';
+import { bumpVisit, memory, bridge, isFacing, paperVideo, roomLight, cameraPicture, liftOff } from './extras.js?v=52';
+import { captureWorkers, installFast, stopPack } from './fast.js?v=52';
+import { isCode, makeCode, peerName, readCommand, readState } from './remote-link.js?v=52';
 
 const $ = (id) => document.getElementById(id);
 const asset = (path) => new URL(path, import.meta.url).href;
@@ -731,9 +731,11 @@ async function startAR(id = packId) {
     await mind.start();
     lastSeen = swappedAt = performance.now();   // the first pack is looked at from the moment the camera is really running
     let last = performance.now();
+    const paintCamera = cameraPicture(mind.video, $('arStage'));
     renderer.setAnimationLoop(() => {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       tick(dt);
+      try { paintCamera(); } catch (e) { noteError('camera', e); }
       try { roomLight($('arStage').querySelector('video'), now, dt, [hemi, current?.sun]); } catch (e) { noteError('light', e); }
       renderer.render(scene, camera);
       try { paperVideo.render(scene, camera); } catch (e) { noteError('video', e); }

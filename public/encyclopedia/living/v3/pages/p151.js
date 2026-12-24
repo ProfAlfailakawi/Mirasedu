@@ -1,8 +1,8 @@
 // p151: a small crowded classroom. The lens finds the three limits, then the walls fold down into gardens, the pupils spread out in the light,
 // and only then is the projector welcome.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, spring, mergeGeometries, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { people, student, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, spring, mergeGeometries, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { people, student, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.34], typeLabel: 'لعبة قرار' };
 const RED = 0xe0453c, TEAL = 0x1f9aa6, ORANGE = 0xef8f2a, TOP = 0.022, FL = TOP + 0.008, W = 0.29, D = 0.25, RZ = -0.055, H = 0.128, BACK = RZ - D / 2, KID = 0.6;

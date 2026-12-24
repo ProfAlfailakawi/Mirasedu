@@ -1,8 +1,8 @@
 // p253: the printed blue disc, a map with people on it. Here the map is inlaid in the table, a carved globe stands on it, and a
 // paper dart flies along a brass road through the five ages of learning from a distance.
-import { THREE, scene, V, brass, glow, clamp01, smooth, contact, lay, sunlight, mesh, picture, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { round, lane, zones, timers, stations, bubble, dart, lit, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, glow, clamp01, smooth, contact, lay, sunlight, mesh, picture, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { round, lane, zones, timers, stations, bubble, dart, lit, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.35, 0.65], typeLabel: 'خط زمني', title: 'رحلة التعلم عن بعد' };
 const STEPS = [

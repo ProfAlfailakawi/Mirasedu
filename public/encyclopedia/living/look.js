@@ -3,7 +3,7 @@
 // The textures in ./tex are made by us (scripts in the owner's Drive); nothing here comes from a third party.
 import * as THREE from 'three';
 
-const file = (name) => new URL(`./tex/${name}?v=51`, import.meta.url).href;
+const file = (name) => new URL(`./tex/${name}?v=52`, import.meta.url).href;
 const textures = new Map();
 // A texture that is usable at once (one neutral pixel) and becomes the real one when it arrives.
 export function texture(name, { srgb = false, neutral = 128 } = {}) {

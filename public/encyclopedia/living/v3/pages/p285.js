@@ -1,9 +1,9 @@
 // p285: the printed open book and the little reader, weighed against each other on one brass balance. Every merit and every limit that is found drops a
 // token on the pan it belongs to; the beam swings, and always comes back to level.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, lit, hoop, label, plinth, on, TOP } from '../lib/table.js?v=51';
-import { chain } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, lit, hoop, label, plinth, on, TOP } from '../lib/table.js?v=52';
+import { chain } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.53, 0.57], typeLabel: 'بين عصرين' };
 

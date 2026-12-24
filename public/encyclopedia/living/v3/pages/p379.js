@@ -1,8 +1,8 @@
 // p379: the printed telephone, taken apart. It lies closed at first, then opens like a drawn section on four brass pins: battery, board,
 // aerial, screen, and the camera at its side. Every layer tells one step in the story of the mobile phone; once all are known it closes again.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, lit, hoop, on, label, TOP } from '../lib/table.js?v=51';
-import { draw as ink } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, lit, hoop, on, label, TOP } from '../lib/table.js?v=52';
+import { draw as ink } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.42, 0.58], typeLabel: 'فكّك الجهاز', title: 'فكّك الجوال: التعلّم المتنقل' };
 

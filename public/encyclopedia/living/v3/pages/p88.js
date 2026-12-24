@@ -1,8 +1,8 @@
 // p88: a rare expert stands alone on a round stage. Three choices, made on brass trays, carry that knowledge to four sleeping colleges:
 // a screen that broadcasts, a satellite that climbs into the sky, and a bank of knowledge they all draw from.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { lightTube } from '../../kit.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { lightTube } from '../../kit.js?v=52';
 
 export const meta = { free: true, center: [0.55, 0.7], typeLabel: 'لعبة: صمّم الحل' };
 const GOLD = 0xd4ad55, TEAL = 0x22b5a8, RED = 0xe0453a, SKY = 0x59d2ff, LEAF = 0x8fd46a;

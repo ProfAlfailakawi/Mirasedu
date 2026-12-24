@@ -1,8 +1,8 @@
 // p459: the printed green round, a hand carrying a case marked Bring Your Own Device over a row of devices. Four letter cubes turn to
 // say their words; the case hops in with its two owners, wears a name tag, then opens and lets the devices out.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, peg, lit, on, TOP } from '../lib/table.js?v=51';
-import { draw as ink } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, peg, lit, on, TOP } from '../lib/table.js?v=52';
+import { draw as ink } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.40, 0.66], typeLabel: 'مكعبات الاختصار', title: 'BYOD: أحضر جهازك' };
 

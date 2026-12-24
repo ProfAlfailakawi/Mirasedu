@@ -1,6 +1,6 @@
 // p77: a brass circuit tree rises from a midnight-blue board. Put each design step in its ring, in order, and the current climbs to it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, band, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, band, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.4, 0.27], typeLabel: 'لعبة ترتيب' };
 const STEPS = [

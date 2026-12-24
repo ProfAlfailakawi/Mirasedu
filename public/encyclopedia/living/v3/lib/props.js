@@ -4,8 +4,8 @@
 // drawer c: campus sat dish bank cabinet desk board brain blocks chip proj lamp lock shelf
 // Made by scripts/living-models/props.py. A page opens only the drawers it needs: props('ab').then((M) => prop(M, 'book', { 0: 0x2f6fc4 })).
 import * as THREE from 'three';
-import { models, image, painted } from './model.js?v=51';
-import { brass } from '../../look.js?v=51';
+import { models, image, painted } from './model.js?v=52';
+import { brass } from '../../look.js?v=52';
 const FILE = { a: 'props', b: 'props2', c: 'props3' }, open = {};
 const drawer = (d) => (open[d] ||= (() => { const shade = image(FILE[d] + '.webp', { srgb: false }), p = Promise.all([models(FILE[d] + '.bin.gz'), shade.ready]).then(([M]) => { Object.values(M).forEach((g) => { g.userData.shade = shade.texture; }); return M; }); p.catch(() => {}); return p; })());
 export const props = (which = 'a') => { const p = Promise.all([...which].map(drawer)).then((L) => Object.assign({}, ...L)); return p; };

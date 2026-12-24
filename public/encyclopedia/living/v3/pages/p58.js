@@ -1,6 +1,6 @@
 // p58: two carved heads face each other. A sealed letter leaves one, passes the medium, wakes the works of the other, and an answer comes back.
-import { THREE, scene, V, brass, wood, enamel, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, words, setSpr, spring, TAU } from '../lib/atelier.js?v=51';
-import { models, image, painted } from '../lib/model.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, words, setSpr, spring, TAU } from '../lib/atelier.js?v=52';
+import { models, image, painted } from '../lib/model.js?v=52';
 
 export const meta = { free: true, center: [0.55, 0.62], typeLabel: 'مجسّم تفاعلي' };
 const file = models('minds.bin.gz'), shade = image('minds.webp', { srgb: false }), ready = Promise.all([file, shade.ready]).then(([M]) => M); ready.catch(() => {});

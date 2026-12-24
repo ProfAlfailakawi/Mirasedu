@@ -1,5 +1,5 @@
 // The joinery every table shares: walnut slabs with a brass line, turned plinths, touch zones, and light that runs in a groove.
-import { THREE, V, brass, wood, enamel, mesh, lathe, box, band, glow, clamp01, easeBack, smooth, words, setSpr, picture, TAU } from './atelier.js?v=51';
+import { THREE, V, brass, wood, enamel, mesh, lathe, box, band, glow, clamp01, easeBack, smooth, words, setSpr, picture, TAU } from './atelier.js?v=52';
 export const hoop = (...q) => { const b = band(...q); b.rotation.x = Math.PI / 2; return b; };
 export const on = (o) => { o.traverse((m) => { if (m.isMesh && !m.material.transparent) m.castShadow = m.receiveShadow = true; }); return o; };
 export const zones = (g) => (w, h, d, p) => { const m = mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ visible: false }), p.x, p.y, p.z); g.add(m); return m; };

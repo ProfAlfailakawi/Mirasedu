@@ -1,7 +1,7 @@
 // p387: the printed chart stands up. Ten arms in dark sleeves rise to the height the page gives them, each holding a
 // phone; six of the phones carry a statement to judge. Brass rods mark every quarter.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, TAU } from '../lib/atelier.js?v=51';
-import { zones, timers, on, hoop, hand } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, band, TAU } from '../lib/atelier.js?v=52';
+import { zones, timers, on, hoop, hand } from '../lib/table.js?v=52';
 
 export const meta = { flat: true, free: true, center: [0.5, 0.666], typeLabel: 'مجسّم تفاعلي' };
 const H = [0.63, 0.52, 0.45, 0.58, 0.42, 0.33, 0.28, 0.12, 0.25, 0.24];

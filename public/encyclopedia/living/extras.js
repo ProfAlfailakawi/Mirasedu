@@ -3,7 +3,7 @@
 //   bridge(): two facing pages talk. Moving from one page to the page opposite it draws a bridge of light across the gutter, carrying the first page's title over.
 //   paperVideo: the page's YouTube video plays on the paper itself, standing on the page and following it, instead of leaving the book.
 import * as THREE from 'three';
-import { glow, sprite, ease, easeBack, clamp01, PAGE_H } from './kit.js?v=51';
+import { glow, sprite, ease, easeBack, clamp01, PAGE_H } from './kit.js?v=52';
 
 // ------------------------------------------------------------ visits (kept on the device only)
 const VKEY = 'living-encyclopedia:visits';
@@ -140,6 +140,25 @@ export function roomLight(video, now, dt, lightsList) {
     L.userData.base ??= { c: L.color.clone(), i: L.intensity };
     L.color.copy(L.userData.base.c).multiply(room.tint); L.intensity = L.userData.base.i * room.gain;
   }
+}
+
+// ------------------------------------------------------------ the camera picture fills the whole stage
+// Some phones (the closed foldable above all) paint a turned camera picture smaller than its own video element, with black all around it, although
+// the element has the right size and the frames themselves are right. So each frame is painted on a canvas of ours that covers the stage exactly,
+// cropped the same way MindAR fits the video, and lies between the video and the 3D scene. Until the first frame is ready the video itself shows.
+export function cameraPicture(video, stageEl) {
+  const cv = document.createElement('canvas'); let g = null;
+  cv.className = 'camera'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  return () => {
+    const vw = video.videoWidth, vh = video.videoHeight, sw = stageEl.clientWidth, sh = stageEl.clientHeight;
+    if (!vw || !vh || !sw || !sh || video.readyState < 2) return;
+    const k = Math.max(sw / vw, sh / vh), cw = Math.min(vw, sw / k), ch = Math.min(vh, sh / k);   // the visible part, in the camera's own pixels
+    const W = Math.max(1, Math.round(cw)), H = Math.max(1, Math.round(ch));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    g ||= cv.getContext('2d', { alpha: false });
+    g.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, W, H);
+    if (!cv.isConnected) stageEl.append(cv);
+  };
 }
 
 // ------------------------------------------------------------ the printed figure itself rises from the paper
