@@ -74,6 +74,33 @@
         ]
       },
       {
+        "source": "/encyclopedia/living/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          }
+        ]
+      },
+      {
+        "source": "/encyclopedia/living/@(sw.js|index.html)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/encyclopedia/living/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
         "source": "/encyclopedia/book/**",
         "headers": [
           {

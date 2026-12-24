@@ -1,4 +1,4 @@
-// منقول من موقع المؤلف dr-alfailakawi.com (src/lib/dr-ahmad-domain-glossary.ts) كما هو.
+// منقول من مشروع الموسوعة (src/lib/dr-ahmad-domain-glossary.ts) كما هو.
 // الفرق الوحيد: المعجم لا يُضمَّن في الحزمة؛ يُحمَّل من GitHub Pages مع فهرس الكتاب
 // (انظر ./index.ts) ويوضع في globalThis قبل استيراد هذه الوحدة كسولاً.
 const glossaryData = ((globalThis as any).__mirasEncyGlossary || []) as unknown[]

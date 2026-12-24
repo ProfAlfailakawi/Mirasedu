@@ -123,10 +123,6 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
   .clock .fill{stroke-dashoffset:42}
   button{transition:none}
 }
-/* ركن الودجت (iPhone Duo): المحتوى يبدأ تحت الزاوية العليا اليمنى (قسم ١٣ في miras-duo-layouts.css). */
-@media screen and (orientation: portrait) and (min-width: 360px) and (max-width: 720px) and (min-height: 360px) and (min-aspect-ratio: 47/100),
-    screen and (orientation: landscape) and (min-width: 540px) and (max-width: 1000px) and (min-height: 300px) and (max-height: 960px) and (max-aspect-ratio: 5/3),
-    screen and (horizontal-viewport-segments: 2){body{padding-top:calc(clamp(64px,31vh,270px) + 8px)}}
 </style>
 </head>
 <body>
@@ -164,7 +160,7 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
         <svg viewBox="0 0 56 56" focusable="false"><circle class="track" cx="28" cy="28" r="22"/><circle class="fill" cx="28" cy="28" r="22"/></svg>
         <i>٢</i>
       </span>
-      <span class="what"><b>تحديث</b><span>نرتّب الصف لك الآن</span></span>
+      <span class="what"><b id="now-name">تحديث</b><span id="now-what">نرتّب الصف لك الآن</span></span>
       <span class="tag">الآن</span>
     </li>
     <li class="next">
@@ -212,16 +208,26 @@ button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
     else location.reload();
   }
 
+  /* اسمُ الحصة الجارية يتبع الحال: تحديثٌ أو انتظارُ الشبكة. */
+  function period(name, what) {
+    var a = document.getElementById("now-name"), b = document.getElementById("now-what");
+    if (a) a.textContent = name;
+    if (b) b.textContent = what;
+  }
+
   function describe() {
     if (navigator.onLine === false) {
       title.textContent = "انقطع الاتصال بالإنترنت";
       lead.textContent = "نُكمل الدرس حين يعود الاتصال، دون أن تفعل شيئاً.";
-      note.textContent = "";
+      note.textContent = "صفحتك تُفتح وحدها حين يعود الاتصال.";
+      period("انتظار الاتصال", "نبحث عن الشبكة الآن");
     } else if (stuck()) {
+      period("تحديث", "نرتّب الصف لك الآن");
       title.textContent = "مِراس في حصة تحديث";
       lead.textContent = "طالت الحصة اليوم أكثر من المعتاد، فشكراً على صبرك.";
       note.textContent = "نتفقّد الصف مرّةً كل نصف دقيقة، ولك أن تجرّب الدخول الآن.";
     } else {
+      period("تحديث", "نرتّب الصف لك الآن");
       title.textContent = "مِراس في حصة تحديث";
       lead.textContent = "نُجهّز الصف، ويُستأنف الدرس بعد قليل.";
       note.textContent = "ابقَ في مقعدك: صفحتك تُفتح وحدها حين يُقرع الجرس.";
