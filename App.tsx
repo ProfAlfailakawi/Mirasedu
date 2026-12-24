@@ -8567,6 +8567,12 @@ export default function App({ webTeacherOnly = false }: { webTeacherOnly?: boole
     }
   });
 
+  // ما رسمته شاشة index.html من العلامة قبل وصول التطبيق: تكمل الافتتاحية من حيث وصل الرسم ولا تعيده (index.css: --miras-drawn).
+  const [splashDrawnMs] = useState(() => {
+    const at = typeof window === "undefined" ? undefined : (window as any).__mirasBootAt;
+    return typeof at === "number" ? Math.round(performance.now() - at) : 0;
+  });
+
   // مؤشّر انقطاع الإنترنت — رسالة ناعمة ومختصرة تظهر فقط عند فقد الاتصال
   // وتختفي تلقائياً فور عودته. عرضية بحتة ولا تتدخّل في منطق الاختبارات.
   const [isAppOffline, setIsAppOffline] = useState<boolean>(
@@ -35118,6 +35124,7 @@ ${rows
       {showSplash && (
         <div
           className="miras-splash fixed inset-0 z-[100] flex flex-col items-center justify-center animate-out fade-out duration-500 delay-[3300ms] fill-mode-forwards"
+          style={{ "--miras-drawn": `${splashDrawnMs}ms` } as CSSProperties}
           // لمسة واحدة تتخطّى شاشة الإقلاع؛ مدّتها الأصلية كما هي لمن ينتظر.
           onClick={() => setShowSplash(false)}
         >
