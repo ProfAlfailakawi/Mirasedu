@@ -1,8 +1,8 @@
 // p381: the printed graduation cap among a hundred little drawings. Learning that travels: a student rides a phone round the
 // table, picks up a benefit at every stop, and the cap waits in the middle for the one who has them all.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=51';
-import { hexagon, zones, timers, stations, peg, lit, on, TOP } from '../lib/table.js?v=51';
-import { medallion, draw as ink } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=52';
+import { hexagon, zones, timers, stations, peg, lit, on, TOP } from '../lib/table.js?v=52';
+import { medallion, draw as ink } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.38, 0.62], typeLabel: 'مجسّم تفاعلي' };
 

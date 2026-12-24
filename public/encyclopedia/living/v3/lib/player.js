@@ -1,7 +1,7 @@
 // The boy of the virtual reality pages: an armchair, a cap, and what he wears once it is found.
-import { THREE, brass, enamel, box, lathe, mesh, TAU } from './atelier.js?v=51';
-import { student } from './people.js?v=51';
-import { on } from './table.js?v=51';
+import { THREE, brass, enamel, box, lathe, mesh, TAU } from './atelier.js?v=52';
+import { student } from './people.js?v=52';
+import { on } from './table.js?v=52';
 const ORANGE = 0xf29a2e, MAROON = 0x8a1c26;
 // The headset: a dark shell, a bright visor and a strap. Its face looks along +z.
 export function headset(k = 1) { const o = new THREE.Group(), sh = enamel(0x23262f, { roughness: 0.3 }), v = enamel(0x57d8ff, { roughness: 0.12 }), a = box(0.0350, 0.0200, 0.0150, 0.0055, sh), b = box(0.0290, 0.0136, 0.0020, 0.0009, v), s = mesh(new THREE.TorusGeometry(0.0165, 0.0021, 10, 40, Math.PI).rotateX(Math.PI / 2), enamel(0x3fa04a, { roughness: 0.4 })); v.emissive.setHex(0x57d8ff); v.emissiveIntensity = 0.5; b.position.z = 0.0078; s.rotation.y = 0; s.position.z = -0.004; s.scale.z = -1.25; o.add(on(a), b, on(s)); o.scale.setScalar(k); o.userData.v = v; return o; }

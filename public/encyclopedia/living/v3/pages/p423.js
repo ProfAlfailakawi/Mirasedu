@@ -1,9 +1,9 @@
 // p423: the digital divide, as the page draws it. One table cracked in two: a ruled notebook on this side, a lit screen on
 // the other. Every situation given to its right cause lays a plank and pulls the shores together, until the learners cross.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { shuffle } from '../lib/b7-kit.js?v=51';
-import { plinth, zones, timers, on, peg, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { shuffle } from '../lib/b7-kit.js?v=52';
+import { plinth, zones, timers, on, peg, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.46, 0.62], typeLabel: 'لعبة تصنيف' };
 const BINS = [

@@ -1,9 +1,9 @@
 // p467: a society without a school. Four little revolving stages: the school the page remembers on one face, what may come
 // after it on the other. Every stage that turns sends its light along a groove to the learner in the middle.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, spring, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
-import { round, lane, peg, zones, timers, on, hoop, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, spring, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
+import { round, lane, peg, zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.42, 0.62], typeLabel: 'مجسّم تفاعلي' };
 const INFO = [

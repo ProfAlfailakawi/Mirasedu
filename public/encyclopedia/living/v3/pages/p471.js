@@ -1,8 +1,8 @@
 // p471: the printed head full of icons, and the line under it about lighting one candle. Six candles stand before the head; every one
 // that is lit opens a bright idea inside it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, on, TOP } from '../lib/table.js?v=51';
-import { medallion } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, on, TOP } from '../lib/table.js?v=52';
+import { medallion } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.40, 0.30], typeLabel: 'شمعدان الحلول', title: 'أنِر شموع الحلول' };
 

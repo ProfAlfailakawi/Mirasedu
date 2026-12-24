@@ -1,7 +1,7 @@
 // p91: a little stadium. Six blue medals are what the computer does, six red ones what it gives; each right pair is tied by a golden ribbon over the track.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, band, TAU } from '../lib/atelier.js?v=51';
-import { glyphTex } from '../lib/b1-kit.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, band, TAU } from '../lib/atelier.js?v=52';
+import { glyphTex } from '../lib/b1-kit.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.46, 0.3], typeLabel: 'لعبة: صِل التطبيق بوظيفته' };
 const RED = 0xd8402f, BLUE = 0x2a63c8, GOLD = 0xe0b04a;

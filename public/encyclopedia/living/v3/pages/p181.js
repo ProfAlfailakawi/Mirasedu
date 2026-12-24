@@ -1,7 +1,7 @@
 // p181: two ways to look at a learner. On one side a pigeon in a glass-fronted box answers a light and earns a grain;
 // on the other a carved brain under a bell jar, where thoughts really travel. Between them hangs the question.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, jewel, band, mergeGeometries, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, jewel, band, mergeGeometries, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.42, 0.68], typeLabel: 'مقارنة مجسّمة' };
 const ORANGE = 0xef7a2a, TEAL = 0x23989e, TOP = 0.024, BX = -0.158, BZ = -0.022, DX = 0.158, DZ = -0.012, GEM = V(0.003, 0.235, 0.022);

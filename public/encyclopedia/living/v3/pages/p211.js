@@ -1,8 +1,8 @@
 // p211: the printed pick, half slate and half painted garden, with the brain standing on the line between them. The left half is drawn in chalk and the right
 // half in paint; touch a half and it lifts open like a door, and its own side of the board wakes. Gold sparks keep crossing from one to the other.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { zones, timers, lit, label, on, TOP } from '../lib/table.js?v=51';
-import { props } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { zones, timers, lit, label, on, TOP } from '../lib/table.js?v=52';
+import { props } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.42, 0.67], typeLabel: 'مجسّم تفاعلي' };
 

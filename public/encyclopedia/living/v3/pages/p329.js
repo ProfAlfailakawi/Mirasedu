@@ -1,8 +1,8 @@
 // p329: the classroom of the printed page. The teacher asks, the board answers, and four things in the room wait for a
 // decision: the projector, the cabinet, the learners and the globe. A good decision makes that thing work.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.5], typeLabel: 'لعبة تصميم' };
 const SLOTS = [

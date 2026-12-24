@@ -1,7 +1,7 @@
 // p174: the Gerlach and Ely model, made as a marble run. The printed boxes are lacquered keys on a walnut board, the five
 // overlapping steps are a real staircase, and the results of the last box roll back along the front rail to the goals.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, font, spring, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, on, hoop, lit, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.49], typeLabel: 'مسار ضوئي' };
 const RED = 0xb8142a, GOLD = 0xd4ad55, MR = 0.0112;

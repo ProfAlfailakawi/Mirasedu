@@ -1,8 +1,8 @@
 // p86: the explosion of knowledge. A brass-bound rocket throws a storm of pages, letters and figures into the air; three
 // remedies wait at its foot, and each one calls a third of the storm down into an orbit that keeps its order.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { hexagon, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { hexagon, plinth, zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.75], typeLabel: 'مجسّم تفاعلي' };
 const GOLD = 0xe3b23c, TEAL = 0x2fb6a8, CORAL = 0xf0702a, BLUE = 0x4a90e2, N = 168;

@@ -1,8 +1,8 @@
 // p463: the printed arm with a phone for a blood bag. The phone hangs from a brass stand and feeds seven glass vials; each holds one
 // sentence, and the learner decides which three of them are wrong.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, lane, lit, glass, hoop, on, TOP } from '../lib/table.js?v=51';
-import { draw as ink } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, lane, lit, glass, hoop, on, TOP } from '../lib/table.js?v=52';
+import { draw as ink } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.40, 0.66], typeLabel: 'لعبة اكتشاف' };
 

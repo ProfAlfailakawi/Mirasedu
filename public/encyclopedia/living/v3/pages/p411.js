@@ -1,8 +1,8 @@
 // p411: the printed reader and the little person made of books. Six real books wait round the table; laid one on the other from the lowest level up they
 // become Bloom's tower, the reader draws every storey, and at the end small books fly in and stand up as a person on the top.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, box, picture, setSpr, inlay, toAr, TAU } from '../lib/atelier.js?v=51';
-import { draw } from '../lib/icons.js?v=51';
-import { disc, zones, timers, lit, label, on, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, box, picture, setSpr, inlay, toAr, TAU } from '../lib/atelier.js?v=52';
+import { draw } from '../lib/icons.js?v=52';
+import { disc, zones, timers, lit, label, on, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.6], typeLabel: 'ركّب الهرم' };
 const BLOOM = [

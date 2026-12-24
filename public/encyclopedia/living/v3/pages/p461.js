@@ -1,8 +1,8 @@
 // p461: bring your own device, safely. The hand and phone of the printed page stand in the middle; four right decisions
 // build the policy round them: a drawn plan, a rail of rules, a shield over the network, and lessons that come out of the screen.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU, toAr } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { round, plinth, zones, timers, on, hoop, hand, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU, toAr } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { round, plinth, zones, timers, on, hoop, hand, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.271], typeLabel: 'لعبة تصميم', title: 'صمّم سياسة BYOD' };
 const ROUNDS = [

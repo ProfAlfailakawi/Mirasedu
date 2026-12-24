@@ -1,8 +1,8 @@
 // p232: the printed blue desk seen from above, built as a real desk. Six things lie on it; each one comes to life when it is touched and
 // tells one reason for using the computer in teaching.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, notebook, lit, paper, lensGlass, on, label, TOP } from '../lib/table.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, notebook, lit, paper, lensGlass, on, label, TOP } from '../lib/table.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.37, 0.4], typeLabel: 'مكتب تفاعلي' };
 

@@ -1,6 +1,6 @@
 // A walnut television that receives a century: each channel is an era, and today's channel does not stay inside the glass.
-import { THREE, setSpr, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, wood, plaque, box, mesh, detail, mergeGeometries } from '../lib/atelier.js?v=51';
-import { models, image } from '../lib/model.js?v=51';
+import { THREE, setSpr, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, brass, wood, plaque, box, mesh, detail, mergeGeometries } from '../lib/atelier.js?v=52';
+import { models, image } from '../lib/model.js?v=52';
 
 export const meta = { free: true, center: [0.56, 0.42], typeLabel: 'آلة زمن' };
 const file = models('tv.bin.gz'), skin = image('tv-body.webp'), knobT = image('tv-knob.webp'), film = image('eras.webp'); Promise.all([file, skin.ready, knobT.ready, film.ready]).catch(() => {});

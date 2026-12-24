@@ -1,10 +1,10 @@
 // p326: the white hexagon of the page with the electronic board on its stand, and a small class before it. What is drawn on the glass is loose: touch a
 // part and it steps out, solid, rides a thread of light and comes down to its own honeycomb.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, picture, font, TAU } from '../lib/atelier.js?v=51';
-import { zones, timers, lane, lit, on, TOP } from '../lib/table.js?v=51';
-import { draw as ink } from '../lib/icons.js?v=51';
-import { plate, honey } from '../lib/hexa.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, words, setSpr, picture, font, TAU } from '../lib/atelier.js?v=52';
+import { zones, timers, lane, lit, on, TOP } from '../lib/table.js?v=52';
+import { draw as ink } from '../lib/icons.js?v=52';
+import { plate, honey } from '../lib/hexa.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.38, 0.72], typeLabel: 'مجسّم يتفكك' };
 

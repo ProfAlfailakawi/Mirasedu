@@ -1,8 +1,8 @@
 // p320: the printed monitor that small people build out of falling blocks. Six enamel pieces, six places the word has been; each
 // one climbs into the screen and locks with a flash, and the full wall lights up row by row.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, peg, lit, on, TOP } from '../lib/table.js?v=51';
-import { icon } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, many, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, peg, lit, on, TOP } from '../lib/table.js?v=52';
+import { icon } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.38, 0.76], typeLabel: 'مخطط ينمو' };
 

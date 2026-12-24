@@ -1,6 +1,6 @@
 // The technology tree: living leaves above, copper circuits below. Every medallion you open sends light down to the roots.
-import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, contact, lay, sunlight, TAU, brass, enamel, chain, words } from '../lib/atelier.js?v=51';
-import { models, image, baked, wires } from '../lib/model.js?v=51';
+import { THREE, scene, V, picture, font, spring, stag, easeBack, clamp01, smooth, glow, contact, lay, sunlight, TAU, brass, enamel, chain, words } from '../lib/atelier.js?v=52';
+import { models, image, baked, wires } from '../lib/model.js?v=52';
 
 export const meta = { free: true, center: [0.44, 0.66], typeLabel: 'صورة تفاعلية' };
 const file = models('tree.bin.gz'), bark = image('tree-wood.webp'), leaf = image('tree-leaves.webp'); Promise.all([file, bark.ready, leaf.ready]).catch(() => {});

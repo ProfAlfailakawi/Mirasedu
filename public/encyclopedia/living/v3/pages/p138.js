@@ -1,7 +1,7 @@
 // p138: an open book waits between six inkwells. Read the contribution, touch the scholar's inkwell, and the quill rises and writes that name on the page.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, picture, words, setSpr, TAU } from '../lib/atelier.js?v=51';
-import { shuffled } from '../lib/a2.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, box, picture, words, setSpr, TAU } from '../lib/atelier.js?v=52';
+import { shuffled } from '../lib/a2.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.7], typeLabel: 'لعبة مطابقة' };
 const WHO = [

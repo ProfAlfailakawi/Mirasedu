@@ -1,7 +1,7 @@
 // p431: the printed skyline by night. Before each of the five questions the learner stakes one, two or three coins on being right;
 // the coins fly into the tower and light that many of its fifteen storeys, or take the light away again.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, setSpr, toAr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, lane, rimGlass, hoop, on, label, para, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, setSpr, toAr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, lane, rimGlass, hoop, on, label, para, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.38, 0.59], typeLabel: 'لعبة رهان' };
 

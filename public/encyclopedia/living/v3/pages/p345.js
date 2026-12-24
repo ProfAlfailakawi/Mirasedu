@@ -1,7 +1,7 @@
 // p345: the printed map of Twitter users in 2015, as a relief. A bird hatches from its egg over the map; on every country stand two
 // columns, how many people and how much of the population, and they rarely agree.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, toAr, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, on, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, toAr, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, on, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.60], typeLabel: 'خريطة بأعمدة' };
 

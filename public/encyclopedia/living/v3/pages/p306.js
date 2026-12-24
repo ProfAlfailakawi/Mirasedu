@@ -1,8 +1,8 @@
 // p306: the race of augmented reality. The printed page shows a desk standing on a phone; here six inventions wait on a
 // walnut gallery and, oldest first, each one leaps onto the phone and stands on it as if it were real.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { visor } from '../lib/devices.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, band, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { visor } from '../lib/devices.js?v=52';
 
 export const meta = { free: true, center: [0.33, 0.8], typeLabel: 'لعبة: سباق الزمن' };
 const toAr = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);

@@ -1,8 +1,8 @@
 // p203: the cycle of information. The printed page is a blackboard; here the board is a round table chalked with sums, and
 // a little train carries what is learned from station to station: it arrives in pieces, is put in order, kept, and given back.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
-import { plinth, zones, timers, on, hoop, mike, TOP } from '../lib/table.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
+import { plinth, zones, timers, on, hoop, mike, TOP } from '../lib/table.js?v=52';
 
 export const meta = { free: true, center: [0.43, 0.64], typeLabel: 'دورة تفاعلية' };
 const ST = [

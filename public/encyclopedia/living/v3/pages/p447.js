@@ -1,8 +1,8 @@
 // p447: three printed photographs of a book that rolls up. Here it is on its easel: pull it open and the page is one glowing sheet,
 // let go and it winds itself back round the black cylinder until it fits a pocket.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, spring, TAU } from '../lib/atelier.js?v=51';
-import { slab, zones, timers, stations, lit, on, TOP } from '../lib/table.js?v=51';
-import { medallion, draw as ink } from '../lib/icons.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, spring, TAU } from '../lib/atelier.js?v=52';
+import { slab, zones, timers, stations, lit, on, TOP } from '../lib/table.js?v=52';
+import { medallion, draw as ink } from '../lib/icons.js?v=52';
 
 export const meta = { free: true, center: [0.5, 0.50], typeLabel: 'جهاز يُطوى', title: 'اطوِ الكتاب الإلكتروني' };
 

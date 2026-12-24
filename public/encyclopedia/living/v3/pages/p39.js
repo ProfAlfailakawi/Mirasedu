@@ -1,7 +1,7 @@
 // The electronic classroom: a laptop you can walk into. Its keys are the floor, its screen is the chalkboard.
-import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, words, setSpr, many, spring } from '../lib/atelier.js?v=51';
-import { models, image, baked } from '../lib/model.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, picture, font, stag, easeBack, clamp01, smooth, glow, toAr, contact, lay, sunlight, TAU, words, setSpr, many, spring } from '../lib/atelier.js?v=52';
+import { models, image, baked } from '../lib/model.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.54, 0.715], typeLabel: 'مجسّم ثلاثي الأبعاد' };
 const file = models('island.bin.gz'), skin = image('island.webp'); Promise.all([file, skin.ready]).catch(() => {});

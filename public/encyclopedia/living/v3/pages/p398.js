@@ -1,9 +1,9 @@
 // p398: the printed blackboard with its chalk man and his easel. A teacher stands beside it; each of the five technologies on the desk in front, when it is
 // touched, is drawn on the board in chalk, line by line.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, lit, lane, label, stations, monitor, mike, notebook, on, TOP } from '../lib/table.js?v=51';
-import { people, teacher, pose } from '../lib/people.js?v=51';
-import { props, prop } from '../lib/props.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, lit, lane, label, stations, monitor, mike, notebook, on, TOP } from '../lib/table.js?v=52';
+import { people, teacher, pose } from '../lib/people.js?v=52';
+import { props, prop } from '../lib/props.js?v=52';
 
 export const meta = { free: true, center: [0.56, 0.345], typeLabel: 'خريطة ضوئية' };
 

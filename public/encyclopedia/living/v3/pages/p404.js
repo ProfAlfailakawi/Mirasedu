@@ -1,8 +1,8 @@
 // p404: the printed meeting on its green disc. Learners sit round one table with a teacher, a planner's board and a school beside them; when the
 // three lamps of teacher, planner and school are lit, their light meets in the crystal over the table.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=51';
-import { disc, zones, timers, lit, lane, label, on, panes, facade, rimGlass, TOP } from '../lib/table.js?v=51';
-import { people, student, teacher, pose } from '../lib/people.js?v=51';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
+import { disc, zones, timers, lit, lane, label, on, panes, facade, rimGlass, TOP } from '../lib/table.js?v=52';
+import { people, student, teacher, pose } from '../lib/people.js?v=52';
 
 export const meta = { free: true, center: [0.62, 0.353], typeLabel: 'مجسّم تفاعلي' };
 
