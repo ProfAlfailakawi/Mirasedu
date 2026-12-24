@@ -1,6 +1,6 @@
 // p107: seven sealed letters stand around an hourglass that a phone keeps emptying. Open one, judge it, and it is sealed again in the colour of the truth.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.65], typeLabel: 'لعبة: اكتشف الخطأ' };
 const GREEN = 0x2fae74, AMBER = 0xe8962a, WAX = 0xa32638;

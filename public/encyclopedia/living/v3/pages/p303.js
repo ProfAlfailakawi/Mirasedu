@@ -1,8 +1,8 @@
 // p303: the printed city that rises out of a tablet: the university without walls. Five landmarks stand for its five gains; a student arrives,
 // says what they need, and walks the lit road to the landmark that answers it.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
-import { hexagon, zones, timers, lit, lane, label, on, peg, panes, facade, TOP } from '../lib/table.js?v=52';
-import { medallion } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=53';
+import { hexagon, zones, timers, lit, lane, label, on, peg, panes, facade, TOP } from '../lib/table.js?v=53';
+import { medallion } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.40, 0.34], typeLabel: 'مواقف تطبيقية' };
 

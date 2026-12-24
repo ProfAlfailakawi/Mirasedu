@@ -1,8 +1,8 @@
 // p449: the printed kitchen of the future. A white lamp bends over the counter and drops a recipe book made of light; the pot cooks by
 // itself on its glass ring, and one press of the remote sends every plate to its place.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=52';
-import { slab, zones, timers, glass, hoop, on, TOP } from '../lib/table.js?v=52';
-import { draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, TAU } from '../lib/atelier.js?v=53';
+import { slab, zones, timers, glass, hoop, on, TOP } from '../lib/table.js?v=53';
+import { draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.50], typeLabel: 'مطبخ من ضوء', title: 'المطبخ المستقبلي' };
 

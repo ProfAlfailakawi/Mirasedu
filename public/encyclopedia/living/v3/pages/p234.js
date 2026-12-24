@@ -1,8 +1,8 @@
 // p234: the printed row of white monitors in a library, as a small laboratory. Each screen holds one statement; the learner judges it,
 // and three brass lamps on the front bench light up for the three hidden mistakes.
-import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, toAr, TAU } from '../lib/atelier.js?v=52';
-import { disc, zones, timers, lit, rimGlass, hoop, on, TOP } from '../lib/table.js?v=52';
-import { draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, enamel, wood, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, toAr, TAU } from '../lib/atelier.js?v=53';
+import { disc, zones, timers, lit, rimGlass, hoop, on, TOP } from '../lib/table.js?v=53';
+import { draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.60, 0.33], typeLabel: 'لعبة تدقيق' };
 

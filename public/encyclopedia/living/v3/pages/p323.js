@@ -1,8 +1,8 @@
 // p323: the printed phone with a game pad on it, on a table laid out like a game. Seven studies stand on seven grassy blocks as
 // coins; each one jumps into the phone. When all are in, a glass bell comes down over them: small studies do not make a rule.
-import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, many, words, setSpr, picture, font, toAr, TAU } from '../lib/atelier.js?v=52';
-import { hexagon, zones, timers, glass, lit, on, TOP } from '../lib/table.js?v=52';
-import { medallion, draw as ink } from '../lib/icons.js?v=52';
+import { THREE, scene, V, brass, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, many, words, setSpr, picture, font, toAr, TAU } from '../lib/atelier.js?v=53';
+import { hexagon, zones, timers, glass, lit, on, TOP } from '../lib/table.js?v=53';
+import { medallion, draw as ink } from '../lib/icons.js?v=53';
 
 export const meta = { free: true, center: [0.38, 0.40], typeLabel: 'أدلة تدور' };
 

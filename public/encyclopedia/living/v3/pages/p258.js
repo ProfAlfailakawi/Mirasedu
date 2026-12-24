@@ -1,10 +1,10 @@
 // p258: the striped world of the page in relief, and three years of spending as three stacks of turned discs, true to scale. Touch a stack and the part
 // that was added that year lifts off, flies to its tray at the front and leaves its place in glass; a wave runs over the map and lights as much of the
 // world as that year's figure is of the last one.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, band, picture, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { slab, on, zones } from '../lib/table.js?v=52';
-import { lightTube } from '../../kit.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, band, picture, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { slab, on, zones } from '../lib/table.js?v=53';
+import { lightTube } from '../../kit.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.58], typeLabel: 'قراءة الأرقام', title: 'نموّ الإنفاق على التعليم الإلكتروني' };
 const YEARS = [

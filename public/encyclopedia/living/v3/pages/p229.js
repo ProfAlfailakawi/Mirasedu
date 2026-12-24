@@ -1,7 +1,7 @@
 // p229: the printed parts of the computer, in the round. An open case stands empty; each of the five parts waits on its own plinth, and when it is
 // touched it flies to its place inside. Touch the case to take everything out again, or to put it all back.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=52';
-import { disc, zones, timers, plinth, lit, hoop, label, on, glass, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, spring, contact, lay, sunlight, mesh, lathe, box, picture, many, setSpr, mergeGeometries, RoundedBox, TAU } from '../lib/atelier.js?v=53';
+import { disc, zones, timers, plinth, lit, hoop, label, on, glass, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.40, 0.40], typeLabel: 'تشريح مجسّم' };
 

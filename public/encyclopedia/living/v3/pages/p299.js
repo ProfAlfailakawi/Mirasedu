@@ -1,10 +1,10 @@
 // p299: the orange hexagon of the page and the city that grows on a tablet. It starts as white porcelain; twelve gifts of the virtual classroom are sorted,
 // what saves money becomes a coin in the glass jar, what lifts a limit becomes one more learner round the globe, and each one gives the city back a colour.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, band, toAr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { zones, on, hoop } from '../lib/table.js?v=52';
-import { draw as ink } from '../lib/icons.js?v=52';
-import { plate } from '../lib/hexa.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, band, toAr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { zones, on, hoop } from '../lib/table.js?v=53';
+import { draw as ink } from '../lib/icons.js?v=53';
+import { plate } from '../lib/hexa.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.4], typeLabel: 'لعبة فرز', title: 'صنّف مزايا الفصول الافتراضية' };
 const ITEMS = [

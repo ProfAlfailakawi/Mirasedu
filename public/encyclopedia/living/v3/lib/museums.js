@@ -1,9 +1,9 @@
 // The four door museums in one scene: the page that was recognised picks the door to start with, and four small doors before the cabinet
 // switch to any other door. (The chapter-list pages of door 3 and door 4 are almost identical on paper, so the reader can always put it right with one touch.)
-import { THREE, V, brass, enamel, glow, ease, clamp01, smooth, box, lathe, mesh, words, setSpr, toAr, spring } from './atelier.js?v=52';
-import { on, TOP } from './table.js?v=52';
-import museum, { DOORS } from './museum.js?v=52';
-import portal from './portal.js?v=52';
+import { THREE, V, brass, enamel, glow, ease, clamp01, smooth, box, lathe, mesh, words, setSpr, toAr, spring } from './atelier.js?v=53';
+import { on, TOP } from './table.js?v=53';
+import museum, { DOORS } from './museum.js?v=53';
+import portal from './portal.js?v=53';
 
 // A small arched door that swings open: userData.open(0..1).
 function little(d) {

@@ -1,7 +1,7 @@
 // Our own sculpted models: one compact file per scene (positions, normals, uv, a colour slot per vertex) and a picture of
 // the light that was computed for it. Made in Blender by scripts/living-models; loaded only by the scene that uses it.
 import * as THREE from 'three';
-const at = (name) => new URL(`../../models/${name}?v=52`, import.meta.url).href;
+const at = (name) => new URL(`../../models/${name}?v=53`, import.meta.url).href;
 const files = new Map(), images = new Map();
 
 function read(buf, off) {

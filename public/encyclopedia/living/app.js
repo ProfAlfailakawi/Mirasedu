@@ -2,13 +2,13 @@
 // with a phone remote, a field-test mode and a few keepsakes (stamps, certificates, photos).
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { environment } from './look.js?v=52';
-import { EXPERIENCES, PAGES, PACKS, toAr } from './experiences.js?v=52';
-import { PAGE_H, FX, sweepBand, ease, easeBack, fontsReady, syncLines } from './kit.js?v=52';
-import { sfx, unlockAudio, isMuted, setMuted } from './sound.js?v=52';
-import { bumpVisit, memory, bridge, isFacing, paperVideo, roomLight, cameraPicture, liftOff } from './extras.js?v=52';
-import { captureWorkers, installFast, stopPack } from './fast.js?v=52';
-import { isCode, makeCode, peerName, readCommand, readState } from './remote-link.js?v=52';
+import { environment } from './look.js?v=53';
+import { EXPERIENCES, PAGES, PACKS, toAr } from './experiences.js?v=53';
+import { PAGE_H, FX, sweepBand, ease, easeBack, fontsReady, syncLines } from './kit.js?v=53';
+import { sfx, unlockAudio, isMuted, setMuted } from './sound.js?v=53';
+import { bumpVisit, memory, bridge, isFacing, paperVideo, roomLight, cameraPicture, liftOff } from './extras.js?v=53';
+import { captureWorkers, installFast, stopPack } from './fast.js?v=53';
+import { isCode, makeCode, peerName, readCommand, readState } from './remote-link.js?v=53';
 
 const $ = (id) => document.getElementById(id);
 const asset = (path) => new URL(path, import.meta.url).href;
@@ -369,13 +369,14 @@ function fitScene(c, dt) {
   c.fit = THREE.MathUtils.damp(c.fit, c.fitT, 2.5, dt);
 }
 
-// A failure in an extra (light, video, bridge, memory, lift) must never stop the scan; it is shown once as a small line so it can be reported.
+// A failure in an extra (light, video, bridge, memory, lift) must never stop the scan. Readers never see it: it goes to the console, and to a small line only in the dev and lecture views.
+// An opaque "Script error." names no file, so it is not from these pages and is left out.
 let lastNote = 0;
-addEventListener('error', (e) => { if (e.filename && !/living/.test(e.filename)) return; noteError('js', e.error || e.message); });
+addEventListener('error', (e) => { if (!/living/.test(e.filename || '')) return; noteError('js', e.error || e.message); });
 addEventListener('unhandledrejection', (e) => noteError('promise', e.reason));
 function noteError(where, e) {
   console.warn('[living]', where, e);
-  if (performance.now() - lastNote < 8000) return; lastNote = performance.now();
+  if (!DEV || performance.now() - lastNote < 8000) return; lastNote = performance.now();
   try { ui.toast(`تنبيه تقني (${where}): ${String(e?.message || e).slice(0, 60)}`); } catch { /* the toast itself is not essential */ }
 }
 function tick(dt) {

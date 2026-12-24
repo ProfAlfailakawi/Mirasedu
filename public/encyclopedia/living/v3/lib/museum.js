@@ -1,13 +1,13 @@
 // museum: a walnut cabinet with one niche for every live page of the door. In each niche hangs a small framed photograph of that page's own
 // scene: pale as an old print while it waits, in full colour under its lamp once the reader has discovered it.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, inlay, many, spring, toAr } from './atelier.js?v=52';
-import { disc, timers, zones, on, TOP } from './table.js?v=52';
-import { glowTexture } from '../../kit.js?v=52';
-import { GALLERY, CELL } from '../gallery.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, inlay, many, spring, toAr } from './atelier.js?v=53';
+import { disc, timers, zones, on, TOP } from './table.js?v=53';
+import { glowTexture } from '../../kit.js?v=53';
+import { GALLERY, CELL } from '../gallery.js?v=53';
 
 export const DOORS = { 1: { c: 0x8c9136, soft: 0xc3c983 }, 2: { c: 0xa8322f, soft: 0xe5a79b }, 3: { c: 0x3b7fc4, soft: 0x9cc7ea }, 4: { c: 0xe07a26, soft: 0xf4c48c } };
 const GRID = { 16: [4, 4, 0.106, 0.096], 23: [5, 5, 0.088, 0.078], 31: [7, 5, 0.0745, 0.0745], 35: [7, 5, 0.0745, 0.0745] };
-const sheets = new Map(), sheet = (door) => { if (!sheets.has(door)) sheets.set(door, new Promise((ok) => { new THREE.TextureLoader().load(new URL(`../../models/gallery-${door}.webp?v=52`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => { sheets.delete(door); ok(null); }); })); return sheets.get(door); };
+const sheets = new Map(), sheet = (door) => { if (!sheets.has(door)) sheets.set(door, new Promise((ok) => { new THREE.TextureLoader().load(new URL(`../../models/gallery-${door}.webp?v=53`, import.meta.url).href, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; ok(t); }, undefined, () => { sheets.delete(door); ok(null); }); })); return sheets.get(door); };
 
 // The pictures of a door in one draw call. set(i, { on }) wakes a picture. Shared by the cabinet and the hall behind the door.
 export function pictures(door, pages, w, h) {

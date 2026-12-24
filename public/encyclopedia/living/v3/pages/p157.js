@@ -1,8 +1,8 @@
 // p157: the test bench. The printed page shows a laptop, a screen and tools; here they wait on the bench, and six flip signs
 // stand before them. Three say something wrong: touch one and it turns over to its correction, and a device wakes up.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, spring, toAr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
-import { slab, plinth, lane, zones, timers, on, hoop, lit, TOP, paper } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, picture, font, spring, toAr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
+import { slab, plinth, lane, zones, timers, on, hoop, lit, TOP, paper } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.42], typeLabel: 'لعبة كشف الأخطاء' };
 const CL = [

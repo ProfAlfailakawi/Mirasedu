@@ -1,6 +1,6 @@
 // p61: four kinds of stimuli ride a brass orrery (a book, a gramophone, a painting, a film camera). Each flies into the screen in the middle until one lesson holds them all.
-import { THREE, scene, V, brass, wood, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, picture, words, setSpr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, glow, stag, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, picture, words, setSpr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.55, 0.65], typeLabel: 'مجسّم تفاعلي' };
 const TOK = [

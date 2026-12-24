@@ -1,7 +1,7 @@
 // p255: a hundred coins and seven good ideas. Each idea is a carved thing on its own pedestal; paying for it moves real coins
 // from the purse to its foot, and three glass columns fill with what it is worth.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, band, toAr, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, band, toAr, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.43, 0.5], typeLabel: 'لعبة ميزانية', title: 'وزّع ميزانية التعلم عن بعد' };
 const OPTS = [

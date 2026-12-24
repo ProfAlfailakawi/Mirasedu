@@ -1,7 +1,7 @@
 // p72: gentleness in teaching. The House in its marble court, six circles of rows round it, and three lanterns in front.
 // Every decision lights its lantern, and the light it deserves runs outward from circle to circle.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=52';
-import { zones, timers, on, hoop, TOP } from '../lib/table.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=53';
+import { zones, timers, on, hoop, TOP } from '../lib/table.js?v=53';
 
 export const meta = { free: true, center: [0.17, 0.46], typeLabel: 'لعبة قرار' };
 const GOLD = 0xd4ad55, RINGS = 6, CZ = -0.040, SZ = 0.84, RR = (r) => 0.092 + r * 0.0262, SX = [0.200, 0, -0.200], LZ = [0.158, 0.192, 0.158], TW = 0.188;

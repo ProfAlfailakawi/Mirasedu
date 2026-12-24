@@ -1,7 +1,7 @@
 // p184: a blackboard, three turned pedestals for three schools, and three machines that each grew out of one of them.
 // Every right placing writes a line on the board and adds a coin to the stake; a wrong one costs a coin.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.75], typeLabel: 'لعبة مراهنة' };
 const TOP = 0.024, SCH = [

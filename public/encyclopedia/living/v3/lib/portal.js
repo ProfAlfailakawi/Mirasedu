@@ -2,10 +2,10 @@
 // The walls carry the photographs of the door's scenes in brass frames: discovered ones in full colour, the others pale as old prints.
 // The hole is real depth: an invisible mask writes depth over the paper around the opening, so the hall shows only through the opening.
 import * as THREE from 'three';
-import { ease, easeBack, clamp01, glow, sprite } from '../../kit.js?v=52';
-import { brass, enamel, box, picture, many } from './atelier.js?v=52';
-import { pictures, frame } from './museum.js?v=52';
-import { CELL } from '../gallery.js?v=52';
+import { ease, easeBack, clamp01, glow, sprite } from '../../kit.js?v=53';
+import { brass, enamel, box, picture, many } from './atelier.js?v=53';
+import { pictures, frame } from './museum.js?v=53';
+import { CELL } from '../gallery.js?v=53';
 
 const W = 0.5, D = 0.6, DEPTH = 0.85, UP = new THREE.Vector3(0, 1, 0);
 const AR = (n) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);

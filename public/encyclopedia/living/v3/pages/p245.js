@@ -1,7 +1,7 @@
 // p245: escape the hall. A lacquered wall with a round vault door, four padlocks on it and three jewelled keys at a time;
 // each lock draws back two of the eight bolts, and behind the door a small bright world is waiting.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, jewel, band, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, picture, many, jewel, band, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.68], typeLabel: 'لعبة هروب', title: 'اهرب من القاعة' };
 const LOCKS = [

@@ -1,6 +1,6 @@
 // p119: two carved figures push the two halves of communication together, under a whirl of pages, beside a growing class and a teacher whose funnel becomes a compass.
-import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, TAU } from '../lib/atelier.js?v=52';
-import { props, prop } from '../lib/props.js?v=52';
+import { THREE, scene, V, brass, wood, enamel, glow, easeBack, clamp01, smooth, contact, lay, sunlight, mesh, lathe, box, words, setSpr, many, TAU } from '../lib/atelier.js?v=53';
+import { props, prop } from '../lib/props.js?v=53';
 
 export const meta = { free: true, center: [0.5, 0.57], typeLabel: 'مجسّم تفاعلي' };
 const N = 34, M = 54, TOP = 0.024, PZ = V(0, 0.062, -0.045), PK = 1.32, HALF = 0.066, CR = V(-0.195, TOP, 0.175), TE = V(0.185, TOP, 0.175), IE = V(0, 0.425, -0.08);
