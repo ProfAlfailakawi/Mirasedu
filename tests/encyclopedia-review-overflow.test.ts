@@ -100,3 +100,8 @@ test('the final exam simulator leads to its answers, saved in a shape Firestore 
   assert.match(app, /RT=\["home","exam","answers",/);
   assert.match(app, /r:Q\.map\([^\n]*\.join\('\.'\)\}\)\.join\(' '\)/);
 });
+
+test('English answers carry the same weight as Arabic ones, and touch leaves no second highlighted option', () => {
+  assert.match(html, /\.op \.lat\{font-family:inherit;font-weight:inherit\}/);
+  assert.match(html, /@media\(hover:hover\)\{\.op:hover\{/);
+});

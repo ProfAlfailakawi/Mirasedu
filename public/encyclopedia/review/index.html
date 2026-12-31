@@ -242,7 +242,9 @@ a{color:inherit}
 .mqn{flex:none;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--u) 16%,transparent);color:var(--u);display:grid;place-items:center;font-size:15px}
 .ops{display:grid;gap:8px}
 .op{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:12px 14px;font-size:15.5px;line-height:1.6;min-height:48px;transition:.2s}
-.op:hover{border-color:var(--u)}
+@media(hover:hover){.op:hover{border-color:var(--u)}}
+/* an English answer must not stand out from the Arabic ones */
+.op .lat{font-family:inherit;font-weight:inherit}
 .ol{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 13px Alexandria}
 .op.right{border-color:#2a9d8f;background:color-mix(in srgb,#2a9d8f 14%,var(--bg))}.op.right .ol{background:#2a9d8f;color:#fff;border-color:#2a9d8f}
 .op.wrong{border-color:#e63946;background:color-mix(in srgb,#e63946 12%,var(--bg))}.op.wrong .ol{background:#e63946;color:#fff;border-color:#e63946}
