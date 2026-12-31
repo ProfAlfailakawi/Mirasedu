@@ -92,3 +92,11 @@ test('the search box has one close control and a highlight that reads in both th
   assert.equal(html.match(/data-close/g)?.length, 1);
   assert.match(html, /mark\{[^}]*color:#17141f/);
 });
+
+/* «وين القى اجاباته»: after submitting, the exam showed a score only. The answers now have their own page.
+   They are saved as one string: Firestore refuses arrays inside arrays, and the save would fail. */
+test('the final exam simulator leads to its answers, saved in a shape Firestore accepts', () => {
+  assert.match(app, /class="big ans-b" href="#answers"/);
+  assert.match(app, /RT=\["home","exam","answers",/);
+  assert.match(app, /r:Q\.map\([^\n]*\.join\('\.'\)\}\)\.join\(' '\)/);
+});

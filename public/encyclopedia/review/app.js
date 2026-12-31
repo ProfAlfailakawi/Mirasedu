@@ -357,7 +357,7 @@ function route(){
  let k=(location.hash||'#home').slice(1);if(k==='quiz')return;
  if(k==='search'){history.replaceState(null,'','#home');k='home';setTimeout(openSearch,50)}
  let mm=/^mind(\d+)$/.exec(k);
- const RT=["home","exam","mistakes","u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"];k=RT.find(n=>n===k)||(mm?k:"home");
+ const RT=["home","exam","answers","mistakes","u1","u2","u3","u4","u5","u6","u7","u8","u9","u10"];k=RT.find(n=>n===k)||(mm?k:"home");
  if(mm&&!(+mm[1]>=1&&+mm[1]<=10)){mm=null;k="home"}
  const u=U.find(x=>'u'+x.n===k)||(mm?U[mm[1]-1]:null);CU=u&&!mm?u.n:0;
  document.documentElement.style.setProperty('--u',u?u.c:'#ff5d73');
@@ -464,7 +464,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!SR.hidden)closeSearch();if(
 /* ===== exam simulator ===== */
 let EX=null,TM=null;
 const fmt=s=>`${String(s/60|0).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
-V.exam=()=>{const last=store.lastExam;return `<div class="wrap exam"><section class="ex-intro"><span class="ex-badge">${svg('target')}</span><h1>محاكي الاختبار النهائي</h1><p>30 سؤالاً اختيار من متعدد من الوحدات العشر، ثلاثة من كل وحدة، بترتيب عشوائي. لديك 30 دقيقة. لا تظهر الإجابات إلا في النهاية، مثل الاختبار الحقيقي.</p><ul class="ex-rules"><li>${svg('clock')}<span>30 دقيقة</span></li><li>${svg('check')}<span>30 سؤالاً</span></li><li>${svg('flow')}<span>نتيجة لكل وحدة</span></li></ul><button class="big" data-ex="start">ابدأ الاختبار</button>${last?`<p class="ex-last">آخر محاولة: <b>${last.s} / ${last.t}</b></p>`:''}</section></div>`};
+V.exam=()=>{const last=store.lastExam;return `<div class="wrap exam"><section class="ex-intro"><span class="ex-badge">${svg('target')}</span><h1>محاكي الاختبار النهائي</h1><p>30 سؤالاً اختيار من متعدد من الوحدات العشر، ثلاثة من كل وحدة، بترتيب عشوائي. لديك 30 دقيقة. وبعد التسليم تظهر لك الأسئلة كلها مع إجابتك والإجابة الصحيحة.</p><ul class="ex-rules"><li>${svg('clock')}<span>30 دقيقة</span></li><li>${svg('check')}<span>30 سؤالاً</span></li><li>${svg('flow')}<span>نتيجة لكل وحدة</span></li></ul><button class="big" data-ex="start">ابدأ الاختبار</button>${last?`<p class="ex-last">آخر محاولة: <b>${last.s} / ${last.t}</b></p>`:''}${examRows().length?'<a class="chip ans-l" href="#answers">إجابات آخر محاولة</a>':''}</section></div>`};
 function exStart(){const Qs=[];U.forEach(u=>{const all=QB[u.n],ans=[...new Set(all.map(q=>q[1]))];shuf(all).slice(0,3).forEach(q=>Qs.push({u:u.n,q:q[0],a:q[1],o:shuf([q[1],...near(pool(all,q),q[1])])}))});
  EX={Q:shuf(Qs),i:0,pick:[],left:1800};clearInterval(TM);TM=setInterval(()=>{if(!EX)return clearInterval(TM);EX.left--;const t=document.getElementById('ext');if(t){t.textContent=fmt(EX.left);t.classList.toggle('low',EX.left<300)}if(EX.left<=0)exEnd()},1000);exShow()}
 function exShow(){const q=EX.Q[EX.i],u=U[q.u-1];document.documentElement.style.setProperty('--u',u.c);
@@ -473,17 +473,28 @@ function exShow(){const q=EX.Q[EX.i],u=U[q.u-1];document.documentElement.style.s
  <div class="ex-nav">${EX.i?'<button class="chip" data-ex="prev">→ السابق</button>':'<span></span>'}${EX.i<EX.Q.length-1?`<button class="big" data-ex="next" ${EX.pick[EX.i]==null?'disabled':''}>التالي ←</button>`:`<button class="big" data-ex="end" ${EX.pick.filter(x=>x!=null).length<EX.Q.length?'':''}>إنهاء وتسليم</button>`}</div><p class="ex-skip">${EX.pick.filter(x=>x!=null).length} من ${EX.Q.length} مُجاب</p></div>`;scrollTo(0,0)}
 function exEnd(){clearInterval(TM);const Q=EX.Q;let s=0;const by={};U.forEach(u=>by[u.n]=[0,0]);
  Q.forEach((q,i)=>{const ok=q.o[EX.pick[i]]===q.a;by[q.u][1]++;if(ok){s++;by[q.u][0]++;delMiss(q.u,q.q)}else addMiss(q.u,q.q,q.a)});
- store.lastExam={s,t:Q.length};save();const pct=Math.round(s/Q.length*100),weak=U.filter(u=>by[u.n][0]<2);
+ /* every question as "unit.place in the bank.place of the chosen answer or -1". One string: Firestore, where Miras keeps the student's progress, refuses arrays inside arrays */
+ store.lastExam={s,t:Q.length,r:Q.map((q,i)=>{const L=QB[q.u],c=q.o[EX.pick[i]];return [q.u,L.findIndex(x=>x[0]===q.q),c==null?-1:L.findIndex(x=>x[1]===c)].join('.')}).join(' ')};save();const pct=Math.round(s/Q.length*100),weak=U.filter(u=>by[u.n][0]<2);
  const R=2*Math.PI*54;document.documentElement.style.setProperty('--u',pct>=80?'#2a9d8f':pct>=60?'#e9a23b':'#e63946');
  const msg=pct>=90?'ممتاز! أنت جاهز للاختبار':pct>=75?'مستوى قوي، راجع النقاط الضعيفة':pct>=60?'جيد، تحتاج مراجعة بعض الوحدات':'تحتاج مراجعة أكثر قبل الاختبار';
- app.innerHTML=`<div class="wrap exam"><section class="ex-res"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="var(--line)" stroke-width="10" fill="none"/><circle class="ringv" cx="60" cy="60" r="54" stroke="var(--u)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${R}" stroke-dashoffset="${R}" style="--to:${R*(1-s/Q.length)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="28" font-weight="800" font-family="Alexandria" fill="var(--ink)">${pct}%</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="var(--soft)" font-family="Alexandria">${s} من ${Q.length}</text></svg><h1>${msg}</h1><p class="ex-time">الوقت المستغرق ${fmt(1800-EX.left)}</p></section>
+ app.innerHTML=`<div class="wrap exam"><section class="ex-res"><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" stroke="var(--line)" stroke-width="10" fill="none"/><circle class="ringv" cx="60" cy="60" r="54" stroke="var(--u)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${R}" stroke-dashoffset="${R}" style="--to:${R*(1-s/Q.length)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="28" font-weight="800" font-family="Alexandria" fill="var(--ink)">${pct}%</text><text x="60" y="80" text-anchor="middle" font-size="12" fill="var(--soft)" font-family="Alexandria">${s} من ${Q.length}</text></svg><h1>${msg}</h1><p class="ex-time">الوقت المستغرق ${fmt(1800-EX.left)}</p><a class="big ans-b" href="#answers">شاهد الإجابات الصحيحة</a></section>
  <section class="ex-units"><h2>نتيجتك في كل وحدة</h2>${U.map(u=>{const [c,t]=by[u.n];return `<a class="eu" href="#u${u.n}" style="--c:${u.c}"><span class="eun">${u.n}</span><span class="eut">${esc(u.t)}</span><span class="eub"><i style="width:${t?c/t*100:0}%"></i></span><b>${c}/${t}</b></a>`}).join('')}</section>
  ${weak.length?`<section class="ex-weak"><h2>ركّز على هذه الوحدات</h2><div class="ex-wl">${weak.map(u=>`<a class="chip" style="--u:${u.c}" href="#u${u.n}">${u.n} · ${esc(u.t)}</a>`).join('')}</div></section>`:''}
- <div class="ex-end">${s<Q.length?`<a class="big" href="#mistakes">راجع أخطاءك (${Q.length-s})</a>`:''}<button class="chip" data-ex="start">اختبار جديد</button><a class="chip" href="#home">الرئيسية</a></div></div>`;
- EX=null;scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelector('.ringv').style.strokeDashoffset='var(--to)'))}
+ <div class="ex-end">${s<Q.length?`<a class="chip" href="#mistakes">أعد حل أخطائك (${Q.length-s})</a>`:''}<button class="chip" data-ex="start">اختبار جديد</button><a class="chip" href="#home">الرئيسية</a></div></div>`;
+ EX=null;scrollTo(0,0);requestAnimationFrame(()=>requestAnimationFrame(()=>{const r=app.querySelector('.ringv');if(r)r.style.strokeDashoffset='var(--to)'}))}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-ex],.ex-op');if(!b)return;
  if(b.classList.contains('ex-op')){EX.pick[EX.i]=+b.dataset.j;exShow();return}
  const a=b.dataset.ex;if(a==='start')exStart();else if(a==='next'){EX.i++;exShow()}else if(a==='prev'){EX.i--;exShow()}else if(a==='end'){const un=EX.Q.length-EX.pick.filter(x=>x!=null).length;if(un&&!b.dataset.sure){b.dataset.sure=1;b.textContent=`بقي ${un} بدون إجابة — اضغط مرة أخرى للتسليم`;return}exEnd()}});
+/* ===== answers of the last exam ===== */
+function examRows(){const r=store.lastExam&&store.lastExam.r;if(typeof r!=='string')return [];
+ return r.split(' ').map(t=>{const x=t.split('.').map(Number),L=QB[x[0]]||[],q=L[x[1]];return q&&{u:U[x[0]-1],q:q[0],a:q[1],p:L[x[2]]?L[x[2]][1]:null}}).filter(Boolean)}
+V.answers=()=>{const R=examRows();if(!R.length)return V.exam();const bad=R.filter(x=>x.p!==x.a).length;
+ const row=(k,t,v)=>`<div class="op an ${k}"><span class="ol" aria-hidden="true">${k==='right'?'✓':'✕'}</span><span><small>${t}</small>${v}</span></div>`;
+ return `<div class="wrap exam"><section class="ex-intro left"><h1>إجابات الاختبار</h1><p>${store.lastExam.s} صحيحة من ${store.lastExam.t}</p>${bad&&bad<R.length?`<div class="an-f" role="group" aria-label="عرض الأسئلة"><button class="chip" data-an="all" aria-pressed="true">كل الأسئلة (${R.length})</button><button class="chip" data-an="bad" aria-pressed="false">الأخطاء فقط (${bad})</button></div>`:''}</section>
+ ${R.map((x,i)=>{const ok=x.p===x.a;return `<article class="mq c in an-q" data-good="${ok?1:0}" style="--u:${x.u.c}"><span class="ex-unit sm"><span>${x.u.n}</span>${esc(x.u.t)}</span><div class="mqh"><span class="mqn">${i+1}</span><span>${lat(x.q)}</span></div><div class="ops">${ok?row('right','إجابتك صحيحة',lat(x.a)):row('wrong',x.p==null?'لم تجب عن هذا السؤال':'إجابتك',x.p==null?'':lat(x.p))+row('right','الإجابة الصحيحة',lat(x.a))}</div></article>`}).join('')}
+ <div class="ex-end">${bad?`<a class="chip" href="#mistakes">أعد حل أخطائك</a>`:''}<a class="chip" href="#exam">اختبار جديد</a><a class="chip" href="#home">الرئيسية</a></div></div>`};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;const bad=b.dataset.an==='bad';
+ app.querySelectorAll('[data-an]').forEach(x=>x.setAttribute('aria-pressed',x===b));app.querySelectorAll('.an-q').forEach(x=>{x.hidden=bad&&x.dataset.good==='1'})});
 /* ===== mistakes ===== */
 V.mistakes=()=>{const M=Object.values(store.miss||{});
  if(!M.length)return `<div class="wrap exam"><section class="ex-intro"><span class="ex-badge ok">${svg('check')}</span><h1>لا توجد أخطاء محفوظة</h1><p>كل سؤال تخطئ فيه في «اختبر نفسك» أو في محاكي الاختبار يُحفظ هنا تلقائياً، ويختفي عندما تجيب عنه إجابة صحيحة.</p><a class="big" href="#exam">جرّب محاكي الاختبار</a></section></div>`;
